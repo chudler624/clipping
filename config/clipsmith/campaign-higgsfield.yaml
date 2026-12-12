@@ -1,0 +1,65 @@
+# Campaign-compliant PRODUCTION render (Higgsfield x 20VC exploratory test). NOT the uniform benchmark render:
+# the benchmark keeps config/clipsmith/benchmark.yaml (no hook, no disclosure, one caption style for every arm).
+# The watermark is added afterwards by clipcore.campaign (thin FFmpeg layer), so it never depends on Clipsmith internals.
+whisper_model: large-v3-turbo
+whisper_device: cuda
+min_seconds: 30
+max_seconds: 60
+reframe: face
+face:
+  two_speaker: "off"       # no stacked panels: they assume a static camera and break on the source's own cuts; cut between speakers instead
+  sample_every: 0.1        # finer sampling so the camera follows hard cuts in the source within ~0.1 s
+  min_track_share: 0.05   # keep the wide establishing shot's two faces (local patch 2 in PATCHES.md)
+variation:
+  enabled: false
+zoom_punch: "off"          # no random zooms or effects
+captions:
+  preset: bold
+  enabled: true
+  burn: true
+  font: Arial
+  font_size: 68
+  bold: true
+  uppercase: false
+  words_per_line: 2        # short caption groups, like the official examples
+  pause_break: 0.5
+  position_y: 0.60         # above the watermark band (0.71-0.81) and clear of the platform UI
+  color: "#FFFFFF"
+  highlight_color: "#FFE600"
+  keyword_color: "#FFE600" # restrained: numbers and listed words only
+  karaoke: false
+  keywords: []
+  outline: 6
+  shadow: 2
+headline:                  # original on-screen hook, written per clip and checked against the transcript
+  enabled: true
+  seconds: 3.2
+  font: Arial
+  font_size: 58
+  bold: true
+  text_color: "#FFFFFF"
+  box_color: "#E11D48"
+  box_padding: 16
+  position_y: 0.135
+  max_chars_per_line: 24
+  fade_out: 0.3
+disclosure:                # standard: first 3 s on screen + caption starts with #ad + platform toggle
+  enabled: true
+  text: "#ad · paid promotion"
+  seconds: 3.0
+  position_y: 0.10
+  font_size: 42
+  fade_out: 0.3
+tighten:                   # only filler sounds; never remove words of the speaker
+  enabled: true
+  filler_words: [um, uh, erm, uhm, umm]
+  max_pause: 0.45
+  min_keep: 0.25
+  protect_first_seconds: 0
+video:
+  encoder: libx264
+  crf: 17
+  preset: slow
+  normalize_audio: true
+qa:
+  loudness_target: -14

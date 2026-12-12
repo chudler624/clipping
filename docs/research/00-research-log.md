@@ -159,3 +159,11 @@ architecture were done by Opus in the main session.
 - Spend $0; no paid calls; no accounts created, nothing joined or submitted. One WeTransfer direct-link token was printed to the
   terminal during the download (short-lived, now deleted from disk).
 
+## 2026-12-12 (night) — Sonnet session: five exploratory Higgsfield clips
+- Selection (arm D, gpt-oss:20b, 5-order vote, 23 campaign moments withheld) 1,136 s; thin FFmpeg campaign layer built and tested;
+  Clipsmith render needed two local fork patches (wide-shot faces dropped; camera aimed at an absent face after source cuts) and two
+  config choices (`two_speaker: off`, `sample_every: 0.1`); first renders opened two clips on an empty desk (found by visual check).
+- Five clips (35.8-51.7 s) verified deterministically and by frame inspection; independent ASR cross-check 94.7-97.1%. Comparison with
+  the 23 campaign moments after selections were final: 4 overlapped (#1, #5, #6, #15), 2 clips on moments the brief did not list.
+- Details: [../20-exploratory-higgsfield-clips-2026-12-12.md](../20-exploratory-higgsfield-clips-2026-12-12.md). Spend $0; no paid calls; nothing posted or submitted.
+  The pinned 0.2 MB face-detector model was re-downloaded once into a default cache during debugging (already-approved, hash-verified file).

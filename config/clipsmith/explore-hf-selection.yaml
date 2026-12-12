@@ -1,0 +1,10 @@
+# Exploratory Higgsfield x 20VC production test (not the frozen benchmark). Pool/transcription settings only.
+# Campaign length is 30-60 s; pool minimum is 34 s so that filler/pause tightening at render time cannot push a clip
+# under 30 s. Final durations are verified deterministically after rendering.
+whisper_model: large-v3-turbo
+whisper_device: cuda
+min_seconds: 34
+max_seconds: 60
+variation:
+  enabled: false
+zoom_punch: "off"

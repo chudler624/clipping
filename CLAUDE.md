@@ -20,10 +20,14 @@ results.
   watermarks acquired; Serhant watermarks mapped; both under git-ignored `campaigns/`. **Gate A NOT passed: 1 of 3 authorized
   episodes** (Serhant source unidentified; a third campaign, recommended Gurudev, is needed regardless). Higgsfield brief text and
   its 23 suggested moments were NOT received (`reference-isolated/suggested_moments.json` is empty; keep it away from selection
-  arms). Watermark overlay is missing from the pipeline (~4-5.5 h of changes proposed, not approved).
-- **Waiting for the owner:** Higgsfield brief text/screenshots incl. the 23 moments; Serhant source episode; confirmation that raters
-  may watch internal-evaluation copies; Gurudev brief + source; arm F decision; approval (or not) of the compliance changes.
-  Do not join, submit, buy or contact anything.
+  arms). Compliance changes approved 2026-12-12 and built as a thin FFmpeg layer (`clipcore/campaign.py`, no Clipsmith patch for it).
+- **Exploratory test (2026-12-12, [docs/20](docs/20-exploratory-higgsfield-clips-2026-12-12.md)):** five finished, watermarked Higgsfield
+  clips from the arm-D selection (gpt-oss, 5-order vote; 23 campaign moments never given to it) for the owner to watch in
+  `runs/explore-hf/REVIEW/`. **Not** formal benchmark data; owner reactions to them are excluded from the pilot dataset
+  (familiarity bias: exclude these moments from any blind session or use a fresh episode). Spend $0.
+- **Waiting for the owner:** feedback on the five clips (and listening check of the flagged caption words); Serhant source episode;
+  confirmation that raters may watch internal-evaluation copies; Gurudev brief + source; arm F decision; Higgsfield submission
+  mechanism (Whop wording). Do not join, submit, buy or contact anything.
 - **Read first:** [docs/18](docs/18-gates-marketplaces-niches.md) (gates, marketplaces, niches, brief checklist),
   [docs/16-pilot-readiness.md](docs/16-pilot-readiness.md) (pre-registered criteria, reliability results),
   [docs/15](docs/15-campaign-survey-2026-12-12.md) (survey and gate), [docs/17](docs/17-owner-actions-and-brand.md) (owner steps),
@@ -32,7 +36,7 @@ results.
   spending guards, selection runner with skill pack and **order-balanced voting** (gpt-oss picks depend heavily on list
   order), locator, blind rating with episode-clustered statistics and the answer key kept **outside** the rater folder,
   unattended batch runner with per-job hardware log, mock premium (flagged INVALID in scoring), evaluators, source guard,
-  episode-manifest validator); `ops` (tracker, gates, report). 231 unit tests pass.
+  episode-manifest validator, campaign watermark/metadata layer); `ops` (tracker, gates, report). 258 unit tests pass.
 - **NOT done / blocked on the owner:** no real Sonnet (arm E), OpusClip or proven-moment arms; no human ratings; no
   authorized campaign footage; brief texts are locked behind a free Content Rewards account. Nothing about creative
   effectiveness or commercial viability is established.
