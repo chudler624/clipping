@@ -69,6 +69,9 @@ results.
 - Tests: `.venv\Scripts\python.exe -m pytest -q` (project) and the same in `C:\dev\clipsmith` (upstream + local).
 - Clipsmith: `C:\dev\clipsmith\.venv\Scripts\python.exe tools\clipper.py <args>` (never the upstream launcher/`setup_env.py`).
 - Benchmark: `python -m clipcore.e1_run --root runs/e1 --source ep1=<video> --arms A,C,D,E [--real-premium]`.
+- Rating: `python -m clipcore.e1_rate build --root runs/e1 --episodes ep1,ep2,ep3 --arms A,C,D,E --out runs/rating/s1`
+  (give each rater `runs/rating/s1/`; they export `ratings_<name>.json`), then `python -m clipcore.e1_rate score --key
+  runs/rating/s1/key.json --ratings r1.json r2.json --out reports/e1_scores.md`. Results say **pilot** until >= 6 episodes.
 - Report: `python -m ops report --tracker tracker --start YYYY-MM-DD`.
 - Known behaviours: `render --moments` replaces `clips/` (use per-arm dirs); WebM sources may need CFR normalization
   (automatic in `e1_run`); set `zoom_punch: "off"` quoted; loudness lands ~-16.5 LUFS.
