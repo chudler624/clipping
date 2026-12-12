@@ -7,24 +7,22 @@ results.
 
 ## Current status (update this block at the end of every session)
 
-- **Phase:** Task 1 (Clipsmith spike) **PASSED** 2026-12-11 (Sonnet session). Evidence: [docs/09-results.md](docs/09-results.md).
-  Branch `poc-implementation` (local only; `main` = approved planning at `35bb227`).
-- **Done:** 410/411 Clipsmith tests pass (1 Windows-irrelevant skip); GPU transcription (large-v3-turbo, float16,
-  ~34× realtime, 2.3 GB VRAM); 5:37 video → 4 clips in 67 s; ffprobe/loudness/visual checks done. Clipsmith clone
-  at `C:\dev\clipsmith` (branch `clipping-biz`, pinned `9712f306`, no patches); test footage and outputs in
-  `C:\dev\spike-media`, `C:\dev\spike-run`.
-- **Awaiting owner:** approval to continue into Tasks 2–7 (stop point set by the owner). Phase 0 steps in
-  [docs/owner-phase0-checklist.md](docs/owner-phase0-checklist.md).
-- **Next (after approval):** Task 2 (`clipcore.llm`: Ollama/Anthropic clients, truncation and budget guards, TDD),
-  then Tasks 3–7 per [docs/11](docs/11-mvp-implementation-plan.md).
-- **Known gaps found by the spike:** loudness −17.5 LUFS vs our −14 spec; wide shots fall back to blur-fit;
-  `render --moments` overwrites `clips/` (render each arm in its own working copy); launcher needs the spike runner
-  (`C:\dev\clipsmith-spike-notes\run_clipper.py`) and the NVIDIA CUDA-12 DLL dirs on PATH.
-- **Start here:** [docs/00-executive-summary.md](docs/00-executive-summary.md) (Revision 2 block at the top).
+- **Phase:** Tasks 1-8 implemented on branch `poc-implementation` (local only; `main` = approved planning `35bb227`).
+  Evidence and measurements: [docs/09-results.md](docs/09-results.md). **Stopped for the owner's review.**
+- **Working:** Clipsmith spike + pinned environment + launcher (`tools/clipper.py`); `clipcore` (Ollama/Anthropic clients with
+  truncation + spending guards, selection runner with skill pack, locator, blind rating with episode-clustered statistics,
+  unattended batch runner, mock premium, evaluators, source guard); `ops` (tracker, gates, report). 173 unit tests pass;
+  Clipsmith 418 pass. Full 4-arm pipeline ran 11/11 jobs unattended in ~7 min on the 5:37 test episode.
+- **NOT done / blocked on the owner:** no real Sonnet (arm E) results (needs key + budget); no OpusClip or proven-moment arms
+  (need purchases/accounts/campaign episodes); no human ratings; no authorized campaign footage yet; D14 (benchmark size).
+  Phase 0 steps in [docs/owner-phase0-checklist.md](docs/owner-phase0-checklist.md).
+- **Next (after owner approval):** (1) owner Phase 0; (2) run `python -m clipcore.e1_run` on 3 authorized episodes with real
+  arms; (3) human blind ratings (`clipcore.rating`); (4) score with `compare()`; (5) E2 editing/framing checks; (6) decision.
+- **Start here:** [docs/00-executive-summary.md](docs/00-executive-summary.md), then [docs/09-results.md](docs/09-results.md).
 
 ## Boundaries
 
-- **Authorized now:**
+- **Authorized (spike and D5 approved 2026-12-11):**
   - The Clipsmith spike and the D5 dependencies: `uv`, Python 3.12, pinned reviewed deps, CUDA/cuDNN runtime
     wheels, models after a license check. Record every version and machine change.
   - Building `clipcore/` and `ops/` per the plan.
@@ -66,6 +64,14 @@ results.
   `num_ctx` is 4096 here**: always set it per request.
 - FFmpeg 9.1 full (NVENC, libass, whisper filter without word timestamps). Node 26, .NET 11, gh authenticated.
 - Project lives at `C:\dev\clipping-biz` (moved from OneDrive 2026-12-11; the old copy awaits the owner's deletion).
+
+## How to run (details in `env/README.md`)
+- Tests: `.venv\Scripts\python.exe -m pytest -q` (project) and the same in `C:\dev\clipsmith` (upstream + local).
+- Clipsmith: `C:\dev\clipsmith\.venv\Scripts\python.exe tools\clipper.py <args>` (never the upstream launcher/`setup_env.py`).
+- Benchmark: `python -m clipcore.e1_run --root runs/e1 --source ep1=<video> --arms A,C,D,E [--real-premium]`.
+- Report: `python -m ops report --tracker tracker --start YYYY-MM-DD`.
+- Known behaviours: `render --moments` replaces `clips/` (use per-arm dirs); WebM sources may need CFR normalization
+  (automatic in `e1_run`); set `zoom_punch: "off"` quoted; loudness lands ~-16.5 LUFS.
 
 ## Document map
 

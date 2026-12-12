@@ -168,3 +168,76 @@ creative effectiveness or commercial viability**; it shows the pipeline runs and
   `k` finalists and had no choice; finalists are now topped up to the batch size with the best failing candidates.
 - **Caveat:** these timings measure model speed, not quality; and selection consistency across repeated runs of the
   same prompt was **not** measured (single run per setting).
+
+## Local models as evaluators (seeded-defect tests; advisory only)
+Method: defects are injected into known-clean inputs, so ground truth is known by construction; models see **only** the
+clip transcript (text) or **one still frame** (vision: no audio, no motion, no other frames, 2,178 prompt tokens per
+frame incl. the image). Scripts: `scripts/run_evaluators.py`, `scripts/make_vision_fixtures.py`; raw outputs in `runs/eval/`.
+
+**Transcript evaluator** (9 hand-screened clean passages from a prepared speech x 6 conditions = 54 items).
+A first run used unscreened press-conference windows as "clean" and both models rejected 100% of them; that fixture was
+**invalid** (the windows really were mid-conversation and incomplete) and was discarded (`INVALID_*.json`), not scored.
+| | gpt-oss:20b (think low) | qwen3.5:9b (think off) |
+|---|---|---|
+| Valid JSON | 54/54, 0 retries | 54/54, 0 retries |
+| Detects injected defects (flagged reject) | incomplete start 100%, incomplete end 89%, weak opening 100%, sponsor 100%, missing context 100% | 100% on all five |
+| **False-reject rate on clean passages** | **22%** (2/9) | **67%** (6/9) |
+| Names the right problem code | 78-100% | 100% except `missing_context` **22%** |
+| Time per item / placement | 6.8 s; 43% in VRAM | 3.3 s; 85% in VRAM |
+- **Reading:** gpt-oss is a usable *advisory* screen for obvious defects; qwen3.5:9b is trigger-happy (rejects most clean
+  clips) and must not gate anything on its own. Limits: n=9 clean items, one speaker, blatant synthetic defects,
+  so this shows a floor, not real-world accuracy.
+
+**Vision evaluator** (qwen3.5:9b; 30 frames = 6 base frames x clean + 4 seeded defects; ground truth verified by eye):
+| Condition | Result |
+|---|---|
+| Clean frames | **0 false alarms** (6/6 correct) |
+| Caption covering the face | **6/6 caught** |
+| Caption running off the frame edge | **6/6 caught** |
+| Face half cropped out of frame | **1/6** caught |
+| Near-invisible (low-contrast) caption | **0/6** caught |
+- 5.6 s per frame; peak VRAM 6.3 GB. **Conclusion:** vision is useful for caption placement faults only; face-in-frame and
+  caption contrast must be checked **deterministically** (YuNet on output frames, measured contrast). It also cannot see
+  motion jitter, audio, sync or timing.
+
+## Multi-speaker and wide-shot editing (Clipsmith defaults + config; no custom tracking)
+| Fixture | Result |
+|---|---|
+| **Two-person panel** (public domain, 20 min, 1280x720, 6 clips, 161 s end to end) | Faces tracked in 100% of frames in all 6 clips; up to 5 speaker switches per clip; **two-shot stacked layout** (guest on top, host below) during back-and-forth, then back to single-speaker framing; stable, no jitter; QA clean |
+| NASA astronaut downlink (23 min; one person on camera, questioners audio-only) | Tracks a *floating, moving* subject in 91-100% of frames; "4 speakers" detected from audio but only 1 face (not a two-person visual test) |
+| Obama address medium/wide shot | **Blur fallback ("faces in only 0% of frames")**: traced to a **source-file bug, not the detector**: see next |
+- **Source guard (important finding):** OpenCV reads some WebM files with **fps = 1000** and seeks to the wrong time
+  (asked for 100 s, landed at 258.8 s; some seeks fail). Clipsmith's face sampling then looks at the wrong moments or none,
+  so framing can silently be wrong. Only 1 of the 5 test sources was affected, but campaign downloads may be WebM.
+  Fix (test-first, mutation-checked): `clipcore.source.needs_normalization` + `tools/probe_source.py`; the batch runner
+  probes each source and re-encodes affected ones once to constant-frame-rate H.264 MP4 (~16 s for a 5-minute file).
+  Verified: after normalization faces were found in 16/16 samples of the previously failing window.
+- Caption placement in the two-shot layout falls across the lower panel (legible, but not ideal); no tuning attempted.
+- Not tested: more than two people in one wide shot, split-screen gameplay layouts, active-speaker tracking when the
+  speaker is off camera (the NASA case), or custom detectors. These are out of scope for this phase.
+
+## Video quality changes
+- **Loudness:** cannot be reached by configuration (`LOUDNESS_TARGET` is a hard-coded constant). The override layer sets
+  -14 and measured output went from **-17.3..-17.9** to **-16.4..-17.0 LUFS** (peak -1.4 dBFS): the true-peak ceiling
+  (`TP=-1.5`, also hard-coded) limits speech with ~15 LU peak-to-loudness. Reaching -14 needs compression/limiting and an
+  upstream patch. **Recommendation:** accept about -16.5 LUFS (YouTube does not boost quiet audio; TikTok/Reels
+  behavior unverified) or approve a limiter step later.
+- **Zoom/crop:** `zoom_punch: "off"` removes punch-ins (quote it: bare `off` parses as YAML false); Clipsmith's per-clip
+  `variation` jitter is **off** in both configs. Head size in close-ups is the source framing under a full-height 9:16 crop,
+  not an editing choice; no config exists to loosen it.
+- **Overlays:** disclosure + headline verified on a rendered frame (disclosure top-left in the safe area, headline below
+  it, both gone after 3 s). Benchmark config has both **off**, so no hook text can confound selection.
+- **Encode:** `crf 18 preset slow` costs ~15 s per 45 s clip (CPU), within the 2 min bar.
+
+## Benchmark tooling readiness
+- **Pipeline:** `python -m clipcore.e1_run` ran **11 of 11 jobs unattended in ~7.3 min** on the 5:37 episode (arms A, C, D and
+  mock-E): prepare, candidates, random, gpt-oss basic, gpt-oss + skill pack, unload, mock premium, 4 renders in isolated
+  per-arm directories; re-running skips everything (resume), the lock is released, failures are logged and don't stop the
+  batch, `BudgetExceeded` stops only remaining paid jobs. Machine minutes per job in `runs/<root>/machine_log.csv`.
+- **Arm E is the deterministic mock** (`mock_premium`): it exercises the pipeline but has no editorial judgment. **Real
+  Sonnet results do not exist yet** (needs the owner's key and budget); mock output must never be reported as Sonnet's.
+- **Rating tools:** blind single-clip and side-by-side pages work from `file://` in Edge (videos load, ratings and choices
+  are captured, JSON exports, no page errors: `scripts/browser_check.js`).
+- **Statistics:** see docs/09-benchmarking-strategy.md "Power and episode count": 3 episodes = pilot only; 6 episodes ~67%
+  power for a 1-point gap. Owner decision D14.
+- **Tests:** 173 unit tests pass (stdlib only, no network); Clipsmith's own suite + 8 local tests: 418 pass.

@@ -27,6 +27,22 @@ SDK); pytest; CSV/JSON files.
 **Spec:** [09-benchmarking-strategy.md](09-benchmarking-strategy.md) (primary), [10](10-financial-model.md) §8 (gates),
 [06](06-content-intelligence.md) (rubric), [08](08-compliance-and-security.md) (rules).
 
+## Execution status (Sonnet session, 2026-12-11; evidence in [09-results.md](09-results.md))
+
+| Task | Status | Deviations (ruled; see ledger in `.superpowers/`, summarized in 09-results) |
+|---|---|---|
+| 1 Spike | **Done: PASS** | none |
+| 2 `clipcore.llm` | **Done** | native Ollama client; `images`, retries, `ollama_ps`; resource monitor added |
+| 3 Selection runner + skill pack | **Done** | contract changed to "rank k+3, code keeps top k non-overlapping"; chronological neutral ids (position-bias fix); deterministic gate + quote cross-checks |
+| 4 Locator | **Done** (unit-tested; not yet run on real OpusClip/proven snippets) | char-level similarity |
+| 5 Rating | **Done** | clip is the unit; **episode-clustered** CI; "pilot" status unless >=6 episodes (owner D14) |
+| 6 Batch runner | **Done** (real run: 11/11 jobs) | + source guard, lock, retry cap, mock premium |
+| 7 `ops` | **Done** | revised columns/time categories; explicit-assertion report tests |
+| 8 Disclosure overlay | **Done** (pulled forward per owner) | one upstream patch, 8 tests |
+| 9 Publication package | **Not built** (Tier-S: no measured bottleneck yet) | |
+| 10 G1-T analysis | **Blocked**: needs real arms + human ratings | |
+| 11 Offer docs | **Not started** (after G1-T) | |
+
 ## Global Constraints
 
 - **Location:**
