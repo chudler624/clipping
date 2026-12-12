@@ -7,15 +7,19 @@ results.
 
 ## Current status (update this block at the end of every session)
 
-- **Phase:** Planning Revision 2 complete 2026-12-11. Owner decisions D1–D13 resolved
-  ([docs/13](docs/13-risks-and-open-questions.md) §1). Project at `C:\dev\clipping-biz`; first commit `2a8bd42`.
-- **Next:** a **Sonnet implementation session** following [docs/11](docs/11-mvp-implementation-plan.md) § Handoff:
-  1. Confirm which Phase 0 owner steps are done.
-  2. Task 1, the Clipsmith spike (≤ 4 h).
-  3. Tasks 2–7.
-- **Owner actions open:** brief survey, brand pick, pricing check, purchases (OpusClip monthly; $10 Anthropic
-  credits, auto-reload off), accounts, campaign joins, proven-moment lines; confirm deletion of the old OneDrive
-  copy; find ≥ 1 non-owner rater.
+- **Phase:** Task 1 (Clipsmith spike) **PASSED** 2026-12-11 (Sonnet session). Evidence: [docs/09-results.md](docs/09-results.md).
+  Branch `poc-implementation` (local only; `main` = approved planning at `35bb227`).
+- **Done:** 410/411 Clipsmith tests pass (1 Windows-irrelevant skip); GPU transcription (large-v3-turbo, float16,
+  ~34× realtime, 2.3 GB VRAM); 5:37 video → 4 clips in 67 s; ffprobe/loudness/visual checks done. Clipsmith clone
+  at `C:\dev\clipsmith` (branch `clipping-biz`, pinned `9712f306`, no patches); test footage and outputs in
+  `C:\dev\spike-media`, `C:\dev\spike-run`.
+- **Awaiting owner:** approval to continue into Tasks 2–7 (stop point set by the owner). Phase 0 steps in
+  [docs/owner-phase0-checklist.md](docs/owner-phase0-checklist.md).
+- **Next (after approval):** Task 2 (`clipcore.llm`: Ollama/Anthropic clients, truncation and budget guards, TDD),
+  then Tasks 3–7 per [docs/11](docs/11-mvp-implementation-plan.md).
+- **Known gaps found by the spike:** loudness −17.5 LUFS vs our −14 spec; wide shots fall back to blur-fit;
+  `render --moments` overwrites `clips/` (render each arm in its own working copy); launcher needs the spike runner
+  (`C:\dev\clipsmith-spike-notes\run_clipper.py`) and the NVIDIA CUDA-12 DLL dirs on PATH.
 - **Start here:** [docs/00-executive-summary.md](docs/00-executive-summary.md) (Revision 2 block at the top).
 
 ## Boundaries

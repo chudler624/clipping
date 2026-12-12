@@ -119,3 +119,9 @@ architecture were done by Opus in the main session.
   generic `clipcore/` package; a uniform selection runner; Tier-S automation; consolidated budget; D11 time targets.
 - **No new external research.** Brainstorming wasn't re-invoked: the only new architectural choice (uniform runner
   vs Clipsmith judge) is recorded with its alternatives in ADR-018.
+
+## 2026-12-11 — Sonnet implementation session: Task 1 spike
+- Executed with `executing-plans` (Task 1 only, per the owner's checkpoint). Ledger: `.superpowers/sdd/11-mvp-implementation-plan/progress.md` (git-ignored).
+- Result: PASS. Details, versions, performance, machine changes and limitations in [../09-results.md](../09-results.md).
+- Owner checklist for Phase 0 written: [../owner-phase0-checklist.md](../owner-phase0-checklist.md).
+- Kinds of verification this time: **execution tests** (pytest, GPU transcription, end-to-end render), environment checks (nvidia-smi, ffprobe, ebur128), visual inspection of rendered frames.

@@ -194,3 +194,9 @@ desktop.ini
 .idea/
 .vscode/
 *.code-workspace
+
+# --- Validation tracker data (real campaign/finance records stay local; templates are tracked) ---
+tracker/*.csv
+!tracker/*.template.csv
+tracker/briefs/
+runs/
