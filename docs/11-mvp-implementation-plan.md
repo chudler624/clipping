@@ -1,338 +1,451 @@
-# Clipping Validation (Phase 0–2) Implementation Plan
+# Clipping Validation (Phase 0–2) Implementation Plan — Revision 2
 
 > **For agentic workers:** REQUIRED SUB-SKILL: use the `subagent-driven-development` or `executing-plans` skill
 > (plain skill names in this harness) to implement this plan task by task. Steps use checkbox (`- [ ]`) syntax.
-> **Not authorized yet:** execution starts only after the owner approves D1–D13 in
-> [13](13-risks-and-open-questions.md). Written with the `writing-plans` skill (location set by the owner's doc
-> structure); acceptance criteria follow `test-driven-development` principles.
+> **Authorization (owner, 2026-12-11):** D1–D13 resolved ([13](13-risks-and-open-questions.md)).
+> - **Approved:** the Clipsmith spike and the reviewed dependencies, to begin in the **Sonnet implementation session**.
+> - **Separate owner action required:** paid purchases, API credits and account creation. See Phase 0 owner steps.
+> - **Not authorized:** remote repos, pushes, publishing automation, browser automation.
 
-**Goal:** Answer, within ~45 days and ≤ $50, whether paid clipping can produce received money at an acceptable
-$/active hour. A market test runs from day 2–3 on a commercial tool, while a ≤ 16 h PoC decides whether our own
-pipeline should take over production.
+**Goal:** With ≤ $50 and minimal owner time, produce two independent verdicts:
+- **Objective A (commercial):** does paid clipping pay? Decided by E3 + G2a/G2b.
+- **Objective B (technical):** can local models with skills select and produce competitive clips? Decided by E1 + E2
+  + G1-T.
 
 **Architecture:**
-- The market test runs on OpusClip + manual posting + a three-CSV tracker.
-- The PoC spikes Clipsmith (MIT) and, on pass, pins a local fork with two thin patches: Sonnet via config, and a
-  disclosure overlay.
-- A small stdlib-only `ops/` package builds the blind A/B page, the random baseline, and the gate report. Doc 05
-  covers the full design; this plan implements only the parts validation needs.
+- E3 runs on OpusClip + manual posting + tracker CSVs.
+- The PoC spikes Clipsmith for transcription, candidate pools and rendering.
+- A small stdlib-only package `clipcore/` holds the generic, campaign-agnostic parts: LLM clients with budget
+  guard, selection runner, moment locator, blind rating and scoring.
+- A separate `ops/` package holds the Content Rewards–specific tracker, gates and report.
+- Design: [05](05-system-architecture.md). Experiment design: [09](09-benchmarking-strategy.md).
 
-**Tech Stack:** Python 3.12 (uv venvs), Clipsmith @ `9712f306` (faster-whisper large-v3-turbo fp16, OpenCV YuNet,
-FFmpeg 9.1 + libass), Claude Sonnet 5.5 via Anthropic's OpenAI-compatible endpoint, pytest, CSV + sqlite3 (stdlib).
+**Tech Stack:** Python 3.12 via `uv`; Clipsmith @ `9712f306` (faster-whisper large-v3-turbo fp16, OpenCV YuNet,
+FFmpeg 9.1 + libass); Ollama 0.40.21 native `/api/chat`; Anthropic Messages API over HTTPS (stdlib `urllib`, no
+SDK); pytest; CSV/JSON files.
 
-**Spec:** [05-system-architecture.md](05-system-architecture.md), with [09](09-benchmarking-strategy.md) (experiment
-design), [10](10-financial-model.md) §8 (gates) and [08](08-compliance-and-security.md) (rules).
+**Spec:** [09-benchmarking-strategy.md](09-benchmarking-strategy.md) (primary), [10](10-financial-model.md) §8 (gates),
+[06](06-content-intelligence.md) (rubric), [08](08-compliance-and-security.md) (rules).
 
 ## Global Constraints
 
-- Project root `C:\dev\clipping-biz` (moved out of OneDrive, D6). Clipsmith clone at `C:\dev\clipsmith`, local branch `clipping-biz` from commit `9712f306`; no GitHub fork, no push.
-- Python **3.12** via `uv` for both repos; the system Python 3.15 is not used. `ops/` uses the standard library only (pytest for tests).
-- Never run Clipsmith's `scripts/setup_env.py`; never install Clipsmith as a Claude Code plugin; never pass browser cookies to yt-dlp; prefer campaign-provided source files.
-- LLM: `claude-sonnet-5-5` through `base_url: https://api.anthropic.com/v1/`, key in env var `ANTHROPIC_API_KEY` (stored in Windows Credential Manager, exported per session); a dedicated API key with a **$25** monthly spend limit.
-- Transcription: `whisper_model: large-v3-turbo`, device `cuda` (Clipsmith selects float16 on CUDA; INT8 is disabled on sm_120).
-- Disclosure: on-screen text `#ad · paid promotion` for the first **3.0 s**; captions start with `#ad`. `cold_open: off`.
-- Clip length 20–60 s unless the campaign brief says otherwise (hard limits 15–90 s).
-- No publishing APIs, schedulers or submission automation; nothing is posted without the owner's approval.
-- Gate thresholds exactly as in [10](10-financial-model.md) §8 (copied into Task 5).
-- Media, models, tracker data and databases stay out of git (existing `.gitignore`, plus `tracker/*.csv` except `*.template.csv`).
+- **Location:**
+  - Project root `C:\dev\clipping-biz` (git, local only).
+  - Clipsmith clone at `C:\dev\clipsmith`, local branch `clipping-biz` from `9712f306`.
+  - No GitHub fork, no remote, no push.
+- **Python:** 3.12 via `uv` in each repo's `.venv`. `clipcore/` and `ops/` use the **standard library only**; pytest
+  is the only dev dependency.
+- **Clipsmith:** never run its `scripts/setup_env.py`; never install it as a Claude Code plugin. No browser cookies
+  for yt-dlp; prefer campaign-provided files.
+- **GPU:**
+  - Strictly sequential GPU work.
+  - Unload Ollama models (`keep_alive: 0`) before transcription or rendering.
+  - Never assume a model fits in VRAM: record the `ollama ps` processor split.
+- **Ollama:** use the native `/api/chat` only, with explicit `options.num_ctx`. Raise `TruncationError` when
+  `prompt_eval_count >= 0.98 * num_ctx`.
+- **Anthropic:**
+  - Model `claude-sonnet-5-5`; pricing constants $2 / $10 per million input/output tokens.
+  - Key in `ANTHROPIC_API_KEY`, stored in Windows Credential Manager.
+  - Provider side: **prepaid credits of $10 with auto-reload off.**
+  - App side: `Budget(cap_usd=9.50)` refuses calls whose estimated cost would exceed the cap.
+  - Sonnet never evaluates its own picks in a decision.
+- **Metered services:** no Higgsfield, Seedance, ElevenLabs or other metered creative services.
+- **Selection benchmark:**
+  - Pool = Clipsmith `candidates` with `k=30`.
+  - Every arm picks **5**.
+  - Temperature `0.2`, seeds `1`, gpt-oss `think: "low"`.
+  - Benchmark renders use `config/clipsmith/benchmark.yaml` (headline **off**, disclosure **off**, one caption style).
+- **Disclosure (production only):** on-screen `#ad · paid promotion` for the first 3.0 s; captions start with `#ad`.
+- **Clip length:** 20–60 s unless a brief says otherwise (hard 15–90 s).
+- **Time categories** (`time_log.csv`, one row per activity, per day):
+  - Operating: `campaign_discovery, campaign_evaluation, source_acquisition, creative_evaluation, video_review,
+    editing_corrections, publication, submission, analytics, troubleshooting, maintenance`.
+  - Separate: `retainer, technical_evaluation, dev`.
+  - Operating $/hour uses only the operating categories.
+- **Gate thresholds:** exactly as in [10](10-financial-model.md) §8 and [09](09-benchmarking-strategy.md)
+  (B1: 95% CI lower bound > 50%, ≥ 30 decided derived pairs).
+- **Git:** media, models, `runs/`, tracker data and credentials stay out of git.
 
 ## Review Focus
 
-1. **Tracker CSVs saved by Excel**: UTF-8 with BOM, US dates (`12/31/2026`), thousands separators (`1,234`), trailing blank rows. Expect them to load or fail with the row number (Task 4).
-2. **Metrics not yet in**: blank `views_7d`, `cleared_min = pending`, `approval = pending`. Expect them counted as pending, never as zero (Task 5).
-3. **Money states**: only `received_usd` counts as realized; `approved_usd = arriving_usd + received_usd`; a clawed-back post (`received_usd` set back to 0, `flag = clawback`) must not count (Task 5).
-4. **A/B page on `file://` with awkward clip paths** (spaces, non-ASCII, Windows backslashes): clips are copied under neutral names, and the page reveals neither arms nor original filenames (Task 7).
-5. **Disclosure overlay edge cases**: ASS control characters (`{`, `}`, `\`) and `·` in the text; headline disabled; clips shorter than 3 s of disclosure. The overlay must still render, escaped, clamped to the clip length (Task 3).
+1. **Silent context truncation** on long transcripts. Expected: refuse, never return partial-context picks (Task 2).
+2. **LLM returns ids not in the pool, duplicates, fewer than 5 picks, or prose around JSON.** Expected: ≤ 2 retries
+   with the validation error, then the arm is marked failed for that episode, never filled with guesses (Task 3).
+3. **Budget cap reached mid-batch.** Expected: stop cleanly, log the remaining work, never exceed the cap (Task 2).
+4. **Rating page on `file://`** with awkward filenames; ties and repeats. Expected: no arm or filename leakage;
+   ties excluded from win share (Task 5).
+5. **Excel-edited tracker CSVs** (BOM, US dates, `1,234`) and pending metrics. Expected: load or fail with the row
+   number; pending is never zero (Task 7).
 
 ---
 
-## Phase 0 — Owner setup (no code; days 0–2; ~3–4 h of owner time)
+## Phase 0 — Owner setup (days 0–1; owner ≈ 3 h one-off)
 
-- [ ] **0.1 Approvals.** Owner decides D1–D13 ([13](13-risks-and-open-questions.md)). *Done when:* decisions recorded in `docs/13` with date.
-- [ ] **0.2 Relocate and commit.** Move the project to `C:\dev\clipping-biz`; `git add .gitignore .gitattributes .claude docs CLAUDE.md && git commit -m "planning package"`. *Done when:* `git log` shows one commit; `git status` clean.
-- [ ] **0.3 Brief survey (≤ 2 h).** Read 10–20 live briefs on contentrewards.com by hand. Fill `tracker/campaigns.csv` (template from Task 4's header list) for the candidate niche (business/tech/entrepreneurship, no finance). *Done when:* the survey shows ≥ 5 fresh open-join campaigns in the last 7 days **and** `cross_post_allowed` is recorded for each. If < 5, choose another niche and repeat.
-- [ ] **0.4 Identity and accounts.** Create TikTok, YouTube channel, Instagram Professional by hand with one niche identity (name, bio, avatar); link them to one Content Rewards account; check that each platform's paid-promotion toggle is available (TikTok branded content; YouTube paid promotion; Instagram partnership label: note what it requires). *Done when:* three linked accounts appear in the Content Rewards dashboard.
-- [ ] **0.5 Tools.** OpusClip Starter ($15); Anthropic API key with a $25 limit stored in Credential Manager. *Done when:* both work; costs entered in `tracker/costs.csv` (columns: `date,item,usd`).
-- [ ] **0.6 Join 2–3 campaigns** whose sources are podcast episodes; save brief snapshots + SHA-256 into `tracker/briefs/`. *Done when:* `campaigns.csv` rows have `joined_date`, `brief_snapshot`, `brief_sha256`.
-- [ ] **0.7 Start the market test (E3).** From day 2–3: 1 edit/day per platform via OpusClip, ramping to 2–3 edits/day by day 7. About 15% of edits are positive-control re-cuts (the creator's proven moments). Every edit gets on-screen + caption `#ad` and is checked against the brief before posting. Submit within 30 min. Log each post in `tracker/posts.csv` and minutes in `tracker/time_log.csv` (columns in Task 4). *Done when:* the first 3 posts are logged with all required columns.
+- [ ] **0.1 Done:** decisions recorded; relocation + first commit `2a8bd42`. Owner may delete the OneDrive copy after
+  checking `C:\dev\clipping-biz`.
+- [ ] **0.2 Brief survey (≈ 1.5 h, by hand; the Sonnet session may draft the sheet).** Read 10–20 live briefs on
+  contentrewards.com in business / technology / AI / entrepreneurship podcasts (exclude finance, investing and
+  restricted categories). Record in `tracker/campaigns.csv`:
+  - freshness and new-account eligibility;
+  - approved source material;
+  - minimum views, budget remaining, CPM and per-clip cap;
+  - cross-posting permission;
+  - originality / editing rules;
+  - disclosure wording;
+  - submission deadline;
+  - platform restrictions.
+  *Gate:* ≥ 5 fresh open-join campaigns in the last 7 days and new accounts eligible. If it fails, the survey
+  sheet recommends alternative niches; **no accounts are created** until the owner picks.
+- [ ] **0.3 Brand identity.** After the gate passes, the Sonnet session proposes 3 independent brand names, bios and
+  avatar concepts. The owner picks one. Never the owner's name or Presto accounts.
+- [ ] **0.4 Pricing check before any purchase (≈ 20 min).** Confirm on the live pages:
+  - OpusClip Starter: monthly price, credit limit, watermark-free output, commercial use on paid plans, auto-renew
+    and cancellation terms; choose **monthly, not annual**.
+  - Anthropic: prepaid credit minimum, and that auto-reload is **off**.
+  Record in `docs/10-financial-model.md` §1.
+- [ ] **0.5 Owner purchases and accounts (owner only).**
+  - Buy OpusClip Starter and set a cancellation reminder 3 days before renewal.
+  - Buy $10 of Anthropic credits and create a dedicated key.
+  - Create TikTok, YouTube and Instagram Professional accounts for the brand and link them to Content Rewards.
+  - Check each platform's paid-promotion toggle and record what it requires.
+  - Join 2–3 campaigns whose sources are podcast episodes; save brief snapshots and SHA-256 to `tracker/briefs/`.
+  - Log costs in `tracker/costs.csv`.
+- [ ] **0.6 Start E3 (day 2).** 1 edit/day for days 2–3, then 2 edits/day; each edit to every platform its brief
+  allows. ≈ 15% positive control. Disclosure on every clip. Submit within 30 min; log in the tracker.
+- [ ] **0.7 Positive-control moments (≈ 10 min per benchmark episode).** For each E1 episode, the owner watches the
+  creator's top Shorts and writes their first spoken line into `runs/e1/<episode>/proven.txt`.
 
-## Phase 1 — PoC (code; ~12 h to Gate G1, plus ~4 h of validation tooling due by day 14)
+## Phase 1 — PoC (build ≈ 15 h core + ≤ 2 h conditional)
 
-### Task 1: Clipsmith spike (≤ 4 h; throwaway exploration, no production code)
+### Task 1: Clipsmith spike (≤ 4 h; throwaway exploration; stop at the cap)
 
-**Files:**
-- Create: `C:\dev\clipsmith` (clone), `C:\dev\clipsmith\.venv`, `docs/09-results.md` (spike section)
+**Files:** Create `C:\dev\clipsmith` (clone + `.venv`), `docs/09-results.md` § Spike.
+**Interfaces:** Produces a working `C:\dev\clipsmith\.venv\Scripts\python scripts\clipper_cli.py` with `prepare`,
+`candidates`, `render --moments`, and `qa` verified; it records the real `candidates.json` and `moments.json` field
+names used by Tasks 3 and 6.
 
-**Interfaces:**
-- Produces: a working `python scripts\clipper_cli.py` in `C:\dev\clipsmith\.venv`, a prepared folder for one episode (used by Tasks 2, 8, 9), and `candidates.json` from the `candidates` command.
+- [ ] **Step 1: Review (≤ 30 min).**
+  - Confirm `git rev-parse HEAD == 9712f306bd5043c1e3b11aa0be9a339356859434`.
+  - Read `scripts/setup_env.py`, `scripts/clipper/download.py`, `select.py:1052-1075`, `.claude-plugin/*`,
+    `commands/*.md`, `skills/ai-clipping/SKILL.md`.
+  - Check the licenses of WeSpeaker ResNet34 (`diarize.py:43`), MiniLM (`topics.py:29`) and CED-tiny
+    (`signals.py:51`) before any download.
+  - *Pass:* no endpoints beyond [03](03-repository-evaluation.md) §3; licenses permit commercial use.
+- [ ] **Step 2: Environment.**
+  - Install `uv` from its official GitHub release, with the checksum verified.
+  - `uv venv --python 3.12`, then `uv pip install -r scripts\requirements.lock`.
+  - Record versions in `docs/09-results.md` (Python, uv, faster-whisper, ctranslate2, onnxruntime, opencv, numpy,
+    yt-dlp, any NVIDIA runtime wheels).
+- [ ] **Step 3:** run `python -m pytest -q`. *Pass:* all green, or failures listed by name and unrelated to
+  prepare/candidates/render.
+- [ ] **Step 4: GPU transcription** of a 60 s authorized sample with `whisper_model: large-v3-turbo`,
+  `whisper_device: cuda`. *Pass:* word timestamps; log shows cuda/float16. At most one retry after adding the CUDA 12
+  cuBLAS/cuDNN runtime wheels.
+- [ ] **Step 5: End-to-end** `run <5-minute sample> --ai heuristic`, then `qa`. *Pass:* ≥ 1 clip at 1080×1920 with
+  captions and audio; `qa` clean. Record wall-clock, peak VRAM (`nvidia-smi`) and peak RAM.
+- [ ] **Step 6: Decide.**
+  - **Pass:** keep branch `clipping-biz`.
+  - **Fail, or 4 h reached:** **D-PoC-1**. Stop, document, and recommend the simplest fallback. Usually:
+    E1 continues with OpusClip-only rendering and arms C/D/E select from **transcripts produced by faster-whisper
+    installed alone** (owner approval needed). Never spend extra hours rescuing the repo without approval.
 
-- [ ] **Step 1: Pre-run review (30 min).** Read `scripts/setup_env.py`, `scripts/clipper/download.py`, `select.py:1052-1075` (`call_llm`), `.claude-plugin/*`, `commands/*.md`, `skills/ai-clipping/SKILL.md`. Check the licenses of the models downloaded at runtime: WeSpeaker ResNet34 (`diarize.py:43`), MiniLM (`topics.py:29`), CED-tiny (`signals.py:51`). *Pass:* no new network endpoints beyond those listed in [03](03-repository-evaluation.md) §3; licenses permit commercial use. Otherwise stop and report.
-- [ ] **Step 2: Environment.** Install `uv` from its official GitHub release (verify the published checksum). Then:
-  `git clone https://github.com/Mocdew/ai-clipper C:\dev\clipsmith && git -C C:\dev\clipsmith checkout -b clipping-biz 9712f306`
-  `uv venv --python 3.12 C:\dev\clipsmith\.venv`
-  `uv pip install --python C:\dev\clipsmith\.venv -r scripts\requirements.lock`
-  *Pass:* install completes with no build-from-source errors.
-- [ ] **Step 3: Their test suite.** Run `python -m pytest -q` in `C:\dev\clipsmith`. *Pass:* all tests pass, or failures are recorded by name in `docs/09-results.md` and are clearly unrelated to transcription/selection/render.
-- [ ] **Step 4: GPU transcription smoke test.** Use `whisper_model: large-v3-turbo` and `whisper_device: cuda`, then `python scripts\clipper_cli.py prepare <60-second authorized sample>`. *Pass:* transcript has word timestamps; the log shows `cuda`/`float16`, not a CPU fallback. If CUDA DLLs are missing, install the NVIDIA cuBLAS/cuDNN runtime wheels for CUDA 12 into the venv (named in D5) and retry once.
-- [ ] **Step 5: End-to-end heuristic render.** `python scripts\clipper_cli.py run <5-minute authorized sample> --ai heuristic`, then `qa`. *Pass:* ≥ 1 clip at 1080×1920 with captions and audio; `qa` reports no failures.
-- [ ] **Step 6: Record and decide.** Write pass/fail per step and wall-clock times in `docs/09-results.md`. *Pass on all steps:* keep branch `clipping-biz` (fork pinned). *Any fail after one fix attempt:* **rule D-PoC-1**: stop the PoC; E3 continues on OpusClip; Tasks 4–6 still run.
+### Task 2: `clipcore.llm`: clients, truncation guard, budget guard (TDD)
 
-### Task 2: Sonnet selection config + campaign template (config only; TDD exception for configuration)
+**Files:** Create `pyproject.toml` (project `clipping-biz`, `requires-python = ">=3.12"`, dev `pytest`),
+`clipcore/__init__.py`, `clipcore/llm.py`. Test: `tests/clipcore/test_llm.py`.
 
-**Files:**
-- Create: `config/clipsmith/config.local.yaml`, `config/clipsmith/campaign.template.yaml`, `config/clipsmith/selection-rules.md`
-- Copy at runtime: these into `C:\dev\clipsmith` (Clipsmith reads `config.local.yaml` and `campaigns/<name>.yaml`)
+**Interfaces (Produces):**
+- `@dataclass LLMResult(text: str, model: str, prompt_tokens: int, output_tokens: int, seconds: float, usd: float, settings: dict)`
+- `class TruncationError(RuntimeError)`
+- `class BudgetExceeded(RuntimeError)`
+- `class Budget`, constructed as `Budget(cap_usd: float, ledger: Path)`:
+  - `.spent() -> float` (sums the `usd` column of the ledger CSV);
+  - `.check(estimated_usd: float) -> None` (raises when `spent + estimated > cap`);
+  - `.record(r: LLMResult, arm: str, purpose: str) -> None`.
+- `estimate_tokens(text: str) -> int` (= `ceil(len(text) / 3)`).
+- `ollama_chat(model: str, system: str, user: str, *, num_ctx: int, temperature: float, seed: int, think: str | bool | None, schema: dict | None, keep_alive: int | str = "5m", host: str = "http://localhost:11434", http=None) -> LLMResult` (usd = 0.0)
+- `unload(model: str, host: str = ..., http=None) -> None` (sends `keep_alive: 0`).
+- `anthropic_chat(model: str, system: str, user: str, *, max_tokens: int, temperature: float, budget: Budget, http=None) -> LLMResult`
+- `PRICES = {"claude-sonnet-5-5": (2.0, 10.0)}` (USD per million tokens).
+- The `http` parameter is an injectable callable `(url, payload: dict, headers: dict) -> dict` for tests. The
+  default uses `urllib.request`.
 
-**Interfaces:**
-- Consumes: Task 1's working CLI and prepared episode folder.
-- Produces: `moments.json` per episode, judged by Sonnet (fields `start`, `end`, `title`, `score`, optional `headline`, optional `segments`).
+- [ ] **Step 1: Failing tests:**
+  - `test_ollama_payload_sets_num_ctx_seed_temperature_think`;
+  - `test_truncation_error_when_prompt_fills_context` (`prompt_eval_count=4090, num_ctx=4096` → raises);
+  - `test_no_truncation_below_threshold`;
+  - `test_anthropic_cost_computed_from_usage` (1,000,000 in + 100,000 out → $3.00);
+  - `test_budget_blocks_call_that_would_exceed_cap` (spent 9.40, estimate 0.20, cap 9.50 → `BudgetExceeded`, and `http` never called);
+  - `test_budget_record_appends_ledger_row`;
+  - `test_missing_api_key_raises_clear_error`.
+- [ ] **Step 2:** run `python -m pytest tests/clipcore/test_llm.py -v`. Expected: FAIL (module missing).
+- [ ] **Step 3: Implement.**
+  - Anthropic: POST `https://api.anthropic.com/v1/messages` with headers `x-api-key`, `anthropic-version: 2023-06-01`.
+  - Estimate = `estimate_tokens(system+user) * in_price + max_tokens * out_price`.
+- [ ] **Step 4:** full suite PASS. **Step 5:** commit `"clipcore llm clients with truncation and budget guards"`.
 
-- [ ] **Step 1:** In `config.local.yaml`, set `ai.provider` (custom), `ai.base_url: https://api.anthropic.com/v1/`, `ai.model: claude-sonnet-5-5`, `ai.api_key_env: ANTHROPIC_API_KEY`, `ai.selection: judge`, `ai.temperature: 0.4`, `whisper_model: large-v3-turbo`, `cold_open: off`, headline on.
-- [ ] **Step 2:** `selection-rules.md` holds the 7 hard gates and the rubric priors from [06](06-content-intelligence.md) (attribution: adapted from `social-media-skills/clipping-agency-skill`, MIT). `campaign.template.yaml` sets `brief: |` to the campaign's own brief followed by the contents of `selection-rules.md` (injected into the judge prompt by `_brief_parts`, `select.py:1209`), plus `required_hashtags: ["#ad"]` and `banned_words: []`.
-- [ ] **Step 3: Verify.** Run `python scripts\clipper_cli.py select <episode folder>` on one full episode. *Pass:* `moments.json` has ≥ 5 moments of 20–60 s with headlines; the Console usage for the dedicated key shows the episode's cost; record the cost in `docs/09-results.md`.
-- [ ] **Step 4: Commit** `config/clipsmith/*` in clipping-biz: `git commit -m "clipsmith config for sonnet judge and campaign template"`.
-
-### Task 3: Disclosure overlay (patch in the Clipsmith fork, TDD)
-
-**Files:**
-- Modify: `C:\dev\clipsmith\scripts\clipper\captions.py` (add `disclosure_ass`; call it from `build_ass`)
-- Modify: `C:\dev\clipsmith\config.default.yaml` (add a `disclosure:` block, empty by default)
-- Test: `C:\dev\clipsmith\tests\test_disclosure.py`
-- Create: `C:\dev\clipsmith\PATCHES.md` (one line per local patch)
-
-**Interfaces:**
-- Produces: `disclosure_ass(text: str, seconds: float, dur: float, dst: dict) -> str`, which returns one ASS `Dialogue:` line using style `Disclosure` (plus the style line added to the `[V4+ Styles]` section by `build_ass`). Config `disclosure: {text: str, seconds: float, position: "top_right"|"top_left"}`.
-
-- [ ] **Step 1: Write failing tests** in `tests/test_disclosure.py`:
-  - `test_disclosure_event_spans_first_seconds`: `disclosure_ass("#ad · paid promotion", 3.0, 45.0, {})` contains `Dialogue: 2,0:00:00.00,0:00:03.00,Disclosure` and the text `#ad · paid promotion`.
-  - `test_disclosure_clamped_to_short_clip`: `dur=2.0` → end time `0:00:02.00`.
-  - `test_disclosure_escapes_ass_control_chars`: text `"{x}\\y"` appears with braces and backslash escaped; no unescaped `{` in the text part.
-  - `test_build_ass_includes_disclosure_when_configured`: `build_ass(...)` with a style containing `disclosure.text` → output has the `Disclosure` style and event; with no disclosure → neither.
-  - `test_disclosure_present_when_headline_disabled`.
-- [ ] **Step 2: Run** `python -m pytest tests/test_disclosure.py -v`. Expected: FAIL (`disclosure_ass` not defined).
-- [ ] **Step 3: Implement** `disclosure_ass` following `headline_ass` (`captions.py:132`): small bold white text with a dark box, `\an9` for top_right or `\an7` for top_left, inside the safe zone (x ≥ 90 px from the edge, y ≈ 290 px); hook it into `build_ass` (`captions.py:154`).
-- [ ] **Step 4: Run** the new tests, then the full suite `python -m pytest -q`. Expected: all pass.
-- [ ] **Step 5: Verify visually:** render one clip with `disclosure.text` set; open a frame at t = 1 s (`frames` command). The text is visible and doesn't overlap the headline.
-- [ ] **Step 6: Commit** on branch `clipping-biz`: `git commit -m "add campaign disclosure overlay"`; add a line to `PATCHES.md`.
-
-### Task 4: Tracker schema and loader (`ops/`, TDD)
-
-**Files:**
-- Create: `pyproject.toml` (project `clipping-ops`, `requires-python = ">=3.12"`, dev dependency `pytest`), `ops/__init__.py`, `ops/tracker.py`, `tracker/posts.template.csv`, `tracker/campaigns.template.csv`, `tracker/time_log.template.csv`, `tracker/costs.template.csv`
-- Modify: `.gitignore` (add `tracker/*.csv`, `!tracker/*.template.csv`, `tracker/briefs/`)
-- Test: `tests/ops/test_tracker.py`, `tests/ops/fixtures/`
-
-**Interfaces:**
-- Produces:
-  - `POST_COLUMNS`, `CAMPAIGN_COLUMNS`, `TIME_COLUMNS`, `COST_COLUMNS` (each `list[str]`; exact lists below).
-  - Dataclasses `PostRow`, `CampaignRow`, `TimeRow(date: date, activity: str, minutes: int)`, `CostRow(date: date, item: str, usd: float)`. Field names equal column names; dates as `datetime.date`; counts as `int | None`; USD as `float`, defaulting to 0.0.
-  - `load_posts(path: Path) -> list[PostRow]`, `load_campaigns(path: Path) -> list[CampaignRow]`, `load_time_log(path: Path) -> list[TimeRow]`, `load_costs(path: Path) -> list[CostRow]`.
-  - `TrackerError(ValueError)` with messages naming the file, row number and column.
-
-Exact columns:
-- `posts.csv`: `post_id, date_posted, campaign_id, platform, account, producer, arm, transformation, clip_file, post_url, submitted, submitted_at, views_7d, nonfollower_pct, shorts_feed_pct, viewed_vs_swiped_pct, avg_pct_viewed, cleared_min, approval, rejection_reason, queued_usd, arriving_usd, received_usd, first_received_date, flag, notes`
-- Enums:
-  - `platform ∈ {tiktok, youtube, instagram}`
-  - `producer ∈ {opusclip, pipeline}`
-  - `arm ∈ {standard, positive_control}`
-  - `transformation` is a `;`-list from `{none, context_card, setup_payoff, series, variant}`
-  - `submitted ∈ {Y, N}`
-  - `cleared_min ∈ {Y, N, pending}`
-  - `approval ∈ {pending, approved, rejected}`
-  - `flag ∈ {none, originality, bot, restriction, clawback}`
-- `campaigns.csv`: `campaign_id, name, url, niche, cpm_usd, min_views, max_payout_usd, platforms, cross_post_allowed, launched_date, joined_date, brief_snapshot, brief_sha256, status`
-- `time_log.csv`: `date, activity, minutes` with `activity ∈ {review, posting, submission, campaign_selection, metrics, admin, sales, dev}`
-- `costs.csv`: `date, item, usd`
-
-- [ ] **Step 1: Write failing tests:**
-  - `test_loads_valid_fixture` (3 rows; types correct)
-  - `test_missing_column_names_column`
-  - `test_bad_enum_reports_row_number` (`platform=facebook` at row 3 → message contains `row 3` and `platform`)
-  - `test_excel_quirks_accepted` (UTF-8 BOM, `12/31/2026` → `date(2026,12,31)`, `"1,234"` → `1234`, trailing blank rows ignored)
-  - `test_blank_metrics_are_none_not_zero`
-- [ ] **Step 2: Run** `python -m pytest tests/ops/test_tracker.py -v`. Expected: FAIL (module missing).
-- [ ] **Step 3: Implement** with `csv.DictReader(open(path, encoding="utf-8-sig", newline=""))`; accept ISO `YYYY-MM-DD` and `M/D/YYYY` dates only.
-- [ ] **Step 4: Run** the tests, then `python -m pytest -q`. Expected: PASS.
-- [ ] **Step 5: Commit** `git commit -m "tracker schema and loader"`.
-
-### Task 5: Gate metrics and decisions (`ops/gates.py`, TDD)
+### Task 3: `clip-selection` skill pack + selection runner (TDD for code; pack content reviewed)
 
 **Files:**
-- Create: `ops/gates.py`
-- Test: `tests/ops/test_gates.py`
+- Create `skills/clip-selection/` (`SKILL.md`, `basic.md`, `rubric.md`, `knowledge.md`, `schema.json`, `CHANGELOG.md`)
+  and `clipcore/selection.py`.
+- Test: `tests/clipcore/test_selection.py` + fixture `tests/clipcore/fixtures/candidates.json` (copied from Task 1).
 
-**Interfaces:**
-- Consumes: `PostRow`, `TimeRow` (Task 4).
-- Produces:
-  - `study_day(d: date, start: date) -> int` (day 1 = start).
-  - `cohort(posts, start: date, first_day: int, last_day: int) -> list[PostRow]` (submitted == Y only).
-  - `g2a_metrics(posts, times, start: date) -> G2aMetrics` (fields `approved_usd, cleared_rate, approval_rate, approved_per_ops_hour, flagged_platforms: set[str], settlement_days: int | None`).
-  - `g2a_decision(m: G2aMetrics, today_day: int) -> dict[str, str]` (values `GO | INVESTIGATE | NO_GO`, including key `overall`).
-  - `early_warning(posts, start: date) -> bool`.
-  - `g2b_band(net_per_ops_hour: float) -> str`.
-  - `payback_ok(minutes_saved_per_day: float, realized_per_hour: float, build_hours: float, reservation_rate: float = 25.0, months: int = 3) -> bool`.
+**Pack content:**
+- `rubric.md`:
+  - The 7 hard gates from [06](06-content-intelligence.md).
+  - 12 dimensions scored 1–5 with an evidence quote: hook strength, immediate comprehension, standalone coherence,
+    curiosity, emotional relevance, audience relevance, specificity, setup and payoff, truthfulness, context
+    preservation, shareability, editorial-transformation potential.
+  - Stated as **editorial signals, not virality predictions**.
+- `knowledge.md`: concise, attributed adaptations of clipping-agency-skill (gates, edge snapping, diversity),
+  reverse-niche-skill ("recipe vs luck", judge against the niche's norm) and Clipsmith's ai-clipping rules
+  (read in Task 1).
+- `basic.md`: one paragraph, no rubric.
+- `schema.json`:
+  - `picks`: exactly k items `{id, rank, title, reason, rubric{12 dims: {score, quote}}}`; `rubric` required only in
+    skilled mode.
+  - `verdicts`: one `{id, gate_pass, score_1_10, reason}` per pool id; skilled mode only.
 
-Definitions (from [10](10-financial-model.md) §8):
-- G2a cohort = days 1–14.
-- `approved_usd = Σ(arriving_usd + received_usd)` excluding `flag == clawback`.
-- `cleared_rate = Y / (Y + N)` (pending excluded).
-- `approval_rate = approved / (approved + rejected)`.
-- `approved_per_ops_hour = approved_usd / (Σ minutes of non-`dev` activities on days 1–14 / 60)`.
+**Interfaces (Produces):**
+- `@dataclass Candidate(id: int, start: float, end: float, text: str)`
+- `@dataclass Selection(arm: str, episode: str, picks: list[dict], verdicts: list[dict], settings: dict, ok: bool, error: str | None)`
+- `class SelectionError(ValueError)`
+- `load_pool(candidates_json: Path, transcript_json: Path) -> list[Candidate]` (field names per Task 1).
+- `pick_random(pool: list[Candidate], k: int, seed: int) -> Selection` (arm `A`).
+- `build_prompt(mode: Literal["basic", "skilled"], pack: Path, pool: list[Candidate], brief: str, k: int) -> tuple[str, str]`
+- `parse_selection(text: str, pool_ids: set[int], k: int, mode: str) -> tuple[list[dict], list[dict]]`
+  - Tolerates prose around a single JSON object.
+  - Rejects unknown or duplicate ids and wrong pick counts.
+  - In skilled mode, rejects missing verdicts.
+- `run_arm(arm: str, mode: str, call: Callable[[str, str], LLMResult], pool, brief, k, pack, retries=2) -> Selection`
+  (on a validation failure, re-asks with the error appended).
+- `write_moments(sel: Selection, pool: list[Candidate], out: Path) -> Path` (Clipsmith format
+  `[{"start","end","title"}]`).
+- `save_selection(sel: Selection, out: Path) -> Path` (JSON with settings, picks, verdicts: the record of
+  rejected candidates and reasoning).
 
-Thresholds:
+- [ ] **Step 1: Failing tests:**
+  - `test_random_pick_deterministic_and_k`;
+  - `test_parse_accepts_json_wrapped_in_prose`;
+  - `test_parse_rejects_unknown_id`;
+  - `test_parse_rejects_duplicate_ids`;
+  - `test_parse_rejects_wrong_count`;
+  - `test_skilled_requires_verdict_for_every_pool_id`;
+  - `test_run_arm_retries_with_error_then_succeeds` (fake `call` returns bad then good);
+  - `test_run_arm_marks_failed_after_retries` (`ok=False`, no fabricated picks);
+  - `test_basic_and_skilled_prompts_differ_only_in_instructions` (same pool block, same output section);
+  - `test_write_moments_uses_candidate_times`.
+- [ ] **Step 2:** run them. Expected: FAIL.
+- [ ] **Step 3:** implement; write the pack files.
+- [ ] **Step 4:** full suite PASS.
+- [ ] **Step 5:** run arm D on one real episode **unattended**, by hand once, and record runtime and the `ollama ps`
+  split.
+- [ ] **Step 6:** commit `"clip-selection skill pack and selection runner"`.
 
-| Metric | GO | INVESTIGATE | NO_GO |
+### Task 4: `clipcore.locate`: put OpusClip and proven moments on the source timeline (TDD)
+
+**Files:** `clipcore/locate.py`; test `tests/clipcore/test_locate.py`.
+**Interfaces:** `locate(snippet: str, source_words: list[dict], min_ratio: float = 0.8) -> tuple[float, float] | None`
+(word-level `difflib.SequenceMatcher` over lowercased, punctuation-stripped tokens; returns the source start/end
+seconds of the best window, or None below `min_ratio`). OpusClip clips are transcribed with Clipsmith's
+`prepare`; the `proven.txt` first lines are extended to the next sentence end and then clipped to 20–60 s.
+
+- [ ] **Step 1: Failing tests:** `test_exact_snippet_found`, `test_snippet_with_asr_differences_found` (two words
+  changed), `test_unrelated_snippet_returns_none`, `test_returns_earliest_of_equal_matches`.
+- [ ] **Steps 2–4:** run FAIL → implement → full suite PASS. **Step 5:** commit `"moment locator"`.
+
+### Task 5: `clipcore.rating`: blind rating session and scoring (TDD)
+
+**Files:** `clipcore/rating.py`, `clipcore/rating_page.html`; test `tests/clipcore/test_rating.py`.
+
+**Interfaces (Produces):**
+- `build_session(clips: dict[str, list[Path]], out_dir: Path, seed: int, repeat_frac: float = 0.1, mode: Literal["clips", "pairs"] = "clips", pairs: list[tuple[Path, Path]] | None = None) -> Path`
+  - `clips` maps a moment key to its file; `key.json` maps the moment key to its arms.
+  - Copies each file once as `c###.mp4`, shuffled; writes `index.html` (videos + 1–7 rating + 3 yes/no, or
+    left/right/tie in pairs mode) and `key.json` (never referenced by the page).
+  - Exports results JSON with a rater name.
+- `win_share(ratings: list[dict], key: dict, arm_x: str, arm_y: str) -> tuple[int, int, int]` (wins, losses, ties
+  over within-rater, within-episode clip pairs).
+- `bootstrap_ci(ratings, key, arm_x, arm_y, n_boot: int = 2000, seed: int = 0) -> tuple[float, float]` (resamples
+  clips within rater).
+- `passes_formal_bar(wins: int, losses: int, ci_low: float, min_decided: int = 30) -> bool`
+- `wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]` (pairs mode)
+- `spearman(x: list[float], y: list[float]) -> float`
+- `rater_consistency(ratings) -> float` (share of repeated clips rated within ±1)
+
+- [ ] **Step 1: Failing tests:**
+  - `test_page_hides_arms_and_original_filenames` (names with spaces and non-ASCII);
+  - `test_shared_moment_rated_once_credited_to_each_arm`;
+  - `test_win_share_excludes_ties`;
+  - `test_formal_bar_requires_30_decided_and_ci_above_half`;
+  - `test_wilson_known_value` (`wilson(20,30)` ≈ (0.488, 0.808));
+  - `test_bootstrap_ci_deterministic_for_seed`;
+  - `test_spearman_known_value`;
+  - `test_repeats_count_is_round_ten_percent`.
+- [ ] **Steps 2–4:** FAIL → implement → full suite PASS. Open `index.html` via `file://` with two sample clips:
+  playback and export work.
+- [ ] **Step 5:** commit `"blind rating sessions and scoring"`.
+
+### Task 6: E1 batch runner + machine-time log (unattended overnight)
+
+**Files:**
+- `clipcore/e1_batch.py`; `config/clipsmith/benchmark.yaml`; `config/clipsmith/production.yaml`.
+- Test: `tests/clipcore/test_e1_batch.py` (planning logic only; the external commands are injected).
+
+**Interfaces:** `plan_jobs(episodes: list[Path], arms: list[str]) -> list[Job]` orders jobs GPU-safely:
+1. transcription for all episodes;
+2. `candidates`;
+3. Ollama arms C, D grouped by model, followed by `unload`;
+4. Sonnet arm E;
+5. random arm A;
+6. render of every arm's moments (and the located B/F moments) with `benchmark.yaml`;
+7. `qa`;
+8. LLM-as-evaluator scoring (gpt-oss, then qwen3.5 with `think: false`, then Sonnet) of every rated clip's
+   transcript.
+
+`run_jobs(jobs, runner, log: Path) -> None` appends `job, episode, arm, start, end, minutes, ok, error` to
+`runs/machine_log.csv` and resumes by skipping jobs already marked ok. The CLI is `python -m clipcore.e1_batch
+runs/e1 --arms A,C,D,E`.
+
+- [ ] **Step 1: Failing tests:**
+  - `test_transcription_before_any_llm_job`;
+  - `test_ollama_jobs_followed_by_unload_before_render`;
+  - `test_resume_skips_completed_jobs`;
+  - `test_failed_job_logged_and_batch_continues`;
+  - `test_budget_exceeded_stops_remaining_paid_jobs_only`.
+- [ ] **Steps 2–4:** FAIL → implement → full suite PASS.
+- [ ] **Step 5:** run 3 episodes overnight; morning check of `machine_log.csv` and `docs/09-results.md` § Runtime.
+  Commit `"E1 batch runner"`.
+
+### Task 7: `ops`: tracker, gates, report (TDD; needed by day 14)
+
+As specified in Revision 1, Tasks 4–6. Read them with `git show 2a8bd42:docs/11-mvp-implementation-plan.md`; their exact columns, thresholds and tests still apply ( loaders, `g2a_metrics`/`g2a_decision`, `early_warning`, `g2b_band`,
+`payback_ok`, `render_report`, CLI `python -m ops report`), with these changes:
+
+- **posts.csv** adds `edit_id, selection_arm, eligible_views, paid_views, budget_exhausted (Y/N/unknown)`.
+- **time_log.csv** uses the activity categories in Global Constraints.
+- **New `runs/machine_log.csv`** (read only).
+- **Report** adds:
+  - views in three tiers (raw / eligible / paid);
+  - counts of rejected submissions and budget-exhausted posts;
+  - **operating profit per operating hour** and **cumulative project profitability** (received − all costs, with
+    dev + setup + technical-evaluation hours shown);
+  - machine hours and estimated electricity (kWh × $0.15, ASSUMPTION);
+  - approved-but-unsettled separate from received;
+  - retainer hours and revenue in their own section.
+- **Extra failing tests:**
+  - `test_operating_hours_exclude_dev_retainer_and_technical_evaluation`;
+  - `test_three_view_tiers_reported_separately`;
+  - `test_cumulative_profitability_includes_setup_hours`.
+
+Commit `"validation tracker, gates and report"`.
+
+### Task 8 (conditional on G1-T pass): disclosure overlay patch in the fork
+
+Unchanged from Revision 1 Task 3 (`git show 2a8bd42:docs/11-mvp-implementation-plan.md`): `disclosure_ass(...)` in `captions.py`, 5 tests, `PATCHES.md`. Only needed when the
+pipeline takes over E3 production.
+
+### Task 9 (conditional, Tier-S automation): publication package
+
+**Built only if** the day-1–7 time log shows `publication + submission + editing_corrections` ≥ 15 min/day **and**
+the item meets the Tier-S criteria ([14](14-architecture-decisions.md) ADR-020).
+
+`python -m ops package <clip folder> --campaign <id>` writes, per platform:
+- the final video;
+- title and description;
+- required hashtags with `#ad` first;
+- the disclosure note;
+- the campaign id and submission URL;
+- the authorization record path;
+- a checklist.
+
+It reuses Clipsmith's `post_queue.csv` generation where possible. Tests:
+`test_caption_starts_with_ad`, `test_required_hashtags_present`, `test_only_brief_allowed_platforms_packaged`.
+
+### Task 10: G1-T analysis (≈ 1 h build-side + owner rating)
+
+- [ ] Build the clip rating session (arms A–F, de-duplicated) and the E2 pair sessions (E2a, E2b). Ratings:
+  owner + ≥ 1 non-owner rater.
+- [ ] Score B1–B6, the LLM-as-evaluator correlations and E2. Write `docs/09-results.md` with settings, CIs and what is
+  **not** concluded.
+- [ ] Apply G1-T ([09](09-benchmarking-strategy.md)). Switch the E3 producer only if B4 allows.
+
+### Task 11 (docs only, week 2–3, after G1-T): Presto / retainer offer package (D2)
+
+Write `docs/15-short-form-offer.md`:
+- the offer (deliverables, turnaround, revisions);
+- illustrative pricing tiers;
+- prospect criteria and a list *method* (no contact);
+- 2 outreach templates;
+- the sample-quality bar (≥ G1-T pass);
+- realistic production / revision / sales / admin hours per client per month;
+- separate retainer economics.
+
+Portfolio links point to our published posts only. Reusing campaign footage as marketing needs creator permission.
+**No outreach without approval.**
+
+## Week 1 schedule (who does what)
+
+| Day | Owner (active) | Sonnet session (build) | Unattended machine |
 |---|---|---|---|
-| approved_usd | ≥ 120 | 50–120 | < 50 |
-| cleared_rate | ≥ 0.30 | 0.15–0.30 | < 0.15 |
-| approval_rate | ≥ 0.75 | 0.50–0.75 | < 0.50 |
-| approved_per_ops_hour | ≥ 10 | 5–10 | < 5 |
+| 0 | Brief survey 0.2 (~1.5 h), pricing check 0.4 (~20 min) | Draft the survey sheet; Task 1 spike (≤ 4 h; owner approves installs) | — |
+| 1 | Brand pick 0.3; purchases, accounts, joins 0.5 (~1 h) | Tasks 2–3 | Spike leftovers (model downloads) |
+| 2 | E3 starts: 1 edit (~40 min) | Tasks 4, 6 | — |
+| 3 | E3: 1 edit (~40 min); proven lines 0.7 (~30 min) | Task 5 | **E1 batch: 3 episodes** (~5–7 h) |
+| 4 | E3: 2 edits (~55 min) | Task 7 | LLM-as-evaluator scoring (if not finished) |
+| 5 | E3 (~55 min) + rating sitting 1 (~25 min) | Task 10 prep; send the page to a non-owner rater | — |
+| 6 | E3 (~55 min) + rating sitting 2 (~25 min) + E2 pairs (~30 min) | — | — |
+| 7 | E3 (~55 min) + rating sitting 3 (~25 min) | Task 10 scoring → G1-T; weekly report | Re-renders if the producer switches |
 
-Combination rules:
-- **Settlement:** GO if `settlement_days ≤ 17`; INVESTIGATE if still unpaid and `today_day ≤ 35`; NO_GO if unpaid after day 35.
-- **Platforms:** a flagged platform is NO_GO for that platform; all three flagged → overall NO_GO.
-- **`overall`:**
-  - NO_GO if (approved_usd NO_GO and cleared_rate NO_GO), or all platforms are flagged, or settlement is NO_GO.
-  - GO if no metric is NO_GO and approved_usd is GO.
-  - Otherwise INVESTIGATE.
-
-Early warning: on every platform, < 10% of day-1–14 posts have `views_7d > 500`, **and** the median `views_7d` of `positive_control` posts is < 500.
-
-G2b bands: `< 5 STOP`; `5 ≤ x < 15 INVESTIGATE`; `15 ≤ x < 25 CONTINUE`; `25 ≤ x ≤ 40 CONTINUE_CONSIDER_NICHE`; `> 40 SCALE_REVIEW`.
-
-Payback: `(minutes_saved_per_day * 30 / 60 * realized_per_hour) * months >= build_hours * reservation_rate`.
-
-- [ ] **Step 1: Write failing tests:**
-  - one per threshold boundary (e.g. `approved_usd=120 → GO`, `119.99 → INVESTIGATE`, `49.99 → NO_GO`)
-  - `test_pending_rows_excluded_from_rates`
-  - `test_clawback_not_counted`
-  - `test_dev_minutes_excluded_from_ops_hours`
-  - `test_overall_no_go_when_money_and_clearing_fail`
-  - `test_overall_go_requires_money_go`
-  - `test_all_platforms_flagged_is_no_go`
-  - `test_settlement_unpaid_day_30_investigate_day_36_no_go`
-  - `test_early_warning_requires_positive_control_also_low`
-  - `test_g2b_band_boundaries` (4.99, 5, 14.99, 15, 25, 40, 40.01)
-  - `test_payback_example` (30 min/day, $15/h, 27 h → True; 28 h → False)
-- [ ] **Step 2: Run** `python -m pytest tests/ops/test_gates.py -v`. Expected: FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** the full suite. Expected: PASS.
-- [ ] **Step 5: Commit** `git commit -m "validation gate metrics"`.
-
-### Task 6: Weekly report (`ops/report.py`, TDD)
-
-**Files:**
-- Create: `ops/report.py`, `ops/__main__.py` (dispatch `python -m ops report …`)
-- Test: `tests/ops/test_report.py`, `tests/ops/fixtures/report_expected.md`
-
-**Interfaces:**
-- Consumes: Tasks 4–5 (`load_posts`, `load_campaigns`, `load_time_log`, `load_costs`, gate functions).
-- Produces: `render_report(posts, times, campaigns, costs, start: date, today: date) -> str` (Markdown), and the CLI `python -m ops report --tracker tracker --start YYYY-MM-DD [--today YYYY-MM-DD]`, which writes `reports/week-<n>.md`.
-
-Report sections, in order:
-1. Totals (posts by platform/producer/arm; minutes by activity; ops hours; cost to date).
-2. Gate status (the early warning from day 14; G2a from day 28; G2b band from day 45, with realized net $/ops hour **and** all-in $/hour including `dev`).
-3. Positive control vs standard: median `views_7d`, share > 500, share cleared.
-4. Transformation features: median `% non-followers` per feature, labeled "directional only (n < 150)".
-5. "Not enough evidence to conclude", a fixed paragraph from [06](06-content-intelligence.md).
-
-- [ ] **Step 1: Write failing test** `test_report_matches_golden` on the fixture tracker with `today` fixed; plus `test_report_marks_gates_not_yet_due` (day 10 → "G2a due on day 28").
-- [ ] **Step 2: Run.** Expected: FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** the full suite. Expected: PASS.
-- [ ] **Step 5: Commit** `git commit -m "weekly validation report"`.
-
-### Task 7: Blind A/B rating page and scorer (`ops/abtest.py`, TDD)
-
-**Files:**
-- Create: `ops/abtest.py`, `ops/abtest_page.html` (template with inline JS)
-- Test: `tests/ops/test_abtest.py`
-
-**Interfaces:**
-- Produces:
-  - `@dataclass Pair(id: str, episode: str, left: Path, right: Path, left_arm: str, right_arm: str, repeat_of: str | None)`.
-  - `make_pairs(a: dict[str, list[Path]], b: dict[str, list[Path]], arm_a: str, arm_b: str, n_pairs: int, seed: int, repeat_frac: float = 0.1) -> list[Pair]`: pairs only within the same episode; random left/right; `round(repeat_frac * n_pairs)` repeats with sides swapped.
-  - `write_page(pairs: list[Pair], out_dir: Path) -> Path`: copies clips to `out_dir/c###.mp4`, writes `index.html` and `key.json`. The page shows, per pair, two videos, choice buttons Left / Right / Tie, and 3 yes/no questions (understandable without context? keep watching after 3 s? send to someone?), and exports results JSON.
-  - `wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]`.
-  - `score(results: list[dict], key: dict, arm: str) -> ABResult` (fields `wins, losses, ties, win_share, ci_low, ci_high, rater_consistency`).
-  - `passes_must_bar(wins: int, losses: int, min_decided: int = 30) -> bool`.
-  - CLI `python -m ops abtest make …` and `python -m ops abtest score …`.
-
-- [ ] **Step 1: Write failing tests:**
-  - `test_wilson_known_value`: `wilson(20, 30)` ≈ `(0.488, 0.808)` ±0.001.
-  - `test_must_bar`: `passes_must_bar(22, 8)` is True; `passes_must_bar(20, 10)` is False; `passes_must_bar(25, 4)` is False because decided < 30.
-  - `test_pairs_stay_within_episode`.
-  - `test_repeats_are_swapped_copies` (n_pairs=30 → 3 repeats).
-  - `test_page_hides_arms_and_filenames` (`index.html` contains neither the arm names nor any original filename, including names with spaces/non-ASCII).
-  - `test_ties_excluded_from_win_share`.
-  - `test_rater_consistency_from_repeats`.
-- [ ] **Step 2: Run** `python -m pytest tests/ops/test_abtest.py -v`. Expected: FAIL.
-- [ ] **Step 3: Implement**; `key.json` is written next to, but never referenced by, `index.html`.
-- [ ] **Step 4: Run** the full suite. Expected: PASS. Then open `index.html` from `file://` in a browser with 2 sample clips to confirm the videos play and export works.
-- [ ] **Step 5: Commit** `git commit -m "blind A/B rating page and scorer"`.
-
-### Task 8: Random gated-candidate baseline (`ops/baseline.py`, TDD)
-
-**Files:**
-- Create: `ops/baseline.py`
-- Test: `tests/ops/test_baseline.py`, with a fixture copied from a real `candidates.json` produced in Task 1
-
-**Interfaces:**
-- Consumes: Clipsmith `candidates.json` and `moments.json`. Field names are confirmed against Task 1's real file. Assumed: `candidates[*].start`, `candidates[*].end`, `min_seconds`, `max_seconds`.
-- Produces: `pick_random_candidates(candidates_doc: dict, picked: list[dict], k: int, seed: int) -> list[dict]`, which returns moments `{start, end, title}` that don't overlap any picked moment, fall within `[min_seconds, max_seconds]`, and are deterministic for a given seed. CLI `python -m ops baseline <episode folder> --k 5 --seed 1` writes `moments.random.json`, rendered with `clipper_cli.py render <folder> --moments moments.random.json`.
-
-- [ ] **Step 1: Write failing tests:** `test_excludes_overlaps_with_picks`, `test_respects_length_bounds`, `test_deterministic_for_seed`, `test_returns_fewer_when_not_enough`.
-- [ ] **Step 2: Run.** Expected: FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** the full suite. Expected: PASS.
-- [ ] **Step 5: Commit** `git commit -m "random gated-candidate baseline"`.
-
-### Task 9: Run E1/E2 and decide Gate G1 (operational; ~2 h incl. rating)
-
-**Interfaces:**
-- Consumes: Tasks 2, 3, 7, 8 and 2–3 authorized episodes from joined campaigns.
-
-- [ ] **Step 1:** For each episode, run `prepare`, `candidates`, `select` (Sonnet) and `render` for the top 5 picks with the disclosure on. Then `python -m ops baseline` → render 5 random gated candidates. Download OpusClip's top 5 for the same episode by hand.
-- [ ] **Step 2:** `python -m ops abtest make` with pipeline vs random (≥ 36 pairs to allow for ties) and pipeline vs OpusClip (≥ 20 pairs). The owner plus 1–2 target-audience raters rate.
-- [ ] **Step 3:** `python -m ops abtest score`. Record the E1 results (win share, CI, consistency) and the E2 checks (QA pass ≥ 90%, would-post ≥ 70%, render ≤ 2 min/clip, hook truthfulness: 0 misleading among approved) in `docs/09-results.md`.
-- [ ] **Step 4: Gate G1.**
-  - Must bar met and E2 passed → switch E3 `producer` to `pipeline` from the next day.
-  - Otherwise, apply the fix-once rule ([09](09-benchmarking-strategy.md)): one ≤ 2 h revision of `selection-rules.md`, then re-rate. If it still fails, stay on OpusClip.
-- [ ] **Step 5 (optional, overnight):** set `OLLAMA_CONTEXT_LENGTH=32768` (Ollama's OpenAI-compatible endpoint can't pass `num_ctx`), run `select` with `ai.base_url: http://localhost:11434/v1`, `ai.model: gpt-oss:20b`, and add its picks as a third arm on one episode. Record its quality and time only; there is no decision attached.
-
-## Phase 2 — Validation operations (days ~3–45)
-
-- [ ] **Daily (~90 min budget):**
-  - Pick fresh campaigns (< 72 h old or > 50% budget left) and read their briefs.
-  - Produce 2–3 edits with ~15% positive control, rotating transformation features, and choosing per-platform variants where briefs allow.
-  - Review the clips (pipeline: `clipper_cli.py review <folder>` opens the local review page; OpusClip: its editor) and run the review checklist: disclosure, hashtags, length, platform, cross-posting allowed, campaign still open, no misrepresentation.
-  - Post natively, submit within 30 min, and log in the tracker.
-- [ ] **Weekly (Sunday, ~30 min):**
-  - Export platform analytics CSVs and update the 7-day views/diagnostics columns.
-  - Update payout states from the Content Rewards dashboard.
-  - Run `python -m ops report`.
-  - Check account status pages for originality or restriction notices.
-- [ ] **Day 14:** early-warning check (Task 5 rule). If it fires: stop, or change niche/identity (owner decision).
-- [ ] **Day 28: Gate G2a** on the day 1–14 cohort. NO_GO → stop clipping (Track B continues). INVESTIGATE → continue with one named lever. GO → continue.
-- [ ] **Day ~45: Gate G2b.** Apply the band. If ≥ $15/h, list candidate Phase 3 automation items and approve each by `payback_ok`. Write `docs/09-results.md` § Validation outcome and update [12](12-roadmap.md).
+**Week-1 owner time:**
+- Operating time ≈ 40–55 min/day, within the 60–75 target.
+- **Plus one-off setup ≈ 3 h (days 0–1) and technical evaluation ≈ 1.5–2 h (days 5–7).**
+- On days 5–7 the total exceeds 75 min. That is the cost of Objective B's human ratings. The lighter 2-episode
+  option saves ~25–30 min ([09](09-benchmarking-strategy.md)).
 
 ## Effort and cost summary
 
-| Block | Owner time | Build time (Claude Code; Sonnet recommended for implementation) | Cash |
+| Block | Build hours | Owner hours | Cash |
 |---|---|---|---|
-| Phase 0 | 3–4 h | — | OpusClip $15; API key setup |
-| Task 1 spike | ~1 h attended | ≤ 4 h | — |
-| Tasks 2–3, 7–8 | ~1 h review | ~6 h | ≈ $1–5 API |
-| Task 9 (E1/E2, G1) | ~2 h (rating) | ~1 h | ≈ $2–5 API |
-| Tasks 4–6 (by day 14) | ~0.5 h review | ~4 h | — |
-| Phase 2 operations | ~90 min/day × up to 45 days | — | API ≤ $25 total; OpusClip month 2 only if the pipeline didn't take over |
-| **Total** | **~70–80 h incl. operations** | **~15–16 h** | **≈ $41–57** |
+| Spike (Task 1) | ≤ 4 | ~0.5 | — |
+| Tasks 2–6 (clipcore + batch) | ~8 | ~0.5 review | Sonnet ≈ $1–2 |
+| Task 7 (ops) | ~3 | — | — |
+| **Core total** | **≈ 15** | | |
+| Conditional Tasks 8–9 | ≤ 2 | — | — |
+| Task 10 (G1-T) | ~1 | 1.5–2 rating | ≈ $0.5 |
+| Task 11 (docs) | ~1–2 (Claude) | ~0.5 review | — |
+| Phase 0 | — | ~3 | OpusClip $15; credits $10 |
+| E3 operations, days 2–45 | — | per the D11 targets | — |
 
-If the spike fails (D-PoC-1), the build drops to ~8 h (Tasks 4–6 plus the spike) and E3 runs entirely on OpusClip.
+**Over-budget simplification order** (if core > 16 h):
+1. Enter B/F moments manually by timestamp instead of Task 4 (−1 h).
+2. Run the LLM-as-evaluator only for gpt-oss (−0.5 h compute).
+3. Drop Task 9.
 
-## Risks specific to this plan
+**Never cut:** B1 (D vs A), C vs D, D vs E, or E2.
 
-- Clipsmith config keys differ from the defaults read during planning: confirm in Task 1 and adjust Task 2 only.
-- Anthropic's OpenAI-compatible endpoint is "not production-ready": acceptable for the PoC. A native caller with prompt caching is a Phase 3 item if the pipeline is kept.
-- `candidates.json` field names: Task 8 confirms them against a real file before writing tests.
-- Rater scarcity: if no target-audience rater is available, the owner rates alone and E1 results are marked "single rater".
+## Risks specific to this revision
+
+- **Pool ceiling:** all LLM arms pick from a heuristic pool of 30, so a moment the pool misses can't be chosen.
+  Arms B and F come from outside the pool; their comparison partly measures the pool. Reported as a limitation.
+- **gpt-oss speed:** a 25–35K-token prompt on 8 GB with CPU offload may exceed 30 min (B6 fails). Mitigation:
+  shrink `candidates --context`. llama.cpp `--n-cpu-moe` stays out of scope without approval.
+- **Rater availability:** with no non-owner rater, results are labeled single-rater and B1 is reported as
+  provisional.
+- **Anthropic's raw-HTTP client:** API changes could break it. It is small, pinned to `anthropic-version`, and
+  covered by tests with an injected `http`.
+
+## Handoff to the Sonnet implementation session
+
+1. Open `C:\dev\clipping-biz` (not the OneDrive copy). Read `CLAUDE.md`, this plan, and [09](09-benchmarking-strategy.md).
+2. Confirm with the owner which Phase 0 steps are done. Purchases, accounts and credits are **owner actions**.
+3. Execute Task 1, then 2 → 7 in order. Use the `subagent-driven-development` skill (recommended: interfaces are
+   shared across 6 tasks, and an independent per-task review catches drift) or `executing-plans`.
+4. Stop and ask the owner at:
+   - the end of the Task 1 spike;
+   - any installation not listed in D5;
+   - any budget-guard stop;
+   - G1-T;
+   - anything requiring accounts, purchases or contact.
+5. At the end of each session, update the `CLAUDE.md` status block and `docs/research/00-research-log.md`.

@@ -108,3 +108,14 @@ architecture were done by Opus in the main session.
   - `remotion-dev/skills` has no detectable license.
   - git status shows planning files only; nothing installed.
 - **Not done (by design):** no execution test of any repository, model or workflow. Read-only clones for source inspection live only in the session scratchpad.
+
+## 2026-12-11 — Revision 2 (owner decisions; Opus 5.5)
+- **D6 executed:** copied the project to `C:\dev\clipping-biz` (robocopy; 88/88 files identical by SHA-256).
+  Staged-file secret scan clean (no keys, tokens or personal email; no files > 200 KB). First commit `2a8bd42`;
+  no remote. The OneDrive original is untouched pending the owner's confirmation.
+- **Docs revised:** 00, 01, 04, 05, 06, 08, 09 (rewritten), 10, 11 (rewritten, `writing-plans`), 12, 13, 14
+  (ADR-018–020 added), CLAUDE.md.
+- **Main changes:** two objectives with separate verdicts; a required local-model benchmark in the PoC; a
+  generic `clipcore/` package; a uniform selection runner; Tier-S automation; consolidated budget; D11 time targets.
+- **No new external research.** Brainstorming wasn't re-invoked: the only new architectural choice (uniform runner
+  vs Clipsmith judge) is recorded with its alternatives in ADR-018.

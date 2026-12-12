@@ -55,9 +55,20 @@ Authorized episode
  └─ Stage 7  Human gate: 5–10 min per episode; humor and visual moments always reviewed
 ```
 
-The Clipsmith fork already implements candidates + rubric + pairwise + critic (C §4.1, source inspected). The PoC
-only injects our gate and rubric text through Clipsmith's existing `judge_extras` / `critic_questions` hooks
-(`select.py:1224–1235`). Logging every candidate, **exploration slots**, the **two-model jury** and Bradley–Terry
+*(Revision 2.)* In the PoC, selection runs through `clipcore.selection` over Clipsmith's candidate pool, with the
+`clip-selection` skill pack:
+- The 7 hard gates.
+- A **12-dimension rubric**: hook strength, immediate comprehension, standalone coherence, curiosity, emotional
+  relevance, audience relevance, specificity, setup and payoff, truthfulness, context preservation, shareability,
+  editorial-transformation potential. Each dimension is scored 1–5 with an evidence quote, as editorial signals,
+  not virality predictions.
+- Attributed adaptations of clipping-agency-skill, reverse-niche-skill and Clipsmith's ai-clipping rules.
+
+The benchmark tests whether this pack improves gpt-oss over a basic prompt and whether Sonnet adds value
+([09](09-benchmarking-strategy.md)). Every run saves a verdict and reason for **every** pool candidate, the rubric
+for picks, and all model settings. Together with the tracker's editing and outcome fields, this preserves enough
+for later analysis without new infrastructure. Clipsmith's own multi-stage judge (C §4.1) remains available for a
+later comparison. Logging every candidate, **exploration slots**, the **two-model jury** and Bradley–Terry
 aggregation are **Phase 4**: with ~150 posts in validation, exploration slots (~30) cannot detect effects smaller
 than ~2× (B §9), so they would cost earnings without producing evidence. Validation uses a **positive-control
 arm** instead (below and [09](09-benchmarking-strategy.md)).

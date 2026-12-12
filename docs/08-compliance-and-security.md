@@ -74,6 +74,9 @@ the **start** of video clips. Missing disclosure is valid grounds for rejection 
      only if the brief permits.
 
 Items 1–2 are fully in our control and satisfy Content Rewards' "disclosure at the start" requirement on their own.
+**Revision 2 (D9):** check the final implementation against each actual brief and each platform's live settings at
+the first post. Campaign authorization does not by itself satisfy platform originality, copyright or
+promotional-content policies.
 
 ## 4. Platform publishing (validation phase vs later)
 
@@ -83,6 +86,11 @@ Items 1–2 are fully in our control and satisfy Content Rewards' "disclosure at
 | TikTok | Unaudited clients: **private (SELF_ONLY) only**, ~5 users/24h; audit unlikely for a personal tool; branded content cannot be private | **Manual upload in the app** | Audited third-party scheduler (Buffer free / Publer / Upload-Post / Postiz Cloud; prices unverified), or manual |
 | Instagram Reels | Graph API publishing needs a professional account; 100 API posts per rolling 24h (verify via `/content_publishing_limit`); App Review needs UNKNOWN | **Manual upload in the app** | Own Meta app if setup is smooth; otherwise the same scheduler |
 | X / Facebook Reels / Snapchat | Low priority; Snapchat has no general creator posting API | Not used | Re-evaluate only if campaigns pay well there |
+
+**Preparation vs publishing (D10, Revision 2):** publishing and submission stay manual. *Preparation* is automated
+where a measured bottleneck justifies it (ADR-020): finished files, per-platform titles/descriptions, hashtags,
+disclosure text, campaign IDs, submission instructions, authorization records, organized queues. No browser
+automation.
 
 **Why manual in validation:** 6–9 posts/day by hand costs ~2–4 minutes each and avoids OAuth apps, audits and
 scheduler fees. It also keeps the owner close to the platform experience during the period when learning matters

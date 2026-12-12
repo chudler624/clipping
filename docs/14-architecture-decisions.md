@@ -1,7 +1,7 @@
 # 14 — Architecture Decision Records
 
-> Status values: **Proposed** (awaiting owner approval) · Accepted · Superseded. All are Proposed as of
-> 2026-12-11. Each ADR: decision, why, alternatives, tradeoffs, evidence, remaining uncertainty.
+> Status values: Proposed · **Accepted** · Superseded. **ADR-001–020 accepted by the owner on 2026-12-11 (Revision 2),
+> with the amendments marked.** Each ADR: decision, why, alternatives, tradeoffs, evidence, remaining uncertainty.
 
 ---
 
@@ -47,12 +47,22 @@
 - **Evidence:** B §§4, 6 (SMP 2025, Upworthy, Spotify, persona and debate studies).
 - **Uncertainty:** Whether our backtest shows any ranking signal.
 
-### ADR-007 — Route models by measured quality; Sonnet is the default judge in the PoC
-- **Decision:** Claude Sonnet 5.5 is the default for candidate sweep, pairwise judging, critic and packaging. Local models (qwen3.5:9b, gpt-oss:20b) are benchmarked per task **in Phase 3, after GO** (the PoC has only an optional zero-code overnight gpt-oss arm), and take over only where they reach parity. Opus 5.5 is the interactive strategist and, in the Phase 3 benchmark, the reference judge (itself checked against blind human ratings). The pipeline uses an API key with a spend cap, not the subscription.
-- **Why:** Claude costs cents per episode, so quality matters more than cost. Subscription terms target "ordinary, individual usage".
-- **Alternatives:** Local-first everywhere (the brief's default); Opus everywhere.
-- **Evidence:** F §§3, 5, 9.
-- **Uncertainty:** Local model speed and quality on 8 GB.
+### ADR-007 — Model routing decided by a required PoC benchmark *(amended, Revision 2)*
+- **Decision:** The PoC **must** benchmark local selection. Arms:
+  - C: gpt-oss:20b, basic prompt.
+  - D: gpt-oss:20b + skill pack.
+  - E: Sonnet 5.5 + the same pack.
+  - Controls: random (A), OpusClip (B), proven moments (F).
+  - qwen3.5:9b and gpt-oss are also tested as **evaluators** (agreement with human ratings).
+  - Production selection = D if it passes B1 and E is not clearly better (B3); otherwise E.
+  - Opus is the interactive strategist and reviewer.
+  - Pipeline calls use prepaid API credits plus an app-level budget guard.
+- **Why:** The owner's core technical question ("can my local models, with skills, compensate for my lack of
+  creative experience?") must not wait for commercial validation. Claude's low cost means the decision rests on
+  quality and independence, not price.
+- **Alternatives:** Defer to Phase 3 (Revision 1); a full T1–T7 benchmark platform (rejected: over budget).
+- **Evidence:** F §§3, 5, 8; [09](09-benchmarking-strategy.md).
+- **Uncertainty:** Small-sample power; gpt-oss runtime on 8 GB.
 
 ### ADR-008 — Tracker spreadsheet during validation; SQLite ledger in Phase 3
 - **Decision:** During validation, one tracker spreadsheet with fixed columns (posts, campaigns, minutes, payouts; [11](11-mvp-implementation-plan.md)), imported into SQLite by a script for weekly analysis. The full SQLite ledger ([05](05-system-architecture.md) §7, WAL, numbered migrations) is built only in Phase 3. *(Revised after Stage D: originally a full ledger from the PoC.)*
@@ -90,9 +100,14 @@
 - **Decision:** Move the project to `C:\dev\clipping-biz` before implementation. Media, models and databases stay excluded by the existing `.gitignore`.
 - **Why:** OneDrive sync of large media and `.git` causes locks and possible corruption (E §9; setup notes).
 
-### ADR-015 — Portable skill packs (deferred to Phase 3)
-- **Decision:** When the pipeline is approved beyond the PoC, project knowledge (gates, rubrics, prompts, schemas, examples, evals) moves into Agent-Skills-format packs that one loader runs through Claude or Ollama. In the PoC, the same text is injected through Clipsmith's prompt hooks. *(Revised after Stage D: deferred; no business value before GO.)*
-- **Why:** Avoids provider lock-in and makes model A/B tests cheap, once volume makes local models worth testing.
+### ADR-015 — Portable skill pack, minimal form now *(amended, Revision 2)*
+- **Decision:** One pack, `skills/clip-selection/`, built in the PoC:
+  - `SKILL.md`, `basic.md`, `rubric.md` (7 gates + 12 dimensions), `knowledge.md` (attributed adaptations of
+    clipping-agency-skill, reverse-niche-skill and Clipsmith's ai-clipping), `schema.json`, `CHANGELOG.md`.
+  - The same pack runs on Ollama and Claude through `clipcore.selection`.
+  - Further packs (campaign-brief, packaging, performance-review) come only when a task needs them.
+- **Why:** Testing whether skills help (C vs D) requires the skills to exist in a model-portable form. No loader
+  framework or third-party plugins are needed.
 - **Evidence:** F §6.
 
 ### ADR-016 — Restrained templates; originality from editorial structure, not effects
@@ -106,3 +121,49 @@
 - **Why:** Day-21 data would sit inside the 7-day review window and before first payouts. Without a control, a bad result can't be attributed to selection vs distribution. The original gate bands contradicted the payback logic.
 - **Evidence:** Stage D review C2/I7; A §§3, 10.
 - **Uncertainty:** Positive-control availability depends on creators having top Shorts and on brief rules.
+
+### ADR-018 — Uniform selection runner over a shared candidate pool; generic `clipcore` package *(Revision 2)*
+- **Decision:**
+  - All LLM arms select from the same Clipsmith `candidates` pool (k=30) through one small runner
+    (`clipcore.selection`), with identical output schema, settings logging and validation.
+  - All selected moments are rendered with one benchmark template (no headline, no disclosure). OpusClip's and
+    proven moments are located on the source timeline and re-rendered the same way.
+  - Generic code (LLM clients, selection, locate, rating) lives in `clipcore/` with no Content Rewards concepts.
+    Campaign tracking lives in `ops/`.
+- **Why:**
+  - It isolates selection judgment from candidate generation and from editing quality.
+  - It keeps the technical findings reusable for Presto, retainers, original content or the owner's other
+    projects.
+  - It avoids depending on Clipsmith's prompt internals and on Anthropic's "not production-ready" OpenAI-compatible
+    endpoint.
+- **Alternatives:**
+  - Use Clipsmith's built-in judge per arm (rejected: can't make a "basic" arm, and its prompts are fixed).
+  - Let each tool generate its own candidates (rejected: confounds selection with generation).
+- **Tradeoffs:**
+  - The heuristic pool caps what arms can pick.
+  - Clipsmith's multi-stage judge (rubric → pairwise → critic) isn't benchmarked in the PoC; it may be compared
+    later.
+- **Uncertainty:** Pool quality; small-sample power.
+
+### ADR-019 — Two objectives, separate verdicts *(Revision 2)*
+- **Decision:**
+  - Objective A (commercial: E3 → G2a/G2b) and Objective B (technical: E1/E2 → G1-T) are evaluated and reported
+    separately.
+  - The combined-outcome table in [09](09-benchmarking-strategy.md) decides whether to retain, repurpose or abandon
+    the technology.
+  - No new business model starts without owner approval.
+- **Why:** A failed paid-clipping test must not erase evidence that the technology works (or vice versa).
+
+### ADR-020 — Tier-S automation allowed during validation *(Revision 2)*
+- **Decision:** Small automation may be built during validation, without waiting for G2b, when **all** of these
+  hold:
+  1. It addresses a **measured** recurring bottleneck (from `time_log.csv`).
+  2. It takes ≤ 2 h to build.
+  3. It adds no paid service, no account connection and no auto publish/submit.
+  4. It adds no material infrastructure.
+  5. It has a credible short-term time saving.
+  Examples: batch processing, file organization, structured brief extraction, publication packages, tracker
+  population, checkpoint reports, deterministic QA, unattended model evaluation.
+  Larger items keep the G2b payback rule.
+- **Why:** Otherwise validation would measure a manual operation rather than the intended semi-automated one.
+- **Guard:** The manual baseline is measured first (days 1–7) and the saving is reported afterwards.

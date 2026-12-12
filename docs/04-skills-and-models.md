@@ -98,10 +98,14 @@ independence, privacy, offline operation and bulk work, not savings. Routing is 
 | Architecture, weekly strategy review, difficult exceptions | Opus 5.5 in Claude Code (interactive) | — | — | — |
 | Final approval | **Owner** | — | — | Never automated during validation |
 
-**Escalation is based on measured quality, not model "confidence".** In the PoC, Sonnet is used without a local
-bake-off, except an optional overnight gpt-oss:20b arm in the blind A/B. Claude costs cents per episode and the
-local comparison doesn't affect the go/no-go decision. The full benchmark (T1–T7, an Opus reference judge checked
-against blind human ratings) runs in **Phase 3** if the business passes G2b ([09](09-benchmarking-strategy.md)).
+**Escalation is based on measured quality, not model "confidence".** *(Revision 2.)*
+- **The PoC includes a required lightweight benchmark** ([09](09-benchmarking-strategy.md) E1):
+  - gpt-oss:20b with a basic prompt vs gpt-oss:20b with the skill pack vs Sonnet with the same pack;
+  - random, OpusClip and proven-moment controls;
+  - qwen3.5:9b and gpt-oss as blind evaluators against human ratings.
+- Local calls go through Ollama's **native** `/api/chat` with explicit `num_ctx` and a truncation guard (not the
+  OpenAI-compatible endpoint, which can't pass `num_ctx`).
+- The rest of T1–T7 (edit plan, brief extraction, captions, frame QA) stays in Phase 3.
 
 ## Orchestration and frameworks
 

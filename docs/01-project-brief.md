@@ -11,6 +11,16 @@ Find out, as cheaply as possible, whether a mostly automated pipeline can turn *
 short-form clips that earn **realized** money. Paid clipping campaigns (e.g. Whop Content Rewards) are the first
 monetization channel to test. Run the pipeline at scale only if the evidence justifies it.
 
+## Two objectives (owner, Revision 2)
+
+- **A, commercial:** can paid clipping produce meaningful supplemental income at acceptable realized profit per
+  active hour?
+- **B, technical:** can a largely autonomous, local-first AI pipeline identify, evaluate and produce engaging clips
+  without the owner's creative expertise?
+
+They are evaluated separately: a failed A does not discard B. Reusable components stay decoupled from Content
+Rewards.
+
 ## Success metric
 
 **Primary:** net *realized* profit per active human hour. "Realized" means cash actually received, net of all

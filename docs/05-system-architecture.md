@@ -2,7 +2,7 @@
 
 > This is the project's design document. The brainstorming skill would normally put it in
 > `docs/superpowers/specs/`; the owner's numbered doc structure takes precedence, so it lives here.
-> Status: **proposed, awaiting owner approval.** Decisions are recorded in [14](14-architecture-decisions.md).
+> Status: **accepted by the owner 2026-12-11 (Revision 2, with amendments in §5 and ADR-018–020).** Decisions are recorded in [14](14-architecture-decisions.md).
 > Evidence: research files A–F in [research/](research/).
 
 ## 1. Intent
@@ -96,6 +96,13 @@ approach 3 only after the business gate.**
     disclosure overlay if missing; the A/B rating page; a tracker importer.
   - If the spike fails, the market test simply continues on approach 0 (rule D-PoC-1 in
     [11](11-mvp-implementation-plan.md)).
+- **Revision 2 (owner decisions):**
+  - Generic, campaign-agnostic code lives in `clipcore/`: LLM clients with budget/truncation guards, a uniform
+    selection runner over a shared candidate pool, the moment locator, blind rating and scoring.
+  - Content Rewards specifics live in `ops/` and campaign YAML.
+  - A **lightweight local-model benchmark is required in the PoC** (ADR-007, ADR-018).
+  - Commercial and technical verdicts are separate (ADR-019).
+  - Small measured automation is allowed during validation (ADR-020).
 - **Data during validation lives in a tracker spreadsheet** with fixed columns, imported into SQLite by a script for
   weekly analysis. The full ledger (§7) is the **Phase 3** target. It is built only if automation is approved.
 - **Approach 3** comes piece by piece only after Gate G2b shows the business is worth optimizing:
@@ -153,7 +160,7 @@ flowchart LR
 | 2 | Campaign intake | Owner reads the brief and fills a campaign YAML (template); Clipsmith's campaign config consumes it | Same | Watcher reads public discover pages at low frequency (robots.txt allows `/c/`; no scraping ban in clipper terms, verified Stage F) and alerts on new open-join campaigns; LLM brief extraction with owner confirmation |
 | 3 | Source authorization | Tracker row: campaign ID, source link, brief snapshot + hash; **campaign-provided files preferred**; yt-dlp only for campaign-linked YouTube sources, no cookies | Same | Allowlist enforced in code + expiry checks |
 | 4 | Transcription | faster-whisper large-v3-turbo fp16 | Same | Same; queue-driven |
-| 5 | Selection | Clipsmith judge pipeline on Sonnet with our gates/rubric text; optional overnight gpt-oss arm | Pipeline (if E1 passes) or OpusClip picks; ~15% positive-control re-cuts | Local benchmark T1–T7; 2-model jury (Phase 3); exploration slots + learning priors (Phase 4) |
+| 5 | Selection | *(Rev. 2)* `clipcore.selection` over the Clipsmith candidate pool: arms random / OpusClip / gpt-oss basic / gpt-oss + skills / Sonnet + skills / proven moments | Pipeline (if E1 passes) or OpusClip picks; ~15% positive-control re-cuts | Local benchmark T1–T7; 2-model jury (Phase 3); exploration slots + learning priors (Phase 4) |
 | 6 | Reframing, captions, render | Clipsmith modules; style presets | Same | Template library; optional Remotion backend |
 | 7 | QA | Clipsmith QA + our checklist ([07](07-video-production.md#qa)) | Same | Auto-repair with retry limits |
 | 8 | Compliance check | Checklist in the review step: disclosure, hashtags, duration, platform, cross-posting allowed by brief, campaign still open | Same | Automated checks + duplicate ledger |

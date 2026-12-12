@@ -12,16 +12,25 @@
 ### Sunk (excluded from incremental profit)
 Laptop, Claude subscription used for development, Ollama models, FFmpeg, disk.
 
-### Incremental: Phase 0 + PoC + 45-day validation
+### Incremental: consolidated budget (D4; Revision 2; hard total cap $50)
 
-| Item | Amount | Basis |
-|---|---|---|
-| OpusClip Starter, 1–2 months (commercial use requires a paid plan, verified Stage F) | $15–30 | E3 producer until the pipeline passes E1/E2 |
-| Anthropic API (bake-off + pipeline selection) | ≤ $25 hard cap in Console | F §5 |
-| Publishing tools, YouTube API, Content Rewards account, Python packages | $0 | Manual posting |
-| Electricity | ≈ $1–2 | ASSUMPTION |
-| **Total cash** | **≈ $41–57** | At the $50 limit. To stay under: cancel OpusClip after month 1 once the pipeline takes over, or cap the API at $20 |
-| *Optional:* one-off critique of our clips by a working clipper | $50–150 | Reviewer suggestion; buys expert judgment the owner lacks. Exceeds the $50 budget, so it's owner decision **D12** |
+| Item | Planned | Max (needs approval) | Control |
+|---|---|---|---|
+| OpusClip Starter, **monthly** (paid plan required for commercial use) | $15 | +$15 for month 2, only if G1-T fails | Verify price, credits, watermark, commercial terms and renewal before buying (Phase 0.4); cancellation reminder 3 days before renewal |
+| Anthropic **prepaid credits**, auto-reload **off** | $10 | +$10 | Provider-side hard stop when credits run out; app-level `Budget(cap_usd=9.50)` refuses calls whose estimate would exceed it; every call logged with cost |
+| Expected Sonnet use (arm E ≈ $0.11/episode × 3; evaluator scoring ≈ $0.40; production selection if switched ≈ $0.11/day × ~40) | ≈ $6–7 of the $10 | — | Measured in `runs/llm_calls.csv` |
+| Sales tax on digital subscriptions (Georgia; UNKNOWN) | ≤ $3 margin | — | Check at checkout |
+| Ollama, Clipsmith, Python packages, Content Rewards account, YouTube API (deferred) | $0 | — | — |
+| Electricity (≈ 150 W; E1 batch ≈ 7 h + daily renders) | ≈ $1–2 | — | ASSUMPTION $0.15/kWh |
+| Higgsfield, Seedance, ElevenLabs, other metered creative services; paid critique (D12) | **$0, not allowed** | — | — |
+| **Total** | **≈ $26–30** | **$50 hard cap** | Any charge that would push past $50 requires explicit approval first |
+
+**Charges that could breach the cap if unmanaged:**
+- OpusClip defaulting to annual billing or auto-renewing;
+- OpusClip overage/credit packs;
+- Anthropic auto-reload (must stay off);
+- taxes;
+- a second OpusClip month plus extra credits together ($15 + $10).
 
 ### Recurring if the operation continues (per month)
 
@@ -47,26 +56,31 @@ Net $/active hour = Net ÷ operations hours (review, posting, submission, campai
 All-in $/hour     = Net ÷ (operations hours + development hours)
 ```
 
-## 3. Realistic time budget (revised)
+## 3. Human time: targets, categories, and what they imply (D11; Revision 2)
 
-| Activity | Minutes/day |
-|---|---|
-| Campaign selection + reading briefs | 10–15 |
-| Source download / pipeline runs (attended parts) | 5–10 |
-| Review finalists (2–3 edits) | 10–15 |
-| Manual posting (6–9 posts; account warm-up and identity upkeep) | 20–35 |
-| Submissions (within 30 min of each post) | 6–10 |
-| Metrics: weekly platform CSV exports + payout states (~3 min/day averaged) | 3–5 |
-| Track B outreach (if approved) | 15–20 |
-| **Total** | **≈ 70–110; modeled at 90** |
+**Owner targets for operating time (targets, not assumptions):**
 
-The earlier 40–70 min/day estimate left out briefs, downloads, Track B and warm-up. **At 90 min/day = 45 h/month,**
-$500/month net is only **$11/h**. Minutes per day matter as much as views: the same $500 at 30 min/day is $33/h.
-Automation's job (Phase 3) is to cut posting and metrics minutes, which are ~25–40 of the 90.
+| Days | Target/day | Feasibility at 2 edits/day |
+|---|---|---|
+| 1–7 | 60–75 min | Achievable: ≈ 40–55 min of operations (OpusClip, manual posting). One-off setup ≈ 3 h and technical evaluation ≈ 1.5–2 h come on top and are logged separately |
+| 8–14 | 45–60 min | Achievable once briefs are familiar |
+| 15–28 | 30–45 min | Needs publication packages (Tier-S) and the pipeline or OpusClip routine settled |
+| 29–45 | 15–30 min | **Only if posting drops to the 1–2 best platforms after G2a** (publication + submission ≈ 3–4 min per post). Otherwise ≈ 30–35 min. Reported, not absorbed |
+
+**Activity categories** (`time_log.csv`):
+- *Operating:* campaign discovery, campaign evaluation, source acquisition, creative evaluation, video review,
+  editing corrections, publication, submission, analytics, troubleshooting, maintenance.
+- *Separate:* retainer, technical evaluation, development.
+
+Machine processing time is logged in `runs/machine_log.csv` and costed as electricity. It is not human time, but
+its reliability is tracked.
+
+**Effect on the scenarios:** lower volume (2 edits/day ≈ 4–6 posts/day vs 6–10 modeled) and lower minutes push in
+opposite directions on $/hour. The scenario table below (from A) is unchanged. Actual results replace it at G2a.
 
 ## 4. Scenarios (steady state ≈ month 2–3)
 
-Base inputs from A §10c. $/h shown at **90 min/day** (realistic) and at the original 45–60.
+Base inputs from A §10c (Revision 1 modeling). $/h shown at **90 min/day** and at the original 45–60; the D11 targets (§3) replace these with measured hours at G2a.
 
 | Scenario | Posts/day | P(clears min) | Avg views of qualifiers | Approval | Budget factor | CPM | Gross/mo | Net/mo | **$/h at 90 min** | $/h at 45–60 min |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -115,8 +129,8 @@ time drops to ~60 min/day):
 
 | Item | Estimate |
 |---|---|
-| Owner hours, days 0–45 | Phase 0 ~3–4 h + PoC 12–16 h + operations 45 days × ~1.5 h ≈ 68 h + Track B (inside the 1.5 h) → **≈ 85–90 h** |
-| Owner hours if the day-14 early stop fires | ≈ 35–40 h |
+| Owner hours, days 0–45 (Revision 2, at the D11 targets) | Operating ≈ 7 + 6 + 9 + 7–9 ≈ **29–31 h**; setup ≈ 3 h; technical evaluation (ratings) ≈ 1.5–2 h; supervising the Sonnet build ≈ 3–5 h → **≈ 37–41 h** (if targets are met; actuals are reported) |
+| Owner hours if the day-14 early stop fires | ≈ 18–22 h |
 | Realized cash by day 45 | Most likely **$0–200** (first payouts ~day 15–20; ramp in week 1) |
 | All-in $/h during validation | **≈ $0–2/h by construction.** Validation buys information, not income |
 
@@ -128,10 +142,12 @@ in ~1.5–2 months. At conservative, neither is recovered within a reasonable ho
 
 ## 8. Go / no-go criteria {#go--no-go-criteria}
 
-### Gate G1: end of PoC (decides the *producer*, not the business)
-E1 Must bar (win share vs random gated candidates, 95% CI > 50%) and E2 bars ([09](09-benchmarking-strategy.md)).
-- **Pass:** switch E3 production to the pipeline.
-- **Fail after one fix:** E3 continues on OpusClip.
+### Gate G1-T: end of PoC (technical verdict; also decides the E3 *producer*)
+Defined in [09](09-benchmarking-strategy.md):
+- B1 (local + skills vs random) is the formal bar: 95% CI > 50%.
+- B1′ (Sonnet + skills vs random) is the formal bar for the premium arm.
+- B6 covers unattended local runtime; E2 covers editing and framing.
+- The E3 producer switches only if B4 and E2 allow it. Otherwise E3 continues on OpusClip.
 
 ### Day-14 early warning
 Stop or change niche if < 10% of posts exceed 500 views on every platform **and** positive-control posts also have
@@ -171,6 +187,9 @@ Owner's bands, applied to **realized net $/operations hour** for cohorts days 15
 Also required for any GO: received ≥ 80% of approved for settled rounds (clawback / fraud-flag check).
 
 ### Track B targets and override {#track-b}
+
+*Revision 2: outreach targets are deferred (D2). Until approval, Track B is preparation only (plan Task 11) and its hours and revenue are tracked separately.*
+
 - **By day 30:** 20 podcast pitches sent, ≥ 3 replies, ≥ 1 pilot conversation. Ask 5 Presto Web Studio clients
   about 4–8 reels/month, aiming for ≥ 1 paid trial.
 - **Override:** a signed pilot at ≥ $250/month justifies building the pipeline for client delivery regardless of
@@ -182,7 +201,27 @@ Also required for any GO: received ≥ 80% of approved for settled rounds (clawb
 - ≥ 5 fresh open-join campaigns/week in the niche.
 - Each automation investment's payback < 3 months.
 
-## 9. Alternative business comparison (for the decision at G2b)
+## 9. Measurement taxonomy and the two profitability views (Revision 2)
+
+Kept separate in the tracker and report:
+- **Views:** raw (platform counter), eligible (tracked by Content Rewards inside campaign rules and window), paid
+  (qualified within caps and budget).
+- **Money:** approved-but-unsettled (`arriving`) vs **received**.
+- **Submissions:** rejected (with reason); budget-exhaustion events.
+- **Costs:** incremental operating expenses; development hours; setup hours; operating human hours; technical-
+  evaluation hours; machine hours.
+
+Two views are always reported:
+1. **Operating profit per operating hour** = (received − operating expenses) ÷ operating hours. This is the G2b
+   metric.
+2. **Cumulative project profitability** = received − all incremental cash, shown next to total human hours
+   (operating + setup + development + technical evaluation).
+
+Commercial and technical verdicts are separate ([09](09-benchmarking-strategy.md)). If clipping fails but the
+technology passes G1-T, the recommendation (retain / repurpose / abandon) comes to the owner for approval. No new
+business starts automatically.
+
+## 10. Alternative business comparison (for the decision at G2b)
 
 | Model | Est. net $/active h once running | Algorithm dependence | Time to first revenue |
 |---|---|---|---|

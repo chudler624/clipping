@@ -1,8 +1,39 @@
 # 00 — Executive Summary
 
-> Planning package completed 2026-12-11 (Opus 5.5). Status: **awaiting owner approval; nothing implemented,
-> installed, purchased, connected or published.** Every claim here is detailed and sourced in docs 01–14 and
-> [research/](research/).
+> Planning package completed 2026-12-11 (Opus 5.5). **Revision 2 (same day): owner decisions D1–D13 resolved;
+> project relocated to `C:\dev\clipping-biz` (commit `2a8bd42`).** Implementation proceeds in a Sonnet session per
+> [11](11-mvp-implementation-plan.md). Where the sections below conflict with this block, this block wins.
+
+## Revision 2: what changed
+
+- **Two objectives, two verdicts:**
+  - *A, commercial:* E3 → G2a/G2b.
+  - *B, technical:* E1/E2 → G1-T.
+  - A failed clipping test doesn't discard the technology. A combined-outcome table decides retain / repurpose /
+    abandon, and any new business needs approval ([09](09-benchmarking-strategy.md)).
+- **Local-model benchmark is now required in the PoC:**
+  - Arms: random · OpusClip · gpt-oss basic · gpt-oss + skill pack · Sonnet + skill pack · proven moments.
+  - All arms pick from one shared pool and are rendered identically.
+  - Blind ratings by the owner plus ≥ 1 non-owner rater.
+  - The formal bar (CI > 50%) is unchanged and applies to gpt-oss + skills vs random.
+  - qwen3.5:9b and gpt-oss are also tested as blind evaluators.
+- **Selection, framing, editing, compliance and distribution are measured apart** (E1 / E2b / E2a / checks / E3).
+- **Architecture:** generic `clipcore/` (stdlib only) separated from Content Rewards–specific `ops/`; one
+  `clip-selection` skill pack (7 gates, 12-dimension rubric).
+- **Operations:**
+  - 2 edits/day.
+  - Owner operating-time targets: 60–75 → 45–60 → 30–45 → 15–30 min/day. The last step needs cutting to the best
+    1–2 platforms after G2a.
+  - Small measured automation (publication packages, batch runs, reports) is allowed during validation (ADR-020).
+- **Budget:** planned ≈ $26–30 (OpusClip $15 monthly + $10 prepaid Anthropic credits with auto-reload off + an
+  app-level budget guard); hard cap $50 ([10](10-financial-model.md) §1).
+- **Track B:** preparation only (offer, pricing, templates, time estimates); no outreach without approval.
+
+**Superseded below:**
+- The 90 min/day figures (§§2, 13).
+- "Local benchmark deferred to Phase 3" (§§7, 12, 15).
+- The Revision 1 PoC scope and effort (§§12, 13); see [11](11-mvp-implementation-plan.md).
+- The decision list (§20); see [13](13-risks-and-open-questions.md) §1.
 
 ## The answer in five lines
 
@@ -15,7 +46,7 @@
 3. **Recommended:** start a market test **within ~3 days** using a commercial tool (OpusClip Starter, $15) and manual
    posting. Run a small (~16 h) PoC in parallel to see whether our own pipeline beats random picks. Decide with
    cohort-based gates at day 14 / 28 / ~45. In parallel, test whether someone will pay a retainer.
-4. **Total incremental spend ≈ $41–57** (≤ $50 if OpusClip is cancelled after month 1). Owner time ≈ 90 min/day
+4. **Total incremental spend ≈ $26–30 planned, hard cap $50** (Revision 2). Owner operating time targets 60–75 → 15–30 min/day (D11)
    during validation. Expected realized cash in the first 45 days: **≈ $0–200**. The test buys information, not
    income.
 5. **Is it worth pursuing? As a 45-day, ≤ $50 experiment: yes. As the income plan as briefed: not on current
