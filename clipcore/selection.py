@@ -18,7 +18,7 @@ from .llm import LLMResult
 
 RUBRIC_DIMENSIONS = ["hook", "comprehension", "coherence", "curiosity", "emotion", "audience", "specificity",
                      "payoff", "context", "truthfulness", "shareability", "transformation"]
-OVERLAP_LIMIT = 0.3  # picks may share at most 30% of the shorter pick's duration
+CLASH_MARGIN_S = 2.0  # Clipsmith drops moments that overlap or sit within ~1 s; keep a 2 s margin
 CONTEXT_WORDS = 40
 RANK_EXTRA = 3  # models rank k+3; code keeps the top k that share no footage
 
@@ -82,7 +82,7 @@ def format_pool(pool: list[Candidate]) -> str:
     (not editorial judgment) that every arm needs to satisfy the no-shared-footage rule."""
     parts = []
     for c in pool:
-        ov = [o.id for o in pool if o.id != c.id and _overlap(c, o) > OVERLAP_LIMIT]
+        ov = [o.id for o in pool if o.id != c.id and clash(c, o)]
         parts.append(f"[id {c.id}] {_mmss(c.start)}-{_mmss(c.end)} ({c.end - c.start:.0f}s)"
                      + (f"  OVERLAPS WITH: {', '.join(map(str, ov))}" if ov else "") + "\n"
                      f"BEFORE: {_tail(c.before, CONTEXT_WORDS) or '(start of episode)'}\n"
@@ -91,9 +91,9 @@ def format_pool(pool: list[Candidate]) -> str:
     return "\n\n".join(parts)
 
 
-def _overlap(a: Candidate, b: Candidate) -> float:
-    inter = max(0.0, min(a.end, b.end) - max(a.start, b.start))
-    return inter / max(1e-9, min(a.end - a.start, b.end - b.start))
+def clash(a: Candidate, b: Candidate) -> bool:
+    """True if two moments share footage or are closer than the render margin."""
+    return a.start < b.end + CLASH_MARGIN_S and b.start < a.end + CLASH_MARGIN_S
 
 
 # ------------------------------------------------------------------------------------------- random arm
@@ -105,7 +105,7 @@ def pick_random(pool: list[Candidate], k: int, seed: int, *, min_s: float, max_s
     for c in order:
         if len(chosen) == k:
             break
-        if all(_overlap(c, o) <= OVERLAP_LIMIT for o in chosen):
+        if not any(clash(c, o) for o in chosen):
             chosen.append(c)
     picks = [{"id": c.id, "rank": i + 1, "reason": "random eligible"} for i, c in enumerate(chosen)]
     return Selection("A", episode, picks, [], {"mode": "random", "seed": seed, "k": k, "pool_size": len(pool),
@@ -252,7 +252,7 @@ def select_from_ranked(picks: list[dict], verdicts: list[dict], by_id: dict, k: 
         for p in candidates:
             if len(kept) == k:
                 return
-            if any(_overlap(by_id[p["id"]], by_id[q["id"]]) > OVERLAP_LIMIT for q in kept):
+            if any(clash(by_id[p["id"]], by_id[q["id"]]) for q in kept):
                 if p["id"] not in dropped["overlap"]:
                     dropped["overlap"].append(p["id"])
                 continue

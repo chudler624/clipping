@@ -328,3 +328,15 @@ def test_staged_finalists_are_topped_up_with_best_failing_candidates_when_few_pa
     s = S.run_arm("D", "skilled", fake, pool, brief="", k=2, pack=PACK, episode="e", retries=0, batch_size=20)
     assert s.ok and len(state["final_ids"]) == 20           # the final round has room to choose
     assert {1, 2, 3} <= set(state["final_ids"])              # gate-passing candidates are always included
+
+
+def test_candidates_closer_than_the_render_margin_clash_even_without_overlapping():
+    """Clipsmith's render drops moments that overlap or sit within ~1 s of each other; we keep a 2 s margin so every
+    arm gets the same number of rendered clips."""
+    a = Candidate(1, 0, 40, "a.", "", "")
+    touching = Candidate(2, 41, 80, "b.", "", "")          # 1 s gap
+    apart = Candidate(3, 43, 83, "c.", "", "")              # 3 s gap
+    assert S.clash(a, touching) and not S.clash(a, apart)
+    picks, verdicts = [{"id": 1, "rank": 1}, {"id": 2, "rank": 2}, {"id": 3, "rank": 3}], []
+    kept, dropped = S.select_from_ranked(picks, verdicts, {1: a, 2: touching, 3: apart}, 3)
+    assert [p["id"] for p in kept] == [1, 3] and dropped["overlap"] == [2]
