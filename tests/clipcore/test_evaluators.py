@@ -87,3 +87,28 @@ def test_vision_item_labels_and_score():
     s = E.score_vision_eval(items, answers)
     assert s["accuracy"]["caption_overlaps_face"] == 0.5 and s["accuracy"]["face_visible"] == 1.0
     assert s["defect_recall"]["caption_over_face"] == 0.0
+
+
+def test_run_text_eval_collects_answers_timings_and_scores(tmp_path):
+    from clipcore.llm import LLMResult
+    items = [E.EvalItem("a", "clean", "Good clip.", False), E.EvalItem("b", "sponsor", "Promo code now.", True)]
+    seen = []
+
+    def call(system, user, schema=None):
+        seen.append(schema)
+        ok = "Promo" not in user
+        text = json.dumps({"verdict": "ok" if ok else "reject", "problems": [] if ok else ["sponsor"], "reason": "r"})
+        return LLMResult(text, "fake", 100, 20, 1.5, 0.0, {"model": "fake"}, timings={"total_s": 1.5})
+
+    out = E.run_text_eval("fake", items, call, tmp_path / "t.json")
+    assert out["scores"]["false_reject_rate"] == 0.0 and out["scores"]["detect"]["sponsor"] == 1.0
+    assert out["mean_seconds"] == 1.5 and seen[0]["properties"]["verdict"]["enum"] == ["ok", "reject"]
+    assert json.loads((tmp_path / "t.json").read_text())["model"] == "fake"
+
+
+def test_run_text_eval_counts_unparseable_answers_as_invalid(tmp_path):
+    from clipcore.llm import LLMResult
+    items = [E.EvalItem("a", "sponsor", "x", True)]
+    call = lambda s, u, schema=None: LLMResult("garbage", "fake", 1, 1, 0.1, 0.0, {})   # noqa: E731
+    out = E.run_text_eval("fake", items, call, tmp_path / "t.json", retries=1)
+    assert out["scores"]["validity"] == 0.0 and out["retries_used"] == 1

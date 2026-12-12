@@ -146,3 +146,51 @@ def score_vision_eval(items: list[VisionItem], answers: dict) -> dict:
             recall[d] = sum(bool(answers.get(i.id)) and answers[i.id].get(f) == i.truth[f] for i in its) / len(its)
     return {"n": len(items), "n_valid": sum(bool(answers.get(i.id)) for i in items), "accuracy": acc,
             "defect_recall": recall}
+
+
+# ------------------------------------------------------------------------------------------ runners (glue)
+def _ask(call, system: str, user: str, schema: dict, parse, retries: int):
+    """Returns (parsed or None, last result, number of re-asks used)."""
+    last = ""
+    for attempt in range(retries + 1):
+        r = call(system, user if not last else user + f"\n\nYour previous answer was rejected: {last}. JSON only.",
+                 schema=schema)
+        try:
+            return parse(r.text), r, attempt
+        except EvalError as e:
+            last = str(e)
+    return None, r, retries
+
+
+def run_text_eval(model: str, items: list[EvalItem], call, out: Path, retries: int = 1) -> dict:
+    """Ask ``call`` (system, user, schema=) to judge every item's transcript; score against the seeded labels."""
+    answers, rows, used = {}, [], 0
+    for it in items:
+        parsed, r, u = _ask(call, TEXT_SYSTEM, "CLIP TRANSCRIPT:\n" + it.text, text_schema(), parse_verdict, retries)
+        used += u
+        answers[it.id] = parsed
+        rows.append({"id": it.id, "defect": it.defect, "answer": parsed, "seconds": r.seconds,
+                     "prompt_tokens": r.prompt_tokens, "output_tokens": r.output_tokens})
+    res = {"model": model, "scores": score_text_eval(items, answers), "retries_used": used,
+           "mean_seconds": round(sum(x["seconds"] for x in rows) / len(rows), 2), "rows": rows}
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    Path(out).write_text(json.dumps(res, indent=1), encoding="utf-8")
+    return res
+
+
+def run_vision_eval(model: str, items: list[VisionItem], call, out: Path, retries: int = 1) -> dict:
+    """``call`` must accept (system, user, schema=, images=). One still frame per request."""
+    answers, rows, used = {}, [], 0
+    for it in items:
+        parsed, r, u = _ask(lambda s, usr, schema=None, _p=it.path: call(s, usr, schema=schema, images=[_p]),
+                            VISION_SYSTEM, "Inspect this frame.", vision_schema(), parse_vision, retries)
+        used += u
+        answers[it.id] = parsed
+        rows.append({"id": it.id, "defect": it.defect, "answer": parsed, "seconds": r.seconds,
+                     "prompt_tokens": r.prompt_tokens})
+    res = {"model": model, "scores": score_vision_eval(items, answers), "retries_used": used,
+           "mean_seconds": round(sum(x["seconds"] for x in rows) / len(rows), 2), "rows": rows,
+           "input": "one still frame per request (no audio, no motion, no other frames)"}
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    Path(out).write_text(json.dumps(res, indent=1), encoding="utf-8")
+    return res
