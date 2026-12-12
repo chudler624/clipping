@@ -120,3 +120,51 @@ creative effectiveness or commercial viability**; it shows the pipeline runs and
 - **Spending guard verification:** unit tests show (a) a call whose estimate would exceed the cap raises
   `BudgetExceeded` and makes **no request**; (b) the ledger persists across instances; (c) an unpriced model is
   refused; (d) a missing key raises a clear error. No paid call was made in this session.
+
+## GPT-OSS 20B selection: smoke tests (5:37 episode, 11 candidates)
+| | Arm C (basic prompt) | Arm D (skill pack) |
+|---|---|---|
+| Valid output on first attempt | yes (after the contract fixes below) | yes |
+| Wall time | 39 s | 120 s |
+| Tokens in / out | 3,070 / 592 | 4,563 / 3,312 |
+| Generation speed | ~35 tok/s | ~34 tok/s |
+| Placement | 41% in VRAM, rest on CPU | same |
+| Peak VRAM / RAM / GPU temp | 6.1 GB / 21.2 GB / 75 C | 6.1 GB / 21.2 GB / **87 C** |
+- Cold model load 14-46 s (13-14 GB from disk). Prompt processing 1,400 tok/s warm (116 tok/s on the very first call,
+  which includes warm-up).
+- Gates: D failed candidates 1 and 3 with the right code (G1, dangling opener) but passed #5 ("And that's why...")
+  and #6 ("But first..."), which the deterministic gate flags. The deterministic flags and the verbatim-quote check
+  are now recorded for every run (cross-checks only; they never change picks).
+
+### Findings that changed the design (systematic debugging, raw outputs saved)
+1. **The first contract failed 3/3 for arm D.** (a) The model ignored the "OVERLAPS WITH" hints; overlap is a
+   combinatorial constraint, so code now handles it. (b) With the JSON schema's `minItems` forcing one verdict per
+   candidate, the model padded the list with repeated ids (`[2,4,9,5,10,2,4,9,5,10,2]`): the schema enforces count,
+   not uniqueness. Fix: the model **ranks k+3, code keeps the top k that share no footage** (identical for every arm,
+   including random), verdicts are only required for picks, duplicates tolerated.
+2. **Ordering anchoring (position bias) is real.** With Clipsmith's score-ordered ids, k=30 *and* k=60 both returned
+   exactly `[1,2,3,4,5]`. After presenting candidates **chronologically with neutral ids**, the picks were completely
+   different (`[28,25,19,27,16]` and `[14,42,41,51,21]`). The earlier picks were an artifact. Without this fix the
+   benchmark would have compared "heuristic rank" rather than model judgment.
+3. **Silent clip loss.** Clipsmith's render drops moments that overlap *or sit within ~1 s*; my 30%-overlap rule let
+   arms lose clips unequally. The clash rule now matches (2 s margin); every arm now renders exactly the clips it picked.
+4. Evidence-quote accuracy varied: 60/60, 60/60, 48/48 and then 48/60 (80%) verbatim across runs, so hallucinated
+   quotes are a measurable, recurring failure (recorded per run).
+
+## Long-transcript handling (131-minute public-domain press conference; labeled long-form fixture, not a podcast)
+| Step | Result |
+|---|---|
+| Prepare (transcribe + speakers + signals) | **441 s** total: transcription 140 s (**~56x realtime**), speakers 83 s, signals ~220 s (scene cuts 142 s); 13,675 words; Clipsmith found only 2 speakers (a many-speaker Q&A) |
+| Peak during prepare | VRAM 2.37 GB, RAM 16.0 GB (idle 11.9), GPU 83 C |
+| Candidate pool scaling (`candidates --k`) | pool = k up to 120 (~340 estimated tokens per candidate): k=30 -> ~9.2K real tokens, k=60 -> ~18K, k=120 -> ~35K (my estimator over-counts ~37%); pool footage 21 / 43 / 86 min of 131 |
+| gpt-oss + skill pack, k=30 single call | **105-112 s**, valid, 9,176 prompt tokens, `num_ctx` 32,768 |
+| k=60 staged (2 screening batches of 30 + final) | **151-259 s**; one run needed a retry on the final call |
+| k=120 staged (4 batches + final) | **281 s**, valid |
+| Memory at `num_ctx` 32,768 | **62% CPU / 38% GPU** split; peak VRAM 6.1 GB, RAM ~21-22 GB; nothing swapped or crashed; no truncation (guard active) |
+- **Conclusion (this fixture only):** a 2-hour episode through arm D takes **under 5 minutes** locally, far inside the
+  30-minute threshold (B6). Chunking/staging is only needed above k~30 (prompt size), not for the transcript itself,
+  because candidates carry their own text and context rather than the whole transcript.
+- **Staged-selection defect found and fixed:** when few candidates passed the screening gates, the final round saw only
+  `k` finalists and had no choice; finalists are now topped up to the batch size with the best failing candidates.
+- **Caveat:** these timings measure model speed, not quality; and selection consistency across repeated runs of the
+  same prompt was **not** measured (single run per setting).

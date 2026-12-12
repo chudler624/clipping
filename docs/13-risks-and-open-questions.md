@@ -29,6 +29,8 @@
 - Recommendation: keep 2 edits/day and, at G2a, cut platforms rather than edits if time exceeds the target. This is
   reported, not silently absorbed.
 
+| D14 | **Benchmark size (new, from the statistical review):** 3 episodes can only give *pilot* evidence (the scorer labels it automatically). 6 episodes allow a formal verdict for a >= 1-point quality gap (67% power; 97% for 1.5 points); gaps ~0.5 point are undetectable at any realistic size ([09](09-benchmarking-strategy.md) "Power and episode count") | **Open: owner decision.** Recommended: run the 3-episode pilot first, then add 3 episodes (about +25 min rating per rater per episode) if the pilot's direction justifies it | Changes rating time and the number of authorized episodes needed |
+
 **Owner actions still open:** Phase 0 steps 0.2–0.7 in [11](11-mvp-implementation-plan.md) (survey, brand pick,
 pricing check, purchases, accounts, campaign joins, proven-moment lines). Also: confirm deletion of the OneDrive
 copy; find ≥ 1 non-owner rater for E1.
