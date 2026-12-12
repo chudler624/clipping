@@ -311,15 +311,27 @@ def _ask(call, system: str, user: str, parse: Callable[[str], object], retries: 
     raise SelectionError(err)
 
 
-def run_arm(arm: str, mode: str, call, pool: list[Candidate], brief: str, k: int, pack: Path, episode: str = "",
-            retries: int = 2, batch_size: int = 30, min_s: float = 20, max_s: float = 60,
-            with_schema: bool = False) -> Selection:
-    """Show the pool in chronological order with neutral sequential ids (Clipsmith numbers candidates by heuristic
-    score, which would otherwise leak into every model's choice), run the arm, and map all ids back."""
-    order = sorted(pool, key=lambda c: (c.start, c.id))
-    alias = {c.id: i + 1 for i, c in enumerate(order)}            # original -> shown
-    back = {v: k_ for k_, v in alias.items()}                    # shown -> original
-    shown = [replace(c, id=alias[c.id]) for c in order]
+def sequence(pool: list[Candidate], order: str) -> list[Candidate]:
+    """The pool (original candidates) in a named presentation order: ``chrono`` (default), ``reversed`` or
+    ``shuffle-<seed>``. Models favour early-listed candidates (measured: docs/16), so arms can vote across orders."""
+    chrono = sorted(pool, key=lambda c: (c.start, c.id))
+    if order == "chrono":
+        return chrono
+    if order == "reversed":
+        return chrono[::-1]
+    if re.fullmatch(r"shuffle-\d+", order):
+        seq = list(chrono)
+        random.Random(int(order.split("-")[1])).shuffle(seq)
+        return seq
+    raise ValueError(f"unknown presentation order {order!r}: use 'chrono', 'reversed' or 'shuffle-<seed>'")
+
+
+def _run_in_order(arm, mode, call, pool, brief, k, pack, episode, retries, batch_size, min_s, max_s, with_schema,
+                  order: str) -> Selection:
+    """Show the pool in ``order`` with neutral ids, run the arm, and map every id back to the original ids."""
+    seq = sequence(pool, order)
+    shown = [replace(c, id=i + 1) for i, c in enumerate(seq)]              # neutral ids 1..N in presentation order
+    back = {i + 1: c.id for i, c in enumerate(seq)}                          # shown id -> original id
     sel = _run_arm_shown(arm, mode, call, shown, brief, k, pack, episode, retries, batch_size, min_s, max_s,
                          with_schema)
     m = lambda i: back[i]  # noqa: E731
@@ -335,7 +347,74 @@ def run_arm(arm: str, mode: str, call, pool: list[Candidate], brief: str, k: int
     if "quote_check" in st:
         st["quote_check"]["missing"] = [(m(i), d, q) for i, d, q in st["quote_check"]["missing"]]
     st["id_alias"] = {str(i): back[i] for i in sorted(back)}
+    st["order"] = order
     return sel
+
+
+def run_arm(arm: str, mode: str, call, pool: list[Candidate], brief: str, k: int, pack: Path, episode: str = "",
+            retries: int = 2, batch_size: int = 30, min_s: float = 20, max_s: float = 60,
+            with_schema: bool = False, orders: "tuple[str, ...]" = ("chrono",)) -> Selection:
+    """Show the pool with neutral sequential ids (Clipsmith numbers candidates by heuristic score, which would
+    otherwise leak into every model's choice), run the arm, and map all ids back. With several ``orders`` the arm runs
+    once per presentation order and the results are combined by vote (``vote_orders``) to cancel position bias."""
+    for o in orders:
+        sequence([], o)  # validates the names early
+    if tuple(orders) == ("chrono",):
+        return _run_in_order(arm, mode, call, pool, brief, k, pack, episode, retries, batch_size, min_s, max_s,
+                             with_schema, "chrono")
+    runs = [_run_in_order(arm, mode, call, pool, brief, k, pack, episode, retries, batch_size, min_s, max_s,
+                          with_schema, o) for o in orders]
+    return vote_orders(runs, pool, k, min_s=min_s, max_s=max_s)
+
+
+def vote_orders(runs: list[Selection], pool: list[Candidate], k: int, *, min_s: float, max_s: float) -> Selection:
+    """Combine per-order selections (ids already original). Rank by number of orders that picked a candidate, then by
+    summed rank points, then by earlier start (deterministic); keep the first ``k`` that share no footage with an
+    earlier keeper. If any order failed, the whole arm fails: nothing is filled in by guesswork."""
+    base = runs[0]
+    calls = [c for r in runs for c in r.calls]
+    failed = [r for r in runs if not r.ok]
+    settings = dict(base.settings)
+    settings["orders"] = [{"name": r.settings.get("order"), "ok": r.ok, "picks": [p["id"] for p in r.picks]} for r in runs]
+    if failed:
+        err = "; ".join(f"order {r.settings.get('order')}: {r.error}" for r in failed)
+        return Selection(base.arm, base.episode, [], [], settings, calls, False, err)
+    by_id = {c.id: c for c in pool}
+    votes: dict[int, int] = {}
+    points: dict[int, int] = {}
+    best: dict[int, tuple[int, dict, list]] = {}
+    for r in runs:
+        for rank, p in enumerate(r.picks):
+            votes[p["id"]] = votes.get(p["id"], 0) + 1
+            points[p["id"]] = points.get(p["id"], 0) + (k - rank)
+            if p["id"] not in best or rank < best[p["id"]][0]:
+                best[p["id"]] = (rank, p, r.verdicts)
+    ranked = sorted(votes, key=lambda i: (-votes[i], -points[i], by_id[i].start))
+    kept, overlap = [], []
+    for i in ranked:
+        if len(kept) == k:
+            break
+        if any(clash(by_id[i], by_id[q["id"]]) for q in kept):
+            overlap.append(i)
+            continue
+        kept.append(dict(best[i][1]))
+    for rank, p in enumerate(kept):
+        p["rank"] = rank + 1
+        p["votes"] = votes[p["id"]]
+    sets = [set(p["id"] for p in r.picks) for r in runs]
+    pairs = [(a, b) for n, a in enumerate(sets) for b in sets[n + 1:]]
+    agreement = sum(len(a & b) / len(a | b) if a | b else 1.0 for a, b in pairs) / len(pairs)
+    settings.update({"votes": {str(i): votes[i] for i in ranked}, "order_agreement": round(agreement, 3),
+                     "dropped": {"overlap": overlap, "gate": []}, "shortfall": k - len(kept),
+                     "deterministic_flags": {str(p["id"]): f for p in kept
+                                             if (f := gates.failures(by_id[p["id"]], min_s, max_s))}})
+    settings.pop("id_alias", None)
+    settings.pop("order", None)
+    if "quote_check" in base.settings:
+        found, total, missing = quote_check(kept, by_id)
+        settings["quote_check"] = {"found": found, "total": total, "missing": missing}
+    verdicts = sorted({v["id"]: v for r in runs for v in r.verdicts}.values(), key=lambda v: v["id"])
+    return Selection(base.arm, base.episode, kept, verdicts, settings, calls, True, None)
 
 
 def _run_arm_shown(arm: str, mode: str, call, pool: list[Candidate], brief: str, k: int, pack: Path, episode: str,

@@ -200,3 +200,8 @@ tracker/*.csv
 !tracker/*.template.csv
 tracker/briefs/
 runs/
+
+# Real episode manifests and rating keys hold campaign details / the blind-rating answer key
+tracker/manifests/*.json
+!tracker/manifests/*.template.json
+*.key.json

@@ -1,5 +1,10 @@
 # Owner checklist — Phase 0 (do this while the build runs)
 
+> **Update 2026-12-12:** the public part of the brief survey is done ([docs/15](15-campaign-survey-2026-12-12.md)): the
+> niche fails the written gate as worded (decision D15). The shortened, current action list is
+> [docs/17](17-owner-actions-and-brand.md); the pilot's rules are in [docs/16](16-pilot-readiness.md). Steps 1–2 below are
+> superseded by those two documents; steps 3–10 still apply.
+
 > Total ≈ 3 h, spread over day 0–1. Steps 1–3 need no money and no accounts, so start there.
 > **Don't paste API keys or passwords into chat.** Nothing here needs me to touch an account, make a purchase or
 > contact anyone. Order matters: survey → brand → price checks → purchases → accounts → joins.

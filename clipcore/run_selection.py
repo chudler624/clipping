@@ -31,7 +31,8 @@ def run_ollama_arm(arm: str, mode: str, model: str, prepared: Path, *, k: int, o
                    episode: str = "", num_ctx: int = 32768, temperature: float = 0.2, seed: int = 1,
                    think: "str | bool | None" = "low", max_output: int = 8192, batch_size: int = 30,
                    brief: str = "", retries: int = 2, use_schema: bool = True, host: str = OLLAMA_HOST, http=None,
-                   sampler=default_sampler, monitor_interval_s: float = 1.0) -> S.Selection:
+                   sampler=default_sampler, monitor_interval_s: float = 1.0,
+                   orders: "tuple[str, ...]" = ("chrono",)) -> S.Selection:
     """Pick k from the prepared folder's candidates.json, measure, save, then unload the model."""
     pool, meta = S.load_pool(Path(prepared) / "candidates.json")
     call = make_ollama_call(model, num_ctx=num_ctx, temperature=temperature, seed=seed, think=think,
@@ -41,7 +42,7 @@ def run_ollama_arm(arm: str, mode: str, model: str, prepared: Path, *, k: int, o
         with ResourceMonitor(monitor_interval_s, sampler) as mon:
             sel = S.run_arm(arm, mode, call, pool, brief, k, Path(pack), episode=episode, retries=retries,
                             batch_size=batch_size, min_s=meta["min_seconds"], max_s=meta["max_seconds"],
-                            with_schema=use_schema)
+                            with_schema=use_schema, orders=tuple(orders))
         wall = time.perf_counter() - t0
         ps = ollama_ps(host=host, http=http)  # the model is still loaded: records the GPU/CPU split
     finally:  # never leave the model in VRAM, even after a timeout or truncation error
@@ -77,11 +78,12 @@ def main(argv: "list[str] | None" = None) -> int:
     ap.add_argument("--no-schema", action="store_true", help="do not send a JSON-schema format constraint")
     ap.add_argument("--brief", type=Path)
     ap.add_argument("--episode", default="")
+    ap.add_argument("--orders", default="chrono", help="comma list of presentation orders voted over: chrono,reversed,shuffle-<seed>")
     a = ap.parse_args(argv)
     think = {"none": None, "false": False, "true": True}.get(a.think, a.think)
     sel = run_ollama_arm(a.arm, a.mode, a.model, a.prepared, k=a.k, out_dir=a.out, episode=a.episode,
                          num_ctx=a.num_ctx, think=think, max_output=a.max_output, batch_size=a.batch_size,
-                         brief=a.brief.read_text(encoding="utf-8") if a.brief else "", use_schema=not a.no_schema)
+                         brief=a.brief.read_text(encoding="utf-8") if a.brief else "", use_schema=not a.no_schema, orders=tuple(a.orders.split(",")))
     print(json.dumps({"ok": sel.ok, "error": sel.error, "picks": [p["id"] for p in sel.picks],
                       "calls": len(sel.calls)}))
     return 0 if sel.ok else 1

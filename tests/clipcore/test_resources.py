@@ -56,3 +56,21 @@ def test_parse_nvidia_row_decodes_throttle_bitmask():
     assert row["vram_mib"] == 4096 and row["gpu_util"] == 55 and row["temp_c"] == 80 and row["gpu_clock_mhz"] == 2100
     assert row["throttle"] == ["sw_power_cap", "sw_thermal_slowdown"]
     assert parse_nvidia_row("1, 2, 3, 4.0, 5, 0x0000000000000001")["throttle"] == []  # bit 1 = GPU idle: not a throttle
+
+
+def test_driver_thermal_counters_are_parsed_and_reported_as_deltas():
+    from clipcore.resources import parse_nvidia_row
+    a = {**parse_nvidia_row("1, 2, 80, 4.0, 5, 0x0, 1000000, 0, 500000"), "ram_gb": 1.0}
+    assert a["sw_thermal_us"] == 1_000_000 and a["hw_thermal_us"] == 0 and a["sw_power_us"] == 500_000
+    b = {**a, "sw_thermal_us": 4_500_000, "hw_thermal_us": 0, "sw_power_us": 900_000}
+    s = summarize_samples([a, b])
+    assert s["driver_sw_thermal_slowdown_s"] == 3.5 and s["driver_hw_thermal_slowdown_s"] == 0.0
+    assert s["driver_sw_power_cap_s"] == 0.4 and s["hw_thermal_slowdown_seen"] is False
+    b2 = {**a, "hw_thermal_us": 2_000_000}
+    assert summarize_samples([a, b2])["hw_thermal_slowdown_seen"] is True
+
+
+def test_implausible_clock_readings_are_ignored():
+    base = {"vram_mib": 1, "gpu_util": 5, "ram_gb": 1.0, "temp_c": 50, "power_w": 5.0}
+    s = summarize_samples([{**base, "gpu_clock_mhz": 2500}, {**base, "gpu_clock_mhz": 22170}, {**base, "gpu_clock_mhz": 180}])
+    assert s["max_gpu_clock_mhz"] == 2500 and s["min_gpu_clock_mhz"] == 180 and s["clock_glitches_ignored"] == 1

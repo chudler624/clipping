@@ -1,0 +1,34 @@
+{
+  "episode_id": "ep1",
+  "campaign_id": "contentrewards:<campaign uuid>",
+  "marketplace": "Content Rewards",
+  "source_creator": "<show or creator name as the brief states it>",
+  "source_url": "<link the brief gives for the episode>",
+  "duration_min": 0,
+  "source_file": "C:/dev/clipping-biz/runs/sources/ep1.mp4",
+  "layout": "<e.g. two-person video call | studio three-camera | solo talking head | audio over static image>",
+  "authorization": {
+    "basis": "campaign_brief",
+    "evidence_file": "tracker/briefs/<campaign>-2026-12-12.png",
+    "evidence_sha256": "<Get-FileHash tracker\\briefs\\<file> -Algorithm SHA256>",
+    "observed_on": "2026-12-12",
+    "scope_allows_internal_evaluation": null
+  },
+  "campaign_rules": {
+    "platforms": [],
+    "cross_posting": "UNCLEAR",
+    "editing": "UNCLEAR",
+    "disclosure": "UNCLEAR",
+    "forbids_paid_disclosure": false,
+    "length_limits": "UNCLEAR",
+    "required_tags_or_mentions": "UNCLEAR",
+    "submission_deadline": "UNCLEAR",
+    "banned_topics": "UNCLEAR"
+  },
+  "candidate_pool": {"k": 30, "min_s": 20, "max_s": 60},
+  "positive_controls": [
+    {"first_line": "<first spoken line of one of the creator's most popular clips from THIS episode>",
+     "evidence": "<where you saw it and its view count, with the date>",
+     "evidence_url": "<link>"}
+  ]
+}

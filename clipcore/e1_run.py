@@ -34,6 +34,7 @@ class E1Config:
     pool_k: int = 30
     local_model: str = "gpt-oss:20b"
     num_ctx: int = 32768
+    orders: tuple = ("chrono", "reversed", "shuffle-1", "shuffle-2", "shuffle-3")  # models favour early-listed candidates: vote
     premium_model: str = "claude-sonnet-5-5"
     mock_premium: bool = True
     budget_cap: float = 9.5
@@ -120,7 +121,7 @@ def make_runner(cfg: E1Config):
         elif job.kind == "select_local":
             sel = run_ollama_arm(arm, "basic" if arm == "C" else "skilled", cfg.local_model, cfg.prepared(ep),
                                  k=cfg.k, out_dir=B.arm_dir(cfg.root, ep, arm), pack=cfg.pack, episode=ep,
-                                 num_ctx=cfg.num_ctx)
+                                 num_ctx=cfg.num_ctx, orders=cfg.orders)
             require_ok(sel, arm)
         elif job.kind == "unload_all":
             for m in ollama_ps():
@@ -129,7 +130,7 @@ def make_runner(cfg: E1Config):
             pool, meta = S.load_pool(cfg.prepared(ep) / "candidates.json")
             call = MockPremium() if cfg.mock_premium else premium_call
             sel = S.run_arm(arm, "skilled", call, pool, "", cfg.k, cfg.pack, episode=ep,
-                            min_s=meta["min_seconds"], max_s=meta["max_seconds"])
+                            min_s=meta["min_seconds"], max_s=meta["max_seconds"], orders=cfg.orders)
             sel.settings.update({"model": "mock-premium" if cfg.mock_premium else cfg.premium_model,
                                  "mock_premium": cfg.mock_premium})
             out = B.arm_dir(cfg.root, ep, arm)
@@ -169,11 +170,13 @@ def main(argv: "list[str] | None" = None) -> int:
     ap.add_argument("--arms", default="A,C,D,E")
     ap.add_argument("--k", type=int, default=5)
     ap.add_argument("--real-premium", action="store_true", help="use the paid Sonnet client (needs key + budget)")
+    ap.add_argument("--orders", default="chrono,reversed,shuffle-1,shuffle-2,shuffle-3",
+                    help="presentation orders voted over by the model arms (use chrono for a single-order debug run)")
     ap.add_argument("--plan", action="store_true", help="print the job plan and exit")
     a = ap.parse_args(argv)
     sources = dict(s.split("=", 1) for s in a.source)
     cfg = E1Config(root=a.root.resolve(), sources=sources, arms=a.arms.split(","), k=a.k,
-                   mock_premium=not a.real_premium)
+                   mock_premium=not a.real_premium, orders=tuple(a.orders.split(",")))
     jobs = B.plan_jobs(list(sources), cfg.arms)
     if a.plan:
         for j in jobs:

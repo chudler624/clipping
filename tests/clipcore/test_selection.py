@@ -340,3 +340,85 @@ def test_candidates_closer_than_the_render_margin_clash_even_without_overlapping
     picks, verdicts = [{"id": 1, "rank": 1}, {"id": 2, "rank": 2}, {"id": 3, "rank": 3}], []
     kept, dropped = S.select_from_ranked(picks, verdicts, {1: a, 2: touching, 3: apart}, 3)
     assert [p["id"] for p in kept] == [1, 3] and dropped["overlap"] == [2]
+
+
+# ------------------------------------------------------------------ order-balanced voting (position-bias control)
+def _idea_by_shown_id(user):
+    """{shown id: the idea number written in that candidate's text} for the fake models below."""
+    import re
+    blocks = re.split(r"\n\n(?=\[id )", user.split("CANDIDATES")[-1] if "CANDIDATES" in user else user)
+    out = {}
+    for b in blocks:
+        m = re.search(r"\[id (\d+)\]", b)
+        t = re.search(r"idea number (\d+)", b)
+        if m and t:
+            out[int(m.group(1))] = int(t.group(1))
+    return out
+
+
+def test_single_order_default_is_unchanged_and_shows_chronological_order():
+    pool = make_pool(10)
+    s = S.run_arm("C", "basic", lambda sy, u: res(basic_reply([1, 2, 3, 4, 5, 6])), pool, brief="", k=3,
+                  pack=PACK, episode="e", retries=0)
+    assert s.ok and "orders" not in s.settings and [p["id"] for p in s.picks] == [1, 2, 3]
+
+
+def test_pure_position_bias_is_balanced_by_the_order_vote():
+    """A model that always picks the first-listed candidates would pick only the start of the episode in one order."""
+    pool = make_pool(30)
+    first = lambda sy, u: res(basic_reply(list(range(1, 9))))  # noqa: E731  always the first 8 SHOWN ids
+    one = S.run_arm("C", "basic", first, pool, brief="", k=5, pack=PACK, episode="e", retries=0)
+    assert max(p["id"] for p in one.picks) <= 8
+    many = S.run_arm("C", "basic", first, pool, brief="", k=5, pack=PACK, episode="e", retries=0,
+                     orders=("chrono", "reversed", "shuffle-7"))
+    ids = [p["id"] for p in many.picks]
+    assert many.ok and len(ids) == 5
+    assert min(ids) <= 8 and max(ids) >= 23            # both ends of the episode are represented
+
+
+def test_content_preference_survives_every_order_with_full_agreement():
+    pool = make_pool(30)
+    good = {4, 11, 17, 23, 29}
+
+    def fake(system, user):
+        idea = _idea_by_shown_id(user)
+        ranked = [i for i, n in idea.items() if n in good] + [i for i, n in idea.items() if n not in good]
+        return res(basic_reply(ranked[:8]))
+
+    s = S.run_arm("C", "basic", fake, pool, brief="", k=5, pack=PACK, episode="e", retries=0,
+                  orders=("chrono", "reversed", "shuffle-3"))
+    assert sorted(p["id"] for p in s.picks) == sorted(good)
+    st = s.settings
+    assert [o["name"] for o in st["orders"]] == ["chrono", "reversed", "shuffle-3"]
+    assert all(sorted(o["picks"]) == sorted(good) for o in st["orders"])      # original ids
+    assert st["order_agreement"] == 1.0 and all(v == 3 for v in st["votes"].values())
+    assert len(s.calls) == 3 and st["shortfall"] == 0
+
+
+def test_voted_picks_never_clash_and_a_shortfall_is_reported_not_padded():
+    pool = [Candidate(i, 100.0 * i, 100.0 * i + 40, f"Standalone idea number {i}. Payoff.", "", "") for i in range(1, 5)]
+    pool.append(Candidate(5, 100.0 * 4 + 10, 100.0 * 4 + 50, "Standalone idea number 5. Payoff.", "", ""))  # overlaps 4
+
+    def fake(system, user):
+        return res(basic_reply(sorted(shown_ids(user))[:5]))
+
+    s = S.run_arm("C", "basic", fake, pool, brief="", k=5, pack=PACK, episode="e", retries=0,
+                  orders=("chrono", "reversed"))
+    ids = [p["id"] for p in s.picks]
+    assert s.ok and len(ids) == 4 and s.settings["shortfall"] == 1 and not ({4, 5} <= set(ids))
+    assert [p["rank"] for p in s.picks] == [1, 2, 3, 4]
+
+
+def test_if_any_order_fails_the_whole_arm_fails_without_picks():
+    pool = make_pool(10)
+    replies = [res(basic_reply([1, 2, 3, 4, 5, 6])), res("not json"), res("not json"), res("not json")]
+    it = iter(replies)
+    s = S.run_arm("C", "basic", lambda sy, u: next(it), pool, brief="", k=3, pack=PACK, episode="e", retries=0,
+                  orders=("chrono", "reversed"))
+    assert not s.ok and s.picks == [] and "reversed" in s.error
+
+
+def test_order_names_are_validated():
+    with pytest.raises(ValueError):
+        S.run_arm("C", "basic", lambda sy, u: res(basic_reply([1])), make_pool(5), brief="", k=1, pack=PACK,
+                  orders=("sideways",))

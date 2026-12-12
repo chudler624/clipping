@@ -20,11 +20,12 @@ written.** Do not create accounts yet.
 | Same, relaxed to ≤ 14 days, any podcast/interview | — | 3 (Serhant, Gurudev, Laboratory); Samsung is a product promo, not a podcast |
 | Accepting podcast/interview campaigns with ≥ $400 budget left, any age *(a relaxed test, not the gate)* | — | 6 (Serhant, Higgsfield 20VC, Gurudev, MoorHouse, Laboratory, Victor Rodriguez [Spanish]) |
 
-**Why it fails, with evidence (INFERRED from the numbers below):** fresh podcast campaigns drain fast. First Press
-spent $12,000 in 26 days (615 creators joined); WorldsFirstPodcast spent $4,000 in under 9 days; Ben Lamm used
-$4,500 of $5,000 in 3 weeks; The Laboratory has spent $1,083 of $1,500 in 4 days. So "launched ≤ 7 days ago"
-selects almost only tiny or just-opened budgets, and Clip Farm (the main podcast operator) opens roughly one new
-podcast campaign every one to three weeks, mostly non-business topics.
+**Why it fails, with evidence (INFERRED from the page figures):** fresh podcast campaigns drain fast. First Press
+(launched Nov 13) had spent all $12,000 by Dec 12 (615 creators had joined by Dec 9); WorldsFirstPodcast
+(launched Dec 3) had spent all $4,000 within 9 days; Ben Lamm (launched Nov 20) had used about $4,500 of $5,000;
+The Laboratory (launched Dec 8) has spent $1,083 of $1,500 in 4 days. So "launched ≤ 7 days ago" selects almost
+only tiny or just-opened budgets. Clip Farm, the main podcast operator, opened five podcast campaigns between Sep 29
+and Dec 9 (roughly one every 1–4 weeks, INFERRED from five data points), mostly on non-business topics.
 
 **Decision needed (D15, owner):** keep the age-based gate (then pick another niche, §5) or replace it with the test
 that matches its intent — *money still available*: "≥ 5 accepting English-language podcast/interview campaigns, no

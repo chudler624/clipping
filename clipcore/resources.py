@@ -27,10 +27,14 @@ THROTTLE_BITS = {0x04: "sw_power_cap", 0x08: "hw_slowdown", 0x20: "sw_thermal_sl
 
 
 def parse_nvidia_row(line: str) -> dict:
-    vram, util, temp, power, clock, mask = [x.strip() for x in line.strip().split(",")]
+    f = [x.strip() for x in line.strip().split(",")]
+    vram, util, temp, power, clock, mask = f[:6]
     bits = int(mask, 16)
-    return {"vram_mib": float(vram), "gpu_util": float(util), "temp_c": float(temp), "power_w": float(power),
-            "gpu_clock_mhz": float(clock), "throttle": [name for bit, name in sorted(THROTTLE_BITS.items()) if bits & bit]}
+    row = {"vram_mib": float(vram), "gpu_util": float(util), "temp_c": float(temp), "power_w": float(power),
+           "gpu_clock_mhz": float(clock), "throttle": [name for bit, name in sorted(THROTTLE_BITS.items()) if bits & bit]}
+    if len(f) >= 9:  # the driver's own cumulative slowdown counters (microseconds since the driver loaded)
+        row.update({"sw_thermal_us": int(f[6]), "hw_thermal_us": int(f[7]), "sw_power_us": int(f[8])})
+    return row
 
 
 class _FileTime(ctypes.Structure):
@@ -55,13 +59,17 @@ def cpu_util_pct() -> float:
 
 def default_sampler() -> dict:
     out = subprocess.run(["nvidia-smi", "--query-gpu=memory.used,utilization.gpu,temperature.gpu,power.draw,"
-                          "clocks.current.graphics,clocks_throttle_reasons.active", "--format=csv,noheader,nounits"],
+                          "clocks.current.graphics,clocks_throttle_reasons.active,"
+                          "clocks_event_reasons_counters.sw_thermal_slowdown,"
+                          "clocks_event_reasons_counters.hw_thermal_slowdown,"
+                          "clocks_event_reasons_counters.sw_power_cap", "--format=csv,noheader,nounits"],
                          capture_output=True, text=True, timeout=10).stdout
     row = parse_nvidia_row(out.splitlines()[0])
     row.update({"ram_gb": ram_used_gb(), "cpu_util": cpu_util_pct()})
     return row
 
 
+MAX_PLAUSIBLE_CLOCK_MHZ = 4000  # the RTX 5070 Laptop boosts to ~3090 MHz
 GPU_TARGET_TEMP_C = 87  # "GPU Target Temperature Specification" reported by nvidia-smi -q -d TEMPERATURE on this laptop
 
 
@@ -79,15 +87,23 @@ def summarize_samples(samples: list[dict], interval_s: float = 1.0, temp_limit_c
     cpu = [s["cpu_util"] for s in samples if "cpu_util" in s]
     if cpu:
         out.update({"peak_cpu_util": max(cpu), "mean_cpu_util": round(sum(cpu) / len(cpu), 2)})
-    clk = [s["gpu_clock_mhz"] for s in samples if "gpu_clock_mhz" in s]
+    raw = [s["gpu_clock_mhz"] for s in samples if "gpu_clock_mhz" in s]
+    clk = [c for c in raw if 0 < c <= MAX_PLAUSIBLE_CLOCK_MHZ]   # nvidia-smi occasionally returns garbage under load
     if clk:
-        out.update({"min_gpu_clock_mhz": min(clk), "max_gpu_clock_mhz": max(clk)})
+        out.update({"min_gpu_clock_mhz": min(clk), "max_gpu_clock_mhz": max(clk),
+                    "clock_glitches_ignored": len(raw) - len(clk)})
     secs: dict = {}
     for s in samples:
         for name in s.get("throttle", []):
             secs[name] = round(secs.get(name, 0.0) + interval_s, 1)
     out["throttle_seconds"] = secs
     out["hw_thermal_slowdown_seen"] = "hw_thermal_slowdown" in secs
+    if "sw_thermal_us" in samples[0] and "sw_thermal_us" in samples[-1]:
+        delta = lambda k: round((samples[-1][k] - samples[0][k]) / 1e6, 2)  # noqa: E731
+        out.update({"driver_sw_thermal_slowdown_s": delta("sw_thermal_us"),
+                    "driver_hw_thermal_slowdown_s": delta("hw_thermal_us"),
+                    "driver_sw_power_cap_s": delta("sw_power_us")})
+        out["hw_thermal_slowdown_seen"] = out["hw_thermal_slowdown_seen"] or out["driver_hw_thermal_slowdown_s"] > 0
     return out
 
 
