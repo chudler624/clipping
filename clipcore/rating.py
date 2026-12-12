@@ -25,6 +25,7 @@ class SessionClip:
     episode: str
     arms: list
     path: Path
+    start: float = 0.0
 
 
 @dataclass
