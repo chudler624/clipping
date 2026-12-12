@@ -6,7 +6,7 @@
 ## Spike (Plan Task 1), 2026-12-11, Sonnet 5.5
 
 **Verdict: PASS** against the plan's Task 1 criteria.
-**Elapsed:** about 15 minutes of wall-clock (21:32 → ~21:45) against the 4 h cap, including the one allowed retry.
+**Elapsed:** 11 minutes of wall-clock by the system clock (21:32:02 → 21:43:09, includes the one allowed retry, the write-up and the owner checklist) against the 4 h cap.
 
 ### Evidence summary
 
