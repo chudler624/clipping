@@ -58,6 +58,28 @@ the confirmatory test; (d) the confirmatory power calculation assumes **half** t
 (`python scripts/power_sim.py`: 6 episodes give ≈ 67% power for a 1-point gap, so expect to need more than 6 if
 the true gap is ≈ 0.5); (e) every analysis run is reported, including those that went nowhere.
 
+## 2b. FROZEN pilot methodology (owner approval 2026-12-12; recorded before any human rating exists)
+
+Anything below changes only through a logged owner decision, and **never after ratings are seen** (section 2, rule (a)).
+
+| Item | Frozen value |
+|---|---|
+| Design | 3 episodes of authorized footage; shared pool k = 30 per episode; 5 clips per arm per episode; six genuine arms **A** random-from-pool, **B** OpusClip, **C** gpt-oss basic, **D** gpt-oss + skill pack, **E** Sonnet 5.5 + skill pack (real calls only; the mock never counts), **F** proven moments |
+| Selection method for C, D, E | **5-order balanced voting**: orders `chrono, reversed, shuffle-1, shuffle-2, shuffle-3`; votes, then summed rank points, then earlier start; any failed order fails the arm; no padding |
+| Local model settings | gpt-oss:20b, `num_ctx` 32768, temperature 0.2, seed 1, think `low`, max_output 8192, structured output on, batch size 30, retries 2 |
+| Premium model | `claude-sonnet-5-5` via `--real-premium` only; Budget guard cap $9.50; key from Windows Credential Manager `clipping-biz/anthropic`; auto-reload off |
+| Skill pack | `skills/clip-selection` 0.2.0; comparative arms use `basic.md`, `rubric.md`, `knowledge.md` (**unchanged since Task 3**); `evaluate*.md` are not used by the pilot |
+| Code | project commit recorded in each run's settings; Clipsmith fork pinned `9712f306` plus the local disclosure patch (fork HEAD `e70086d`) |
+| Rendering | identical for all arms; no hook text; no disclosure overlay in the rated clips |
+| Ratings | blind 1-7 scale; >= 2 raters including >= 1 non-owner; ~10% repeated clips; selection quality, editing quality and framing quality rated and reported separately; selection methods and arm names not revealed to raters before ratings are complete |
+| Analysis and expansion criteria | exactly section 2 (D - A primary; Promising / Unclear / Weak thresholds; confirmatory run on 6 new episodes, never pooled) |
+| Reported with results | actual processing time per arm and episode, resource usage (GPU temp, VRAM, RAM, throttling), selection agreement (`order_agreement`, votes), failures and retries, real cost from the ledger |
+| Not used | independent candidate evaluation (experimental; section 3b), mock Sonnet output as a result, any selection or editing change not listed here |
+
+**Stability does not establish quality** (section 3b): the pilot's ratings are the first evidence about creative quality.
+**Development freeze:** no new features, selection algorithms, editing improvements, integrations or infrastructure unless a
+specific blocker stops this experiment from running; any such fix is logged with the blocker it removes.
+
 ## 3. Reliability checks run today (VERIFIED, local, gpt-oss:20b, think=low, seed 1, temperature 0.2)
 
 Fixture: the 131-minute public-domain press-conference pool of 30 candidates, arm D (skill pack), k = 5. This is an

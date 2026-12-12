@@ -8,13 +8,18 @@ results.
 ## Current status (update this block at the end of every session)
 
 - **Phase:** Tasks 1-8 implemented on branch `poc-implementation` (local only; `main` = approved planning `35bb227`).
-  Owner decisions 2026-12-12: D14 = 3-episode **exploratory** pilot; loudness −16.5 LUFS accepted; $50 cap, nothing
-  bought. Availability is now two gates ([docs/18](docs/18-gates-marketplaces-niches.md)): A (technical pilot) open until
-  one locked brief is read; B (commercial) **provisional/undecided**. Content Rewards remains the only visible marketplace.
-  Recommended niche: business + personal-development interviews (tech/AI secondary). Order investigation done
-  ([docs/16](docs/16-pilot-readiness.md) §3b): **5-order voting stays the pilot default**; independent evaluation
-  (`clipcore/independent.py`) is implemented but experimental. **Stopped: waiting for the owner** (read Serhant and
-  Higgsfield×20VC briefs, brand pick, purchases, accounts, authorized episodes, a non-owner rater).
+  **Development is FROZEN** (owner, 2026-12-12): no features, algorithms or infrastructure unless a specific blocker stops
+  the approved experiment. Pilot methodology frozen before any rating ([docs/16](docs/16-pilot-readiness.md) §2b): 3
+  episodes, six genuine arms A-F, 5-order voting for C/D/E, real Sonnet only, pre-registered analysis unchanged.
+  Independent evaluation (`clipcore/independent.py`) is kept, experimental, unused. Gates A/B approved
+  ([docs/18](docs/18-gates-marketplaces-niches.md)); niche = business/entrepreneurship/personal-development interviews
+  (tech/AI secondary); Content Rewards only; Gate B and payout reliability unverified. $50 cap; **no purchase or paid
+  request until eligibility and authorized footage are confirmed AND the owner explicitly approves.** Offsite Notes is
+  provisional (trademark/handle checks pending).
+- **Waiting for the owner:** locked campaign briefs (screenshots or text) for Ryan Serhant, then Higgsfield on 20VC. On
+  receipt: extract requirements, verify authorization/eligibility/status/payout/platform/editing/disclosure/submission/
+  rejection risks, decide Gate A, pick the best 3 authorized episodes + a fallback campaign, then list the minimum
+  remaining actions. Do not infer missing permissions; do not join or submit anything.
 - **Read first:** [docs/18](docs/18-gates-marketplaces-niches.md) (gates, marketplaces, niches, brief checklist),
   [docs/16-pilot-readiness.md](docs/16-pilot-readiness.md) (pre-registered criteria, reliability results),
   [docs/15](docs/15-campaign-survey-2026-12-12.md) (survey and gate), [docs/17](docs/17-owner-actions-and-brand.md) (owner steps),
