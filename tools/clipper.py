@@ -10,12 +10,41 @@ Clipsmith's real CLI entry point. Nothing global is modified. Override with CLIP
 from __future__ import annotations
 
 import glob
+import importlib
+import json
 import os
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CLIPSMITH_DIR = Path(os.environ.get("CLIPSMITH_DIR", r"C:\dev\clipsmith"))
+OVERRIDES_FILE = ROOT / "config" / "clipsmith" / "overrides.json"
+
+
+class OverrideError(RuntimeError):
+    pass
+
+
+def load_overrides(path: Path = OVERRIDES_FILE) -> dict:
+    """{"clipper.render.LOUDNESS_TARGET": -14, ...}: module constants that Clipsmith does not expose as config."""
+    return json.loads(Path(path).read_text(encoding="utf-8")) if Path(path).exists() else {}
+
+
+def apply_overrides(overrides: dict) -> dict:
+    """Set ``module.ATTR = value`` for each dotted key. Refuses unknown modules/attributes, so an upstream rename
+    fails loudly instead of silently reverting to the default. Returns {key: (old, new)}."""
+    applied = {}
+    for key, value in overrides.items():
+        mod_name, _, attr = key.rpartition(".")
+        try:
+            mod = importlib.import_module(mod_name)
+        except ImportError as e:
+            raise OverrideError(f"override {key}: cannot import module '{mod_name}' ({e})") from None
+        if not hasattr(mod, attr):
+            raise OverrideError(f"override {key}: module '{mod_name}' has no attribute '{attr}'")
+        applied[key] = (getattr(mod, attr), value)
+        setattr(mod, attr, value)
+    return applied
 
 
 def cuda_dll_dirs(site_packages: Path) -> list[str]:
@@ -38,6 +67,8 @@ def main(argv: list[str]) -> int:
     for s in (sys.stdout, sys.stderr):
         s.reconfigure(encoding="utf-8")
     from clipper.cli import main as cli_main  # noqa: E402  (import after PATH/sys.path setup)
+    for key, (old, new) in apply_overrides(load_overrides()).items():
+        print(f"[launcher] override {key}: {old} -> {new}", file=sys.stderr)
     return cli_main(argv)
 
 

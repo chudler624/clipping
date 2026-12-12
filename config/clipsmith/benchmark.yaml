@@ -1,0 +1,18 @@
+# Uniform render for the selection benchmark (E1): identical for every arm, so selection is the only difference.
+# No hook headline, no disclosure, no random variation, no zoom punch-ins; one caption style.
+whisper_model: large-v3-turbo
+whisper_device: cuda
+variation:
+  enabled: false          # per-clip random caption/zoom jitter would be a confounder (and is not wanted in production)
+zoom_punch: "off"         # quoted: bare off parses as boolean false in YAML
+headline:
+  enabled: false
+disclosure:
+  enabled: false
+video:
+  encoder: libx264
+  crf: 18
+  preset: slow
+  normalize_audio: true
+qa:
+  loudness_target: -14    # the render-side target is set by config/clipsmith/overrides.json

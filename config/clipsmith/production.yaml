@@ -1,0 +1,24 @@
+# Production render: restrained podcast style + hook headline + campaign disclosure.
+whisper_model: large-v3-turbo
+whisper_device: cuda
+variation:
+  enabled: false
+zoom_punch: "off"
+headline:
+  enabled: true
+  seconds: 3.0
+  position_y: 0.19        # below the disclosure label and clear of the top UI band
+  font_size: 60
+  box_color: "#111827"
+disclosure:
+  enabled: true
+  text: "#ad · paid promotion"
+  seconds: 3.0
+  position_y: 0.115
+video:
+  encoder: libx264
+  crf: 18
+  preset: slow
+  normalize_audio: true
+qa:
+  loudness_target: -14
