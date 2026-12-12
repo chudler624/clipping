@@ -9,7 +9,7 @@ import hashlib
 import json
 import random
 import re
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Callable
 
@@ -314,6 +314,32 @@ def _ask(call, system: str, user: str, parse: Callable[[str], object], retries: 
 def run_arm(arm: str, mode: str, call, pool: list[Candidate], brief: str, k: int, pack: Path, episode: str = "",
             retries: int = 2, batch_size: int = 30, min_s: float = 20, max_s: float = 60,
             with_schema: bool = False) -> Selection:
+    """Show the pool in chronological order with neutral sequential ids (Clipsmith numbers candidates by heuristic
+    score, which would otherwise leak into every model's choice), run the arm, and map all ids back."""
+    order = sorted(pool, key=lambda c: (c.start, c.id))
+    alias = {c.id: i + 1 for i, c in enumerate(order)}            # original -> shown
+    back = {v: k_ for k_, v in alias.items()}                    # shown -> original
+    shown = [replace(c, id=alias[c.id]) for c in order]
+    sel = _run_arm_shown(arm, mode, call, shown, brief, k, pack, episode, retries, batch_size, min_s, max_s,
+                         with_schema)
+    m = lambda i: back[i]  # noqa: E731
+    for p in sel.picks:
+        p["id"] = m(p["id"])
+    for v in sel.verdicts:
+        v["id"] = m(v["id"])
+    st = sel.settings
+    if "dropped" in st:
+        st["dropped"] = {kind: [m(i) for i in ids] for kind, ids in st["dropped"].items()}
+    if "deterministic_flags" in st:
+        st["deterministic_flags"] = {str(m(int(i))): f for i, f in st["deterministic_flags"].items()}
+    if "quote_check" in st:
+        st["quote_check"]["missing"] = [(m(i), d, q) for i, d, q in st["quote_check"]["missing"]]
+    st["id_alias"] = {str(i): back[i] for i in sorted(back)}
+    return sel
+
+
+def _run_arm_shown(arm: str, mode: str, call, pool: list[Candidate], brief: str, k: int, pack: Path, episode: str,
+                   retries: int, batch_size: int, min_s: float, max_s: float, with_schema: bool) -> Selection:
     """Pick k candidates with ``call(system, user[, schema=]) -> LLMResult``. Pools larger than ``batch_size`` are
     screened in batches of consecutive candidates, then the top-scoring gate-passing ones go to a final round.
     On failure the Selection has ok=False and no picks: nothing is ever filled in by guesswork."""
