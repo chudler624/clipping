@@ -5,6 +5,7 @@ Standard library only. All network access goes through an injectable ``http`` ca
 """
 from __future__ import annotations
 
+import base64
 import csv
 import json
 import math
@@ -111,7 +112,7 @@ def ollama_chat(model: str, system: str, user: str, *, num_ctx: int, temperature
                 think: "str | bool | None", schema: "dict | None" = None, keep_alive: "int | str" = "5m",
                 max_output: "int | None" = None, timeout: float = 1800.0, max_retries: int = 1,
                 backoff_s: float = 2.0, host: str = OLLAMA_HOST, http: "HttpFn | None" = None,
-                preflight: bool = True) -> LLMResult:
+                preflight: bool = True, images: "list | None" = None) -> LLMResult:
     """One chat call to Ollama's native API. Raises PromptTooLarge before sending when the estimate cannot fit,
     and TruncationError after the call when the server's processed-prompt count fills the window."""
     http = http or default_http
@@ -120,8 +121,12 @@ def ollama_chat(model: str, system: str, user: str, *, num_ctx: int, temperature
     options = {"num_ctx": num_ctx, "temperature": temperature, "seed": seed}
     if max_output is not None:
         options["num_predict"] = max_output
+    user_msg: dict = {"role": "user", "content": user}
+    if images:  # vision models: base64 stills attached to the user message
+        user_msg["images"] = [base64.b64encode(i if isinstance(i, bytes) else Path(i).read_bytes()).decode()
+                              for i in images]
     payload: dict = {"model": model, "stream": False, "options": options, "keep_alive": keep_alive,
-                     "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+                     "messages": [{"role": "system", "content": system}, user_msg]}
     if think is not None:
         payload["think"] = think
     if schema is not None:

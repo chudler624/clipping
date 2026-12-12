@@ -191,3 +191,14 @@ def test_unknown_model_price_is_refused(tmp_path):
 def test_real_http_is_not_used_when_http_injected_and_credential_lookup_is_safe():
     # reading a credential that does not exist must return None, never raise
     assert llm.read_windows_credential("clipping-biz/definitely-not-present") is None
+
+
+def test_ollama_images_are_attached_base64_to_the_user_message(tmp_path):
+    import base64
+    img = tmp_path / "f.jpg"
+    img.write_bytes(b"\xff\xd8fakejpeg")
+    http = FakeHttp([ollama_reply()])
+    ollama_chat("qwen3.5:9b", "s", "describe", num_ctx=8192, temperature=0, seed=1, think=False, images=[img],
+                http=http)
+    user = http.calls[0]["payload"]["messages"][1]
+    assert user["images"] == [base64.b64encode(b"\xff\xd8fakejpeg").decode()] and user["content"] == "describe"
