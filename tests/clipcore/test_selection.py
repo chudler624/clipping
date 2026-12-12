@@ -270,7 +270,7 @@ def test_quote_check_counts_verbatim_quotes_across_text_and_context():
 def test_run_arm_records_quote_check_and_deterministic_gate_flags():
     pool = make_pool(6)
     pool[0] = Candidate(1, 100.0, 140.0, "But that is another story entirely.", "", "")
-    reply = json.loads(skilled_reply([1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6]))
+    reply = json.loads(skilled_reply([1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 6]))
     for p in reply["picks"]:
         for d in DIMS:
             p["rubric"][d]["quote"] = "payoff"       # appears in every make_pool text: "clear payoff"
