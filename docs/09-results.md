@@ -93,3 +93,30 @@ Local LLM selection (Ollama), the Anthropic path, `qwen3.5` vision QA, headline/
 - Loudness: set `qa.loudness_target`/normalization to our −14 LUFS spec or update the spec to −16 (decision for the owner after seeing the clips).
 - Encode quality: `crf: 18`, `preset: slow` for finals per the plan.
 - Wide-shot fallback: evaluate a larger YuNet input scale in Task 6's rendering config, or accept blur-fit.
+
+---
+
+# Implementation session results (Sonnet 5.5, Tasks 2-7), 2026-12-11
+
+All numbers below were measured in this session on the RTX 5070 Laptop (8 GB), 32 GB RAM, Ollama 0.40.21. Test footage is
+public domain (Wikimedia Commons, SHA-1 verified): see the fixtures table at the end. **Nothing here establishes
+creative effectiveness or commercial viability**; it shows the pipeline runs and what it costs.
+
+## Environment preserved
+- `tools/clipper.py` is the project-local launcher: puts the pinned NVIDIA CUDA-12 DLL dirs on `PATH`, sets
+  `AI_CLIPPER_HOME=runs/clipsmith-home`, applies tested module-constant overrides, calls Clipsmith's real CLI entry.
+  `env/README.md` has the rebuild steps; `env/clipsmith-freeze.txt` and `env/nvidia-cuda12.txt` are the exact pins;
+  `env/spike-reference-artifacts.sha256` hashes the spike outputs. Clipsmith has **one local patch** (disclosure
+  overlay, `PATCHES.md`), 8 tests, 418 upstream+local tests pass.
+- Lockfile integrity limitation documented: no hashes in `scripts/requirements.lock`.
+
+## Local LLM client (`clipcore.llm`): what was measured
+- Explicit `num_ctx` every call; truncation guard (`prompt_eval_count >= 0.98 * num_ctx`); pre-flight size check;
+  timeouts; one bounded connection retry; load/unload; `ollama ps` CPU/GPU split; timing breakdown from Ollama's
+  nanosecond fields; images for vision; app-level `Budget` guard with a persistent CSV ledger (refuses *before*
+  sending when the worst-case cost would pass the cap). 62+ unit tests, no network.
+- **Token estimator:** my `chars/3` estimate over-counts by ~37% (9,176 real vs 12,575 estimated for the same
+  prompt). It is a conservative guard, not a measurement; real counts come back in `prompt_eval_count`.
+- **Spending guard verification:** unit tests show (a) a call whose estimate would exceed the cap raises
+  `BudgetExceeded` and makes **no request**; (b) the ledger persists across instances; (c) an unpriced model is
+  refused; (d) a missing key raises a clear error. No paid call was made in this session.

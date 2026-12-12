@@ -310,3 +310,21 @@ def test_mapping_back_covers_verdicts_dropped_flags_and_quotes():
     assert s.settings["dropped"]["overlap"] == [20]
     assert sorted(v["id"] for v in s.verdicts) == [10, 20, 30]
     assert s.settings["deterministic_flags"] == {"30": ["dangling_opener"]}   # keyed by ORIGINAL id
+
+
+def test_staged_finalists_are_topped_up_with_best_failing_candidates_when_few_pass():
+    pool = make_pool(50)
+    state = {"n": 0, "final_ids": None}
+
+    def fake(system, user):
+        state["n"] += 1
+        shown = shown_ids(user)
+        if state["n"] <= 3:                       # only the first three candidates pass the gates; others score by id
+            return res(json.dumps({"verdicts": [{"id": i, "gate_pass": i <= 3, "gate_failed": "G1" if i > 3 else "",
+                                                 "score_1_10": i % 10, "reason": "r"} for i in shown]}))
+        state["final_ids"] = shown
+        return res(skilled_reply(shown[:5], shown, gate_pass=True))
+
+    s = S.run_arm("D", "skilled", fake, pool, brief="", k=2, pack=PACK, episode="e", retries=0, batch_size=20)
+    assert s.ok and len(state["final_ids"]) == 20           # the final round has room to choose
+    assert {1, 2, 3} <= set(state["final_ids"])              # gate-passing candidates are always included

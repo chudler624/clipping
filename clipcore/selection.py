@@ -361,11 +361,10 @@ def _run_arm_shown(arm: str, mode: str, call, pool: list[Candidate], brief: str,
                           retries, "screen", calls, output_schema("screen", sorted(ids), k), with_schema)
                 for v in vs:
                     scored[v["id"]] = (v["gate_pass"], v["score_1_10"] or 0)
-            passing = sorted((i for i, (g, _) in scored.items() if g), key=lambda i: (-scored[i][1], i))
-            keep = sorted(passing[:batch_size])
-            if len(keep) < k:  # too few pass the gates: top up with the best of the rest, flagged in verdicts
-                rest = sorted((i for i in scored if i not in keep), key=lambda i: (-scored[i][1], i))
-                keep = sorted(keep + rest[:k - len(keep)])
+            # Finalists: up to batch_size candidates, gate-passing first, then by score; failing ones only top up the
+            # round so the final call always has room to choose (it still prefers gate-passing picks).
+            ranked_ids = sorted(scored, key=lambda i: (not scored[i][0], -scored[i][1], i))
+            keep = sorted(ranked_ids[:batch_size])
             finalists = [by_id[i] for i in keep]
             settings["finalists"] = len(finalists)
         system, user = build_prompt(mode, pack, finalists, brief, k, min_s=min_s, max_s=max_s)
