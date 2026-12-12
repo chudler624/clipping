@@ -151,3 +151,11 @@ architecture were done by Opus in the main session.
   per-call timeouts and a per-call cache were added and the run resumed. A review step truncated at a 4,000-token output
   limit (set for one-candidate calls); it now uses its own client (test added). No paid API calls; spend remains $0.
 
+## 2026-12-12 (evening) — Sonnet session: campaign asset acquisition
+- Downloaded (owner-authorized, free): 3 Serhant watermark WebPs, the Higgsfield×20VC source file (WeTransfer, 1.17 GB), 4 official
+  editing examples (Google Drive public share), Drive watermark copies for identity check; all under git-ignored `campaigns/`.
+- Public Content Rewards pages/articles fetched for status, budgets and the Whop question (connection resets retried).
+- Not received: Higgsfield brief text and 23 suggested moments. Serhant source episode not identified. Details: [../19-campaign-acquisition-2026-12-12.md](../19-campaign-acquisition-2026-12-12.md).
+- Spend $0; no paid calls; no accounts created, nothing joined or submitted. One WeTransfer direct-link token was printed to the
+  terminal during the download (short-lived, now deleted from disk).
+

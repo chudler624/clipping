@@ -16,10 +16,14 @@ results.
   (tech/AI secondary); Content Rewards only; Gate B and payout reliability unverified. $50 cap; **no purchase or paid
   request until eligibility and authorized footage are confirmed AND the owner explicitly approves.** Offsite Notes is
   provisional (trademark/handle checks pending).
-- **Waiting for the owner:** locked campaign briefs (screenshots or text) for Ryan Serhant, then Higgsfield on 20VC. On
-  receipt: extract requirements, verify authorization/eligibility/status/payout/platform/editing/disclosure/submission/
-  rejection risks, decide Gate A, pick the best 3 authorized episodes + a fallback campaign, then list the minimum
-  remaining actions. Do not infer missing permissions; do not join or submit anything.
+- **Campaign assets (2026-12-12, [docs/19](docs/19-campaign-acquisition-2026-12-12.md)):** Higgsfield×20VC source (75.7 min, 4K) and
+  watermarks acquired; Serhant watermarks mapped; both under git-ignored `campaigns/`. **Gate A NOT passed: 1 of 3 authorized
+  episodes** (Serhant source unidentified; a third campaign, recommended Gurudev, is needed regardless). Higgsfield brief text and
+  its 23 suggested moments were NOT received (`reference-isolated/suggested_moments.json` is empty; keep it away from selection
+  arms). Watermark overlay is missing from the pipeline (~4-5.5 h of changes proposed, not approved).
+- **Waiting for the owner:** Higgsfield brief text/screenshots incl. the 23 moments; Serhant source episode; confirmation that raters
+  may watch internal-evaluation copies; Gurudev brief + source; arm F decision; approval (or not) of the compliance changes.
+  Do not join, submit, buy or contact anything.
 - **Read first:** [docs/18](docs/18-gates-marketplaces-niches.md) (gates, marketplaces, niches, brief checklist),
   [docs/16-pilot-readiness.md](docs/16-pilot-readiness.md) (pre-registered criteria, reliability results),
   [docs/15](docs/15-campaign-survey-2026-12-12.md) (survey and gate), [docs/17](docs/17-owner-actions-and-brand.md) (owner steps),
