@@ -17,7 +17,7 @@ from . import e1_batch as B
 from . import locate as L
 from . import source as SRC
 from . import selection as S
-from .llm import Budget, anthropic_chat, ollama_ps, unload
+from .llm import Budget, LLMError, anthropic_chat, ollama_ps, unload
 from .mock_premium import MockPremium
 from .run_selection import run_ollama_arm
 
@@ -36,6 +36,7 @@ class E1Config:
     premium_model: str = "claude-sonnet-5-5"
     mock_premium: bool = True
     budget_cap: float = 9.5
+    budget_ledger: Path = ROOT / "runs" / "llm_ledger.csv"   # one ledger for the whole project, not per run
     pack: Path = ROOT / "skills" / "clip-selection"
     benchmark_yaml: Path = ROOT / "config" / "clipsmith" / "benchmark.yaml"
     clipsmith_python: Path = Path(r"C:\dev\clipsmith\.venv\Scripts\python.exe")
@@ -44,6 +45,21 @@ class E1Config:
 
     def prepared(self, ep: str) -> Path:
         return self.root / ep / "prepared"
+
+
+def require_ok(sel, arm: str) -> None:
+    """A selection that failed validation must fail the job (so it is logged, retried and visible), not pass silently."""
+    if not sel.ok:
+        raise RuntimeError(f"arm {arm} failed: {sel.error}")
+
+
+def _unload_loaded() -> None:
+    """Free GPU memory before transcription/rendering, whatever an earlier crashed job left loaded."""
+    try:
+        for m in ollama_ps():
+            unload(m["model"])
+    except LLMError:
+        pass
 
 
 def _clipper(cfg: E1Config, args: list, cwd: Path) -> None:
@@ -79,7 +95,7 @@ def _write_config(cfg: E1Config, folder: Path) -> None:
 
 
 def make_runner(cfg: E1Config):
-    budget = Budget(cfg.budget_cap, cfg.root / "llm_calls.csv")
+    budget = Budget(cfg.budget_cap, cfg.budget_ledger)
 
     def premium_call(system: str, user: str, schema=None):
         return anthropic_chat(cfg.premium_model, system, user, max_tokens=8000, temperature=0.2, budget=budget,
@@ -87,6 +103,8 @@ def make_runner(cfg: E1Config):
 
     def runner(job: B.Job) -> None:
         ep, arm = job.episode, job.arm
+        if job.kind in ("prepare", "render"):
+            _unload_loaded()
         if job.kind == "prepare":
             _write_config(cfg, cfg.root / ep)
             _clipper(cfg, ["prepare", _usable_source(cfg, ep), "--out", cfg.prepared(ep)], cfg.root / ep)
@@ -99,8 +117,10 @@ def make_runner(cfg: E1Config):
             S.save_selection(sel, out / f"selection_{arm}.json")
             S.write_moments(sel, pool, out / f"moments_{arm}.json")
         elif job.kind == "select_local":
-            run_ollama_arm(arm, "basic" if arm == "C" else "skilled", cfg.local_model, cfg.prepared(ep), k=cfg.k,
-                           out_dir=B.arm_dir(cfg.root, ep, arm), pack=cfg.pack, episode=ep, num_ctx=cfg.num_ctx)
+            sel = run_ollama_arm(arm, "basic" if arm == "C" else "skilled", cfg.local_model, cfg.prepared(ep),
+                                 k=cfg.k, out_dir=B.arm_dir(cfg.root, ep, arm), pack=cfg.pack, episode=ep,
+                                 num_ctx=cfg.num_ctx)
+            require_ok(sel, arm)
         elif job.kind == "unload_all":
             for m in ollama_ps():
                 unload(m["model"])
@@ -113,20 +133,19 @@ def make_runner(cfg: E1Config):
                                  "mock_premium": cfg.mock_premium})
             out = B.arm_dir(cfg.root, ep, arm)
             S.save_selection(sel, out / f"selection_{arm}.json")
-            if not sel.ok:
-                raise RuntimeError(f"arm {arm} failed: {sel.error}")
+            require_ok(sel, arm)
             S.write_moments(sel, pool, out / f"moments_{arm}.json")
         elif job.kind == "locate":
             snippets = (cfg.root / ep / f"external_{arm}.txt").read_text(encoding="utf-8").splitlines()
             words = L.flatten_words(json.loads((cfg.prepared(ep) / "transcript.json").read_text(encoding="utf-8")))
-            moments, missed = [], []
-            for s in filter(None, (x.strip() for x in snippets)):
-                m = L.moment_from_snippet(s, words)
-                (moments.append({"start": m[0], "end": m[1], "title": " ".join(s.split()[:8])}) if m else missed.append(s))
+            _, meta = S.load_pool(cfg.prepared(ep) / "candidates.json")      # same length limits as the pool arms
+            res = L.build_external_moments([x.strip() for x in snippets if x.strip()], words, meta["min_seconds"],
+                                           meta["max_seconds"], cfg.k)
             out = B.arm_dir(cfg.root, ep, arm)
             out.mkdir(parents=True, exist_ok=True)
-            (out / f"moments_{arm}.json").write_text(json.dumps(moments, indent=1), encoding="utf-8")
-            (out / f"locate_{arm}.json").write_text(json.dumps({"located": len(moments), "missed": missed}, indent=1),
+            (out / f"moments_{arm}.json").write_text(json.dumps(res["moments"], indent=1), encoding="utf-8")
+            (out / f"locate_{arm}.json").write_text(json.dumps({k_: v for k_, v in res.items() if k_ != "moments"}
+                                                               | {"located": len(res["moments"])}, indent=1),
                                                     encoding="utf-8")
         elif job.kind == "render":
             out = B.arm_dir(cfg.root, ep, arm)

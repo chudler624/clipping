@@ -4,6 +4,8 @@ from __future__ import annotations
 import re
 from difflib import SequenceMatcher
 
+from .selection import CLASH_MARGIN_S
+
 _TOKEN = re.compile(r"[a-z0-9']+")
 
 
@@ -58,3 +60,20 @@ def moment_from_snippet(snippet: str, words: list[dict], min_s: float = 20.0, ma
         if w["end"] - start >= min_s and w["word"].rstrip().endswith((".", "!", "?")):
             return start, w["end"]
     return (start, last_fit) if last_fit is not None else None
+
+
+def build_external_moments(snippets: list[str], words: list[dict], min_s: float, max_s: float, k: int) -> dict:
+    """Moments for external arms (OpusClip picks, creator-proven moments) under the same mechanics as pool arms:
+    the episode's length limits, no clashes with earlier moments (Clipsmith would silently drop them), and an
+    explicit shortfall against ``k``. Nothing is dropped silently: every skipped snippet is listed."""
+    moments, missed, dropped = [], [], []
+    for s in snippets:
+        m = moment_from_snippet(s, words, min_s, max_s)
+        if m is None:
+            missed.append(s)
+        elif any(m[0] < o["end"] + CLASH_MARGIN_S and o["start"] < m[1] + CLASH_MARGIN_S for o in moments):
+            dropped.append(s)
+        else:
+            moments.append({"start": m[0], "end": m[1], "title": " ".join(s.split()[:8]),
+                            "duration": round(m[1] - m[0], 1)})
+    return {"moments": moments, "missed": missed, "dropped_clash": dropped, "shortfall": max(0, k - len(moments))}

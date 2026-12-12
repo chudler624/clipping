@@ -130,3 +130,33 @@ def test_g2b_band_boundaries():
 
 def test_payback_example():
     assert G.payback_ok(30, 15.0, 27) is True and G.payback_ok(30, 15.0, 28) is False
+
+
+# ---- review fix #5: gates follow docs/10 section 8 ----------------------------------------------------------------
+def test_first_payout_after_day_35_is_no_go_even_when_it_eventually_arrived():
+    late = [post(cleared="Y", approval="approved", received=1, first_received=START + timedelta(days=49))]
+    m = G.g2a_metrics(late, [t(1, "posting", 60)], START)
+    assert m.first_payout_day == 50 and G.g2a_decision(m, 55)["settlement"] == "NO_GO"
+    ok = [post(cleared="Y", approval="approved", received=1, first_received=START + timedelta(days=30))]
+    assert G.g2a_decision(G.g2a_metrics(ok, [t(1, "posting", 60)], START), 40)["settlement"] == "INVESTIGATE"
+
+
+def test_partial_clawback_reduces_approved_money_without_an_exclusive_flag():
+    p1 = post(arriving=10, received=20)
+    p1.clawback_usd = 12.0
+    assert G.g2a_metrics([p1], [t(1, "posting", 60)], START).approved_usd == 18.0
+
+
+def test_g2b_uses_the_day_15_to_28_cohort_and_requires_80_percent_received():
+    from ops.tracker import CostRow
+    inside = post(day=20, received=100.0, arriving=10.0, approval="approved", cleared="Y", pid="i")
+    outside = post(day=3, received=999.0, pid="o")                       # days 1-14 cohort must not leak in
+    times = [t(20, "posting", 120)]
+    costs = [CostRow(START + timedelta(days=19), "tools", 20.0)]
+    m = G.g2b_metrics([inside, outside], times, costs, START)
+    assert m.net_per_ops_hour == pytest.approx((100.0 - 20.0) / 2.0)     # $40/h
+    assert m.received_share == pytest.approx(100 / 110)
+    assert G.g2b_decision(m)["band"] == "CONTINUE_CONSIDER_NICHE" and G.g2b_decision(m)["settled_ok"] is True
+    low = post(day=20, received=50.0, arriving=100.0, approval="approved", cleared="Y", pid="l")
+    d = G.g2b_decision(G.g2b_metrics([low], times, costs, START))
+    assert d["settled_ok"] is False and d["band"] == "INVESTIGATE"        # an otherwise-good band is downgraded

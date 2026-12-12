@@ -1,3 +1,4 @@
+import pytest
 import json
 from pathlib import Path
 
@@ -44,3 +45,15 @@ def test_run_ollama_arm_saves_selection_with_measurements(tmp_path):
     assert saved["measurements"]["wall_s"] >= 0 and saved["settings"]["model"] == "gpt-oss:20b"
     assert (out / "moments_C.json").exists()
     assert http.calls[-1]["payload"]["keep_alive"] == 0  # model unloaded after the arm
+
+
+# ---- review fix #3 -------------------------------------------------------------------------------------------------
+def test_model_is_unloaded_even_when_the_call_fails(tmp_path):
+    import socket
+    prep = prepared(tmp_path / "ep")
+    http = FakeHttp([socket.timeout("slow"), {"done": True}])        # chat times out, then the unload request
+    with pytest.raises(Exception):
+        RS.run_ollama_arm("C", "basic", "gpt-oss:20b", prep, k=2, out_dir=tmp_path / "o", pack=PACK, episode="e",
+                          num_ctx=16384, http=http, sampler=lambda: {"vram_mib": 1, "gpu_util": 1, "ram_gb": 1,
+                                                                    "temp_c": 1, "power_w": 1}, retries=0)
+    assert http.calls[-1]["payload"]["keep_alive"] == 0

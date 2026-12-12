@@ -152,3 +152,39 @@ def test_pair_session_hides_which_side_is_which(tmp_path):
     key = json.loads((out / "key.json").read_text())
     assert "ours" not in html and "opus" not in html and set(key["pairs"]) == {"p1", "p2"}
     assert all(set(v) == {"left", "right"} for v in key["pairs"].values())
+
+
+# ---- review fix #1: sessions/raters must not share browser storage -----------------------------------------------
+def test_each_session_has_its_own_storage_id_and_the_page_scopes_storage_by_session_and_rater(tmp_path):
+    (tmp_path / "x").mkdir(); (tmp_path / "y").mkdir()
+    a = R.build_session(make_clips(tmp_path / "x"), tmp_path / "s1", seed=1)
+    b = R.build_session(make_clips(tmp_path / "y", per_arm=2), tmp_path / "s2", seed=2)
+    ka, kb = json.loads((a.parent / "key.json").read_text()), json.loads((b.parent / "key.json").read_text())
+    assert ka["session_id"] != kb["session_id"] and len(ka["session_id"]) >= 8
+    html = a.read_text(encoding="utf-8")
+    assert ka["session_id"] in html and "'ratings:'+SID+':'+" in html.replace('"', "'")
+    assert 'id="start"' in html and "ORDER.includes" in html          # rater must start explicitly; export filtered
+
+
+def test_pair_session_is_scoped_the_same_way(tmp_path):
+    a, b = tmp_path / "ours.mp4", tmp_path / "opus.mp4"
+    a.write_bytes(b"1"); b.write_bytes(b"2")
+    idx = R.build_pair_session([PairItem("p001", "ours", "opus", a, b)], tmp_path / "p", seed=2)
+    html = idx.read_text(encoding="utf-8")
+    key = json.loads((idx.parent / "key.json").read_text())
+    assert key["session_id"] in html and 'id="start"' in html and "choices:" in html.replace('"', "'")
+
+
+def test_scoring_rejects_exports_from_a_different_session():
+    key = dict(KEY, session_id="abc12345")
+    with pytest.raises(ValueError, match="session"):
+        R.clip_scores([{"rater": "r1", "session": "zzz99999", "ratings": []}], key)
+
+
+def test_scoring_rejects_duplicate_or_anonymous_rater_names():
+    key = dict(KEY, session_id="abc12345")
+    ok = {"session": "abc12345", "ratings": []}
+    with pytest.raises(ValueError, match="rater"):
+        R.clip_scores([dict(ok, rater="anonymous")], key)
+    with pytest.raises(ValueError, match="rater"):
+        R.clip_scores([dict(ok, rater="sam"), dict(ok, rater="Sam")], key)

@@ -64,3 +64,18 @@ def test_flatten_words_reads_clipsmith_transcript_shape():
     tr = {"segments": [{"start": 0, "end": 1, "text": "a b", "words": [{"start": 0, "end": 0.4, "word": "a", "p": 1},
                                                                       {"start": 0.5, "end": 0.9, "word": "b", "p": 1}]}]}
     assert [w["word"] for w in flatten_words(tr)] == ["a", "b"]
+
+
+# ---- review fix #6: external arms follow the same mechanics as pool arms ---------------------------------------------
+def test_external_moments_drop_clashes_respect_limits_and_report_shortfall():
+    from clipcore.locate import build_external_moments
+    src = []
+    t = 0.0
+    for i in range(400):
+        src.append({"word": f"w{i}" + ("." if i % 10 == 9 else ""), "start": t, "end": t + 0.4})
+        t += 0.5
+    snippets = ["w20 w21 w22", "w25 w26 w27", "w120 w121 w122", "nothing like this at all"]   # 2nd clashes with 1st
+    out = build_external_moments(snippets, src, min_s=20, max_s=60, k=3)
+    assert len(out["moments"]) == 2 and out["dropped_clash"] == ["w25 w26 w27"]
+    assert out["missed"] == ["nothing like this at all"] and out["shortfall"] == 1
+    assert all(20 <= m["end"] - m["start"] <= 60 for m in out["moments"])

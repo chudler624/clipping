@@ -114,7 +114,7 @@ creative effectiveness or commercial viability**; it shows the pipeline runs and
 - Explicit `num_ctx` every call; truncation guard (`prompt_eval_count >= 0.98 * num_ctx`); pre-flight size check;
   timeouts; one bounded connection retry; load/unload; `ollama ps` CPU/GPU split; timing breakdown from Ollama's
   nanosecond fields; images for vision; app-level `Budget` guard with a persistent CSV ledger (refuses *before*
-  sending when the worst-case cost would pass the cap). 62+ unit tests, no network.
+  sending when the worst-case cost would pass the cap). 23 unit tests for the client and monitor, no network.
 - **Token estimator:** my `chars/3` estimate over-counts by ~37% (9,176 real vs 12,575 estimated for the same
   prompt). It is a conservative guard, not a measurement; real counts come back in `prompt_eval_count`.
 - **Spending guard verification:** unit tests show (a) a call whose estimate would exceed the cap raises
@@ -147,7 +147,8 @@ creative effectiveness or commercial viability**; it shows the pipeline runs and
    different (`[28,25,19,27,16]` and `[14,42,41,51,21]`). The earlier picks were an artifact. Without this fix the
    benchmark would have compared "heuristic rank" rather than model judgment.
 3. **Silent clip loss.** Clipsmith's render drops moments that overlap *or sit within ~1 s*; my 30%-overlap rule let
-   arms lose clips unequally. The clash rule now matches (2 s margin); every arm now renders exactly the clips it picked.
+   arms lose clips unequally. The clash rule now matches (2 s margin); **pool arms** (A, C, D, E) now render exactly the clips
+   they picked. External arms (B, F) were corrected in the review fix pass: same length limits, clash filter, explicit shortfall.
 4. Evidence-quote accuracy varied: 60/60, 60/60, 48/48 and then 48/60 (80%) verbatim across runs, so hallucinated
    quotes are a measurable, recurring failure (recorded per run).
 
@@ -236,8 +237,27 @@ A first run used unscreened press-conference windows as "clean" and both models 
   batch, `BudgetExceeded` stops only remaining paid jobs. Machine minutes per job in `runs/<root>/machine_log.csv`.
 - **Arm E is the deterministic mock** (`mock_premium`): it exercises the pipeline but has no editorial judgment. **Real
   Sonnet results do not exist yet** (needs the owner's key and budget); mock output must never be reported as Sonnet's.
-- **Rating tools:** blind single-clip and side-by-side pages work from `file://` in Edge (videos load, ratings and choices
-  are captured, JSON exports, no page errors: `scripts/browser_check.js`).
+- **Rating tools:** blind single-clip and side-by-side pages work from `file://` in Edge: videos play, ratings/choices are
+  captured and exported with the session id, **a second rater in the same browser sees nothing from the first, and a returning
+  rater gets their own answers back** (`scripts/browser_check.js`, re-run after the review fix below).
 - **Statistics:** see docs/09-benchmarking-strategy.md "Power and episode count": 3 episodes = pilot only; 6 episodes ~67%
   power for a 1-point gap. Owner decision D14.
 - **Tests:** 173 unit tests pass (stdlib only, no network); Clipsmith's own suite + 8 local tests: 418 pass.
+
+## Independent code review and fix pass (fresh Opus reviewer, whole branch `35bb227..60b0700`)
+Verdict: **ready with fixes**. Strengths it confirmed: selection fairness (neutral ids, shared rule, neutral titles), clustered
+statistics (its own null simulation gave a 1.0-1.7% one-sided false-positive rate at 6-8 episodes, i.e. conservative),
+spending guard, tracker robustness, subprocess/secret handling, the Clipsmith patch.
+| # | Finding | Grade | Outcome |
+|---|---|---|---|
+| 1 | Rating pages shared browser storage between sessions and raters (a second rater saw the first rater's answers and exported them under their own name); my browser test could not have caught it | Critical | **Fixed**: storage keyed by session id + rater name; name required before the first clip; export filtered to this session's ids and stamped with the session id; scoring rejects other-session, unnamed and duplicate raters; pair ids must be neutral ASCII. Verified in Edge |
+| 2 | Truncation guards incomplete (output budget ignored in the preflight; `done_reason: length` unchecked; CLI default context too small) | Important | **Fixed**: preflight counts `max_output`; `OutputTruncated` raised on `length`; CLI default `num_ctx` 32,768. Known residual: when Ollama reuses a cached prompt prefix, `prompt_eval_count` can be small, so that particular signal can under-report |
+| 3 | A failed local arm was logged as success and never retried; model left loaded after an exception; nothing unloaded before transcription | Important | **Fixed**: failed selection raises; unload is in `finally`; loaded models are unloaded before prepare and render |
+| 4 | Spending cap was per run directory; a timed-out paid call was not recorded | Important | **Fixed**: one project-wide ledger (`runs/llm_ledger.csv`); timeout/connection failure on a paid call records the worst-case estimate |
+| 5 | Gates diverged from docs/10 section 8 (G2b cohort; 80% received check; payout by day 35; partial clawbacks) | Important | **Fixed**: `g2b_metrics`/`g2b_decision` (cohort days 15-28, GO bands downgraded unless >= 80% of approved money is received); first payout after day 35 = NO-GO; new `clawback_usd` column |
+| 6 | External arms (B/F) did not follow the pool arms' mechanics | Important | **Fixed**: `build_external_moments` applies the episode's length limits, drops clashes, lists every skipped snippet and reports shortfall |
+Deferred minors (not fixed this pass; listed in the final message): episodes missing an arm are silently excluded from a comparison;
+pair-mode preferences are bootstrapped without episode clustering; screening verdicts not required for every candidate; string
+`score_1_10` raises a raw `TypeError`; `bool("false")` is True; a `BudgetExceeded` stop counts toward the retry cap; Excel's default
+cp1252 CSV raises a raw decode error; `ops report` default machine-log path differs from `e1_run`'s; disclosure position comment vs
+clamp; `extract_json_object` returns the first dict found; an unanswered yes/no checkbox is recorded as "no".

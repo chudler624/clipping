@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from statistics import median
 
-from .tracker import PLATFORMS, PostRow, TimeRow, is_operating
+from .tracker import PLATFORMS, CostRow, PostRow, TimeRow, is_operating
 
 ACCOUNT_FLAGS = {"originality", "bot", "restriction"}   # account-health flags; "clawback" is a money event
 
@@ -55,11 +55,13 @@ class G2aMetrics:
     approved_per_ops_hour: "float | None"
     flagged_platforms: set = field(default_factory=set)
     settlement_days: "int | None" = None
+    first_payout_day: "int | None" = None
 
 
 def g2a_metrics(posts: list[PostRow], times: list[TimeRow], start: date) -> G2aMetrics:
     c = cohort(posts, start, 1, 14)
-    approved = round(sum(p.arriving_usd + p.received_usd for p in c if p.flag != "clawback"), 2)
+    approved = round(sum(max(0.0, p.arriving_usd + p.received_usd - p.clawback_usd) for p in c
+                         if p.flag != "clawback"), 2)
     y, n = sum(p.cleared_min == "Y" for p in c), sum(p.cleared_min == "N" for p in c)
     a, r = sum(p.approval == "approved" for p in c), sum(p.approval == "rejected" for p in c)
     hours = operating_hours(times, start, 1, 14)
@@ -68,7 +70,7 @@ def g2a_metrics(posts: list[PostRow], times: list[TimeRow], start: date) -> G2aM
     settle = (min(paid) - min(qualifying)).days if qualifying and paid else None
     return G2aMetrics(approved, y / (y + n) if y + n else None, a / (a + r) if a + r else None,
                       approved / hours if hours else None, {p.platform for p in posts if p.flag in ACCOUNT_FLAGS},
-                      settle)
+                      settle, study_day(min(paid), start) if paid else None)
 
 
 def g2a_decision(m: G2aMetrics, today_day: int) -> dict[str, str]:
@@ -79,7 +81,9 @@ def g2a_decision(m: G2aMetrics, today_day: int) -> dict[str, str]:
          "approved_per_ops_hour": (band_per_hour(m.approved_per_ops_hour) if m.approved_per_ops_hour is not None
                                    else "INVESTIGATE")}
     if m.settlement_days is not None:
-        d["settlement"] = "GO" if m.settlement_days <= 17 else "INVESTIGATE"
+        # docs/10: GO within 17 days of the first qualifying post; late is INVESTIGATE only if paid by study day 35
+        d["settlement"] = ("GO" if m.settlement_days <= 17
+                           else "INVESTIGATE" if (m.first_payout_day or 0) <= 35 else "NO_GO")
     else:
         d["settlement"] = "INVESTIGATE" if today_day <= 35 else "NO_GO"
     for p in sorted(PLATFORMS):
@@ -124,3 +128,38 @@ def g2b_band(net_per_ops_hour: float) -> str:
 def payback_ok(minutes_saved_per_day: float, realized_per_hour: float, build_hours: float,
                reservation_rate: float = 25.0, months: int = 3) -> bool:
     return (minutes_saved_per_day * 30 / 60 * realized_per_hour) * months >= build_hours * reservation_rate
+
+
+@dataclass
+class G2bMetrics:
+    net_per_ops_hour: "float | None"
+    received_usd: float
+    cost_usd: float
+    ops_hours: float
+    received_share: "float | None"
+
+
+def g2b_metrics(posts: list[PostRow], times: list[TimeRow], costs: list[CostRow], start: date) -> G2bMetrics:
+    """docs/10 section 8: realized net $ per operating hour for the cohort of posts submitted on study days 15-28
+    (costs and hours from the same window), plus the settlement check (received / approved for settled rounds)."""
+    c = cohort(posts, start, 15, 28)
+    received = sum(max(0.0, p.received_usd - p.clawback_usd) for p in c if p.flag != "clawback")
+    cost = sum(x.usd for x in costs if 15 <= study_day(x.date, start) <= 28)
+    hours = operating_hours(times, start, 15, 28)
+    approved_posts = [p for p in c if p.approval == "approved" and p.flag != "clawback"]
+    rec_a = sum(p.received_usd for p in approved_posts)
+    arr_a = sum(p.arriving_usd for p in approved_posts)
+    return G2bMetrics((received - cost) / hours if hours else None, received, cost, hours,
+                      rec_a / (rec_a + arr_a) if rec_a + arr_a else None)
+
+
+def g2b_decision(m: G2bMetrics) -> dict:
+    """Band from realized net $/hour; a continue/scale band is downgraded to INVESTIGATE unless at least 80% of
+    approved money in the cohort has actually been received (docs/10: required for any GO)."""
+    if m.net_per_ops_hour is None:
+        return {"band": "n/a", "settled_ok": False}
+    band = g2b_band(m.net_per_ops_hour)
+    settled_ok = m.received_share is not None and m.received_share >= 0.8
+    if not settled_ok and band in ("CONTINUE", "CONTINUE_CONSIDER_NICHE", "SCALE_REVIEW"):
+        band = "INVESTIGATE"
+    return {"band": band, "settled_ok": settled_ok}

@@ -11,7 +11,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from . import selection as S
-from .llm import OLLAMA_HOST, LLMResult, ollama_chat, ollama_ps, unload
+from .llm import OLLAMA_HOST, LLMError, LLMResult, ollama_chat, ollama_ps, unload
 from .resources import ResourceMonitor, default_sampler
 
 PACK = Path(__file__).resolve().parents[1] / "skills" / "clip-selection"
@@ -28,7 +28,7 @@ def make_ollama_call(model: str, *, num_ctx: int, temperature: float = 0.2, seed
 
 
 def run_ollama_arm(arm: str, mode: str, model: str, prepared: Path, *, k: int, out_dir: Path, pack: Path = PACK,
-                   episode: str = "", num_ctx: int = 16384, temperature: float = 0.2, seed: int = 1,
+                   episode: str = "", num_ctx: int = 32768, temperature: float = 0.2, seed: int = 1,
                    think: "str | bool | None" = "low", max_output: int = 8192, batch_size: int = 30,
                    brief: str = "", retries: int = 2, use_schema: bool = True, host: str = OLLAMA_HOST, http=None,
                    sampler=default_sampler, monitor_interval_s: float = 1.0) -> S.Selection:
@@ -37,13 +37,18 @@ def run_ollama_arm(arm: str, mode: str, model: str, prepared: Path, *, k: int, o
     call = make_ollama_call(model, num_ctx=num_ctx, temperature=temperature, seed=seed, think=think,
                             max_output=max_output, host=host, http=http)
     t0 = time.perf_counter()
-    with ResourceMonitor(monitor_interval_s, sampler) as mon:
-        sel = S.run_arm(arm, mode, call, pool, brief, k, Path(pack), episode=episode, retries=retries,
-                        batch_size=batch_size, min_s=meta["min_seconds"], max_s=meta["max_seconds"],
-                        with_schema=use_schema)
-    wall = time.perf_counter() - t0
-    ps = ollama_ps(host=host, http=http)  # the model is still loaded: records the GPU/CPU split
-    unload(model, host=host, http=http)
+    try:
+        with ResourceMonitor(monitor_interval_s, sampler) as mon:
+            sel = S.run_arm(arm, mode, call, pool, brief, k, Path(pack), episode=episode, retries=retries,
+                            batch_size=batch_size, min_s=meta["min_seconds"], max_s=meta["max_seconds"],
+                            with_schema=use_schema)
+        wall = time.perf_counter() - t0
+        ps = ollama_ps(host=host, http=http)  # the model is still loaded: records the GPU/CPU split
+    finally:  # never leave the model in VRAM, even after a timeout or truncation error
+        try:
+            unload(model, host=host, http=http)
+        except LLMError:
+            pass
     sel.settings.update({"model": model, "num_ctx": num_ctx, "temperature": temperature, "seed": seed,
                          "think": think, "max_output": max_output, "structured_output": use_schema})
     out = Path(out_dir)
@@ -65,7 +70,7 @@ def main(argv: "list[str] | None" = None) -> int:
     ap.add_argument("--prepared", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--k", type=int, default=5)
-    ap.add_argument("--num-ctx", type=int, default=16384)
+    ap.add_argument("--num-ctx", type=int, default=32768)
     ap.add_argument("--think", default="low", help="low|medium|high, or 'false'/'true' for qwen3.5, or 'none'")
     ap.add_argument("--max-output", type=int, default=8192)
     ap.add_argument("--batch-size", type=int, default=30)

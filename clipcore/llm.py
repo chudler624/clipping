@@ -37,6 +37,10 @@ class TruncationError(LLMError):
     """The server processed (almost) the whole context window: the prompt was probably truncated."""
 
 
+class OutputTruncated(LLMError):
+    """The answer stopped because it hit the output/context limit (done_reason == 'length')."""
+
+
 class PromptTooLarge(LLMError):
     """The estimated prompt does not fit the requested context window; nothing was sent."""
 
@@ -116,8 +120,10 @@ def ollama_chat(model: str, system: str, user: str, *, num_ctx: int, temperature
     """One chat call to Ollama's native API. Raises PromptTooLarge before sending when the estimate cannot fit,
     and TruncationError after the call when the server's processed-prompt count fills the window."""
     http = http or default_http
-    if preflight and estimate_tokens(system + user) > num_ctx:
-        raise PromptTooLarge(f"estimated {estimate_tokens(system + user)} prompt tokens > num_ctx {num_ctx}")
+    need = estimate_tokens(system + user) + (max_output or 0)
+    if preflight and need > num_ctx:
+        raise PromptTooLarge(f"estimated {estimate_tokens(system + user)} prompt + {max_output or 0} output tokens "
+                             f"> num_ctx {num_ctx}")
     options = {"num_ctx": num_ctx, "temperature": temperature, "seed": seed}
     if max_output is not None:
         options["num_predict"] = max_output
@@ -139,6 +145,9 @@ def ollama_chat(model: str, system: str, user: str, *, num_ctx: int, temperature
     if prompt_tokens >= TRUNCATION_FRACTION * num_ctx:
         raise TruncationError(f"{model}: processed {prompt_tokens} prompt tokens with num_ctx {num_ctx}; "
                               "the prompt was probably truncated. Raise num_ctx or shorten the input.")
+    if r.get("done_reason") == "length":
+        raise OutputTruncated(f"{model}: the answer was cut off at the length limit (num_ctx {num_ctx}, max_output "
+                              f"{max_output}); raise them.")
     ns = lambda k: round(r.get(k, 0) / 1e9, 3)  # noqa: E731
     return LLMResult(
         text=msg.get("content", ""), model=model, prompt_tokens=prompt_tokens,
@@ -250,7 +259,13 @@ def anthropic_chat(model: str, system: str, user: str, *, max_tokens: int, tempe
                "messages": [{"role": "user", "content": user}]}
     headers = {"x-api-key": key, "anthropic-version": ANTHROPIC_VERSION}
     t0 = time.perf_counter()
-    r = _post(ANTHROPIC_URL, payload, headers, timeout, http or default_http, max_retries, backoff_s)
+    try:
+        r = _post(ANTHROPIC_URL, payload, headers, timeout, http or default_http, max_retries, backoff_s)
+    except (LLMTimeout, LLMConnectionError):
+        # The request may have been processed and billed even though no answer arrived: count the worst case.
+        budget.record(LLMResult("", model, 0, 0, round(time.perf_counter() - t0, 3), round(est, 6),
+                                {"model": model}), arm, f"{purpose} (unconfirmed: request may have been billed)")
+        raise
     wall = time.perf_counter() - t0
     u = r.get("usage", {})
     inp, out = int(u.get("input_tokens", 0)), int(u.get("output_tokens", 0))

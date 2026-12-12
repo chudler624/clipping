@@ -95,3 +95,11 @@ def test_cli_writes_week_file(tmp_path):
 def test_early_warning_says_no_data_rather_than_not_triggered_when_nothing_is_measured():
     md = build(15, [post(views=None, pid="x")])
     assert "Early warning: no 7-day data yet" in md and "not triggered" not in md
+
+
+def test_report_g2b_uses_cohort_and_flags_unsettled_money():
+    inside = post(day=20, received=50.0, arriving=100.0, approval="approved", cleared="Y", pid="i")
+    md = RP.render_report([inside], [t(20, "posting", 120)], [], [CostRow(START + timedelta(days=19), "tools", 20.0)],
+                          START, START + timedelta(days=44))
+    assert "G2b (cohort days 15-28): realized net $15.00/operating hour" in md
+    assert "NOT settled: no GO band allowed" in md and md.rstrip().count("-> INVESTIGATE") >= 1

@@ -105,7 +105,12 @@ def render_report(posts: list[PostRow], times: list[TimeRow], campaigns: list, c
     if day < 45:
         L.append("- G2b due on day ~45")
     else:
-        L.append(f"- G2b band: {G.g2b_band(op_per_h) if op_per_h is not None else 'n/a (no operating hours)'}")
+        gb = G.g2b_metrics(posts, times, costs, start)
+        gd = G.g2b_decision(gb)
+        L.append(f"- G2b (cohort days 15-28): realized net "
+                 f"{'n/a' if gb.net_per_ops_hour is None else usd(gb.net_per_ops_hour)}/operating hour, received share of "
+                 f"approved {'n/a' if gb.received_share is None else f'{gb.received_share:.0%}'} "
+                 f"({'settled' if gd['settled_ok'] else 'NOT settled: no GO band allowed'}) -> {gd['band']}")
     L.append("")
 
     human_h = ops_h + setup_h + dev_h + tech_h

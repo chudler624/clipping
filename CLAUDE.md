@@ -11,8 +11,8 @@ results.
   Evidence and measurements: [docs/09-results.md](docs/09-results.md). **Stopped for the owner's review.**
 - **Working:** Clipsmith spike + pinned environment + launcher (`tools/clipper.py`); `clipcore` (Ollama/Anthropic clients with
   truncation + spending guards, selection runner with skill pack, locator, blind rating with episode-clustered statistics,
-  unattended batch runner, mock premium, evaluators, source guard); `ops` (tracker, gates, report). 173 unit tests pass;
-  Clipsmith 418 pass. Full 4-arm pipeline ran 11/11 jobs unattended in ~7 min on the 5:37 test episode.
+  unattended batch runner, mock premium, evaluators, source guard, rating session builder/scorer); `ops` (tracker, gates, report).
+  195 unit tests pass; Clipsmith 418 pass. An independent review found 1 critical + 5 important issues; all fixed (docs/09-results.md). Full 4-arm pipeline ran 11/11 jobs unattended in ~7 min on the 5:37 test episode.
 - **NOT done / blocked on the owner:** no real Sonnet (arm E) results (needs key + budget); no OpusClip or proven-moment arms
   (need purchases/accounts/campaign episodes); no human ratings; no authorized campaign footage yet; D14 (benchmark size).
   Phase 0 steps in [docs/owner-phase0-checklist.md](docs/owner-phase0-checklist.md).

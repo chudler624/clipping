@@ -133,3 +133,20 @@ def test_log_records_minutes_and_columns(tmp_path):
     B.run_jobs(jobs, lambda j: None, log)
     r = read_log(log)[0]
     assert list(r) == B.LOG_COLUMNS and r["ok"] == "True" and float(r["minutes"]) >= 0
+
+
+# ---- review fix #3/#4 (runner) -----------------------------------------------------------------------------------
+def test_a_failed_arm_is_an_error_not_a_success():
+    from clipcore import e1_run
+    from clipcore.selection import Selection
+    bad = Selection("D", "ep", [], [], {}, [], False, "no JSON object found")
+    with pytest.raises(RuntimeError, match="no JSON object"):
+        e1_run.require_ok(bad, "D")
+    e1_run.require_ok(Selection("D", "ep", [{"id": 1}], [], {}, [], True, None), "D")
+
+
+def test_budget_ledger_is_project_wide_not_per_run_directory(tmp_path):
+    from clipcore import e1_run
+    a = e1_run.E1Config(root=tmp_path / "pilot", sources={}, arms=[])
+    b = e1_run.E1Config(root=tmp_path / "full", sources={}, arms=[])
+    assert a.budget_ledger == b.budget_ledger and a.budget_ledger.name == "llm_ledger.csv"

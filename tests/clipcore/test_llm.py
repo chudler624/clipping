@@ -202,3 +202,39 @@ def test_ollama_images_are_attached_base64_to_the_user_message(tmp_path):
                 http=http)
     user = http.calls[0]["payload"]["messages"][1]
     assert user["images"] == [base64.b64encode(b"\xff\xd8fakejpeg").decode()] and user["content"] == "describe"
+
+
+# ---- review fix #2: truncation / output-length guards -------------------------------------------------------------
+def test_preflight_counts_the_output_budget_too():
+    http = FakeHttp([ollama_reply()])
+    prompt = "x" * 6000                                   # ~2000 estimated tokens
+    with pytest.raises(PromptTooLarge):
+        ollama_chat("m", "s", prompt, num_ctx=4096, temperature=0, seed=1, think=None, max_output=3000, http=http)
+    assert http.calls == []
+
+
+def test_output_cut_off_by_the_length_limit_raises():
+    http = FakeHttp([ollama_reply('{"picks": [', done_reason="length")])
+    with pytest.raises(llm.OutputTruncated):
+        ollama_chat("m", "s", "u", num_ctx=8192, temperature=0, seed=1, think=None, max_output=100, http=http)
+
+
+# ---- review fix #4: spending guard ---------------------------------------------------------------------------------
+def test_timed_out_paid_call_records_the_worst_case_estimate_in_the_ledger(tmp_path):
+    ledger = tmp_path / "l.csv"
+    b = Budget(9.5, ledger)
+    with pytest.raises(LLMTimeout):
+        anthropic_chat("claude-sonnet-5-5", "s", "u", max_tokens=100, temperature=0, budget=b, api_key="k",
+                       http=FakeHttp([socket.timeout("t")]), estimate_override=0.07, arm="E", purpose="select")
+    rows = list(csv.DictReader(open(ledger, encoding="utf-8")))
+    assert len(rows) == 1 and float(rows[0]["usd"]) == 0.07 and "unconfirmed" in rows[0]["purpose"]
+
+
+def test_connection_failure_on_a_paid_call_also_records_the_estimate(tmp_path):
+    ledger = tmp_path / "l.csv"
+    b = Budget(9.5, ledger)
+    with pytest.raises(LLMConnectionError):
+        anthropic_chat("claude-sonnet-5-5", "s", "u", max_tokens=100, temperature=0, budget=b, api_key="k",
+                       http=FakeHttp([urllib.error.URLError("x")] * 3), estimate_override=0.07, max_retries=1,
+                       backoff_s=0)
+    assert Budget(9.5, ledger).spent() == pytest.approx(0.07)

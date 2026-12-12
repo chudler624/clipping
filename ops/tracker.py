@@ -15,7 +15,7 @@ POST_COLUMNS = ["post_id", "date_posted", "campaign_id", "platform", "account", 
                 "clip_file", "post_url", "submitted", "submitted_at", "views_7d", "eligible_views", "paid_views",
                 "nonfollower_pct", "shorts_feed_pct", "viewed_vs_swiped_pct", "avg_pct_viewed", "cleared_min",
                 "approval", "rejection_reason", "queued_usd", "arriving_usd", "received_usd", "first_received_date",
-                "flag", "notes", "edit_id", "selection_arm", "budget_exhausted"]
+                "flag", "notes", "edit_id", "selection_arm", "budget_exhausted", "clawback_usd"]
 CAMPAIGN_COLUMNS = ["campaign_id", "name", "url", "niche", "cpm_usd", "min_views", "max_payout_usd", "platforms",
                     "cross_post_allowed", "launched_date", "joined_date", "brief_snapshot", "brief_sha256", "status"]
 TIME_COLUMNS = ["date", "activity", "minutes"]
@@ -69,6 +69,7 @@ class PostRow:
     edit_id: str
     selection_arm: str
     budget_exhausted: str
+    clawback_usd: float = 0.0     # partial clawbacks; the 'clawback' flag still excludes a whole post
 
 
 @dataclass
@@ -191,7 +192,8 @@ def load_posts(path: Path) -> list[PostRow]:
             flag=w("flag", lambda: _enum(r["flag"], {"none", "originality", "bot", "restriction", "clawback"}, "none")),
             notes=r["notes"].strip(), edit_id=r["edit_id"].strip(), selection_arm=r["selection_arm"].strip(),
             budget_exhausted=w("budget_exhausted", lambda: _enum(r["budget_exhausted"], {"Y", "N", "unknown"},
-                                                                 "unknown"))))
+                                                                 "unknown")),
+            clawback_usd=w("clawback_usd", lambda: _num(r["clawback_usd"]) or 0.0)))
     return out
 
 

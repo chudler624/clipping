@@ -7,10 +7,11 @@ With fewer than FORMAL_MIN_EPISODES episodes a result is labeled "pilot" whateve
 """
 from __future__ import annotations
 
-import html
+import hashlib
 import json
 import math
 import random
+import re
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
@@ -58,51 +59,68 @@ _STYLE = ("body{font-family:system-ui,sans-serif;max-width:560px;margin:1rem aut
           ".yn label{margin-right:1rem}")
 
 
-def _clip_html(order: list[str]) -> str:
+def _clip_html(order: list[str], sid: str) -> str:
     items = json.dumps(order)
     return f"""<!doctype html><meta charset="utf-8"><title>Rate clips</title><style>{_STYLE}</style>
 <h2>Rate each clip</h2>
-<p>Name: <input id="rater" placeholder="your name"> &nbsp; <span id="prog"></span></p>
-<div id="card"></div>
-<p><button id="prev">Back</button> <button id="next">Next</button> <button id="export">Export results</button></p>
+<p>Your name: <input id="rater" placeholder="your name"> <button id="start">Start</button>
+ <button id="fresh">Start fresh</button> <span id="prog"></span></p>
+<div id="app" style="display:none"><div id="card"></div>
+<p><button id="prev">Back</button> <button id="next">Next</button> <button id="export">Export results</button></p></div>
 <script>
-const ORDER={items};let i=0;const R=JSON.parse(localStorage.getItem('ratings')||'{{}}');
+const SID='{sid}',ORDER={items};let i=0,R={{}},rater='',KEY='';
 function render(){{const c=ORDER[i],r=R[c]||{{}};
 document.getElementById('prog').textContent=(i+1)+' / '+ORDER.length;
 document.getElementById('card').innerHTML='<video src="'+c+'.mp4" controls loop playsinline></video>'+
 '<div class="row">Overall (1 = poor, 7 = excellent): '+[1,2,3,4,5,6,7].map(n=>'<label><input type="radio" name="o" value="'+n+'"'+(r.overall==n?' checked':'')+'>'+n+'</label>').join(' ')+'</div>'+
 '<div class="yn row">'+[['understandable','Understandable without context?'],['keep_watching','Would keep watching after 3 s?'],['send','Would send it to someone?']].map(q=>'<label><input type="checkbox" data-q="'+q[0]+'"'+(r[q[0]]?' checked':'')+'>'+q[1]+'</label>').join('<br>')+'</div>';}}
-function save(){{const c=ORDER[i],o=document.querySelector('input[name=o]:checked');const r={{clip:c,overall:o?+o.value:null}};
-document.querySelectorAll('[data-q]').forEach(e=>r[e.dataset.q]=e.checked);R[c]=r;localStorage.setItem('ratings',JSON.stringify(R));}}
+function save(){{if(!KEY)return;const c=ORDER[i],o=document.querySelector('input[name=o]:checked');const r={{clip:c,overall:o?+o.value:null}};
+document.querySelectorAll('[data-q]').forEach(e=>r[e.dataset.q]=e.checked);R[c]=r;localStorage.setItem(KEY,JSON.stringify(R));}}
+document.getElementById('start').onclick=()=>{{const n=document.getElementById('rater').value.trim();
+if(!n||/^anonymous$/i.test(n)){{alert('Please enter your own name first.');return;}}
+rater=n;KEY='ratings:'+SID+':'+rater;R=JSON.parse(localStorage.getItem(KEY)||'{{}}');i=0;
+document.getElementById('rater').disabled=true;document.getElementById('app').style.display='block';render();}};
+document.getElementById('fresh').onclick=()=>{{const n=document.getElementById('rater').value.trim();
+if(n&&confirm('Delete the saved ratings for '+n+' in this session?')){{localStorage.removeItem('ratings:'+SID+':'+n);location.reload();}}}};
 document.getElementById('next').onclick=()=>{{save();if(i<ORDER.length-1)i++;render();}};
 document.getElementById('prev').onclick=()=>{{save();if(i>0)i--;render();}};
-document.getElementById('export').onclick=()=>{{save();const rater=document.getElementById('rater').value||'anonymous';
-const blob=new Blob([JSON.stringify({{rater:rater,ratings:Object.values(R)}},null,1)],{{type:'application/json'}});
+document.getElementById('export').onclick=()=>{{save();
+const blob=new Blob([JSON.stringify({{session:SID,rater:rater,ratings:Object.values(R).filter(x=>ORDER.includes(x.clip))}},null,1)],{{type:'application/json'}});
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ratings_'+rater+'.json';a.click();}};
-render();
 </script>"""
 
 
-def _pair_html(pair_ids: list[str]) -> str:
+def _pair_html(pair_ids: list[str], sid: str) -> str:
     items = json.dumps(pair_ids)
     return f"""<!doctype html><meta charset="utf-8"><title>Compare clips</title><style>{_STYLE}.two{{display:flex;gap:.5rem}}.two div{{flex:1}}</style>
 <h2>Which clip is better?</h2>
-<p>Name: <input id="rater" placeholder="your name"> &nbsp; <span id="prog"></span></p>
-<div id="card"></div>
-<p><button id="prev">Back</button> <button id="next">Next</button> <button id="export">Export results</button></p>
+<p>Your name: <input id="rater" placeholder="your name"> <button id="start">Start</button>
+ <button id="fresh">Start fresh</button> <span id="prog"></span></p>
+<div id="app" style="display:none"><div id="card"></div>
+<p><button id="prev">Back</button> <button id="next">Next</button> <button id="export">Export results</button></p></div>
 <script>
-const ORDER={items};let i=0;const R=JSON.parse(localStorage.getItem('choices')||'{{}}');
+const SID='{sid}',ORDER={items};let i=0,R={{}},rater='',KEY='';
 function render(){{const p=ORDER[i],r=R[p]||{{}};document.getElementById('prog').textContent=(i+1)+' / '+ORDER.length;
 document.getElementById('card').innerHTML='<div class="two"><div><video src="pair_'+p+'_left.mp4" controls loop playsinline></video></div><div><video src="pair_'+p+'_right.mp4" controls loop playsinline></video></div></div>'+
 '<div class="row">'+['left','right','tie'].map(c=>'<label><input type="radio" name="c" value="'+c+'"'+(r.choice==c?' checked':'')+'> '+c+'</label>').join(' ')+'</div>';}}
-function save(){{const p=ORDER[i],o=document.querySelector('input[name=c]:checked');if(o){{R[p]={{pair:p,choice:o.value}};localStorage.setItem('choices',JSON.stringify(R));}}}}
+function save(){{if(!KEY)return;const p=ORDER[i],o=document.querySelector('input[name=c]:checked');if(o){{R[p]={{pair:p,choice:o.value}};localStorage.setItem(KEY,JSON.stringify(R));}}}}
+document.getElementById('start').onclick=()=>{{const n=document.getElementById('rater').value.trim();
+if(!n||/^anonymous$/i.test(n)){{alert('Please enter your own name first.');return;}}
+rater=n;KEY='choices:'+SID+':'+rater;R=JSON.parse(localStorage.getItem(KEY)||'{{}}');i=0;
+document.getElementById('rater').disabled=true;document.getElementById('app').style.display='block';render();}};
+document.getElementById('fresh').onclick=()=>{{const n=document.getElementById('rater').value.trim();
+if(n&&confirm('Delete the saved choices for '+n+' in this session?')){{localStorage.removeItem('choices:'+SID+':'+n);location.reload();}}}};
 document.getElementById('next').onclick=()=>{{save();if(i<ORDER.length-1)i++;render();}};
 document.getElementById('prev').onclick=()=>{{save();if(i>0)i--;render();}};
-document.getElementById('export').onclick=()=>{{save();const rater=document.getElementById('rater').value||'anonymous';
-const blob=new Blob([JSON.stringify({{rater:rater,choices:Object.values(R)}},null,1)],{{type:'application/json'}});
+document.getElementById('export').onclick=()=>{{save();
+const blob=new Blob([JSON.stringify({{session:SID,rater:rater,choices:Object.values(R).filter(x=>ORDER.includes(x.pair))}},null,1)],{{type:'application/json'}});
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='choices_'+rater+'.json';a.click();}};
-render();
 </script>"""
+
+
+def _session_id(seed: int, parts: list) -> str:
+    """Deterministic id for a session (seed + its contents), so browser storage can never collide across sessions."""
+    return hashlib.sha1(json.dumps([seed, parts], sort_keys=True).encode()).hexdigest()[:10]
 
 
 def build_session(clips: list[SessionClip], out_dir: Path, seed: int, repeat_frac: float = 0.1) -> Path:
@@ -120,7 +138,8 @@ def build_session(clips: list[SessionClip], out_dir: Path, seed: int, repeat_fra
     for pos, (c, is_rep) in enumerate(entries):
         if not is_rep:
             first_id[id(c)] = f"c{pos + 1:03d}"
-    key = {"seed": seed, "clips": {}, "order": []}
+    key = {"seed": seed, "session_id": _session_id(seed, [[c.moment, c.episode, list(c.arms)] for c in base]),
+           "clips": {}, "order": []}
     for pos, (c, is_rep) in enumerate(entries):
         cid = f"c{pos + 1:03d}"
         shutil.copyfile(c.path, out / f"{cid}.mp4")
@@ -130,18 +149,21 @@ def build_session(clips: list[SessionClip], out_dir: Path, seed: int, repeat_fra
         key["order"].append(cid)
     (out / "key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
     index = out / "index.html"
-    index.write_text(_clip_html(key["order"]), encoding="utf-8")
+    index.write_text(_clip_html(key["order"], key["session_id"]), encoding="utf-8")
     return index
 
 
 def build_pair_session(items: list[PairItem], out_dir: Path, seed: int) -> Path:
     """Side-by-side comparison page; which side is which method is randomized per pair and kept only in key.json."""
+    for it in items:
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", it.pair_id):
+            raise ValueError(f"pair id {it.pair_id!r} must be neutral ASCII (letters, digits, - _)")
     rng = random.Random(seed)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     order = list(items)
     rng.shuffle(order)
-    key = {"seed": seed, "pairs": {}}
+    key = {"seed": seed, "session_id": _session_id(seed, [it.pair_id for it in items]), "pairs": {}}
     for it in order:
         flip = rng.random() < 0.5
         left, right = (it.path_b, it.path_a) if flip else (it.path_a, it.path_b)
@@ -151,13 +173,30 @@ def build_pair_session(items: list[PairItem], out_dir: Path, seed: int) -> Path:
                                     "right": it.label_a if flip else it.label_b}
     (out / "key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
     index = out / "index.html"
-    index.write_text(_pair_html([it.pair_id for it in order]), encoding="utf-8")
+    index.write_text(_pair_html([it.pair_id for it in order], key["session_id"]), encoding="utf-8")
     return index
 
 
 # ------------------------------------------------------------------------------------------------ scoring
+def validate_results(results: list[dict], key: dict) -> None:
+    """Refuse exports that would silently corrupt the analysis: unnamed or duplicate raters (their ratings would be
+    merged) and exports from a different session (stale browser data)."""
+    names = set()
+    for r in results:
+        n = str(r.get("rater", "")).strip().lower()
+        if not n or n == "anonymous":
+            raise ValueError("every export needs the rater's own name (got an empty or 'anonymous' rater)")
+        if n in names:
+            raise ValueError(f"duplicate rater name {r['rater']!r}: two raters' exports would be merged")
+        names.add(n)
+        if key.get("session_id") and r.get("session") != key["session_id"]:
+            raise ValueError(f"rater {r['rater']!r}: export is from a different session "
+                             f"({r.get('session')!r} != {key['session_id']!r})")
+
+
 def _first_ratings(results: list[dict], key: dict) -> dict[str, dict[str, float]]:
     """rater -> {clip_id: overall} for original (non-repeat) clips."""
+    validate_results(results, key)
     originals = {c for c, v in key["clips"].items() if not v.get("repeat_of")}
     out: dict[str, dict[str, float]] = {}
     for r in results:
