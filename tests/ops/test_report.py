@@ -90,3 +90,8 @@ def test_cli_writes_week_file(tmp_path):
     out = main(["report", "--tracker", str(tmp_path / "tracker"), "--start", "2026-12-14", "--today", "2026-12-21",
                 "--out", str(tmp_path / "reports")])
     assert out.name == "week-2.md" and "Validation report" in out.read_text(encoding="utf-8")
+
+
+def test_early_warning_says_no_data_rather_than_not_triggered_when_nothing_is_measured():
+    md = build(15, [post(views=None, pid="x")])
+    assert "Early warning: no 7-day data yet" in md and "not triggered" not in md

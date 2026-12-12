@@ -83,6 +83,8 @@ def render_report(posts: list[PostRow], times: list[TimeRow], campaigns: list, c
     L.append("## Gate status")
     if day < 14:
         L.append("- Early warning: due on day 14")
+    elif not any(1 <= G.study_day(p.date_posted, start) <= 14 and p.views_7d is not None for p in posts):
+        L.append("- Early warning: no 7-day data yet (cannot be evaluated)")
     else:
         L.append("- Early warning: FIRES (distribution failure: stop or change niche)" if G.early_warning(posts, start)
                  else "- Early warning: not triggered")
