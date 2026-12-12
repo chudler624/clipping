@@ -101,15 +101,45 @@ def test_parse_rejects_non_json():
         S.parse_selection("I cannot do that.", {1}, 1, "basic")
 
 
-def test_parse_rejects_overlapping_picks():
-    pool = {1: Candidate(1, 0, 40, "x", "", ""), 2: Candidate(2, 20, 60, "y", "", "")}
-    with pytest.raises(SelectionError, match="overlap"):
-        S.parse_selection(basic_reply([1, 2]), {1, 2}, 2, "basic", by_id=pool)
+def ranked(ids, gate=None):
+    return [{"id": i, "rank": r + 1} for r, i in enumerate(ids)], [
+        {"id": i, "gate_pass": True if gate is None else gate.get(i, True)} for i in ids]
 
 
-def test_skilled_requires_verdict_for_every_pool_id():
+def test_select_from_ranked_skips_overlaps_in_rank_order():
+    by_id = {1: Candidate(1, 0, 40, "a", "", ""), 2: Candidate(2, 20, 60, "b", "", ""),
+             3: Candidate(3, 100, 140, "c", "", ""), 4: Candidate(4, 200, 240, "d", "", "")}
+    picks, verdicts = ranked([1, 2, 3, 4])
+    kept, dropped = S.select_from_ranked(picks, verdicts, by_id, 3)
+    assert [p["id"] for p in kept] == [1, 3, 4] and dropped == {"overlap": [2], "gate": []}
+    assert [p["rank"] for p in kept] == [1, 2, 3]  # ranks renumbered
+
+
+def test_select_from_ranked_prefers_gate_passing_and_flags_fill():
+    by_id = {i: Candidate(i, i * 100, i * 100 + 40, "x", "", "") for i in range(1, 5)}
+    picks, verdicts = ranked([1, 2, 3, 4], gate={1: False, 2: True, 3: True, 4: False})
+    kept, dropped = S.select_from_ranked(picks, verdicts, by_id, 2)
+    assert [p["id"] for p in kept] == [2, 3] and dropped["gate"] == [1, 4]
+    kept, dropped = S.select_from_ranked(picks, verdicts, by_id, 3)   # only 2 pass: one failing fill, flagged
+    assert [p["id"] for p in kept] == [2, 3, 1] and kept[2]["gate_fill"] is True
+
+
+def test_select_from_ranked_returns_fewer_when_not_enough_non_overlapping():
+    by_id = {1: Candidate(1, 0, 40, "a", "", ""), 2: Candidate(2, 10, 50, "b", "", "")}
+    picks, verdicts = ranked([1, 2])
+    kept, dropped = S.select_from_ranked(picks, verdicts, by_id, 2)
+    assert [p["id"] for p in kept] == [1] and dropped["overlap"] == [2]
+
+
+def test_skilled_requires_a_verdict_for_every_picked_id():
     with pytest.raises(SelectionError, match="verdict"):
-        S.parse_selection(skilled_reply([1], verdict_ids=[1, 2]), {1, 2, 3}, 1, "skilled")
+        S.parse_selection(skilled_reply([1], verdict_ids=[2]), {1, 2, 3}, 1, "skilled")
+
+
+def test_skilled_tolerates_missing_and_duplicate_verdicts_for_unpicked_ids():
+    reply = json.loads(skilled_reply([1], verdict_ids=[1, 1, 2]))     # duplicate id 1, id 3 not assessed
+    picks, verdicts = S.parse_selection(json.dumps(reply), {1, 2, 3}, 1, "skilled")
+    assert sorted(v["id"] for v in verdicts) == [1, 2]
 
 
 def test_skilled_requires_all_rubric_dimensions_with_integer_scores_and_quotes():
@@ -129,7 +159,7 @@ def test_skilled_requires_all_rubric_dimensions_with_integer_scores_and_quotes()
 
 def test_run_arm_retries_with_error_appended_then_succeeds():
     pool = make_pool(6)
-    call = Seq(["not json", basic_reply([1, 3])])
+    call = Seq(["not json", basic_reply([1, 3, 5, 2, 4])])
     s = S.run_arm("C", "basic", call, pool, brief="", k=2, pack=PACK, episode="e", retries=2)
     assert s.ok and [p["id"] for p in s.picks] == [1, 3]
     assert "rejected" in call.seen[1][1] and "no JSON object" in call.seen[1][1]
@@ -168,7 +198,7 @@ def test_staged_run_screens_batches_then_picks_from_finalists():
         if state["n"] <= 3:  # screening batches: odd ids pass the gates, even ids fail
             return res(json.dumps({"verdicts": [{"id": i, "gate_pass": bool(i % 2), "gate_failed": "",
                                                  "score_1_10": i % 10, "reason": "r"} for i in shown]}))
-        return res(skilled_reply(shown[:2], shown))
+        return res(skilled_reply(shown[:5], shown))
 
     s = S.run_arm("D", "skilled", fake, pool, brief="", k=2, pack=PACK, episode="e", retries=0, batch_size=20)
     assert s.ok and state["n"] == 4 and len(s.picks) == 2
@@ -194,6 +224,15 @@ def test_save_selection_round_trips(tmp_path):
     assert back["arm"] == "D" and back["episode"] == "ep" and back["verdicts"][0]["gate_pass"] is True
 
 
+def test_run_arm_keeps_top_k_non_overlapping_and_records_drops():
+    pool = make_pool(6)
+    pool[1] = Candidate(2, 110.0, 150.0, "Overlaps one.", "", "")      # id 2 overlaps id 1 (100-140)
+    call = Seq([basic_reply([1, 2, 3, 4, 5, 6])])
+    s = S.run_arm("C", "basic", call, pool, brief="", k=3, pack=PACK, episode="e")
+    assert s.ok and [p["id"] for p in s.picks] == [1, 3, 4]
+    assert s.settings["ranked_requested"] == 6 and s.settings["dropped"] == {"overlap": [2], "gate": []}
+
+
 def test_output_schema_restricts_ids_and_pick_count():
     sch = S.output_schema("basic", [3, 5, 7], 2)
     item = sch["properties"]["picks"]["items"]["properties"]["id"]
@@ -201,4 +240,40 @@ def test_output_schema_restricts_ids_and_pick_count():
     assert sch["properties"]["picks"]["minItems"] == 2 and sch["properties"]["picks"]["maxItems"] == 2
     sk = S.output_schema("skilled", [3, 5, 7], 2)
     assert set(sk["required"]) == {"verdicts", "picks"}
-    assert sk["properties"]["verdicts"]["minItems"] == 3
+    assert "minItems" not in sk["properties"]["verdicts"] and sk["properties"]["verdicts"]["maxItems"] == 3
+
+
+def test_format_pool_lists_overlapping_candidates():
+    pool = [Candidate(1, 0, 40, "a b c.", "", ""), Candidate(2, 20, 60, "d e f.", "", ""),
+            Candidate(3, 200, 240, "g h i.", "", "")]
+    block = S.format_pool(pool)
+    assert "OVERLAPS WITH: 2" in block.split("[id 2]")[0]          # candidate 1 overlaps 2
+    assert "OVERLAPS WITH: 1" in block.split("[id 3]")[0].split("[id 2]")[1]
+    assert block.split("[id 3]")[1].count("OVERLAPS WITH") == 0   # candidate 3 overlaps nothing
+
+
+def test_call_records_keep_raw_model_text_for_debugging():
+    s = S.run_arm("C", "basic", Seq([basic_reply([1, 3, 5, 2, 4])]), make_pool(6), brief="", k=2, pack=PACK,
+                  episode="e")
+    assert s.calls[0]["raw"] == basic_reply([1, 3, 5, 2, 4])
+
+
+def test_quote_check_counts_verbatim_quotes_across_text_and_context():
+    c = Candidate(1, 0, 40, "Nobody tells founders this. Focus beats money.", "Earlier we said hello.", "Later talk.")
+    picks = [{"id": 1, "rubric": {"hook": {"score": 5, "quote": "Focus beats money"},
+                                  "payoff": {"score": 4, "quote": "earlier we SAID hello"},
+                                  "emotion": {"score": 3, "quote": "a line that is not there"}}}]
+    found, total, missing = S.quote_check(picks, {1: c})
+    assert (found, total) == (2, 3) and missing == [(1, "emotion", "a line that is not there")]
+
+
+def test_run_arm_records_quote_check_and_deterministic_gate_flags():
+    pool = make_pool(6)
+    pool[0] = Candidate(1, 100.0, 140.0, "But that is another story entirely.", "", "")
+    reply = json.loads(skilled_reply([1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6]))
+    for p in reply["picks"]:
+        for d in DIMS:
+            p["rubric"][d]["quote"] = "payoff"       # appears in every make_pool text: "clear payoff"
+    s = S.run_arm("D", "skilled", Seq([json.dumps(reply)]), pool, brief="", k=2, pack=PACK, episode="e")
+    assert s.ok and s.settings["quote_check"]["total"] == 2 * len(DIMS) and s.settings["quote_check"]["found"] > 0
+    assert s.settings["deterministic_flags"] == {"1": ["dangling_opener"]}

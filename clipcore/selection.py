@@ -20,6 +20,11 @@ RUBRIC_DIMENSIONS = ["hook", "comprehension", "coherence", "curiosity", "emotion
                      "payoff", "context", "truthfulness", "shareability", "transformation"]
 OVERLAP_LIMIT = 0.3  # picks may share at most 30% of the shorter pick's duration
 CONTEXT_WORDS = 40
+RANK_EXTRA = 3  # models rank k+3; code keeps the top k that share no footage
+
+
+def list_size(k: int, pool_n: int) -> int:
+    return min(pool_n, k + RANK_EXTRA)
 
 
 class SelectionError(ValueError):
@@ -73,9 +78,13 @@ def _head(text: str, n: int) -> str:
 
 
 def format_pool(pool: list[Candidate]) -> str:
+    """The candidate block, identical for every arm. It lists which candidates overlap in time: a mechanical fact
+    (not editorial judgment) that every arm needs to satisfy the no-shared-footage rule."""
     parts = []
     for c in pool:
-        parts.append(f"[id {c.id}] {_mmss(c.start)}-{_mmss(c.end)} ({c.end - c.start:.0f}s)\n"
+        ov = [o.id for o in pool if o.id != c.id and _overlap(c, o) > OVERLAP_LIMIT]
+        parts.append(f"[id {c.id}] {_mmss(c.start)}-{_mmss(c.end)} ({c.end - c.start:.0f}s)"
+                     + (f"  OVERLAPS WITH: {', '.join(map(str, ov))}" if ov else "") + "\n"
                      f"BEFORE: {_tail(c.before, CONTEXT_WORDS) or '(start of episode)'}\n"
                      f"CLIP: {c.text}\n"
                      f"AFTER: {_head(c.after, CONTEXT_WORDS) or '(end of episode)'}")
@@ -113,11 +122,13 @@ def _pack_version(pack: Path) -> str:
 def build_prompt(mode: str, pack: Path, pool: list[Candidate], brief: str, k: int, *,
                  min_s: float = 20, max_s: float = 60, screening: bool = False) -> tuple[str, str]:
     pack = Path(pack)
+    m = list_size(k, len(pool))
     if mode == "basic":
-        system = (pack / "basic.md").read_text(encoding="utf-8").replace("{k}", str(k)).strip()
+        system = (pack / "basic.md").read_text(encoding="utf-8").replace("{k}", str(k)).replace("{m}", str(m)).strip()
     elif mode == "skilled":
         system = ((pack / "rubric.md").read_text(encoding="utf-8") + "\n\n" +
-                  (pack / "knowledge.md").read_text(encoding="utf-8")).replace("{k}", str(k)).strip()
+                  (pack / "knowledge.md").read_text(encoding="utf-8")).replace("{k}", str(k)).replace(
+                      "{m}", str(m)).strip()
     else:
         raise ValueError(f"unknown mode {mode!r}")
     user = []
@@ -131,14 +142,14 @@ def build_prompt(mode: str, pack: Path, pool: list[Candidate], brief: str, k: in
                     "candidate shown" + ("" if mode == "skilled" else " (id and score_1_10 only)") +
                     ". Do not return picks.")
     else:
-        user.append(f"Choose exactly {k}. Reply with the JSON object only.")
+        user.append(f"Return exactly {m} ranked picks (best first). Reply with the JSON object only.")
     return system, "\n\n".join(user)
 
 
 def output_schema(mode: str, ids: list[int], k: int) -> dict:
     """JSON schema for Ollama's `format` constraint (ids restricted to the pool). Validation is separate."""
     idp = {"type": "integer", "enum": list(ids)}
-    verdicts = {"type": "array", "minItems": len(ids), "maxItems": len(ids), "items": {
+    verdicts = {"type": "array", "maxItems": len(ids), "items": {
         "type": "object", "required": ["id", "gate_pass", "gate_failed", "score_1_10", "reason"], "properties": {
             "id": idp, "gate_pass": {"type": "boolean"}, "gate_failed": {"type": "string"},
             "score_1_10": {"type": "integer", "minimum": 1, "maximum": 10}, "reason": {"type": "string"}}}}
@@ -175,7 +186,8 @@ def _is_int(v) -> bool:
     return isinstance(v, int) and not isinstance(v, bool)
 
 
-def parse_verdicts(obj: dict, ids: set[int], mode: str) -> list[dict]:
+def parse_verdicts(obj: dict, ids: set[int], mode: str, required: "set[int] | None" = None) -> list[dict]:
+    """Verdicts for a subset of ids are fine unless listed in ``required``. Duplicates keep the first verdict."""
     vs = obj.get("verdicts")
     if not isinstance(vs, list):
         raise SelectionError("missing 'verdicts' list")
@@ -183,19 +195,21 @@ def parse_verdicts(obj: dict, ids: set[int], mode: str) -> list[dict]:
     for v in vs:
         if not isinstance(v, dict) or not _is_int(v.get("id")) or v["id"] not in ids:
             raise SelectionError(f"verdict with unknown id {v.get('id') if isinstance(v, dict) else v!r}")
+        if v["id"] in seen:
+            continue
         seen.add(v["id"])
         out.append({"id": v["id"], "gate_pass": bool(v.get("gate_pass", True)),
                     "gate_failed": str(v.get("gate_failed", "")), "score_1_10": v.get("score_1_10"),
                     "reason": str(v.get("reason", ""))})
-    missing = sorted(ids - seen)
+    missing = sorted((required if required is not None else set()) - seen)
     if missing:
-        raise SelectionError(f"missing verdict for id {missing[0]} (and {len(missing) - 1} more)"
-                             if len(missing) > 1 else f"missing verdict for id {missing[0]}")
+        raise SelectionError(f"missing verdict for id {missing[0]}" +
+                             (f" (and {len(missing) - 1} more)" if len(missing) > 1 else ""))
     return out
 
 
-def parse_selection(text: str, pool_ids: set[int], k: int, mode: str, by_id: "dict | None" = None
-                    ) -> tuple[list[dict], list[dict]]:
+def parse_selection(text: str, pool_ids: set[int], k: int, mode: str) -> tuple[list[dict], list[dict]]:
+    """Validate a model answer holding exactly ``k`` ranked picks (the runner passes the ranked-list size)."""
     obj = extract_json_object(text)
     picks = obj.get("picks")
     if not isinstance(picks, list) or len(picks) != k:
@@ -221,14 +235,56 @@ def parse_selection(text: str, pool_ids: set[int], k: int, mode: str, by_id: "di
                     raise SelectionError(f"pick {pid}: rubric '{d}' score must be an integer 1-5")
                 if not str(e.get("quote", "")).strip():
                     raise SelectionError(f"pick {pid}: rubric '{d}' needs a non-empty quote")
-    if by_id:
-        ids = [p["id"] for p in picks]
-        for i, a in enumerate(ids):
-            for b in ids[i + 1:]:
-                if _overlap(by_id[a], by_id[b]) > OVERLAP_LIMIT:
-                    raise SelectionError(f"picks {a} and {b} overlap in time; choose clips that share no footage")
-    verdicts = parse_verdicts(obj, pool_ids, mode) if mode == "skilled" else []
+    verdicts = (parse_verdicts(obj, pool_ids, mode, required={p["id"] for p in picks})
+                if mode == "skilled" else [])
     return sorted(picks, key=lambda p: p.get("rank", 0) if _is_int(p.get("rank")) else 0), verdicts
+
+
+def select_from_ranked(picks: list[dict], verdicts: list[dict], by_id: dict, k: int) -> tuple[list[dict], dict]:
+    """Deterministic mechanics, identical for every arm: walk the model's ranking, keep the first ``k`` picks that
+    share no footage with an earlier keeper, preferring picks whose gates passed. Failing picks fill in only if too
+    few pass (flagged ``gate_fill``). Returns (kept with ranks renumbered, {"overlap": [...], "gate": [...]})."""
+    passed = {v["id"]: v["gate_pass"] for v in verdicts}
+    dropped: dict = {"overlap": [], "gate": []}
+    kept: list[dict] = []
+
+    def take(candidates: list[dict], fill: bool) -> None:
+        for p in candidates:
+            if len(kept) == k:
+                return
+            if any(_overlap(by_id[p["id"]], by_id[q["id"]]) > OVERLAP_LIMIT for q in kept):
+                if p["id"] not in dropped["overlap"]:
+                    dropped["overlap"].append(p["id"])
+                continue
+            kept.append({**p, "gate_fill": True} if fill else dict(p))
+
+    take([p for p in picks if passed.get(p["id"], True)], fill=False)
+    failing = [p for p in picks if not passed.get(p["id"], True)]
+    take(failing, fill=True)
+    dropped["gate"] = [p["id"] for p in failing if p["id"] not in {q["id"] for q in kept}]
+    for r, p in enumerate(kept):
+        p["rank"] = r + 1
+    return kept, dropped
+
+
+def _norm(t: str) -> str:
+    return " ".join(re.sub(r"[^a-z0-9 ]", " ", t.lower().replace("\u2011", "-")).split())
+
+
+def quote_check(picks: list[dict], by_id: dict) -> tuple[int, int, list]:
+    """How many rubric evidence quotes appear verbatim (normalized) in the candidate's text or context."""
+    found = total = 0
+    missing = []
+    for p in picks:
+        c = by_id[p["id"]]
+        hay = _norm(f"{c.before} {c.text} {c.after}")
+        for dim, e in (p.get("rubric") or {}).items():
+            total += 1
+            if _norm(str(e.get("quote", ""))) and _norm(str(e["quote"])) in hay:
+                found += 1
+            else:
+                missing.append((p["id"], dim, e.get("quote", "")))
+    return found, total, missing
 
 
 # ------------------------------------------------------------------------------------------- the arm runner
@@ -242,7 +298,7 @@ def _ask(call, system: str, user: str, parse: Callable[[str], object], retries: 
         r: LLMResult = call(system, u, schema=schema) if with_schema else call(system, u)
         rec = {"purpose": purpose, "attempt": attempt, "ok": False, "error": None, "model": r.model,
                "prompt_tokens": r.prompt_tokens, "output_tokens": r.output_tokens, "seconds": r.seconds,
-               "timings": r.timings, "usd": r.usd, "done_reason": r.done_reason}
+               "timings": r.timings, "usd": r.usd, "done_reason": r.done_reason, "raw": r.text}
         calls.append(rec)
         try:
             parsed = parse(r.text)
@@ -288,11 +344,18 @@ def run_arm(arm: str, mode: str, call, pool: list[Candidate], brief: str, k: int
             settings["finalists"] = len(finalists)
         system, user = build_prompt(mode, pack, finalists, brief, k, min_s=min_s, max_s=max_s)
         ids = {c.id for c in finalists}
+        m = list_size(k, len(finalists))
         settings["prompt_hash"] = hashlib.sha256((system + "\n" + user).encode()).hexdigest()[:12]
-        picks, verdicts = _ask(call, system, user,
-                               lambda t: parse_selection(t, ids, k, mode, by_id={i: by_id[i] for i in ids}),
-                               retries, "select", calls, output_schema(mode, sorted(ids), k), with_schema)
-        return Selection(arm, episode, picks, verdicts, settings, calls, True, None)
+        ranked_picks, verdicts = _ask(call, system, user, lambda t: parse_selection(t, ids, m, mode), retries,
+                                      "select", calls, output_schema(mode, sorted(ids), m), with_schema)
+        kept, dropped = select_from_ranked(ranked_picks, verdicts, by_id, k)
+        settings.update({"ranked_requested": m, "dropped": dropped, "shortfall": k - len(kept)})
+        flags = {str(p["id"]): f for p in kept if (f := gates.failures(by_id[p["id"]], min_s, max_s))}
+        settings["deterministic_flags"] = flags  # recorded for analysis; never changes the picks
+        if mode == "skilled":
+            found, total, missing = quote_check(kept, by_id)
+            settings["quote_check"] = {"found": found, "total": total, "missing": missing}
+        return Selection(arm, episode, kept, verdicts, settings, calls, True, None)
     except SelectionError as e:
         return Selection(arm, episode, [], [], settings, calls, False, str(e))
 

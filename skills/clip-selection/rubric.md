@@ -47,8 +47,9 @@ quote is not acceptable. Anchors: 1 = clearly weak, 3 = acceptable, 5 = excellen
 
 ## Step 3 - Choose and rank
 
-Choose exactly {k} candidates and rank them 1 (best) to {k}.
-- Prefer candidates that pass every gate. Only if fewer than {k} pass may you fill the remaining places with the
+Rank exactly {m} candidates, 1 (best) to {m}. The best {k} that do not overlap in time will be used, so list your
+{m} best in order.
+- Prefer candidates that pass every gate. Only if fewer than {m} pass may you fill the remaining places with the
   best of the rest, and then their verdict must show `gate_pass: false`.
 - Prefer higher overall editorial quality, but **spread the picks**: different sub-topics, different parts of
   the episode, never two picks that share footage. Pick two from one sub-topic only if both are exceptional.
@@ -61,8 +62,8 @@ Choose exactly {k} candidates and rank them 1 (best) to {k}.
 
 ```
 {"verdicts": [{"id": <id>, "gate_pass": <true|false>, "gate_failed": "<codes like G1,G4 or empty>",
-               "score_1_10": <overall editorial score>, "reason": "<at most 20 words>"}],   // one for EVERY candidate shown
- "picks": [{"id": <id>, "rank": <1..{k}>, "title": "<3-8 word plain title, true to the clip>",
+               "score_1_10": <overall editorial score>, "reason": "<at most 20 words>"}],   // each id at most once; REQUIRED for every pick, welcome for the other candidates
+ "picks": [{"id": <id>, "rank": <1..{m}>, "title": "<3-8 word plain title, true to the clip>",
             "reason": "<one plain sentence a client would understand>",
             "rubric": {"hook": {"score": <1-5>, "quote": "<exact words>"}, ... all 12 keys ...}}]}
 ```
