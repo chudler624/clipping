@@ -8,17 +8,22 @@ results.
 ## Current status (update this block at the end of every session)
 
 - **Phase:** Tasks 1-8 implemented on branch `poc-implementation` (local only; `main` = approved planning `35bb227`).
-  Evidence and measurements: [docs/09-results.md](docs/09-results.md). **Stopped for the owner's review.**
-- **Working:** Clipsmith spike + pinned environment + launcher (`tools/clipper.py`); `clipcore` (Ollama/Anthropic clients with
-  truncation + spending guards, selection runner with skill pack, locator, blind rating with episode-clustered statistics,
-  unattended batch runner, mock premium, evaluators, source guard, rating session builder/scorer); `ops` (tracker, gates, report).
-  195 unit tests pass; Clipsmith 418 pass. An independent review found 1 critical + 5 important issues; all fixed (docs/09-results.md). Full 4-arm pipeline ran 11/11 jobs unattended in ~7 min on the 5:37 test episode.
-- **NOT done / blocked on the owner:** no real Sonnet (arm E) results (needs key + budget); no OpusClip or proven-moment arms
-  (need purchases/accounts/campaign episodes); no human ratings; no authorized campaign footage yet; D14 (benchmark size).
-  Phase 0 steps in [docs/owner-phase0-checklist.md](docs/owner-phase0-checklist.md).
-- **Next (after owner approval):** (1) owner Phase 0; (2) run `python -m clipcore.e1_run` on 3 authorized episodes with real
-  arms; (3) human blind ratings (`clipcore.rating`); (4) score with `compare()`; (5) E2 editing/framing checks; (6) decision.
-- **Start here:** [docs/00-executive-summary.md](docs/00-executive-summary.md), then [docs/09-results.md](docs/09-results.md).
+  Owner decisions 2026-12-12: D14 = 3-episode **exploratory** pilot; loudness −16.5 LUFS accepted; $50 cap, nothing
+  bought. Campaign survey done: the niche **fails the written availability gate** (D15 open). **Stopped: waiting for the
+  owner** (D15, brief reading, brand pick, purchases, accounts, authorized episodes, a non-owner rater).
+- **Read first:** [docs/16-pilot-readiness.md](docs/16-pilot-readiness.md) (pre-registered criteria, reliability results),
+  [docs/15](docs/15-campaign-survey-2026-12-12.md) (survey and gate), [docs/17](docs/17-owner-actions-and-brand.md) (owner steps),
+  then [docs/09-results.md](docs/09-results.md).
+- **Working:** Clipsmith pinned + launcher (`tools/clipper.py`); `clipcore` (Ollama/Anthropic clients with truncation and
+  spending guards, selection runner with skill pack and **order-balanced voting** (gpt-oss picks depend heavily on list
+  order), locator, blind rating with episode-clustered statistics and the answer key kept **outside** the rater folder,
+  unattended batch runner with per-job hardware log, mock premium (flagged INVALID in scoring), evaluators, source guard,
+  episode-manifest validator); `ops` (tracker, gates, report). 231 unit tests pass.
+- **NOT done / blocked on the owner:** no real Sonnet (arm E), OpusClip or proven-moment arms; no human ratings; no
+  authorized campaign footage; brief texts are locked behind a free Content Rewards account. Nothing about creative
+  effectiveness or commercial viability is established.
+- **Next:** owner follows [docs/17](docs/17-owner-actions-and-brand.md); then `python -m clipcore.manifest tracker/manifests/*.json
+  --need 3`, `python -m clipcore.e1_run ...` on 3 authorized episodes, blind ratings, `e1_rate score`.
 
 ## Boundaries
 

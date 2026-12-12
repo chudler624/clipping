@@ -167,3 +167,19 @@
   Larger items keep the G2b payback rule.
 - **Why:** Otherwise validation would measure a manual operation rather than the intended semi-automated one.
 - **Guard:** The manual baseline is measured first (days 1–7) and the saving is reported afterwards.
+
+### ADR-021 — Model arms vote over presentation orders *(2026-12-12)*
+- **Context:** On a 30-candidate pool gpt-oss:20b returned identical picks for identical input (Jaccard 1.0) but picks
+  changed almost completely with candidate order (mean cross-order Jaccard 0.16; chrono vs reversed 0.0). Picks
+  concentrated at the top of the list (mean position 0.08 chronological vs 0.5 expected by chance). Neutral ids alone
+  (ADR-018) did not remove this.
+- **Decision:** Arms C, D and E run once per presentation order (default chrono, reversed, shuffle-1, -2, -3) and
+  combine by vote (votes, then summed rank, then earlier start; no-clash rule unchanged). Any failed order fails the
+  arm. Votes, per-order picks and mean pairwise agreement are saved. Random arm A and external arms are unaffected.
+- **Alternatives rejected:** a single fixed order (confounds skill with list position); smaller pools per call (loses
+  the global comparison); asking the model to ignore position (not reliable).
+- **Tradeoffs:** about 5× selection time and Sonnet tokens (≈ $1–4 for the pilot). Voting reduced but did not remove
+  instability (two 3-order votes overlapped 0.25); a 5-order vote is unmeasured.
+- **Uncertainty:** the vote may smooth over genuinely good but order-fragile choices; `order_agreement` is reported so
+  the data can say so.
+

@@ -125,3 +125,18 @@ architecture were done by Opus in the main session.
 - Result: PASS. Details, versions, performance, machine changes and limitations in [../09-results.md](../09-results.md).
 - Owner checklist for Phase 0 written: [../owner-phase0-checklist.md](../owner-phase0-checklist.md).
 - Kinds of verification this time: **execution tests** (pytest, GPU transcription, end-to-end render), environment checks (nvidia-smi, ffprobe, ebur128), visual inspection of rendered frames.
+
+## 2026-12-12 — Sonnet session: campaign survey and pilot preparation
+- **Public-page survey (VERIFIED, read-only, no login):** about 40 page fetches by delegated fetch agents on
+  contentrewards.com (campaign `.md` pages stamped "Updated: 2026-12-12", the site's articles on podcast, business and
+  SaaS campaigns, disclosure, new accounts, payouts, legality). 24 campaigns reviewed individually. Page text treated as
+  data. Result and tables: [../15-campaign-survey-2026-12-12.md](../15-campaign-survey-2026-12-12.md).
+- **Handle checks (VERIFIED for YouTube only):** HTTP 404 on `youtube.com/@handle` = no channel; TikTok and
+  Instagram pages are blank shells without login (UNVERIFIABLE). No USPTO search was run.
+- **Hardware specification:** driver-reported GPU target 87 °C (`nvidia-smi -q -d TEMPERATURE`); no published RTX 5070
+  Laptop maximum found; CPU junction limit 100–105 °C from third-party pages (UNVERIFIED).
+- **Execution tests:** repeatability and order-sensitivity runs of gpt-oss:20b on the 131-minute fixture pool (see
+  [../16-pilot-readiness.md](../16-pilot-readiness.md)).
+- **Process note:** a first launch of the order script ran twice concurrently on the GPU; both were stopped by process
+  id and the check was rerun cleanly (earlier timings discarded).
+

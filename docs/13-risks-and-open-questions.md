@@ -29,7 +29,8 @@
 - Recommendation: keep 2 edits/day and, at G2a, cut platforms rather than edits if time exceeds the target. This is
   reported, not silently absorbed.
 
-| D14 | **Benchmark size (new, from the statistical review):** 3 episodes can only give *pilot* evidence (the scorer labels it automatically). 6 episodes allow a formal verdict for a >= 1-point quality gap (67% power; 97% for 1.5 points); gaps ~0.5 point are undetectable at any realistic size ([09](09-benchmarking-strategy.md) "Power and episode count") | **Open: owner decision.** Recommended: run the 3-episode pilot first, then add 3 episodes (about +25 min rating per rater per episode) if the pilot's direction justifies it | Changes rating time and the number of authorized episodes needed |
+| D14 | **Benchmark size** ([09](09-benchmarking-strategy.md) "Power and episode count") | **Resolved 2026-12-12 (owner):** 3-episode *exploratory* pilot; never presented as formal validation; expansion criteria pre-registered in [16](16-pilot-readiness.md); any follow-up is a separate confirmatory run on 6 new episodes | Changes rating time and the number of authorized episodes needed |
+| D15 | **Niche availability gate (new, 2026-12-12):** the written gate (≥ 5 campaigns launched ≤ 7 days ago, open, new-account-eligible, with budget) fails for business/tech/AI podcasts: 0 confirmed ([15](15-campaign-survey-2026-12-12.md)). Keep it and change niche, or replace it with a remaining-budget test | **Open: owner decision.** Recommended: replace, but only after the owner has read 3–4 locked briefs and confirmed new-account eligibility and source files | Determines whether accounts are created and which episodes the pilot uses |
 
 **Owner actions still open:** Phase 0 steps 0.2–0.7 in [11](11-mvp-implementation-plan.md) (survey, brand pick,
 pricing check, purchases, accounts, campaign joins, proven-moment lines). Also: confirm deletion of the OneDrive

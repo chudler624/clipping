@@ -113,8 +113,8 @@ unstable procedure). The report prints per-arm order agreement next to every com
 **79 °C** (mean 71 °C) in the longest run, never at or above the driver's 87 °C target; **0 s** of hardware thermal
 slowdown (driver counter); software power-cap throttling 6–16 s per run; the driver's software-thermal-slowdown
 counter advanced about 26 s in a 563 s run even though the peak was 71 °C, which I read as boost management and not
-distress (INFERRED); peak VRAM 6.1 GB, peak RAM 22.4 GB, CPU load mean ≈ 50% / peak 79%. The earlier 87 °C peak was
-from the 131-minute runs at k = 120 and is not reproduced here.
+distress (INFERRED); peak VRAM 6.1 GB, peak RAM 22.4 GB, CPU load mean ≈ 50% / peak 79%. The 87 °C peak reported earlier came
+from the longer long-transcript runs and was not reproduced in these.
 
 
 ## 4. Other benchmark-integrity checks (all VERIFIED this session)

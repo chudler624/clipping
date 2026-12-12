@@ -261,3 +261,24 @@ pair-mode preferences are bootstrapped without episode clustering; screening ver
 `score_1_10` raises a raw `TypeError`; `bool("false")` is True; a `BudgetExceeded` stop counts toward the retry cap; Excel's default
 cp1252 CSV raises a raw decode error; `ops report` default machine-log path differs from `e1_run`'s; disclosure position comment vs
 clamp; `extract_json_object` returns the first dict found; an unanswered yes/no checkbox is recorded as "no".
+
+## Pilot preparation (2026-12-12, Sonnet 5.5 session)
+
+Details, tables and caveats: [16-pilot-readiness.md](16-pilot-readiness.md) (reliability, integrity, hardware, spend),
+[15-campaign-survey-2026-12-12.md](15-campaign-survey-2026-12-12.md) (24 campaigns reviewed; niche gate **fails**),
+[17-owner-actions-and-brand.md](17-owner-actions-and-brand.md) (owner steps, brand shortlist).
+
+- **Repeatability (VERIFIED):** same input and settings, three runs: identical picks (Jaccard 1.0).
+- **Order sensitivity (VERIFIED, one pool, 131-min fixture):** large; chrono vs reversed picks share nothing; picks
+  concentrate at the top of the list. Fixed by order-balanced voting (ADR-021), which improves but does not
+  stabilise (two 3-order votes: 0.25). Default raised to 5 orders; 5-order stability unmeasured.
+- **Defect found and fixed:** the blind-rating answer key sat inside the folder given to raters. It is now written
+  beside it; tests assert the rater folder contains no JSON.
+- **Mock arm safety:** mock Sonnet is labelled in build output and in the key, and every comparison including it is
+  marked INVALID in the score report.
+- **Shortage reporting:** `e1_rate build` prints picks/k per arm and episode and stores it in the key.
+- **Hardware monitoring:** per-job JSONL with temperature, throttle reasons, driver slowdown counters, CPU, RAM, VRAM.
+  GPU driver target 87 °C; hardware thermal slowdown counter 0; peak 79 °C in these runs.
+- **Tests:** 231 project tests pass (was 195).
+- **Not established:** any creative effectiveness or commercial viability.
+
