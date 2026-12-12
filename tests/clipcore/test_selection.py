@@ -1,0 +1,204 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from clipcore import selection as S
+from clipcore.llm import LLMResult
+from clipcore.selection import Candidate, SelectionError
+
+PACK = Path(__file__).resolve().parents[2] / "skills" / "clip-selection"
+DIMS = S.RUBRIC_DIMENSIONS
+
+
+def make_pool(n, spacing=100.0, length=40.0):
+    return [Candidate(id=i, start=i * spacing, end=i * spacing + length,
+                      text=f"Standalone idea number {i}. It has a clear payoff for the listener.",
+                      before="Earlier talk.", after="Later talk.") for i in range(1, n + 1)]
+
+
+def rubric(score=4):
+    return {d: {"score": score, "quote": "a quote"} for d in DIMS}
+
+
+def skilled_reply(picks, verdict_ids, gate_pass=True):
+    return json.dumps({
+        "verdicts": [{"id": i, "gate_pass": gate_pass, "gate_failed": "", "score_1_10": 6, "reason": "ok"}
+                     for i in verdict_ids],
+        "picks": [{"id": p, "rank": r + 1, "title": f"t{p}", "reason": "why", "rubric": rubric()}
+                  for r, p in enumerate(picks)]})
+
+
+def basic_reply(picks):
+    return json.dumps({"picks": [{"id": p, "rank": r + 1, "reason": "why"} for r, p in enumerate(picks)]})
+
+
+def res(text):
+    return LLMResult(text, "m", 100, 50, 1.0, 0.0, {"model": "m"}, timings={"total_s": 1.0})
+
+
+class Seq:
+    """Fake `call`: returns queued replies and records the prompts it received."""
+    def __init__(self, replies):
+        self.replies, self.seen = list(replies), []
+
+    def __call__(self, system, user):
+        self.seen.append((system, user))
+        r = self.replies.pop(0)
+        return r if isinstance(r, LLMResult) else res(r)
+
+
+def test_load_pool_reads_candidates_json(tmp_path):
+    doc = {"min_seconds": 20, "max_seconds": 60, "candidates": [
+        {"id": 3, "start": 10.0, "end": 50.0, "duration": 40.0, "text": "Hello there.",
+         "context_before": [{"t": 1.0, "text": "pre one."}, {"t": 5.0, "text": "pre two."}],
+         "context_after": [{"t": 51.0, "text": "post one."}]}]}
+    p = tmp_path / "candidates.json"
+    p.write_text(json.dumps(doc))
+    pool, meta = S.load_pool(p)
+    assert pool == [Candidate(3, 10.0, 50.0, "Hello there.", "pre one. pre two.", "post one.")]
+    assert meta == {"min_seconds": 20, "max_seconds": 60}
+
+
+def test_random_pick_deterministic_k_and_only_eligible():
+    pool = make_pool(10)
+    pool[0] = Candidate(1, 100, 140, "And this is context dependent.", "", "")
+    a = S.pick_random(pool, 5, seed=1, min_s=20, max_s=60, episode="e1")
+    b = S.pick_random(pool, 5, seed=1, min_s=20, max_s=60, episode="e1")
+    assert [p["id"] for p in a.picks] == [p["id"] for p in b.picks] and len(a.picks) == 5
+    assert 1 not in [p["id"] for p in a.picks] and a.arm == "A" and a.ok
+
+
+def test_random_pick_returns_shortfall_when_not_enough_eligible():
+    pool = make_pool(3)
+    s = S.pick_random(pool, 5, seed=1, min_s=20, max_s=60, episode="e")
+    assert len(s.picks) == 3 and s.ok and s.settings["shortfall"] == 2
+
+
+def test_parse_accepts_json_wrapped_in_prose_and_fences():
+    text = "Sure! Here you go:\n```json\n" + basic_reply([2, 5]) + "\n```\nHope that helps."
+    picks, verdicts = S.parse_selection(text, {1, 2, 3, 4, 5}, 2, "basic")
+    assert [p["id"] for p in picks] == [2, 5] and verdicts == []
+
+
+def test_parse_rejects_unknown_id():
+    with pytest.raises(SelectionError, match="unknown id 9"):
+        S.parse_selection(basic_reply([1, 9]), {1, 2, 3}, 2, "basic")
+
+
+def test_parse_rejects_duplicate_ids():
+    with pytest.raises(SelectionError, match="duplicate"):
+        S.parse_selection(basic_reply([1, 1]), {1, 2, 3}, 2, "basic")
+
+
+def test_parse_rejects_wrong_count():
+    with pytest.raises(SelectionError, match="exactly 2"):
+        S.parse_selection(basic_reply([1]), {1, 2, 3}, 2, "basic")
+
+
+def test_parse_rejects_non_json():
+    with pytest.raises(SelectionError, match="no JSON object"):
+        S.parse_selection("I cannot do that.", {1}, 1, "basic")
+
+
+def test_parse_rejects_overlapping_picks():
+    pool = {1: Candidate(1, 0, 40, "x", "", ""), 2: Candidate(2, 20, 60, "y", "", "")}
+    with pytest.raises(SelectionError, match="overlap"):
+        S.parse_selection(basic_reply([1, 2]), {1, 2}, 2, "basic", by_id=pool)
+
+
+def test_skilled_requires_verdict_for_every_pool_id():
+    with pytest.raises(SelectionError, match="verdict"):
+        S.parse_selection(skilled_reply([1], verdict_ids=[1, 2]), {1, 2, 3}, 1, "skilled")
+
+
+def test_skilled_requires_all_rubric_dimensions_with_integer_scores_and_quotes():
+    bad = json.loads(skilled_reply([1], [1]))
+    del bad["picks"][0]["rubric"][DIMS[0]]
+    with pytest.raises(SelectionError, match="rubric"):
+        S.parse_selection(json.dumps(bad), {1}, 1, "skilled")
+    bad = json.loads(skilled_reply([1], [1]))
+    bad["picks"][0]["rubric"][DIMS[1]]["score"] = 9
+    with pytest.raises(SelectionError, match="1-5"):
+        S.parse_selection(json.dumps(bad), {1}, 1, "skilled")
+    bad = json.loads(skilled_reply([1], [1]))
+    bad["picks"][0]["rubric"][DIMS[2]]["quote"] = ""
+    with pytest.raises(SelectionError, match="quote"):
+        S.parse_selection(json.dumps(bad), {1}, 1, "skilled")
+
+
+def test_run_arm_retries_with_error_appended_then_succeeds():
+    pool = make_pool(6)
+    call = Seq(["not json", basic_reply([1, 3])])
+    s = S.run_arm("C", "basic", call, pool, brief="", k=2, pack=PACK, episode="e", retries=2)
+    assert s.ok and [p["id"] for p in s.picks] == [1, 3]
+    assert "rejected" in call.seen[1][1] and "no JSON object" in call.seen[1][1]
+    assert [c["ok"] for c in s.calls] == [False, True] and s.calls[0]["attempt"] == 1
+
+
+def test_run_arm_marks_failed_after_retries_and_never_fabricates_picks():
+    call = Seq(["bad", "bad", "bad"])
+    s = S.run_arm("C", "basic", call, make_pool(6), brief="", k=2, pack=PACK, episode="e", retries=2)
+    assert not s.ok and s.picks == [] and "no JSON object" in s.error and len(call.seen) == 3
+
+
+def test_basic_and_skilled_prompts_share_the_same_candidate_block_but_not_instructions():
+    pool = make_pool(4)
+    sb, ub = S.build_prompt("basic", PACK, pool, "BRIEF", 2)
+    ss, us = S.build_prompt("skilled", PACK, pool, "BRIEF", 2)
+    block = S.format_pool(pool)
+    assert block in ub and block in us
+    assert "gate" not in sb.lower() and "rubric" not in sb.lower()
+    assert "hard gate" in ss.lower() and "hook" in ss.lower() and len(ss) > 5 * len(sb)
+    assert "BRIEF" in ub and "BRIEF" in us
+
+
+def shown_ids(user):
+    import re
+    return [int(x) for x in re.findall(r"\[id (\d+)\]", user)]
+
+
+def test_staged_run_screens_batches_then_picks_from_finalists():
+    pool = make_pool(50)
+    state = {"n": 0}
+
+    def fake(system, user):
+        state["n"] += 1
+        shown = shown_ids(user)
+        if state["n"] <= 3:  # screening batches: odd ids pass the gates, even ids fail
+            return res(json.dumps({"verdicts": [{"id": i, "gate_pass": bool(i % 2), "gate_failed": "",
+                                                 "score_1_10": i % 10, "reason": "r"} for i in shown]}))
+        return res(skilled_reply(shown[:2], shown))
+
+    s = S.run_arm("D", "skilled", fake, pool, brief="", k=2, pack=PACK, episode="e", retries=0, batch_size=20)
+    assert s.ok and state["n"] == 4 and len(s.picks) == 2
+    assert all(p["id"] % 2 == 1 for p in s.picks)  # only gate-passing candidates reached the final round
+    assert s.settings["staged"] is True and s.settings["batches"] == 3
+
+
+def test_write_moments_uses_candidate_times_and_no_headline(tmp_path):
+    pool = make_pool(3)
+    sel = S.Selection("C", "e", [{"id": 2, "rank": 1, "reason": "r"}, {"id": 1, "rank": 2, "reason": "r"}],
+                      [], {}, [], True, None)
+    p = S.write_moments(sel, pool, tmp_path / "moments.json")
+    data = json.loads(p.read_text())
+    assert data == [{"start": 200.0, "end": 240.0, "title": "Standalone idea number 2"},
+                    {"start": 100.0, "end": 140.0, "title": "Standalone idea number 1"}]
+
+
+def test_save_selection_round_trips(tmp_path):
+    sel = S.Selection("D", "ep", [{"id": 1}], [{"id": 1, "gate_pass": True}], {"mode": "skilled"},
+                      [{"attempt": 1}], True, None)
+    p = S.save_selection(sel, tmp_path / "sel.json")
+    back = json.loads(p.read_text())
+    assert back["arm"] == "D" and back["episode"] == "ep" and back["verdicts"][0]["gate_pass"] is True
+
+
+def test_output_schema_restricts_ids_and_pick_count():
+    sch = S.output_schema("basic", [3, 5, 7], 2)
+    item = sch["properties"]["picks"]["items"]["properties"]["id"]
+    assert item["enum"] == [3, 5, 7]
+    assert sch["properties"]["picks"]["minItems"] == 2 and sch["properties"]["picks"]["maxItems"] == 2
+    sk = S.output_schema("skilled", [3, 5, 7], 2)
+    assert set(sk["required"]) == {"verdicts", "picks"}
+    assert sk["properties"]["verdicts"]["minItems"] == 3
