@@ -123,8 +123,14 @@ def _session_id(seed: int, parts: list) -> str:
     return hashlib.sha1(json.dumps([seed, parts], sort_keys=True).encode()).hexdigest()[:10]
 
 
+def key_path(session_dir: Path) -> Path:
+    """The answer key lives NEXT TO the rater folder, never inside it (the folder is what raters are given)."""
+    d = Path(session_dir)
+    return d.parent / f"{d.name}.key.json"
+
+
 def build_session(clips: list[SessionClip], out_dir: Path, seed: int, repeat_frac: float = 0.1) -> Path:
-    """Single-clip rating page. Files are copied under neutral names; ``key.json`` (never referenced by the page)
+    """Single-clip rating page. Files are copied under neutral names; the answer key (``<folder>.key.json``, beside the folder, never inside it)
     maps them back to moment, episode and arms. ~10% of clips are shown a second time to measure rater consistency."""
     rng = random.Random(seed)
     out = Path(out_dir)
@@ -147,14 +153,14 @@ def build_session(clips: list[SessionClip], out_dir: Path, seed: int, repeat_fra
         if is_rep:
             key["clips"][cid]["repeat_of"] = first_id[id(c)]
         key["order"].append(cid)
-    (out / "key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
+    key_path(out).write_text(json.dumps(key, indent=1), encoding="utf-8")
     index = out / "index.html"
     index.write_text(_clip_html(key["order"], key["session_id"]), encoding="utf-8")
     return index
 
 
 def build_pair_session(items: list[PairItem], out_dir: Path, seed: int) -> Path:
-    """Side-by-side comparison page; which side is which method is randomized per pair and kept only in key.json."""
+    """Side-by-side comparison page; which side is which method is randomized per pair and kept only in the answer key beside the folder."""
     for it in items:
         if not re.fullmatch(r"[A-Za-z0-9_-]+", it.pair_id):
             raise ValueError(f"pair id {it.pair_id!r} must be neutral ASCII (letters, digits, - _)")
@@ -171,7 +177,7 @@ def build_pair_session(items: list[PairItem], out_dir: Path, seed: int) -> Path:
         shutil.copyfile(right, out / f"pair_{it.pair_id}_right.mp4")
         key["pairs"][it.pair_id] = {"left": it.label_b if flip else it.label_a,
                                     "right": it.label_a if flip else it.label_b}
-    (out / "key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
+    key_path(out).write_text(json.dumps(key, indent=1), encoding="utf-8")
     index = out / "index.html"
     index.write_text(_pair_html([it.pair_id for it in order], key["session_id"]), encoding="utf-8")
     return index

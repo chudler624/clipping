@@ -4,6 +4,7 @@ one runner callable, one CSV log."""
 from __future__ import annotations
 
 import csv
+import json
 import os
 import shutil
 import time
@@ -11,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+from .resources import ResourceMonitor
 from .llm import BudgetExceeded
 
 LOG_COLUMNS = ["job", "episode", "arm", "start", "end", "minutes", "ok", "error"]
@@ -119,7 +121,8 @@ def _append(log: Path, row: list) -> None:
 
 
 def run_jobs(jobs: list[Job], runner: Callable[[Job], None], log: Path, max_attempts: int = 2,
-             echo: Callable[[str], None] = print) -> dict:
+             echo: Callable[[str], None] = print, sampler: "Callable[[], dict] | None" = None,
+             monitor_interval_s: float = 2.0) -> dict:
     """Run jobs in order. Completed jobs are skipped (resume); failed jobs are retried on later runs up to
     ``max_attempts``; one failure never stops the batch; BudgetExceeded stops only the remaining paid jobs."""
     hist = _history(log)
@@ -136,14 +139,25 @@ def run_jobs(jobs: list[Job], runner: Callable[[Job], None], log: Path, max_atte
             continue
         t0 = time.time()
         err = ""
+        mon = ResourceMonitor(monitor_interval_s, sampler) if sampler else None
+        if mon:
+            mon.__enter__()
         try:
             runner(job)
         except BudgetExceeded as e:
             err, summary["budget_stop"] = f"BudgetExceeded: {e}", True
         except Exception as e:  # recoverable: log and carry on with the next job
             err = f"{type(e).__name__}: {e}"
+        finally:
+            if mon:
+                mon.__exit__(None, None, None)
         t1 = time.time()
         ok = not err
+        if mon:  # one JSON line per job: temperature, throttling, load, memory (sits next to the CSV log)
+            hw = Path(log).with_suffix(".hardware.jsonl")
+            with open(hw, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"job": job.id, "start": stamp(t0), "end": stamp(t1), "ok": ok,
+                                    "hardware": mon.summary()}) + "\n")
         _append(log, [job.id, job.episode, job.arm, stamp(t0), stamp(t1), round((t1 - t0) / 60, 3), ok, err])
         summary["ok" if ok else "failed"] += 1
         echo(f"[{time.strftime('%H:%M:%S')}] {n}/{len(jobs)} {job.id} {'ok' if ok else 'FAILED: ' + err} "

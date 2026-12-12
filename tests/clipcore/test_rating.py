@@ -28,15 +28,15 @@ def test_page_hides_arms_episodes_and_original_filenames(tmp_path):
     assert "<video" in html and "Export results" in html
     assert "Sample clip" not in html and "ep1" not in html and "é" not in html
     assert "gptoss" not in html and ">A<" not in html
-    key = json.loads((out / "key.json").read_text())
+    key = json.loads(R.key_path(out).read_text())
     assert len(key["clips"]) >= len(clips) and all(v["arms"] for v in key["clips"].values())
     assert sorted(p.name for p in out.glob("c*.mp4"))[0].startswith("c")
 
 
 def test_session_is_shuffled_deterministically_and_repeats_are_ten_percent(tmp_path):
     clips = make_clips(tmp_path, per_arm=5)               # 20 clips -> 2 repeats
-    a = json.loads((R.build_session(clips, tmp_path / "s1", seed=7).parent / "key.json").read_text())
-    b = json.loads((R.build_session(clips, tmp_path / "s2", seed=7).parent / "key.json").read_text())
+    a = json.loads(R.key_path(R.build_session(clips, tmp_path / "s1", seed=7).parent).read_text())
+    b = json.loads(R.key_path(R.build_session(clips, tmp_path / "s2", seed=7).parent).read_text())
     assert list(a["clips"]) == list(b["clips"]) and a["order"] == b["order"]
     assert sum(1 for v in a["clips"].values() if v.get("repeat_of")) == 2
     assert len(a["order"]) == 22
@@ -149,7 +149,7 @@ def test_pair_session_hides_which_side_is_which(tmp_path):
     items = [PairItem("p1", "ours", "opus", a, b), PairItem("p2", "ours", "opus", a, b)]
     out = tmp_path / "pairs"
     html = R.build_pair_session(items, out, seed=2).read_text(encoding="utf-8")
-    key = json.loads((out / "key.json").read_text())
+    key = json.loads(R.key_path(out).read_text())
     assert "ours" not in html and "opus" not in html and set(key["pairs"]) == {"p1", "p2"}
     assert all(set(v) == {"left", "right"} for v in key["pairs"].values())
 
@@ -159,7 +159,7 @@ def test_each_session_has_its_own_storage_id_and_the_page_scopes_storage_by_sess
     (tmp_path / "x").mkdir(); (tmp_path / "y").mkdir()
     a = R.build_session(make_clips(tmp_path / "x"), tmp_path / "s1", seed=1)
     b = R.build_session(make_clips(tmp_path / "y", per_arm=2), tmp_path / "s2", seed=2)
-    ka, kb = json.loads((a.parent / "key.json").read_text()), json.loads((b.parent / "key.json").read_text())
+    ka, kb = json.loads(R.key_path(a.parent).read_text()), json.loads(R.key_path(b.parent).read_text())
     assert ka["session_id"] != kb["session_id"] and len(ka["session_id"]) >= 8
     html = a.read_text(encoding="utf-8")
     assert ka["session_id"] in html and "'ratings:'+SID+':'+" in html.replace('"', "'")
@@ -171,7 +171,7 @@ def test_pair_session_is_scoped_the_same_way(tmp_path):
     a.write_bytes(b"1"); b.write_bytes(b"2")
     idx = R.build_pair_session([PairItem("p001", "ours", "opus", a, b)], tmp_path / "p", seed=2)
     html = idx.read_text(encoding="utf-8")
-    key = json.loads((idx.parent / "key.json").read_text())
+    key = json.loads(R.key_path(idx.parent).read_text())
     assert key["session_id"] in html and 'id="start"' in html and "choices:" in html.replace('"', "'")
 
 
@@ -188,3 +188,26 @@ def test_scoring_rejects_duplicate_or_anonymous_rater_names():
         R.clip_scores([dict(ok, rater="anonymous")], key)
     with pytest.raises(ValueError, match="rater"):
         R.clip_scores([dict(ok, rater="sam"), dict(ok, rater="Sam")], key)
+
+
+def test_answer_key_is_never_inside_the_folder_given_to_raters(tmp_path):
+    clips = []
+    for i, arms in enumerate((["A"], ["D", "E"])):
+        f = tmp_path / f"src{i}.mp4"
+        f.write_bytes(b"v")
+        clips.append(R.SessionClip(f"m{i}", "e1", arms, f, start=float(i)))
+    idx = R.build_session(clips, tmp_path / "s", seed=3)
+    folder = idx.parent
+    assert not (folder / "key.json").exists()
+    assert R.key_path(folder).exists() and R.key_path(folder).parent == folder.parent
+    assert not list(folder.glob("*.json"))  # the only files raters can open are the page and neutral clip names
+    html = idx.read_text(encoding="utf-8")
+    assert "key.json" not in html and ".key" not in html and "m0" not in html and "e1" not in html
+
+
+def test_pair_session_key_is_also_outside_the_rater_folder(tmp_path):
+    a, b = tmp_path / "a.mp4", tmp_path / "b.mp4"
+    a.write_bytes(b"1")
+    b.write_bytes(b"2")
+    idx = R.build_pair_session([R.PairItem("p1", "D", "A", a, b)], tmp_path / "ps", seed=1)
+    assert not (idx.parent / "key.json").exists() and R.key_path(idx.parent).exists()

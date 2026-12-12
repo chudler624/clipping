@@ -32,3 +32,27 @@ def test_monitor_collects_samples_in_background_and_stops():
     frozen = n["i"]
     time.sleep(0.05)
     assert n["i"] == frozen  # thread stopped after the with-block
+
+
+def test_summary_reports_thermal_fields_when_present():
+    base = {"vram_mib": 1, "gpu_util": 50, "ram_gb": 10.0, "power_w": 10.0}
+    s = summarize_samples([
+        {**base, "temp_c": 70, "cpu_util": 20.0, "gpu_clock_mhz": 2500, "throttle": []},
+        {**base, "temp_c": 87, "cpu_util": 90.0, "gpu_clock_mhz": 1900, "throttle": ["sw_thermal_slowdown"]},
+        {**base, "temp_c": 88, "cpu_util": 60.0, "gpu_clock_mhz": 1800, "throttle": ["sw_thermal_slowdown", "sw_power_cap"]},
+        {**base, "temp_c": 80, "cpu_util": 40.0, "gpu_clock_mhz": 2400, "throttle": []},
+    ], interval_s=2.0, temp_limit_c=87)
+    assert s["peak_cpu_util"] == 90.0 and s["mean_cpu_util"] == 52.5
+    assert s["min_gpu_clock_mhz"] == 1800 and s["max_gpu_clock_mhz"] == 2500
+    assert s["samples_at_or_above_temp_limit"] == 2 and s["seconds_at_or_above_temp_limit"] == 4.0
+    assert s["throttle_seconds"] == {"sw_thermal_slowdown": 4.0, "sw_power_cap": 2.0}
+    assert s["hw_thermal_slowdown_seen"] is False
+    assert s["mean_temp_c"] == 81.25
+
+
+def test_parse_nvidia_row_decodes_throttle_bitmask():
+    from clipcore.resources import parse_nvidia_row
+    row = parse_nvidia_row("4096, 55, 80, 70.5, 2100, 0x0000000000000024")  # NVML: 0x20 sw_thermal_slowdown, 0x04 sw_power_cap
+    assert row["vram_mib"] == 4096 and row["gpu_util"] == 55 and row["temp_c"] == 80 and row["gpu_clock_mhz"] == 2100
+    assert row["throttle"] == ["sw_power_cap", "sw_thermal_slowdown"]
+    assert parse_nvidia_row("1, 2, 3, 4.0, 5, 0x0000000000000001")["throttle"] == []  # bit 1 = GPU idle: not a throttle

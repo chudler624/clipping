@@ -61,5 +61,45 @@ def test_cli_build_writes_session_and_key(tmp_path):
     root = make_root(tmp_path / "root", {("e1", "A"): [(10.0, 50.0)], ("e1", "D"): [(100.0, 140.0)]})
     out = tmp_path / "session"
     ER.main(["build", "--root", str(root), "--episodes", "e1", "--arms", "A,D", "--out", str(out), "--seed", "1"])
-    key = json.loads((out / "key.json").read_text())
+    key = json.loads(R.key_path(out).read_text())
     assert len(key["clips"]) == 2 and (out / "index.html").exists()
+
+
+def write_selection(root, ep, arm, model, n_picks, k=5, mock=False, ok=True):
+    d = root / ep / arm
+    d.mkdir(parents=True, exist_ok=True)
+    (d / f"selection_{arm}.json").write_text(json.dumps({
+        "arm": arm, "ok": ok, "picks": [{"id": i} for i in range(n_picks)],
+        "settings": {"model": model, "mock_premium": mock, "k": k, "shortfall": k - n_picks}}))
+
+
+def test_arm_report_flags_shortages_and_mock_arms(tmp_path):
+    write_selection(tmp_path, "e1", "A", "random", 5)
+    write_selection(tmp_path, "e1", "D", "gpt-oss:20b", 4)
+    write_selection(tmp_path, "e1", "E", "mock-premium", 5, mock=True)
+    rep = ER.arm_report(tmp_path, ["e1"], ["A", "D", "E", "F"], k=5)
+    by = {(r["episode"], r["arm"]): r for r in rep}
+    assert by[("e1", "D")]["picks"] == 4 and by[("e1", "D")]["shortfall"] == 1
+    assert by[("e1", "E")]["mock"] is True and by[("e1", "E")]["model"] == "mock-premium"
+    assert by[("e1", "A")]["shortfall"] == 0
+    assert by[("e1", "F")]["status"] == "no selection file"
+
+
+def test_build_writes_arm_meta_into_the_key_not_the_rater_folder(tmp_path):
+    root = make_root(tmp_path / "root", {("e1", "A"): [(10.0, 50.0)], ("e1", "E"): [(100.0, 140.0)]})
+    write_selection(root, "e1", "A", "random", 1, k=1)
+    write_selection(root, "e1", "E", "mock-premium", 1, k=1, mock=True)
+    out = tmp_path / "session"
+    ER.main(["build", "--root", str(root), "--episodes", "e1", "--arms", "A,E", "--out", str(out), "--k", "1"])
+    key = json.loads(R.key_path(out).read_text())
+    assert key["arm_meta"]["E"]["mock"] is True and key["arm_meta"]["A"]["mock"] is False
+    assert not list(out.glob("*.json"))
+
+
+def test_score_report_marks_comparisons_with_a_mock_arm_as_invalid():
+    key = {"clips": {}, "order": [], "arm_meta": {"E": {"mock": True, "model": "mock-premium"}, "A": {"mock": False, "model": "random"}}}
+    md = ER.score_report(key, [], [("E", "A"), ("D", "A")])
+    assert "MOCK ARM" in md and "not a Sonnet result" in md
+    line = next(x for x in md.splitlines() if x.startswith("- **E vs A**"))
+    assert "INVALID" in line
+    assert "INVALID" not in next(x for x in md.splitlines() if x.startswith("- **D vs A**"))

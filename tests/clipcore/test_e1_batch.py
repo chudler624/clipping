@@ -150,3 +150,28 @@ def test_budget_ledger_is_project_wide_not_per_run_directory(tmp_path):
     a = e1_run.E1Config(root=tmp_path / "pilot", sources={}, arms=[])
     b = e1_run.E1Config(root=tmp_path / "full", sources={}, arms=[])
     assert a.budget_ledger == b.budget_ledger and a.budget_ledger.name == "llm_ledger.csv"
+
+
+def test_run_jobs_records_hardware_summary_per_job(tmp_path):
+    import json
+    jobs = [B.Job("select", "ep1", "A"), B.Job("select", "ep1", "C")]
+    seen = []
+
+    def runner(job):
+        seen.append(job.id)
+        if job.arm == "C":
+            raise RuntimeError("boom")
+
+    sampler = lambda: {"vram_mib": 10, "gpu_util": 5, "ram_gb": 9.0, "temp_c": 88, "power_w": 7.0,  # noqa: E731
+                       "cpu_util": 30.0, "gpu_clock_mhz": 2000, "throttle": ["sw_thermal_slowdown"]}
+    log = tmp_path / "machine_log.csv"
+    B.run_jobs(jobs, runner, log, echo=lambda s: None, sampler=sampler, monitor_interval_s=0.01)
+    lines = [json.loads(x) for x in (tmp_path / "machine_log.hardware.jsonl").read_text().splitlines()]
+    assert [x["job"] for x in lines] == ["select:ep1:A", "select:ep1:C"]
+    assert lines[0]["ok"] is True and lines[1]["ok"] is False
+    assert lines[0]["hardware"]["peak_temp_c"] == 88 and lines[0]["hardware"]["throttle_seconds"]
+
+
+def test_run_jobs_without_sampler_writes_no_hardware_file(tmp_path):
+    B.run_jobs([B.Job("select", "e", "A")], lambda j: None, tmp_path / "m.csv", echo=lambda s: None)
+    assert not (tmp_path / "m.hardware.jsonl").exists()

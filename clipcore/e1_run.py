@@ -19,6 +19,7 @@ from . import source as SRC
 from . import selection as S
 from .llm import Budget, LLMError, anthropic_chat, ollama_ps, unload
 from .mock_premium import MockPremium
+from .resources import default_sampler
 from .run_selection import run_ollama_arm
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -180,7 +181,7 @@ def main(argv: "list[str] | None" = None) -> int:
         return 0
     B.acquire_lock(cfg.root / ".lock")
     try:
-        summary = B.run_jobs(jobs, make_runner(cfg), cfg.root / "machine_log.csv")
+        summary = B.run_jobs(jobs, make_runner(cfg), cfg.root / "machine_log.csv", sampler=default_sampler)
     finally:
         B.release_lock(cfg.root / ".lock")
     print(json.dumps(summary))
