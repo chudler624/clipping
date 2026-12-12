@@ -183,3 +183,19 @@
 - **Uncertainty:** the vote may smooth over genuinely good but order-fragile choices; `order_agreement` is reported so
   the data can say so.
 
+### ADR-022 — Independent candidate evaluation: implemented, experimental, not the pilot default *(2026-12-12)*
+- **Context:** ADR-021 voting reduces but does not remove order dependence. A no-cost comparison (docs/16 §3b) tested
+  single-order ranking, 5-order voting, independent per-candidate evaluation, and independent evaluation followed by a
+  finalist review, on one engineering fixture.
+- **Decision:** keep 5-order voting as the pilot default. Add `clipcore/independent.py` (+ `evaluate.md`,
+  `evaluate_basic.md`, skill pack 0.2.0) as an experimental alternative: each candidate is judged alone with the same
+  gates and 12 dimensions, ranked by deterministic code, quote-verified, with optional finalist review.
+- **Evidence:** top-5 agreement under perturbation 0.15 (single order), 0.25 (two disjoint 5-order votes), 0.11–0.25
+  (independent), 0.11 (independent + review); independent scores correlate 0.79 across seeds; 30/30 coverage, 0 failures.
+  No method is clearly more stable; stability is not quality.
+- **Alternatives rejected:** switching the pilot now (rewiring and a matched baseline for an unproven gain); asking the
+  model to ignore position; smaller pools per call.
+- **Tradeoffs:** independent evaluation costs ≈ 30 calls per episode per arm (≈ 10 min locally) and needs a matched
+  baseline; voting costs 5 comparative runs (≈ 9 min).
+- **Uncertainty:** one fixture, two seeds, k = 5; whether instability costs quality is unknown until humans rate clips.
+

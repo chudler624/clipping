@@ -282,3 +282,5 @@ Details, tables and caveats: [16-pilot-readiness.md](16-pilot-readiness.md) (rel
 - **Tests:** 231 project tests pass (was 195).
 - **Not established:** any creative effectiveness or commercial viability.
 
+## Candidate-order investigation (2026-12-12)
+No-cost comparison of single-order, 5-order voting, independent and independent+review selection on one engineering fixture: see [16-pilot-readiness.md](16-pilot-readiness.md) §3b. No method was clearly more stable; 5-order voting stays the pilot default. Engineering fixture only; says nothing about quality or representative podcasts.

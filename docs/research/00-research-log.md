@@ -140,3 +140,14 @@ architecture were done by Opus in the main session.
 - **Process note:** a first launch of the order script ran twice concurrently on the GPU; both were stopped by process
   id and the check was rerun cleanly (earlier timings discarded).
 
+## 2026-12-12 (later) — Sonnet session: gates, marketplaces, niches, order investigation
+- **Marketplace and niche research (VERIFIED public pages only; no accounts):** Vyro, Ssemble, Clipster, Kick Bounties,
+  Clipping.net/FindClout, Digiday trade-press article, Content Rewards category data and live campaign pages. Findings and
+  labelling in [../18-gates-marketplaces-niches.md](../18-gates-marketplaces-niches.md). No independent payout-reliability
+  evidence found for any marketplace.
+- **Execution test:** 17-run method comparison (A single order, B 5-order vote, C independent, D independent + review,
+  Cb independent baseline) on the 30-candidate fixture; results in [../16-pilot-readiness.md](../16-pilot-readiness.md) §3b.
+- **Process notes:** first launch stalled for one call (1,800 s timeout, cause unknown) and cost ≈ 4 hours of wall time; bounded
+  per-call timeouts and a per-call cache were added and the run resumed. A review step truncated at a 4,000-token output
+  limit (set for one-candidate calls); it now uses its own client (test added). No paid API calls; spend remains $0.
+

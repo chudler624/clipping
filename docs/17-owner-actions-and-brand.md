@@ -4,6 +4,10 @@
 > or used any paid API. Work in the order below; each step says what unlocks next and who does it.
 > **Never paste an API key or password into chat or a file in the repo.**
 
+> **Update 2026-12-12 (later):** the gate is now two gates and the brief-reading step is shortened and prioritised in
+> [docs/18](18-gates-marketplaces-niches.md) §1 and §5 (start with Ryan Serhant, then Higgsfield on 20VC). Where this
+> file and docs/18 differ, docs/18 wins. Nothing here has been done for you.
+
 ## 0. Decisions only you can make (in this order)
 
 | ID | Question | My recommendation |
@@ -52,6 +56,12 @@ every name. Trademark: only a general web search was done (no hits for the names
 **Rejected after checking:** `operatornotes`, `leadindicator`, `moatmoments`, `builderbrief`, `northstarnotes`,
 `standupcuts`, `cofoundercuts` (a channel with that handle already exists on YouTube), `founderframes` and
 `signalandscale` (existing channels with different names).
+
+**Niche check (2026-12-12, docs/18 §3):** the recommended niche is business/entrepreneurship plus personal-development
+long-form interviews, with tech/AI interviews as the secondary. **Offsite Notes remains appropriate**: "notes" suits
+interview and educational takeaways, nothing implies a show or creator, and it can widen to tech or personal development.
+It is a *candidate*, not final; don't register it until the USPTO and in-app handle checks below pass. If the niche shifts
+to fitness or gaming (not recommended), revisit: "Notes" would then fit less well.
 
 My pick: **Offsite Notes**. Before registering anything, do a free USPTO trademark search for your pick
 (`tmsearch.uspto.gov`; look for any live mark on "offsite notes" in video, social-media or education classes) and

@@ -3,7 +3,7 @@ name: clip-selection
 description: Choose and critique short-form clip candidates from a podcast using hard eligibility gates and a 12-dimension editorial rubric. Editorial signals only; never a prediction of views.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   task: T1-T2 candidate selection and scoring
 ---
 
@@ -16,6 +16,8 @@ Portable skill pack. The **same pack runs on a local Ollama model and on Claude*
 |---|---|---|
 | `basic.md` | One-paragraph baseline prompt, **no gates, no rubric** (benchmark arm C) | `build_prompt("basic")` |
 | `rubric.md` | Hard gates, the 12 editorial dimensions with anchors, ranking rules, output contract | `build_prompt("skilled")` (arms D, E) |
+| `evaluate.md` | Same gates and dimensions, one candidate at a time, plus `overall_1_10` (independent evaluation; ranking is deterministic code) | `clipcore.independent` |
+| `evaluate_basic.md` | One-line 1-10 rating of a single candidate (the basic arm in independent mode) | `clipcore.independent` |
 | `knowledge.md` | Short attributed adaptations of third-party guidance | `build_prompt("skilled")` |
 | `CHANGELOG.md` | Version history; the version and prompt hash are recorded with every run | |
 

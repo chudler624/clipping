@@ -117,6 +117,59 @@ distress (INFERRED); peak VRAM 6.1 GB, peak RAM 22.4 GB, CPU load mean ≈ 50% /
 from the longer long-transcript runs and was not reproduced in these.
 
 
+## 3b. Candidate-order investigation (VERIFIED, local, no paid calls; run 2026-12-12 before any human rating)
+
+**Question:** does a selection method exist that does not depend on the order in which candidates are shown, and should
+5-order voting stay the default? **Fixture:** the 131-minute public-domain press-conference pool (30 candidates, k = 5;
+an engineering fixture, **not** a representative podcast). **Model:** gpt-oss:20b, think low, temperature 0.2.
+Raw results: `runs/reliability/methods/*.json` and `report.json` (git-ignored); scripts `scripts/selection_methods_compare.py`
+and `scripts/methods_report.py`; independent evaluation code `clipcore/independent.py` (13 tests). **Stability is not
+quality**: nothing below says which picks are better; only human ratings can.
+
+| Method | What was run | Top-5 agreement under perturbation | Cost (this machine) | Reliability |
+|---|---|---|---|---|
+| **A** single-order comparative | 10 presentation orders, seed 1 | mean pairwise Jaccard **0.15** (0.0–0.67); 23 of 30 candidates picked at least once | 75–203 s per run (mean 108) | 2 retried calls in 10 runs, 0 failures; picks quotes 556/600 verified (92.7%) |
+| **B** 5-order vote | two **disjoint** 5-order sets (chrono, reversed, shuffle-1..3 vs shuffle-4..8) | the two votes overlap **0.25**; each vs the 10-order consensus 0.67 and 0.43; order agreement inside a set 0.18 / 0.12 | ≈ 9 min per vote | as A |
+| **C** independent skilled | each candidate judged alone (rubric, gates, ±120 words context), deterministic ranking; 2 runs differing in seed *and* call order | top-5 Jaccard **0.11** after overlap filtering (0.25 before); top-10 0.43; score Spearman **0.79** (overall 1–10: 0.60); gate pass agreement 77% (9 vs 6 candidates pass) | 532 / 583 s (30 calls of 14–26 s) | 30/30 coverage, 0 failed, 0 truncated; quotes **353/360 (98.1%)** across all 30 candidates |
+| **D** C → comparative review of top 8 finalists (2 orders) | on each C run's evaluations | **0.11** between runs; finalist sets differ; review order agreement 0.43 / 0.67 | + 170–209 s review (≈ 12–13 min total) | 0 failures; quote checks inherited from C |
+| **Cb** independent baseline (one-line prompt) | same, no rubric | top-5 Jaccard **0.43**; score Spearman 0.70; only 5 distinct score values, so ties break to the **earlier** start (mean chrono position 0.2–0.3) | 137 / 142 s | 0 failures; no gates, no quotes |
+
+Cross-method top-5 agreement (36 pairs): 0.11–0.67, mostly 0.11–0.43. **No method is stable at the level of "which five".**
+
+**Reading it honestly.**
+- *Position bias is real in comparative ranking:* the single-order runs that list the best-supported moments first (chrono,
+  shuffle-1) pick from the front (mean chronological position 0.08–0.11 vs ≈ 0.5 under no bias); other orders land at 0.35–0.56.
+- *Independent evaluation removes position by construction* (each call sees one candidate, no id, timestamp, rank, neighbour
+  or earlier score), and its per-candidate scores are reasonably consistent (Spearman 0.79), but it does **not** make the top-5
+  stable: 6 candidates sit within 0.25 of the 5th-ranked score, so the cut falls inside a near-tie. The remaining variation is
+  sampling noise at temperature 0.2 across seeds, not order (a fixed seed gives identical outputs, section 3).
+- *Voting helps less than hoped:* two disjoint 5-order votes still overlap only 0.25. It improves on a single order (0.15) but
+  is not demonstrably better than independent evaluation (0.11–0.25 between runs). With n = 1 fixture, 2 seeds and 30 near-tied
+  candidates, the differences between B, C and D are **not distinguishable**.
+- *Basic prompt:* looks "stable" (0.43) only because its score has 5 distinct values and ties resolve by start time. That is
+  stability from crude ties, not quality, and it carries an early-footage bias. Do not read it as evidence for the basic arm.
+- *Whether the instability matters for quality is unknown.* If near-tied candidates are interchangeable to viewers, picks can
+  differ with no loss; if not, selection is noisy. The pilot's ratings can show this; this investigation cannot.
+
+**Resources (all 17 runs):** peak GPU 68 °C (driver target 87 °C), 0 s at/above the limit, no hardware thermal slowdown,
+peak VRAM 6.1 GB, peak RAM 22.9 GB. One earlier 1,800 s hang of a single call was bounded by a 420 s per-call timeout
+afterwards (cause not established; the run was resumed from a per-call cache).
+
+**Recommendation (does not change the pre-registered analysis):**
+1. **Keep 5-order voting as the pilot default for arms C, D and E.** It is built, tested and integrated with blinding,
+   manifests and the key file; the data show no method that is clearly better, and switching would require wiring
+   independent evaluation into `e1_run`, the arm reports and a matching independent baseline (≈ 1–2 h of work, plus the
+   owner's cost of a redesign). Treat each arm's picks as **one noisy draw**, and say so in the pilot report.
+2. **Independent evaluation stays in the repo as an implemented, tested alternative** (`clipcore/independent.py`,
+   `skills/clip-selection/evaluate*.md`, pack 0.2.0). Two things it offers that voting does not: no position bias by
+   construction, and per-candidate scores that can be re-run and averaged across seeds (≈ 10 min per extra seed per episode).
+   Revisit it for the **confirmatory** run on 6 new episodes, never mid-pilot.
+3. **Design constraint if independent evaluation is ever adopted:** arm C must use the same procedure (independent
+   baseline prompt), otherwise D−C no longer isolates the skill pack; break ties without favouring early footage.
+4. **Tradeoff to decide only if you want it:** adopting independent evaluation now costs the wiring above and a fresh
+   check; it buys freedom from position bias but, on this evidence, not stability.
+5. The pre-registered methodology in section 2 is unchanged; no human ratings existed when this was decided.
+
 ## 4. Other benchmark-integrity checks (all VERIFIED this session)
 
 | Check | Result |

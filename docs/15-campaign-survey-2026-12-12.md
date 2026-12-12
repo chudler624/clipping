@@ -1,5 +1,8 @@
 # Campaign survey and niche gate — observed 2026-12-12
 
+> **Superseded in part by [docs/18](18-gates-marketplaces-niches.md):** the single availability gate below is replaced by a
+> technical-pilot gate (A) and a provisional commercial gate (B), with a per-campaign eligibility framework.
+
 > **Method (VERIFIED):** public pages only, no login, no scraping framework, about 40 single-page fetches by
 > delegated read-only fetch agents. Per-campaign status, budget, rate and payout limits come from each campaign's
 > public `.md` summary page (`contentrewards.com/c/campaigns/<id>.md`), stamped **"Updated: 2026-12-12"**. Items

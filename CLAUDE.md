@@ -9,9 +9,14 @@ results.
 
 - **Phase:** Tasks 1-8 implemented on branch `poc-implementation` (local only; `main` = approved planning `35bb227`).
   Owner decisions 2026-12-12: D14 = 3-episode **exploratory** pilot; loudness −16.5 LUFS accepted; $50 cap, nothing
-  bought. Campaign survey done: the niche **fails the written availability gate** (D15 open). **Stopped: waiting for the
-  owner** (D15, brief reading, brand pick, purchases, accounts, authorized episodes, a non-owner rater).
-- **Read first:** [docs/16-pilot-readiness.md](docs/16-pilot-readiness.md) (pre-registered criteria, reliability results),
+  bought. Availability is now two gates ([docs/18](docs/18-gates-marketplaces-niches.md)): A (technical pilot) open until
+  one locked brief is read; B (commercial) **provisional/undecided**. Content Rewards remains the only visible marketplace.
+  Recommended niche: business + personal-development interviews (tech/AI secondary). Order investigation done
+  ([docs/16](docs/16-pilot-readiness.md) §3b): **5-order voting stays the pilot default**; independent evaluation
+  (`clipcore/independent.py`) is implemented but experimental. **Stopped: waiting for the owner** (read Serhant and
+  Higgsfield×20VC briefs, brand pick, purchases, accounts, authorized episodes, a non-owner rater).
+- **Read first:** [docs/18](docs/18-gates-marketplaces-niches.md) (gates, marketplaces, niches, brief checklist),
+  [docs/16-pilot-readiness.md](docs/16-pilot-readiness.md) (pre-registered criteria, reliability results),
   [docs/15](docs/15-campaign-survey-2026-12-12.md) (survey and gate), [docs/17](docs/17-owner-actions-and-brand.md) (owner steps),
   then [docs/09-results.md](docs/09-results.md).
 - **Working:** Clipsmith pinned + launcher (`tools/clipper.py`); `clipcore` (Ollama/Anthropic clients with truncation and
