@@ -277,3 +277,36 @@ def test_run_arm_records_quote_check_and_deterministic_gate_flags():
     s = S.run_arm("D", "skilled", Seq([json.dumps(reply)]), pool, brief="", k=2, pack=PACK, episode="e")
     assert s.ok and s.settings["quote_check"]["total"] == 2 * len(DIMS) and s.settings["quote_check"]["found"] > 0
     assert s.settings["deterministic_flags"] == {"1": ["dangling_opener"]}
+
+
+def test_candidates_are_shown_chronologically_with_neutral_ids_and_mapped_back():
+    """Ids and order must carry no information (Clipsmith numbers candidates by heuristic score)."""
+    pool = [Candidate(30, 300.0, 340.0, "Third in time. A payoff.", "", ""),
+            Candidate(10, 100.0, 140.0, "First in time. A payoff.", "", ""),
+            Candidate(20, 200.0, 240.0, "Second in time. A payoff.", "", "")]
+    seen = {}
+
+    def fake(system, user):
+        seen["ids"] = shown_ids(user)
+        seen["first_text"] = user.split("CLIP: ")[1].split("\n")[0]
+        return res(basic_reply([1, 2, 3]))                 # picks by SHOWN id
+
+    s = S.run_arm("C", "basic", fake, pool, brief="", k=3, pack=PACK, episode="e", retries=0)
+    assert seen["ids"] == [1, 2, 3] and seen["first_text"].startswith("First in time")
+    assert [p["id"] for p in s.picks] == [10, 20, 30]      # mapped back to the original ids
+    assert s.settings["id_alias"] == {"1": 10, "2": 20, "3": 30}
+
+
+def test_mapping_back_covers_verdicts_dropped_flags_and_quotes():
+    pool = [Candidate(30, 300.0, 340.0, "But third in time. A clear payoff.", "", ""),
+            Candidate(10, 100.0, 140.0, "First in time. A clear payoff.", "", ""),
+            Candidate(20, 110.0, 150.0, "Overlaps the first. A clear payoff.", "", "")]
+    reply = json.loads(skilled_reply([1, 2, 3], [1, 2, 3]))
+    for p in reply["picks"]:
+        for d in DIMS:
+            p["rubric"][d]["quote"] = "clear payoff"
+    s = S.run_arm("D", "skilled", Seq([json.dumps(reply)]), pool, brief="", k=2, pack=PACK, episode="e", retries=0)
+    assert s.ok and [p["id"] for p in s.picks] == [10, 30]                    # shown 1 and 3 kept; shown 2 overlaps 1
+    assert s.settings["dropped"]["overlap"] == [20]
+    assert sorted(v["id"] for v in s.verdicts) == [10, 20, 30]
+    assert s.settings["deterministic_flags"] == {"30": ["dangling_opener"]}   # keyed by ORIGINAL id

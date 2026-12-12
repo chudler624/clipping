@@ -67,7 +67,8 @@ def main(argv: list[str]) -> int:
     for s in (sys.stdout, sys.stderr):
         s.reconfigure(encoding="utf-8")
     from clipper.cli import main as cli_main  # noqa: E402  (import after PATH/sys.path setup)
-    for key, (old, new) in apply_overrides(load_overrides()).items():
+    path = Path(os.environ["CLIPSMITH_OVERRIDES"]) if os.environ.get("CLIPSMITH_OVERRIDES") else OVERRIDES_FILE
+    for key, (old, new) in apply_overrides(load_overrides(path)).items():
         print(f"[launcher] override {key}: {old} -> {new}", file=sys.stderr)
     return cli_main(argv)
 

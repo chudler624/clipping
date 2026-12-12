@@ -68,8 +68,14 @@ full 12-dimension rubric with evidence quotes for its 5 picks.
 **Rating load:** ≈ 20 unique clips per episode × ~50 s ≈ 20–25 min per episode per rater, so **≈ 60–75 min per rater
 for 3 episodes**, in 2–3 sittings. This is tracked as `technical_evaluation` time (Objective B), not operating time.
 
-**Pre-registered comparisons** (bootstrap CIs resample clips within rater; win share = wins ÷ (wins + losses) over
-all within-episode, within-rater clip pairs of the two arms; ties excluded):
+**Statistical design (revised after implementation review; see "Power and episode count" below).** Clips from one
+episode are correlated, every clip appears in many arm-vs-arm pairs, and raters rate the same clips. So the **unit is
+the clip (mean over raters)**, not the pair or the rating. Win share = wins ÷ (wins + losses) over within-episode
+clip pairs, ties excluded. The 95% CI is an **episode-clustered bootstrap**: resample episodes with replacement, then
+clips within each drawn episode (`clipcore.rating.compare`). A comparison is labeled **pilot** unless it has
+**≥ 6 episodes and ≥ 30 decided pairs**; only then can it be `pass` / `fail` / `inconclusive`.
+
+**Pre-registered comparisons:**
 
 | # | Comparison | Role | Bar |
 |---|---|---|---|
@@ -96,6 +102,31 @@ B2–B5 are **directional evidence**: with ~15 clips per arm they can reveal lar
 - Schema-valid ≥ 95% after ≤ 2 retries.
 - Measured with sequential GPU use, the model unloaded before transcription and rendering.
 - Record whether it ran fully on the GPU or split CPU/GPU (`ollama ps`).
+
+### Power and episode count (simulation, `scripts/power_sim.py`)
+
+Model assumptions (stated so they can be challenged): 5 clips per arm per episode; episode SD 0.8 and clip SD 1.2
+rating points on the 1-7 scale; raters averaged first. Probability that the formal bar is **passed** when arm X truly
+beats arm Y by the given gap (150 simulated experiments each):
+
+| Episodes | gap 0.5 pt | gap 1.0 pt | gap 1.5 pt |
+|---|---|---|---|
+| 3 | pilot only (0%) | pilot only (0%) | pilot only (0%) |
+| 6 | 18% | **67%** | 97% |
+| 8 | 19% | 79% | 98% |
+| 10 | 21% | 89% | 100% |
+| 12 | 26% | 95% | 100% |
+
+**Consequences (decision for the owner, D14 in docs/13):**
+- **3 episodes can never support the formal verdict.** It yields directional *pilot* evidence only (large effects
+  visible, small ones invisible). It must not be reported as "passed".
+- **6 episodes** give a defensible formal test for a **≥ 1-point** quality gap (67% power; 97% for 1.5 points).
+  Gaps of ~0.5 point are not detectable at any realistic size.
+- **Recommendation (staged):** run the 3-episode pilot first. If its direction is promising (or the cost-benefit of
+  continuing is unclear), add 3 more episodes to reach 6 and apply the formal bar to all 6. This costs ~+25 min of
+  rating per rater per extra episode and needs 3 more authorized episodes.
+- The formal bar itself (95% CI lower bound > 50%) is **not weakened**; the *status* simply says what the data can
+  support.
 
 ### Rating-time tradeoff (owner's choice)
 
