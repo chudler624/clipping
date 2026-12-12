@@ -95,3 +95,11 @@ def test_campaigns_loader(tmp_path):
                  "2026-12-10,2026-12-11,briefs/c1.pdf,abc123,open\n", encoding="utf-8")
     c = T.load_campaigns(p)[0]
     assert c.cpm_usd == 1.25 and c.min_views == 2000 and c.cross_post_allowed == "Y" and c.platforms == ["tiktok", "youtube"]
+
+
+def test_csv_templates_match_the_code_column_lists():
+    root = Path(__file__).resolve().parents[2] / "tracker"
+    for name, cols in (("posts", T.POST_COLUMNS), ("campaigns", T.CAMPAIGN_COLUMNS), ("time_log", T.TIME_COLUMNS),
+                       ("costs", T.COST_COLUMNS), ("retainer_income", T.COST_COLUMNS)):
+        header = (root / f"{name}.template.csv").read_text(encoding="utf-8-sig").splitlines()[0]
+        assert header.split(",") == cols, name
