@@ -205,3 +205,7 @@ runs/
 tracker/manifests/*.json
 !tracker/manifests/*.template.json
 *.key.json
+
+# --- Campaign assets: briefs, watermarks, source footage, examples, isolated reference answers (all local only) ---
+/campaigns/*
+!/campaigns/README.md
