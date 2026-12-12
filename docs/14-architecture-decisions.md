@@ -1,0 +1,108 @@
+# 14 — Architecture Decision Records
+
+> Status values: **Proposed** (awaiting owner approval) · Accepted · Superseded. All are Proposed as of
+> 2026-12-11. Each ADR: decision, why, alternatives, tradeoffs, evidence, remaining uncertainty.
+
+---
+
+### ADR-001 — Validate distribution first; the market test starts immediately without custom code
+- **Decision:** Start the market test (E3) within ~3 days of approval using a commercial tool (OpusClip Starter). Run a small PoC in parallel; it only decides which *producer* feeds E3. No automation beyond the PoC before Gate G2b. *(Revised after Stage D: originally E3 waited for the PoC.)*
+- **Why:** Paid views per post is the binding constraint, and no code answers that ([02](02-market-research.md)). Sequencing E3 behind a build would delay the decisive evidence by weeks.
+- **Alternatives:** Build the full platform first (brief §§13–19); PoC first, then E3 (the original draft).
+- **Tradeoffs:** $15–30 for OpusClip; the first week's clips aren't ours.
+- **Evidence:** Realized CPM ≈ $0.65/1k; median clipper ≈ $24/campaign; new-account median views below payout minimums (A §§1, 8, 11).
+- **Uncertainty:** Content Rewards data is operator-published.
+
+### ADR-002 — Clipsmith via a ≤ 4 h spike, then a pinned fork with a thin separate layer
+- **Decision:** Spike `Mocdew/ai-clipper` in an isolated Python 3.12 venv. Pass criteria: its test suite passes; a 60 s transcription on the RTX 5070; a 5-minute end-to-end heuristic render. Only on pass, fork and pin `9712f306`. Our additions are thin and separate: gate and rubric text through `judge_extras`/`critic_questions`, an injected LLM caller with cost logging, a disclosure overlay, the A/B page, a tracker importer. Replace engine parts piece by piece if needed (strangler pattern). *(Revised after Stage D: originally "approve the fork".)*
+- **Why:** It is the only inspected engine with Windows/NVIDIA support, light permissive dependencies, an evidence-aligned judge pipeline, speaker-aware reframing, ASS captions, QA, campaign config and analytics-export parsing. But it is 3 weeks old and never executed, so it must earn trust.
+- **Alternatives:** `hajdu-patrik/clippy` (partly inspected; license metadata NOASSERTION); composing our own (30–50 h); stay on OpusClip.
+- **Tradeoffs:** We own maintenance of a young codebase. The business test doesn't depend on it.
+- **Evidence:** Source inspection (C §4.1). Stage F: no `shell=True`/`eval`/`exec`/telemetry found; Claude Code plugin files (`.claude-plugin/*.json`) are metadata only, with no hooks or MCP servers. Do not install it as a Claude Code plugin; use it as a CLI/package.
+- **Uncertainty:** Runtime behavior on Blackwell/Windows; output quality.
+
+### ADR-003 — FFmpeg + libass is the rendering foundation; Remotion deferred
+- **Decision:** One primary engine: an FFmpeg filtergraph with ASS captions (Clipsmith's approach). Remotion is an optional second backend behind the same edit plan, considered only after a GO.
+- **Why:** ~5–10× faster renders (ASSUMPTION), no Chrome, no license ambiguity. Quality is sufficient for word-level animated captions.
+- **Alternatives:** Remotion (higher motion-graphics ceiling); MoviePy.
+- **Evidence:** D §§6–7; local FFmpeg build verified with libass and NVENC.
+- **Uncertainty:** Whether motion templates measurably raise retention (untested).
+
+### ADR-004 — Isolated Python 3.12 environment managed by `uv`
+- **Decision:** The pipeline runs in a Python 3.12 venv created by `uv`. The system Python 3.15 is not used for the pipeline.
+- **Why:** `onnxruntime` has no cp315 Windows wheel and `whisperx` caps `<3.14`. Clipsmith's CI targets 3.12.
+- **Evidence:** PyPI metadata (D §2).
+- **Uncertainty:** CUDA runtime DLL packaging for CTranslate2 on Windows.
+
+### ADR-005 — faster-whisper large-v3-turbo fp16 for transcription
+- **Decision:** Primary engine: faster-whisper large-v3-turbo in fp16 with word timestamps. Fallbacks: large-v3, then whisper.cpp. Not used: FFmpeg's built-in whisper filter, WhisperX, Parakeet (for now).
+- **Why:** Word timestamps are required for captions and cuts. CTranslate2 disables INT8 on Blackwell. The FFmpeg filter has no word-level output.
+- **Evidence:** D §3; local `ffmpeg -h filter=whisper` inspected by D.
+- **Uncertainty:** Blackwell + Windows runtime (PoC smoke test).
+
+### ADR-006 — LLMs gate and explain; ranking is learned from outcomes
+- **Decision:** LLMs handle comprehension: candidates, hard gates, rubric evidence, pairwise judgments, a cold-viewer critic, truthful hook text. Final ranking is refined by our own outcomes, using 20% exploration slots with logged selection probabilities **from Phase 4 (n ≥ 150)**. During validation, a positive-control arm is used instead. Scores are never presented as virality probabilities.
+- **Why:** Content features weakly predict views; prompted LLMs are near chance at picking winners, yet strong at comprehension.
+- **Alternatives:** Persona agents ("hook specialist", "creative director"); multi-agent debate; trusting vendor virality scores.
+- **Evidence:** B §§4, 6 (SMP 2025, Upworthy, Spotify, persona and debate studies).
+- **Uncertainty:** Whether our backtest shows any ranking signal.
+
+### ADR-007 — Route models by measured quality; Sonnet is the default judge in the PoC
+- **Decision:** Claude Sonnet 5.5 is the default for candidate sweep, pairwise judging, critic and packaging. Local models (qwen3.5:9b, gpt-oss:20b) are benchmarked per task **in Phase 3, after GO** (the PoC has only an optional zero-code overnight gpt-oss arm), and take over only where they reach parity. Opus 5.5 is the interactive strategist and, in the Phase 3 benchmark, the reference judge (itself checked against blind human ratings). The pipeline uses an API key with a spend cap, not the subscription.
+- **Why:** Claude costs cents per episode, so quality matters more than cost. Subscription terms target "ordinary, individual usage".
+- **Alternatives:** Local-first everywhere (the brief's default); Opus everywhere.
+- **Evidence:** F §§3, 5, 9.
+- **Uncertainty:** Local model speed and quality on 8 GB.
+
+### ADR-008 — Tracker spreadsheet during validation; SQLite ledger in Phase 3
+- **Decision:** During validation, one tracker spreadsheet with fixed columns (posts, campaigns, minutes, payouts; [11](11-mvp-implementation-plan.md)), imported into SQLite by a script for weekly analysis. The full SQLite ledger ([05](05-system-architecture.md) §7, WAL, numbered migrations) is built only in Phase 3. *(Revised after Stage D: originally a full ledger from the PoC.)*
+- **Why:** About 150–250 posts don't need a database the owner must write through a CLI. The spreadsheet works with commercial-tool clips from day 2–3 and can be updated from a phone.
+- **Alternatives:** Full ledger from day 1 (more dev time before the decisive experiment).
+- **Uncertainty:** Data-entry discipline; mitigated by fixed columns and validation in the import script.
+
+### ADR-009 — Plain Python orchestration; no agent framework
+- **Decision:** Plain Python with the `ollama` and `anthropic` SDKs, Pydantic and pytest. No LangGraph, LiteLLM or multi-agent frameworks. Claude Code is the development environment, not the production runtime. n8n is optional later, for notifications only.
+- **Why:** The pipeline is linear and deterministic. LiteLLM had a 2026 supply-chain compromise.
+- **Evidence:** F §7.
+
+### ADR-010 — Human approval gate; manual publishing and submission during validation
+- **Decision:** Nothing is posted or submitted without an `approve` review. During validation, posting happens natively in each app and submission happens manually. Publishing automation is considered only after G2b, and only through official APIs or audited schedulers.
+- **Why:** The brief's requirement; TikTok API restrictions on unaudited apps; it keeps the owner close to platform reality while learning.
+- **Evidence:** E §§2, 11.
+
+### ADR-011 — Disclosure standard for paid clips
+- **Decision:** Every paid clip has on-screen `#ad · paid promotion` in the first seconds and a caption starting with `#ad`. Platform paid-promotion toggles are used where available and compatible with the brief: TikTok restricts financial-services branded content, and Instagram's partnership label mechanics are unverified.
+- **Why:** Content Rewards terms require disclosure at clip start; FTC endorsement guidance (INFERRED applicable).
+- **Evidence:** E §4; Stage F (TikTok Branded Content Policy, effective 2026-10-30).
+
+### ADR-012 — One account per platform; no duplicates within a platform or across campaigns; no evasion
+- **Decision:** One hand-created account per platform with one consistent niche identity. An edit goes to TikTok/Shorts/Reels for the same campaign only if the brief allows; per-platform variants are preferred. Never reuse an edit across campaigns (Content Rewards terms 7.11). Stop on rate-limit or spam errors.
+- **Why:** Platform spam and originality policies; Content Rewards anti-fraud rules.
+- **Evidence:** A §5, E §8; Stage F (terms 7.11, FAQ).
+
+### ADR-013 — Research data only through official APIs; competitor-derived metrics restricted
+- **Decision:** No scraping. YouTube Data API data about channels we don't own is used transiently (≤ 30 days), within one channel, for internal evaluation only, until Derived Metrics approval is obtained.
+- **Why:** YouTube API developer policies (2026 Derived Metrics policy); TikTok Research API is academic-only.
+- **Evidence:** B §2.
+- **Uncertainty:** Whether a solo developer can obtain approval.
+
+### ADR-014 — Project lives outside OneDrive; media never in git
+- **Decision:** Move the project to `C:\dev\clipping-biz` before implementation. Media, models and databases stay excluded by the existing `.gitignore`.
+- **Why:** OneDrive sync of large media and `.git` causes locks and possible corruption (E §9; setup notes).
+
+### ADR-015 — Portable skill packs (deferred to Phase 3)
+- **Decision:** When the pipeline is approved beyond the PoC, project knowledge (gates, rubrics, prompts, schemas, examples, evals) moves into Agent-Skills-format packs that one loader runs through Claude or Ollama. In the PoC, the same text is injected through Clipsmith's prompt hooks. *(Revised after Stage D: deferred; no business value before GO.)*
+- **Why:** Avoids provider lock-in and makes model A/B tests cheap, once volume makes local models worth testing.
+- **Evidence:** F §6.
+
+### ADR-016 — Restrained templates; originality from editorial structure, not effects
+- **Decision:** Five style templates chosen by deterministic rule (default `clean_podcast`); no B-roll, SFX or music in the PoC. "Meaningful edits" come from **editorial transformation features**: context card, setup→payoff multi-segment, series framing, per-platform variants. These are rotated and logged as experiment arms in E3. *(Revised after Stage D: effects alone don't meet platform originality bars.)*
+- **Why:** The platforms say subtitles, credits and template edits aren't original. Editorial structure is the defensible lever.
+- **Evidence:** A §5; [07](07-video-production.md#transformation).
+- **Uncertainty:** Whether authorized clips are suppressed at all; measured via non-follower reach.
+
+### ADR-017 — Cohort-based gates with a positive control
+- **Decision:** Evaluate the market test by submission cohort only once it is old enough: day-14 early warning; G2a at day 28 on posts from days 1–14; G2b at day ~45 on settled cohorts. Posting continues through G2b. About 15% of edits are a **positive control** (re-cuts of the creator's proven moments). Per-post diagnostics (% non-followers, Shorts-feed share, viewed-vs-swiped, average % viewed) come from platform analytics exports. Above $15/h realized, automation items are approved by a **3-month payback rule** alone. *(Added after Stage D.)*
+- **Why:** Day-21 data would sit inside the 7-day review window and before first payouts. Without a control, a bad result can't be attributed to selection vs distribution. The original gate bands contradicted the payback logic.
+- **Evidence:** Stage D review C2/I7; A §§3, 10.
+- **Uncertainty:** Positive-control availability depends on creators having top Shorts and on brief rules.

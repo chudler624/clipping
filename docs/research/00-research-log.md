@@ -1,0 +1,110 @@
+# Research Log
+
+Chronological record of planning-phase research. Detailed findings live in the workstream files (A–F). Synthesized
+conclusions live in the numbered docs `docs/01…14`.
+
+Evidence labels used throughout: **VERIFIED** (source URL or local command output), **INFERRED**, **ASSUMPTION**,
+**UNKNOWN**, **PROMOTIONAL** (vendor or course-seller claims; not evidence of typical outcomes).
+
+Kinds of verification, which are deliberately kept separate:
+- *Doc review*: read official documentation or a README.
+- *Source inspection*: read actual repository code.
+- *Environment verification*: ran a read-only command on this laptop.
+- *Execution test*: actually ran the software. **No execution tests have been done in the planning phase.**
+
+---
+
+## 2026-12-11 — Session 1 (Opus 5.5)
+
+### Environment verification (read-only commands, this laptop)
+
+| Item | Result | Command |
+|---|---|---|
+| Machine | Acer Predator PHN16-73 | `Win32_ComputerSystem` |
+| CPU | Intel Core Ultra 9 275HX, 24 cores / 24 threads | `Win32_Processor` |
+| RAM | 32 GB (2 × 16 GB DDR5-6400) | `Win32_PhysicalMemory` |
+| dGPU | NVIDIA GeForce RTX 5070 Laptop GPU, **8151 MiB**, driver 610.91, CUDA UMD 13.3, 86 W cap, WDDM | `nvidia-smi` |
+| iGPU | Intel Graphics (Arc, Core Ultra) | `Win32_VideoController` |
+| Disk | C: ~831 GB free | `Get-PSDrive` |
+| OS | Windows 11 Home 10.0.26300 | env |
+| Sleep states | **Modern Standby (S0) only**; S3 unavailable; hibernate available | `powercfg /a` |
+| Sleep on AC | after 3 h idle (0x2a30 s); on DC after 1 h; hibernate after 72 h | `powercfg /q` |
+| Windows Update active hours | 09:00–00:00 → **automatic restarts allowed 00:00–09:00 (overnight)** | registry `WindowsUpdate\UX\Settings` |
+| Project location | Inside OneDrive (`C:\Users\chudl\OneDrive\Desktop\clipping-biz`) | `$env:OneDrive` |
+| Ollama | 0.40.21; no `OLLAMA_*` env vars set (all defaults) | `ollama --version`, env |
+| FFmpeg | 9.1 full build (gyan.dev) with `--enable-whisper`, `--enable-nvenc/nvdec/cuvid`, `--enable-libass`, `--enable-libvmaf`, `--enable-libfreetype/harfbuzz/fribidi`, `--enable-librubberband`, `--enable-vapoursynth`, `--enable-libvidstab` | `ffmpeg -version` |
+| Python | **3.15.2 only** (`py -0p`); no ML packages installed | `py -0p`, `pip list` |
+| Node / .NET / git / gh | Node 26.14, .NET 11.0.100, git 2.56.1, gh 2.106.1 (authenticated, repo scope) | `--version` |
+| Global npm | playwright 1.65.2, @playwright/cli, chrome-devtools-mcp, netlify-cli, @higgsfield/cli, cline | `npm ls -g` |
+| Not installed | uv, docker, n8n, yt-dlp, nvcc/CUDA toolkit | `command not found` |
+
+### Ollama models (`ollama show`)
+
+| Model | Arch | Params | Quant | Size | Context | Capabilities | License |
+|---|---|---|---|---|---|---|---|
+| qwen3-coder:30b | qwen3moe (MoE) | 30.5 B | Q4_K_M | 18 GB | 262,144 | completion, **tools** | Apache-2.0 |
+| gpt-oss:20b | gpt-oss (MoE) | 20.9 B | MXFP4 | 13 GB | 131,072 | completion, **tools**, **thinking** (low/med/high) | Apache-2.0 |
+| qwen3.5:9b | qwen35 (dense) | 9.0 B | Q4_K_M | 6.6 GB | 262,144 | completion, **vision** (CLIP projector 456 M), **tools**, **thinking** (on/off; default on) | Apache-2.0 |
+| qwen2.5-coder:7b | qwen2 (dense) | 7.6 B | Q4_K_M | 4.7 GB | 32,768 | completion, tools, insert | Apache-2.0 |
+
+**Immediate implications (INFERRED, to be confirmed by benchmark):**
+- Only qwen3.5:9b fits fully in 8 GB VRAM at modest context. gpt-oss:20b and qwen3-coder:30b will partially offload
+  to CPU/RAM. Both are MoE models with few active parameters, which makes offload tolerable, but prompt processing
+  of 20–30K-token transcripts will be the bottleneck.
+- Only qwen3.5:9b can see images, so it is the only local candidate for frame QA.
+- Loading qwen3-coder:30b (18 GB) next to video processing in 32 GB RAM leaves little headroom. Pipeline stages
+  should load models one at a time.
+- Ollama's default context window must be set explicitly per request. Otherwise long transcripts may be silently
+  truncated (to be confirmed in workstream F).
+- Python 3.15 is very new. ML wheels (CTranslate2, PyTorch, MediaPipe) probably need an older interpreter in an
+  isolated venv (to be confirmed in workstream D).
+- The FFmpeg build already contains a whisper.cpp-based transcription filter, NVENC and libass. A pure-FFmpeg
+  production path may need no Python ML stack at all (to be confirmed in workstream D).
+
+### Installed skills
+11 Superpowers skills v7.1.0 (commit 522986d) under `.claude/skills/`, verified accessible. The `brainstorming` and
+`dispatching-parallel-agents` skills were invoked through the native Skill mechanism. Provenance:
+[../environment/superpowers-setup.md](../environment/superpowers-setup.md).
+
+### Workstreams dispatched (parallel, read-only research agents)
+
+| ID | Workstream | Model | Output |
+|---|---|---|---|
+| A | Business viability & campaign economics, alternative business models, financial inputs | Opus | [A-business-economics.md](A-business-economics.md) |
+| B | Content intelligence: data availability, outlier detection, performance-driver evidence, LLM-as-judge, social skill repos, learning loop | Opus | [B-content-intelligence.md](B-content-intelligence.md) |
+| C | Clipping engine repos (candidate list + discovered alternatives), commercial tools | Sonnet | [C-repositories.md](C-repositories.md) |
+| D | Video production components on this hardware, Remotion vs FFmpeg, production skill repos, QA | Sonnet | [D-video-production.md](D-video-production.md) |
+| E | Platform APIs, content policies, disclosure law, authorization, schedulers, Windows unattended ops, security | Sonnet | [E-platforms-compliance-ops.md](E-platforms-compliance-ops.md) |
+| F | Ollama capabilities and performance, Anthropic pricing and terms, skill portability, frameworks, benchmark protocol, routing | Sonnet | [F-models-and-skills.md](F-models-and-skills.md) |
+
+Why these model assignments: A and B are judgment-heavy (weighing contested evidence on earnings and virality), so
+they ran on Opus. C–F are mostly fact-gathering against primary sources, so they ran on Sonnet. Synthesis and
+architecture were done by Opus in the main session.
+
+### Stage C–F (same session)
+- **Stage C (synthesis):** docs 02–10, 13 and 14 written by Opus from workstreams A–F.
+- **Stage D (critical review):**
+  - Adversarial review by a fresh Opus agent (six personas, `requesting-code-review` method adapted). Verdict: "ready with fixes".
+  - 2 Critical findings: (1) the market test waited behind an under-scoped PoC; (2) the day-21 gates were immature and couldn't attribute causes. 10 Important findings.
+  - All adopted; two partly adopted (exploration deferred and replaced by a positive control; local comparison kept as an optional zero-code arm).
+  - Builder check (brainstorming `builder-check-prompt.md`, Sonnet): 8 questions, all answered in doc 05 §12; no new owner questions.
+- **Stage E:** `writing-plans` produced doc 11. The self-review fixed 3 gaps.
+- **Stage F (verification), fact-checks at primary sources:**
+  - Claude Opus/Sonnet/Haiku 5.5 prices: CONFIRMED.
+  - YouTube 2026-11-02 removal of the unverified-upload private lock: CONFIRMED.
+  - Content Rewards median CPM $1.35 and realized $0.65/1k: CONFIRMED (operator data).
+  - Anthropic OpenAI-compatible endpoint: CONFIRMED with limits.
+  - videos.insert per-upload cost: CONFLICT between Google pages (immaterial).
+  - Content Rewards terms contain no scraping ban; robots.txt allows `/c/` and `/articles`.
+  - Cross-posting rules are brief-dependent (terms 7.11).
+  - TikTok branded-content policy restricts financial services.
+  - OpusClip commercial use requires a paid plan.
+  - Instagram paid-partnership mechanics: UNVERIFIED (the page didn't render).
+- **Stage F, other checks:**
+  - Clipsmith plugin files are metadata only (no hooks or MCP).
+  - All 23 deliverables exist; 135 relative links resolve.
+  - Stale-statement grep: 4 fixed.
+  - 14 repos exist (fresh `gh api`); the pinned commit exists.
+  - `remotion-dev/skills` has no detectable license.
+  - git status shows planning files only; nothing installed.
+- **Not done (by design):** no execution test of any repository, model or workflow. Read-only clones for source inspection live only in the session scratchpad.

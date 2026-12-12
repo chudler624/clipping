@@ -1,0 +1,196 @@
+# =============================================================================
+# clipping-biz .gitignore
+# Keep out of git: secrets, source footage, renders, model weights, databases,
+# caches and temp files. Everything here is either sensitive or large/rebuildable.
+# To track a deliberately tiny fixture, add a negation AFTER these rules, e.g.
+#   !tests/fixtures/sample.mp4
+# =============================================================================
+
+# --- Secrets & credentials (NEVER commit) ------------------------------------
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+*.ppk
+.netrc
+credentials*.json
+client_secret*.json
+service-account*.json
+*-service-account.json
+token.json
+tokens.json
+*.token
+cookies.txt
+cookies*.txt
+*.cookies
+secrets/
+.secrets/
+.aws/
+.ssh/
+.gcloud/
+
+# --- Claude Code / Superpowers: local & session state ------------------------
+# Personal Claude settings (project-shared .claude/settings.json IS tracked)
+.claude/settings.local.json
+# Claude Code's native worktrees and the Superpowers fallback worktree dirs
+.claude/worktrees/
+.worktrees/
+/worktrees/
+# Superpowers scratch: brainstorm sessions (contain a session access token),
+# plan ledgers, briefs, review diffs. Specs/plans live in docs/superpowers/ and ARE tracked.
+.superpowers/
+
+# --- Source footage, downloads & working media -------------------------------
+/footage/
+/raw/
+/raw-footage/
+/source-media/
+/downloads/
+/downloaded/
+/ingest/
+/clips/
+/segments/
+/assets-raw/
+# Video
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.m4v
+*.mpg
+*.mpeg
+*.wmv
+*.flv
+*.f4v
+*.3gp
+*.ogv
+*.mts
+*.m2ts
+*.mxf
+# NOTE: *.ts is deliberately NOT ignored (TypeScript).
+# Audio
+*.mp3
+*.wav
+*.aac
+*.m4a
+*.flac
+*.ogg
+*.opus
+*.aiff
+*.wma
+# Downloader sidecars / partials (yt-dlp and similar)
+*.part
+*.ytdl
+*.info.json
+*.download
+*.crdownload
+# Editor render/preview caches
+*.peak
+*.pkf
+*.cfa
+*.proxy.*
+
+# --- Renders & exports --------------------------------------------------------
+/renders/
+/rendered/
+/exports/
+/export/
+/output/
+/outputs/
+/out/
+/final/
+
+# --- Model weights & datasets -------------------------------------------------
+/models/
+/weights/
+/checkpoints/
+/datasets/
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.gguf
+*.ggml
+ggml-*.bin
+*.tflite
+*.h5
+*.engine
+*.trt
+.huggingface/
+.cache/huggingface/
+
+# --- Local databases & data stores -------------------------------------------
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.mdb
+dump.rdb
+/pgdata/
+/.data/
+
+# --- Temporary files, logs & caches ------------------------------------------
+tmp/
+temp/
+.tmp/
+*.tmp
+*.temp
+*.bak
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+*.swp
+*.swo
+*~
+~$*
+
+# --- Dependencies & build output ---------------------------------------------
+node_modules/
+.venv/
+venv/
+ENV/
+dist/
+build/
+.next/
+.nuxt/
+.turbo/
+.parcel-cache/
+coverage/
+.nyc_output/
+*.tsbuildinfo
+.pnpm-store/
+.yarn/cache/
+
+# --- OS / editor / sync noise -------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.code-workspace

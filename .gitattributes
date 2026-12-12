@@ -1,0 +1,12 @@
+# Line endings. This machine's Git for Windows is configured with
+# core.autocrlf=true, which would rewrite checked-out files to CRLF. The vendored
+# Superpowers skills include bash scripts (some with no extension) that BREAK with
+# CRLF, and git worktrees create fresh checkouts, so pin LF explicitly.
+* text=auto
+.claude/skills/** text eol=lf
+*.sh text eol=lf
+*.cjs text eol=lf
+*.mjs text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.md text eol=lf

@@ -1,0 +1,48 @@
+﻿{
+    "_comment":  "Provenance for Superpowers skills installed manually into this project (/plugin unavailable). Copied verbatim; verified byte-identical via git blob hashes. Not a skill. Human-readable detail: docs/environment/superpowers-setup.md",
+    "installed_on":  "2026-12-11",
+    "source":  "https://github.com/obra/superpowers",
+    "owner":  "Jesse Vincent / Prime Radiant",
+    "version":  "7.1.0",
+    "commit":  "522986dabe61efd8bee711a6ffe30df679cf6195",
+    "license":  "MIT",
+    "skills":  [
+                   "brainstorming",
+                   "writing-plans",
+                   "dispatching-parallel-agents",
+                   "verification-before-completion",
+                   "systematic-debugging",
+                   "executing-plans",
+                   "subagent-driven-development",
+                   "test-driven-development",
+                   "using-git-worktrees",
+                   "requesting-code-review",
+                   "finishing-a-development-branch"
+               ],
+    "added_for_dependency_closure":  [
+                                         "requesting-code-review",
+                                         "finishing-a-development-branch"
+                                     ],
+    "not_installed":  {
+                          "hooks":  "hooks/session-start (explicit invocation preferred; would require settings edits)",
+                          "skills":  [
+                                         "using-superpowers",
+                                         "receiving-code-review",
+                                         "writing-skills",
+                                         "diagnosing-superpowers"
+                                     ]
+                      },
+    "config":  {
+                   ".claude/settings.json":  "env.SUPERPOWERS_DISABLE_TELEMETRY=1",
+                   ".gitignore":  "created",
+                   ".gitattributes":  "created (LF pinning)"
+               },
+    "unresolved_refs":  [
+                            "executing-plans/SKILL.md -\u003e ../using-superpowers/references/ (only for harnesses without subagents)",
+                            "test-driven-development/writing-good-tests.md -\u003e superpowers:writing-skills (pointer)"
+                        ],
+    "notes":  [
+                  "\u0027superpowers:\u003cname\u003e\u0027 in skill text means plain \u0027\u003cname\u003e\u0027; the harness rejects the prefixed form.",
+                  "Scripts reviewed and parse-checked only; never executed."
+              ]
+}
