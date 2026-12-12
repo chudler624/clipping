@@ -1,0 +1,9 @@
+[project]
+name = "clipping-biz"
+version = "0.1.0"
+requires-python = ">=3.12"
+description = "Generic clip-selection tooling (clipcore) and Content Rewards validation tracking (ops). Stdlib only."
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
