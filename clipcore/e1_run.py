@@ -15,6 +15,7 @@ from pathlib import Path
 
 from . import e1_batch as B
 from . import locate as L
+from . import source as SRC
 from . import selection as S
 from .llm import Budget, anthropic_chat, ollama_ps, unload
 from .mock_premium import MockPremium
@@ -53,6 +54,25 @@ def _clipper(cfg: E1Config, args: list, cwd: Path) -> None:
         raise RuntimeError(f"clipper {args[0]} failed (exit {r.returncode}): {(r.stderr or r.stdout)[-600:]}")
 
 
+def _usable_source(cfg: E1Config, ep: str) -> str:
+    """The source path to process. Sources that OpenCV mis-reads (fps 1000, broken seeking) are first re-encoded to
+    constant-frame-rate MP4 so face tracking samples the right moments (see clipcore.source)."""
+    src = cfg.sources[ep]
+    probe = subprocess.run([str(cfg.clipsmith_python), str(ROOT / "tools" / "probe_source.py"), str(src)],
+                           capture_output=True, text=True)
+    info = json.loads(probe.stdout.strip().splitlines()[-1])
+    if not SRC.needs_normalization(info):
+        return src
+    dst = cfg.root / ep / "source_cfr.mp4"
+    if not dst.exists():
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        r = subprocess.run(SRC.normalize_command(src, dst), capture_output=True, text=True)
+        if r.returncode:
+            raise RuntimeError(f"normalizing {src} failed: {r.stderr[-400:]}")
+    (cfg.root / ep / "normalized.txt").write_text(f"{src} -> {dst} ({info})\n", encoding="utf-8")
+    return str(dst)
+
+
 def _write_config(cfg: E1Config, folder: Path) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "clipper.yaml").write_bytes(Path(cfg.benchmark_yaml).read_bytes())
@@ -69,7 +89,7 @@ def make_runner(cfg: E1Config):
         ep, arm = job.episode, job.arm
         if job.kind == "prepare":
             _write_config(cfg, cfg.root / ep)
-            _clipper(cfg, ["prepare", cfg.sources[ep], "--out", cfg.prepared(ep)], cfg.root / ep)
+            _clipper(cfg, ["prepare", _usable_source(cfg, ep), "--out", cfg.prepared(ep)], cfg.root / ep)
         elif job.kind == "candidates":
             _clipper(cfg, ["candidates", cfg.prepared(ep), "--k", cfg.pool_k], cfg.root / ep)
         elif job.kind == "select_random":
