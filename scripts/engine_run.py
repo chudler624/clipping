@@ -129,7 +129,8 @@ def decide(cands: list[dict], sents: list[dict], rules: dict, aliases: dict, cal
 
 
 # ------------------------------------------------------------------ render
-def render(out: Path, prepared: Path, chosen: list[dict], words: list[dict], aliases: dict) -> dict:
+def render(out: Path, prepared: Path, chosen: list[dict], words: list[dict], aliases: dict,
+           yaml_path: Path = YAML_V2) -> dict:
     cfg = R.E1Config(root=out, sources={}, arms=["D"], k=5)
     work = B.make_arm_workdir(prepared, out / "ep")
     tr = jload(work / "transcript.json")
@@ -143,7 +144,7 @@ def render(out: Path, prepared: Path, chosen: list[dict], words: list[dict], ali
                         "title": d["headline"] or d["plan"]["first_line"][:60], "headline": d["headline"] or "",
                         "keywords": kw})
     jdump(work / "moments.json", moments)
-    shutil.copyfile(YAML_V2, out / "clipper.yaml")
+    shutil.copyfile(yaml_path, out / "clipper.yaml")
     R._unload_loaded()
     t0 = time.perf_counter()
     with ResourceMonitor(2.0, default_sampler) as mon:

@@ -568,6 +568,48 @@ def plan_cut(sents: list[dict], payoff_k: int, rules: dict, latest_start_k: int 
     return best
 
 
+def plan_from_bounds(sents: list[dict], start_k: int, end_k: int, payoff_k: int, rules: dict,
+                     start_reason: str = "decision-maker's chosen opening", end_reason: str = "decision-maker's chosen ending") -> dict:
+    """Cut exactly the sentences an external decision-maker chose (a different model, or a human-curated moment).
+    Lead-in, tail and the penalty/timing report are identical to ``plan_cut``; nothing is moved or repaired here, so a
+    weak choice stays visible in ``penalties``."""
+    if not (0 <= start_k <= end_k < len(sents)):
+        raise ValueError(f"bad sentence range {start_k}..{end_k} for {len(sents)} sentences")
+    first = sents[start_k]
+    prev_end = sents[start_k - 1]["end"] if start_k > 0 else 0.0
+    next_start = sents[end_k + 1]["start"] if end_k + 1 < len(sents) else sents[end_k]["end"] + rules["tail_s"]
+    start = max(first["start"] - rules["lead_in_s"], prev_end + 0.02, 0.0)
+    end = min(sents[end_k]["end"] + rules["tail_s"], next_start - 0.05)
+    ev = evaluate_cut(sents, start, end, payoff_k, rules)
+    pay_speaker = sents[payoff_k]["speaker"] if 0 <= payoff_k < len(sents) else None
+    bonus = hook_bonus(first, pay_speaker)
+    score = ev["penalty_total"] - bonus + (rules.get("question_open_penalty", 0.5) if first["question"] else 0.0)
+    ev.update(start_reason=start_reason, end_reason=end_reason, score=round(score, 2), hook_bonus=bonus,
+              options_tried=1, context_ignored=False)
+    return ev
+
+
+def snap_to_sentences(sents: list[dict], start_s: float, end_s: float, rules: dict,
+                      before: float = 5.0, after: float = 3.0) -> tuple[int, int]:
+    """Sentence range for a human-curated moment given as rounded timestamps: the sentence starting nearest ``start_s``
+    (within ``before`` s earlier / ``after`` s later) through the complete sentence ending nearest ``end_s``; trimmed to
+    the last complete sentence that keeps the clip inside the campaign maximum. The curator's words are never edited."""
+    starts = [k for k, s in enumerate(sents) if start_s - before <= s["start"] <= start_s + after]
+    if not starts:
+        starts = [min(range(len(sents)), key=lambda k: abs(sents[k]["start"] - start_s))]
+    k0 = min(starts, key=lambda k: (abs(sents[k]["start"] - start_s), k))
+    ends = [k for k in range(k0, len(sents)) if end_s - 4.0 <= sents[k]["end"] <= end_s + 5.0
+            and sents[k].get("complete", bool(TERMINAL.search(sents[k]["text"])))]
+    if not ends:
+        ends = [min(range(k0, len(sents)), key=lambda k: abs(sents[k]["end"] - end_s))]
+    k1 = min(ends, key=lambda k: (abs(sents[k]["end"] - end_s), k))
+    limit = rules["max_s"] - rules["margin_s"]
+    while k1 > k0 and (sents[k1]["end"] - sents[k0]["start"] > limit
+                       or not sents[k1].get("complete", bool(TERMINAL.search(sents[k1]["text"])))):
+        k1 -= 1
+    return k0, k1
+
+
 def main_speaker(sents: list[dict], k0: int, k1: int):
     """The speaker with the most words in sents[k0..k1] (the guest, in an interview moment)."""
     count: dict = {}

@@ -1,0 +1,19 @@
+{
+  "note": "Sources OUTSIDE the ASR that state an exact spelling. An empty list means no independent source was found; the glossary alone is not evidence.",
+  "checked": "2026-12-13",
+  "sources": {
+    "campaign brief": "campaigns/higgsfield-20vc/brief/campaign-page-public.md, manifest/campaign.json",
+    "episode listing": "public episode listing title: '$1BN ARR in 18 Months; The Untold Story of Higgsfield | Spending $4M Per Month on Models | Why Moats in AI are BS | Scaling a Content Team to 150 People with Alex Mashrabov' (podcast aggregator page found by web search 2026-12-13; third-party copy of the publisher's listing)",
+    "source file name": "higgsfield-mashrabov-4k.mp4"
+  },
+  "evidence": {
+    "Higgsfield": ["campaign brief", "episode listing", "source file name"],
+    "Alex Mashrabov": ["episode listing"],
+    "Mashrabov": ["episode listing", "source file name"],
+    "Harry Stebbings": ["campaign brief", "episode listing"],
+    "Harry": ["campaign brief"],
+    "Alex": ["campaign brief", "episode listing"],
+    "20VC": ["campaign brief", "episode listing"],
+    "AppLovin": []
+  }
+}

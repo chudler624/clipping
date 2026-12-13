@@ -300,3 +300,57 @@ def test_choose_non_overlapping_keeps_a_gap_and_ranks_first():
     picks = E.choose_non_overlapping([d(5, 4460.0, 4493.86, 6.06), d(12, 4493.93, 4531.9, 6.22), d(11, 4272, 4305, 8.2),
                                       {"candidate_id": 9, "status": "dropped"}], n=5, min_gap=1.0)
     assert [p["candidate_id"] for p in picks] == [11, 12]
+
+
+# ------------------------------------------------------------------ plan from an external decision-maker's bounds
+def test_plan_from_bounds_uses_given_sentences_and_reports_the_same_fields_as_plan_cut():
+    s = E.sentences(convo())
+    plan = E.plan_from_bounds(s, start_k=6, end_k=11, payoff_k=6, rules=RULES, start_reason="model chose it",
+                              end_reason="model chose it")
+    assert (plan["start_k"], plan["end_k"], plan["payoff_k"]) == (6, 11, 6)
+    assert plan["first_line"].startswith("So internal usage")
+    assert plan["start_reason"] == "model chose it" and plan["end_reason"] == "model chose it"
+    for key in ("start", "end", "duration", "time_to_payoff_s", "payoff_reveal_s", "penalties", "score"):
+        assert key in plan
+    # lead-in applied as plan_cut applies it, never reaching back into the previous sentence
+    assert s[5]["end"] < plan["start"] <= s[6]["start"]
+    assert plan["start"] == pytest.approx(max(s[6]["start"] - 0.12, s[5]["end"] + 0.02), abs=0.01)
+
+
+def test_plan_from_bounds_flags_reply_to_missing_question_and_does_not_silently_fix_it():
+    s = E.sentences(convo())
+    plan = E.plan_from_bounds(s, start_k=6, end_k=11, payoff_k=6, rules=RULES)
+    assert "reply_to_missing_question" in plan["penalties"]   # opens on the answer to the host's question
+    assert plan["start_k"] == 6                               # the bounds are the caller's decision
+
+
+def test_plan_from_bounds_flags_too_long_and_payoff_outside():
+    s = E.sentences(convo())
+    plan = E.plan_from_bounds(s, start_k=0, end_k=14, payoff_k=14, rules=RULES)
+    assert "too_long" in plan["penalties"]
+    bad = E.plan_from_bounds(s, start_k=2, end_k=4, payoff_k=9, rules=RULES)
+    assert "payoff_outside_cut" in bad["penalties"]
+
+
+def test_plan_from_bounds_rejects_reversed_or_out_of_range_indices():
+    s = E.sentences(convo())
+    with pytest.raises(ValueError):
+        E.plan_from_bounds(s, start_k=8, end_k=3, payoff_k=5, rules=RULES)
+    with pytest.raises(ValueError):
+        E.plan_from_bounds(s, start_k=0, end_k=99, payoff_k=5, rules=RULES)
+
+
+# ------------------------------------------------------------------ snapping human-curated timestamps to sentences
+def test_snap_to_sentences_moves_rounded_timestamps_to_sentence_edges():
+    s = E.sentences(convo())
+    k0, k1 = E.snap_to_sentences(s, 31.0, 62.5, RULES)   # curated "0:31 - 1:02": host question ends ~31.9, guest starts 32.0
+    assert s[k0]["text"].startswith("So internal usage")
+    assert s[k1]["end"] == pytest.approx(62.5, abs=3.5)
+    assert k1 >= k0
+
+
+def test_snap_to_sentences_never_exceeds_the_campaign_maximum():
+    s = E.sentences(convo())
+    k0, k1 = E.snap_to_sentences(s, 0.0, 75.0, RULES)
+    assert s[k1]["end"] - s[k0]["start"] <= RULES["max_s"] - RULES["margin_s"] + 1e-6
+    assert s[k1].get("complete", True)
