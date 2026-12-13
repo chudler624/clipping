@@ -1,0 +1,16 @@
+{
+  "declared_utc": "2026-12-13T06:01:15Z",
+  "source_sha256": "84ca83a0f041c53ae23887aa3df5211c7134aa28e013e443f0494904a2f0eb10",
+  "holdout_window_s": [
+    3318.0,
+    4542.29
+  ],
+  "chapter_at_start": "How Alex's CEO Style Has Changed (source chapter boundary 3318 s)",
+  "why_this_section": "Untouched by tuning: the five baseline clips lie in 858-2918 s and the four official reference edits come from earlier chapters (latest ends at 3318 s). Chosen BEFORE any engine change on 2026-12-13.",
+  "limitation": "Same episode, same speakers, same studio: NOT an independent episode (none is authorized yet). Results show generalisation within one episode only.",
+  "rules": [
+    "do not read the holdout transcript or watch holdout footage while tuning",
+    "no per-clip overrides in the holdout run",
+    "the 23 campaign-suggested moments are never given to selection"
+  ]
+}
