@@ -21,15 +21,17 @@ results.
   episodes** (Serhant source unidentified; a third campaign, recommended Gurudev, is needed regardless). Higgsfield brief text and
   its 23 suggested moments were NOT received (`reference-isolated/suggested_moments.json` is empty; keep it away from selection
   arms). Compliance changes approved 2026-12-12 and built as a thin FFmpeg layer (`clipcore/campaign.py`, no Clipsmith patch for it).
-- **Exploratory test (2026-12-12, [docs/20](docs/20-exploratory-higgsfield-clips-2026-12-12.md)): FAILED owner acceptance
-  2026-12-13** ([docs/21](docs/21-production-acceptance-failure-2026-12-13.md)). Root cause of wrong durations: the source's
-  YouTube chapter track is copied into clips whenever Clipsmith joins several pieces (any tightening); `mvhd` then declares the
-  episode length. Clipsmith `qa.json` flagged it and was never read. Tightening also spliced speech (brief forbids). Framing
-  headroom comes from the fork's full-height crop (`render.py:300-305`). Outputs preserved unchanged; not pilot data.
-- **Waiting for the owner (docs/21 §11):** approve P0 (chapter/metadata stripping in production AND benchmark paths + deliverable
-  verifier that reads `mvhd`/streams/`qa.json`), tightening ruling, competitive-research method, music stance, font download,
-  reference-clip moment. Also still: Serhant source; rater permissions; Gurudev brief + source; arm F; Whop submission wording.
-  Do not join, submit, buy or contact anything.
+- **Exploratory test (2026-12-12, [docs/20](docs/20-exploratory-higgsfield-clips-2026-12-12.md)): FAILED owner acceptance**
+  ([docs/21](docs/21-production-acceptance-failure-2026-12-13.md)); root cause = source chapter track copied into clips.
+- **Engine v2 (2026-12-13, branch `engine-v2`, [docs/22](docs/22-engine-v2-before-after-2026-12-13.md)):** clean export + final-file
+  gate (`clipcore/deliverable.py`, Windows Media Player duration read), editorial engine (`clipcore/editorial.py`,
+  `clipcore/editorial_pass.py`, pack `skills/clip-editorial` 0.1.0, rules from the 4 reference edits in `config/editorial/rules.json`),
+  fork patches 3-5 (clean export, phrase captions, face-size zoom + overlay avoidance), rendered-text visual check
+  (`scripts/visual_check.py`). Runner: `scripts/engine_run.py rerender|holdout`. Review: `runs/engine-v2/REVIEW/index.html`
+  (A same five, B clean holdout 3318 s-end, C post-fix holdout). Known misses: ASR name errors in headlines/captions, run-on
+  openings/endings, per-clip (not per-shot) zoom. Nothing approved for publication; owner must watch and listen.
+- **Waiting for the owner:** review of `runs/engine-v2/REVIEW/`; listening check (names, splices); music stance; earlier items
+  (Serhant source, rater permissions, Gurudev brief + source, arm F, Whop wording). Do not join, submit, buy or contact anything.
 - **Read first:** [docs/18](docs/18-gates-marketplaces-niches.md) (gates, marketplaces, niches, brief checklist),
   [docs/16-pilot-readiness.md](docs/16-pilot-readiness.md) (pre-registered criteria, reliability results),
   [docs/15](docs/15-campaign-survey-2026-12-12.md) (survey and gate), [docs/17](docs/17-owner-actions-and-brand.md) (owner steps),
@@ -38,7 +40,8 @@ results.
   spending guards, selection runner with skill pack and **order-balanced voting** (gpt-oss picks depend heavily on list
   order), locator, blind rating with episode-clustered statistics and the answer key kept **outside** the rater folder,
   unattended batch runner with per-job hardware log, mock premium (flagged INVALID in scoring), evaluators, source guard,
-  episode-manifest validator, campaign watermark/metadata layer); `ops` (tracker, gates, report). 258 unit tests pass.
+  episode-manifest validator, campaign watermark/metadata layer, final-file gate, editorial engine, visual QA); `ops` (tracker,
+  gates, report). 322 unit tests pass (fork: 452).
 - **NOT done / blocked on the owner:** no real Sonnet (arm E), OpusClip or proven-moment arms; no human ratings; no
   authorized campaign footage; brief texts are locked behind a free Content Rewards account. Nothing about creative
   effectiveness or commercial viability is established.

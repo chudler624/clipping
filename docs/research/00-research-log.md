@@ -179,3 +179,12 @@ architecture were done by Opus in the main session.
   Pixabay non-shield tracks.
 - Details: [../21-production-acceptance-failure-2026-12-13.md](../21-production-acceptance-failure-2026-12-13.md). No production code
   changed, nothing installed or regenerated; spend $0.
+
+## 2026-12-13 (later) — Opus session: engine v2 implemented and proven on two runs
+- Export fixed at the source of the chapter track (fork `clip_command`) and in the watermark export; final-file gate reads the MP4's own
+  headers, streams, ends and decodes to EOF; Windows Media Player engine duration read. Regression test rejects the 4 bad baseline files.
+- Rules measured from the 4 reference edits (aligned word by word): open on the guest's statement at 0.0 s, key claim early, no speed
+  change, long silences shortened, every word kept. Editorial engine + verified model pass; fork caption and framing patches.
+- Same five re-rendered (A) and a holdout (3318 s-end, declared before tuning; same episode) run end to end (B, frozen v2.0). Holdout
+  showed truncated headlines and ASR name errors; v2.1/v2.1.1 fixes re-run as C (labelled not clean). Details: [../22-engine-v2-before-after-2026-12-13.md](../22-engine-v2-before-after-2026-12-13.md).
+- $0; nothing installed (system fonts only), no paid API, nothing posted or submitted; baseline originals untouched.
