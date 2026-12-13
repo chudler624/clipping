@@ -16,6 +16,10 @@ TERMINAL = re.compile(r"[.!?][\"')\]]*$")
 CONNECTIVE_OPENERS = {"and", "but", "so", "because", "yes", "yeah", "no", "exactly", "right", "which", "thats",
                       "its", "this", "that", "they", "he", "she", "it", "well", "also", "then", "plus"}
 CONTINUATIONS = {"and", "but", "so", "because", "which", "or"}
+INCOMPLETE_ENDINGS = {"who", "which", "that", "because", "like", "is", "are", "was", "were", "be", "so", "and", "but",
+                      "or", "to", "of", "the", "a", "an", "my", "our", "your", "their", "we", "i", "you", "they", "its",
+                      "this", "these", "if", "when", "than", "as", "with", "for", "in", "on", "at", "by", "from", "about",
+                      "just", "very", "really", "not", "also", "then", "where", "how", "what", "why", "um", "uh"}
 GENERIC_ACRONYMS = {"AI", "CEO", "CTO", "VC", "IPO", "US", "USA", "UK", "EU", "AGI", "LLM", "API", "ARR", "R&D", "PMF",
                     "SAAS", "B2B", "B2C", "OK", "TV", "PR"}
 PENALTY = {"reply_to_missing_question": 3.0, "connective_opening": 1.0, "mid_thought_end": 3.0, "too_short": 3.0,
@@ -82,7 +86,8 @@ def sentences(words: list[dict], max_pause: float = 1.5, run_on_words: int = 18,
         text = clean_text(" ".join(w["word"] for w in ws))
         nxt = words[i1 + 1] if i1 + 1 < len(words) else None
         gap = (nxt["start"] - ws[-1]["end"]) if nxt else 9.9
-        complete = bool(TERMINAL.search(ws[-1]["word"])) or (forced and gap >= 0.6)
+        complete = bool(TERMINAL.search(ws[-1]["word"])) or (forced and gap >= 0.6 and
+                                                              norm(ws[-1]["word"]) not in INCOMPLETE_ENDINGS)
         out.append({"i0": i0, "i1": i1, "start": ws[0]["start"], "end": max(w["end"] for w in ws), "text": text,
                     "speaker": max(set(spk), key=spk.count) if spk else None,
                     "question": text.rstrip("\"') ").endswith("?"), "complete": complete, "words": ws})
@@ -488,13 +493,15 @@ def hook_bonus(s: dict, payoff_speaker) -> float:
     return (0.5 if s["speaker"] == payoff_speaker else 0.0) + (1.0 if specificity(s["text"]) > 0 else 0.0)
 
 
-def _cut_from(sents: list[dict], start_k: int, payoff_k: int, rules: dict) -> tuple[int, int, str, str]:
+def _cut_from(sents: list[dict], start_k: int, payoff_k: int, rules: dict,
+              end_speaker=None) -> tuple[int, int, str, str]:
     """End (and, if needed, an earlier start) for a cut that opens on sents[start_k]."""
     lo_s, hi_s = rules["min_s"] + rules["margin_s"], rules["max_s"] - rules["margin_s"]
-    spk = sents[payoff_k]["speaker"]
+    spk = end_speaker if end_speaker is not None else sents[payoff_k]["speaker"]
     t0 = sents[start_k]["start"]
     j, end_reason, start_note = payoff_k, None, ""
-    last_good = payoff_k if _natural_end(sents, payoff_k, rules, spk) or sents[payoff_k].get("complete") else None
+    last_good = payoff_k if _natural_end(sents, payoff_k, rules, spk) or (
+        sents[payoff_k].get("complete") and sents[payoff_k]["speaker"] in (spk, None)) else None
     while True:
         dur = sents[j]["end"] - t0
         nat = _natural_end(sents, j, rules, spk)
@@ -522,13 +529,16 @@ def _cut_from(sents: list[dict], start_k: int, payoff_k: int, rules: dict) -> tu
     return start_k, j, end_reason, start_note
 
 
-def plan_cut(sents: list[dict], payoff_k: int, rules: dict, latest_start_k: int | None = None) -> dict:
+def plan_cut(sents: list[dict], payoff_k: int, rules: dict, latest_start_k: int | None = None,
+             end_speaker=None) -> dict:
     """Build the cut around the payoff. Every sentence that starts within ``question_lookback_s`` before the payoff is
     tried as the opening; each option gets the end rule (complete thought, before the next topic, inside the length
     limits) and is scored: penalties (reply to a missing question, connective opening, long setup, late payoff,
     mid-thought end) minus a hook bonus for a self-contained statement, plus a small penalty for opening on a question
     (the reference edits open on statements). Lowest score wins; ties go to the shorter setup.
-    ``latest_start_k``: the opening may not start after this sentence (the line a cold viewer needs)."""
+    ``latest_start_k``: the opening may not start after this sentence (the line a cold viewer needs).
+    ``end_speaker``: the clip ends on this speaker's complete sentence (the moment's main speaker); default: the
+    payoff's speaker."""
     p = sents[payoff_k]
     ignored = (latest_start_k is not None and
                p["start"] - sents[max(0, min(payoff_k, latest_start_k))]["start"] > rules["question_lookback_s"])
@@ -536,7 +546,7 @@ def plan_cut(sents: list[dict], payoff_k: int, rules: dict, latest_start_k: int 
     options = [k for k in range(top, -1, -1) if p["start"] - sents[k]["start"] <= rules["question_lookback_s"]] or [top]
     best = None
     for k in options:
-        k0, j, end_reason, note = _cut_from(sents, k, payoff_k, rules)
+        k0, j, end_reason, note = _cut_from(sents, k, payoff_k, rules, end_speaker)
         prev_end = sents[k0 - 1]["end"] if k0 > 0 else 0.0
         next_start = sents[j + 1]["start"] if j + 1 < len(sents) else sents[j]["end"] + rules["tail_s"]
         start = max(sents[k0]["start"] - rules["lead_in_s"], prev_end + 0.02, 0.0)
@@ -556,6 +566,14 @@ def plan_cut(sents: list[dict], payoff_k: int, rules: dict, latest_start_k: int 
         if best is None or score < best["score"] - 1e-9:
             best = ev
     return best
+
+
+def main_speaker(sents: list[dict], k0: int, k1: int):
+    """The speaker with the most words in sents[k0..k1] (the guest, in an interview moment)."""
+    count: dict = {}
+    for k in range(k0, k1 + 1):
+        count[sents[k]["speaker"]] = count.get(sents[k]["speaker"], 0) + len(sents[k]["text"].split())
+    return max(count, key=count.get) if count else None
 
 
 def headline_reveal(sents: list[dict], plan: dict, headline: str) -> float | None:

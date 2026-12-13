@@ -100,7 +100,8 @@ def decide(cands: list[dict], sents: list[dict], rules: dict, aliases: dict, cal
             out.append(entry)
             continue
         a = res["answer"]
-        plan = E.plan_cut(sents, a["payoff_sentence"], rules, latest_start_k=a["context_sentence"])
+        plan = E.plan_cut(sents, a["payoff_sentence"], rules, latest_start_k=a["context_sentence"],
+                          end_speaker=E.main_speaker(sents, *core))
         cut_text = " ".join(sents[k]["text"] for k in range(plan["start_k"], plan["end_k"] + 1))
         head, head_probs = a["headline"], E.ground(a["headline"], cut_text, aliases)
         if head_probs:  # second chance: headline from the planned cut's own lines only

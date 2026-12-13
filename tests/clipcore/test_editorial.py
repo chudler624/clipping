@@ -261,3 +261,35 @@ def test_a_first_person_figure_belongs_to_the_speakers_company_not_a_named_third
     assert E.pair_check("AppLovin is worth over $200B", window, aliases, self_names=["Higgsfield"]) == []
     assert E.pair_check("AppLovin is aiming for 100B", window, aliases, self_names=["Higgsfield"])
     assert E.pair_check("Higgsfield aims for 100B", window, aliases, self_names=["Higgsfield"]) == []
+
+
+def test_an_unpunctuated_stretch_ending_on_who_is_not_a_complete_thought():
+    words = []
+    t = 0.0
+    for seg in ["so i asked the team to double check it", "and it is at least four people on the team who"]:
+        toks = seg.split()
+        for k, tok in enumerate(toks):
+            words.append({"start": t, "end": t + 0.3, "word": tok, "seg_end": k == len(toks) - 1})
+            t += 0.35
+        t += 0.8
+    s = E.sentences(words, run_on_words=6)
+    assert s[0]["complete"] is True
+    assert s[1]["complete"] is False
+
+
+def test_the_clip_ends_on_the_main_speaker_even_when_the_payoff_is_a_reaction():
+    words = W([
+        ("G", "One customer started on the ninety nine dollar plan and kept growing every single month.", 0.0, 0.4),
+        ("G", "Now they pay us six million dollars a year for the same product, just at scale.", 6.5, 0.4),
+        ("H", "I cannot believe that is six million a year from ninety nine dollars.", 13.0, 0.4),
+        ("G", "It is real and it shows how sticky the product becomes once a team depends on it.", 19.0, 0.4),
+        ("G", "Retention after the first month is what we watch more than anything else now.", 25.5, 0.4),
+        ("H", "Can I ask about churn then, you mentioned churn earlier.", 31.5, 0.4),
+        ("G", "Yes churn in month one is high but then it flattens.", 36.0, 0.4),
+    ])
+    s = E.sentences(words)
+    plan = E.plan_cut(s, 2, RULES, end_speaker="G")
+    assert s[plan["end_k"]]["speaker"] == "G"
+    assert not plan["last_line"].startswith("Can I ask")
+    payoff_speaker_plan = E.plan_cut(s, 2, RULES)      # old default: end on the payoff's (reacting) speaker
+    assert s[payoff_speaker_plan["end_k"]]["speaker"] == "H"

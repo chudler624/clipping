@@ -119,10 +119,16 @@ def sheet(card: dict, res: dict, spec: dict, out: Path) -> None:
     """Six frames of the final clip with measured text boxes (green), faces (blue), watermark (yellow), UI zones (red)."""
     meas = [m for m in res["_measured"] if m["box"]]
     pick = [m for m in meas if m["kind"] == "headline"][:1] + meas[len(meas) // 5::max(1, len(meas) // 5)][:5]
+    seen, uniq = set(), []
+    for m in sorted(pick, key=lambda m: m["t"]):
+        if int(m["t"] * FPS) not in seen:
+            seen.add(int(m["t"] * FPS))
+            uniq.append(m)
+    pick = uniq
     frames = frames_at(["-i", card["path"]], "", [int(m["t"] * FPS) for m in pick], ROOT, gray=False)
     tiles = []
     zones = V.ui_zones(spec, W, H)
-    for m, fr in zip(sorted(pick, key=lambda m: m["t"]), frames):
+    for m, fr in zip(pick, frames):
         img = fr.copy()
         for rects in zones.values():
             for x, y, w, h in rects:
