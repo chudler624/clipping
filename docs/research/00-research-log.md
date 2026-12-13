@@ -167,3 +167,15 @@ architecture were done by Opus in the main session.
   the 23 campaign moments after selections were final: 4 overlapped (#1, #5, #6, #15), 2 clips on moments the brief did not list.
 - Details: [../20-exploratory-higgsfield-clips-2026-12-12.md](../20-exploratory-higgsfield-clips-2026-12-12.md). Spend $0; no paid calls; nothing posted or submitted.
   The pinned 0.2 MB face-detector model was re-downloaded once into a default cache during debugging (already-approved, hash-verified file).
+
+## 2026-12-13 — Opus session: failed acceptance investigation and revised plan (planning only)
+- Owner rejected the five exploratory clips. Duration root cause VERIFIED with ffprobe and an MP4 box reader: source chapter
+  track (25 YouTube chapters) copied by FFmpeg into multi-piece Clipsmith renders (`render.py:545-554`) and through
+  `clipcore/campaign.py`; `mvhd` = 3684/2557/1673/3273 s matches Windows Media Player exactly. Lossless remux with
+  `-map_chapters -1 -map_metadata -1` fixes it (scratch copy only). Clipsmith `qa.json` had flagged 4/5 clips; never read.
+- Read-only research (3 sub-agents, gh api + official pages; key facts spot-checked): adapt ideas from
+  salomonMuriel/media-production-skills, mutonby/openshorts, shubhxtech/AutoShorts (MIT); keep FFmpeg+ASS; Remotion/HyperFrames
+  only as a later gated spike; WhisperX alignment later after a measured test. Music: YouTube Audio Library (YouTube only),
+  Pixabay non-shield tracks.
+- Details: [../21-production-acceptance-failure-2026-12-13.md](../21-production-acceptance-failure-2026-12-13.md). No production code
+  changed, nothing installed or regenerated; spend $0.

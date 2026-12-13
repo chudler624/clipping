@@ -1,5 +1,13 @@
 # Exploratory production test: five Higgsfield x 20VC clips (2026-12-12)
 
+> **Correction 2026-12-13 (added after owner review; the original text below is left unchanged as the historical
+> record):** the owner rejected these clips. **This was a failed production acceptance test.** Four of five files declare
+> durations of 28–61 minutes in their movie header, because the source's YouTube chapter track was copied into them.
+> Clipsmith's own QA flagged this (`qa.json`, `ok: false` for clips 01, 03, 04 and 05), and my scripts never read that
+> file. Tightening also removed fillers and pauses inside sentences, a likely breach of the brief's no-splice rule. The
+> statements below about verified durations, QA and compliance are therefore wrong or incomplete. See
+> [docs/21](21-production-acceptance-failure-2026-12-13.md).
+
 **Status:** done, local only, $0 spent. This is an *exploratory production test*, **not** the formal benchmark (docs/16 §2b).
 Nothing was posted, submitted, connected or purchased. The owner reviews the clips alone.
 

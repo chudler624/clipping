@@ -21,13 +21,15 @@ results.
   episodes** (Serhant source unidentified; a third campaign, recommended Gurudev, is needed regardless). Higgsfield brief text and
   its 23 suggested moments were NOT received (`reference-isolated/suggested_moments.json` is empty; keep it away from selection
   arms). Compliance changes approved 2026-12-12 and built as a thin FFmpeg layer (`clipcore/campaign.py`, no Clipsmith patch for it).
-- **Exploratory test (2026-12-12, [docs/20](docs/20-exploratory-higgsfield-clips-2026-12-12.md)):** five finished, watermarked Higgsfield
-  clips from the arm-D selection (gpt-oss, 5-order vote; 23 campaign moments never given to it) for the owner to watch in
-  `runs/explore-hf/REVIEW/`. **Not** formal benchmark data; owner reactions to them are excluded from the pilot dataset
-  (familiarity bias: exclude these moments from any blind session or use a fresh episode). Spend $0.
-- **Waiting for the owner:** feedback on the five clips (and listening check of the flagged caption words); Serhant source episode;
-  confirmation that raters may watch internal-evaluation copies; Gurudev brief + source; arm F decision; Higgsfield submission
-  mechanism (Whop wording). Do not join, submit, buy or contact anything.
+- **Exploratory test (2026-12-12, [docs/20](docs/20-exploratory-higgsfield-clips-2026-12-12.md)): FAILED owner acceptance
+  2026-12-13** ([docs/21](docs/21-production-acceptance-failure-2026-12-13.md)). Root cause of wrong durations: the source's
+  YouTube chapter track is copied into clips whenever Clipsmith joins several pieces (any tightening); `mvhd` then declares the
+  episode length. Clipsmith `qa.json` flagged it and was never read. Tightening also spliced speech (brief forbids). Framing
+  headroom comes from the fork's full-height crop (`render.py:300-305`). Outputs preserved unchanged; not pilot data.
+- **Waiting for the owner (docs/21 §11):** approve P0 (chapter/metadata stripping in production AND benchmark paths + deliverable
+  verifier that reads `mvhd`/streams/`qa.json`), tightening ruling, competitive-research method, music stance, font download,
+  reference-clip moment. Also still: Serhant source; rater permissions; Gurudev brief + source; arm F; Whop submission wording.
+  Do not join, submit, buy or contact anything.
 - **Read first:** [docs/18](docs/18-gates-marketplaces-niches.md) (gates, marketplaces, niches, brief checklist),
   [docs/16-pilot-readiness.md](docs/16-pilot-readiness.md) (pre-registered criteria, reliability results),
   [docs/15](docs/15-campaign-survey-2026-12-12.md) (survey and gate), [docs/17](docs/17-owner-actions-and-brand.md) (owner steps),
