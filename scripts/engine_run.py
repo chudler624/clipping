@@ -243,7 +243,7 @@ def visual(out: Path, cards: list[dict], spec_path: Path = SPEC_PATH) -> None:
 def run_rerender(a) -> None:
     spec, rules = C.load_spec(SPEC_PATH), E.load_rules(RULES_PATH)
     aliases = E.glossary(spec)
-    out = Path(a.out)
+    out = Path(a.out).resolve()
     words, sents = load_episode(BASE_PREPARED, aliases)
     pool = {c["id"]: c for c in jload(BASE_PREPARED / "candidates.json")["candidates"]}
     picks = [int(x) for x in a.picks.split(",")]
@@ -268,7 +268,7 @@ def run_holdout(a) -> None:
     aliases = E.glossary(spec)
     hold = jload(HOLDOUT_PATH)
     lo, hi = hold["holdout_window_s"]
-    out = Path(a.out)
+    out = Path(a.out).resolve()
     cfg = R.E1Config(root=out, sources={"ep": str(SOURCE)}, arms=["D"], k=5)
     prepared = out / "prepared"
     timings = {}
