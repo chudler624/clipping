@@ -1,0 +1,27 @@
+{
+  "version": "0.1.0",
+  "evidence": "runs/reference-edits/higgsfield-20vc/analysis.json (scripts/reference_edits.py) - the four official Higgsfield x 20VC reference edits, aligned word by word to the source transcript on 2026-12-13.",
+  "observed": {
+    "lengths_s": [47.6, 33.4, 74.3, 43.5],
+    "first_word_s": [0.0, 0.0, 0.0, 0.0],
+    "opening": "all four open on the guest's own statement (a claim, a number or a story setup), none on the interviewer's question",
+    "speed": "no speed change: median ratio of word gaps example/source = 1.000 in all four",
+    "pauses": "long source silences shortened (e.g. 2.48 s -> 0.62 s, 2.66 s -> 0.60 s, 2.35 s -> 0.32 s); every word kept, fillers included",
+    "passages": "example 03 skips stretches of the source (122 s of source in a 74 s edit); we do NOT copy this (campaign: never change the speaker's words)",
+    "visual": "1-2 word captions mid-frame; red topic boxes; b-roll and split screens (b-roll not adopted: unrelated footage / metered generators)"
+  },
+  "rules": {
+    "min_s": 30.0,
+    "max_s": 60.0,
+    "margin_s": 1.0,
+    "max_setup_s": 10.0,
+    "question_lookback_s": 20.0,
+    "natural_end_pause_s": 0.6,
+    "lead_in_s": 0.12,
+    "tail_s": 0.25,
+    "question_open_penalty": 0.5,
+    "pause_trim_max_s": 0.6,
+    "remove_filler_words": false,
+    "headline_reveal_max_share": 0.5
+  }
+}

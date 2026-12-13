@@ -1,0 +1,208 @@
+"""Editorial rules: sentence structure, payoff-anchored cut planning, opening/ending penalties, grounding."""
+import pytest
+
+from clipcore import editorial as E
+
+RULES = {"min_s": 30.0, "max_s": 60.0, "margin_s": 1.0, "max_setup_s": 12.0, "question_lookback_s": 20.0,
+         "natural_end_pause_s": 0.6, "lead_in_s": 0.12, "tail_s": 0.25}
+
+
+def W(spec):
+    """spec: [(speaker, text, start, seconds_per_word, gap_after)] -> words with speakers."""
+    out = []
+    for spk, text, t, spw, *_ in spec:
+        for tok in text.split():
+            out.append({"start": round(t, 3), "end": round(t + spw * 0.8, 3), "word": tok, "speaker": spk})
+            t += spw
+    return out
+
+
+def convo():
+    """An interview: a long setup by the guest, the host's question, the guest's number, a follow-up."""
+    return W([
+        ("G", "What I am constantly seeing is that there are many different models in use.", 0.0, 0.4),
+        ("G", "Some of them are really good at computer use but they are expensive.", 6.0, 0.4),
+        ("G", "And we were chatting about that before the show started today.", 12.0, 0.4),
+        ("G", "On average a person on the team spends over $10,000 a month on models.", 17.0, 0.4),
+        ("G", "And remember we are split across the United States and Asia.", 23.0, 0.4),
+        ("H", "So how much do you spend on models per month?", 28.0, 0.4),
+        ("G", "So internal usage of models a month is over 4 million.", 32.0, 0.4),
+        ("H", "How many people do you have?", 37.0, 0.4),
+        ("G", "We have close to 400 people.", 39.5, 0.4),
+        ("G", "Most of them are engineers and researchers who use these tools every single day.", 42.0, 0.4),
+        ("G", "That is why the spend is so high for a company of our size.", 48.0, 0.4),
+        ("G", "It is the cost of moving fast and we think it pays back many times over.", 53.0, 0.4),
+        ("G", "Everyone gets the best model for the job and nobody waits.", 60.0, 0.4),
+        ("H", "Do moats still exist in AI?", 65.5, 0.4),
+        ("G", "I think distribution is the moat now more than the model itself honestly.", 68.0, 0.4),
+    ])
+
+
+# ------------------------------------------------------------------ structure
+def test_norm_keeps_money_and_percent_and_drops_punctuation():
+    assert E.norm("$10,000.") == "$10000"
+    assert E.norm("80%,") == "80%"
+    assert E.norm("Revenue-wise") == "revenuewise"
+
+
+def test_sentences_split_on_terminal_punctuation_and_speaker_change():
+    s = E.sentences(convo())
+    assert len(s) == 15
+    assert s[5]["speaker"] == "H" and s[5]["question"] is True
+    assert s[6]["text"].startswith("So internal usage")
+
+
+def test_zero_length_words_are_kept():
+    words = [{"start": 1.0, "end": 1.3, "word": "That."}, {"start": 1.5, "end": 1.5, "word": "It's"},
+             {"start": 1.5, "end": 1.7, "word": "fine."}]
+    s = E.sentences(words)
+    assert s[1]["text"] == "It's fine."
+
+
+# ------------------------------------------------------------------ planning around the payoff
+def test_payoff_late_in_a_long_setup_is_re_anchored_on_its_question():
+    s = E.sentences(convo())
+    p = E.payoff_index(s, 0, 9, hint="internal usage of models a month is over 4 million")
+    assert p == 6
+    plan = E.plan_cut(s, p, RULES)
+    assert plan["first_line"].startswith("So how much do you spend")
+    assert plan["time_to_payoff_s"] <= 5.0
+    assert 30.0 <= plan["end"] - plan["start"] <= 60.0
+    assert "question" in plan["start_reason"]
+    assert plan["last_line"].endswith(".") and "mid_thought_end" not in plan["penalties"]
+
+
+def test_the_old_window_scores_worse_than_the_planned_cut():
+    s = E.sentences(convo())
+    old = E.evaluate_cut(s, 0.0, 41.5, payoff_k=6, rules=RULES)
+    new = E.plan_cut(s, 6, RULES)
+    assert old["time_to_payoff_s"] > 30
+    assert "long_setup" in old["penalties"]
+    assert new["penalty_total"] < old["penalty_total"]
+
+
+def test_opening_on_a_reply_to_a_missing_question_is_penalised():
+    s = E.sentences(convo())
+    ev = E.evaluate_cut(s, s[6]["start"], s[12]["end"], payoff_k=6, rules=RULES)
+    assert "reply_to_missing_question" in ev["penalties"]
+
+
+def test_ending_mid_thought_is_penalised():
+    words = W([("G", "We grew fast and", 0.0, 0.4), ("G", "then we slowed down a lot.", 1.8, 0.4)])
+    s = E.sentences(words)
+    ev = E.evaluate_cut(s, 0.0, 1.7, payoff_k=0, rules={**RULES, "min_s": 0.5})
+    assert "mid_thought_end" in ev["penalties"]
+
+
+def test_cut_never_crosses_into_the_next_question_once_long_enough():
+    s = E.sentences(convo())
+    plan = E.plan_cut(s, 6, RULES)
+    assert plan["end"] < s[13]["start"]  # "Do moats still exist" is a new topic
+
+
+def test_payoff_index_falls_back_to_the_most_specific_sentence():
+    s = E.sentences(convo())
+    assert E.payoff_index(s, 0, 9) in (3, 6, 8)
+
+
+# ------------------------------------------------------------------ grounding
+@pytest.mark.parametrize("text,expected", [
+    ("$4M+ a month", [("money", 4e6)]),
+    ("over 4 million", [("plain", 4e6)]),
+    ("$1B annualized revenue in 18 months", [("money", 1e9), ("plain", 18)]),
+    ("80% margins", [("percent", 80)]),
+    ("20 to 30 percent", [("plain", 20), ("percent", 30)]),
+    ("$10 ,000 a month", [("money", 10000)]),
+    ("a billion in revenue", [("plain", 1e9)]),
+    ("close to four hundred people", [("plain", 400)]),
+])
+def test_number_parsing(text, expected):
+    assert E.numbers(text) == expected
+
+
+def test_headline_numbers_must_appear_in_the_source():
+    src = "So internal usage of models a month is over 4 million. We have close to 400 people."
+    assert E.ground("$4M+ a month on AI models, 400 people", src) == []
+    probs = E.ground("$40M a month on models", src)
+    assert probs and "40" in probs[0]
+
+
+def test_names_must_appear_in_the_source_with_aliases():
+    aliases = {"Higgsfield": ["Hicksfield"]}
+    src = "On average at Hicksfield a person spends $10,000 a month."
+    assert E.ground("Higgsfield staff spend $10K a month", src, aliases) == []
+    assert E.ground("OpenAI staff spend $10K a month", src, aliases)
+
+
+def test_rationale_that_attributes_a_number_to_the_wrong_company_is_caught():
+    window = ["I wanted to drop one number, obviously AppLovin.", "The company is worth over 200 billion dollars, it's insane.",
+              "We're gonna be over 100 billion."]
+    aliases = {"Higgsfield": ["Hicksfield"], "AppLovin": ["App Lovin"]}
+    probs = E.pair_check("Alex claims Higgsfield is worth $200B, a bold number", window, aliases)
+    assert probs and "Higgsfield" in probs[0]
+    assert E.pair_check("AppLovin is worth over $200B", window, aliases) == []
+
+
+def test_a_self_contained_payoff_opens_the_clip_like_the_reference_edits():
+    words = W([
+        ("H", "Tell me about the hiring market right now for engineers.", 0.0, 0.4),
+        ("G", "It is hard to say because things change every quarter for us.", 5.0, 0.4),
+        ("G", "I just caught a guy who spent over 30K in a week on one model.", 11.0, 0.4),
+        ("G", "He was frustrated with the asset workflow and auto editing is still not good in production.", 17.0, 0.4),
+        ("G", "So we gave him a budget and a better tool and he shipped the feature in two days.", 24.0, 0.4),
+        ("G", "That is the kind of speed we want everywhere in the company now.", 31.0, 0.4),
+        ("G", "Every team should feel like it can buy the best model for the job without asking.", 36.5, 0.4),
+        ("H", "What about the cost side?", 44.0, 0.4),
+    ])
+    s = E.sentences(words)
+    plan = E.plan_cut(s, 2, RULES)
+    assert plan["first_line"].startswith("I just caught a guy")
+    assert plan["time_to_payoff_s"] < 1.0
+    assert 30.0 <= plan["duration"] <= 60.0
+
+
+def test_unpunctuated_run_on_is_split_at_segment_ends_and_pauses():
+    words = []
+    t = 0.0
+    for seg in ["we are growing very fast this year", "and the team is hiring in every office", "so it is a big year"]:
+        toks = seg.split()
+        for k, tok in enumerate(toks):
+            words.append({"start": t, "end": t + 0.3, "word": tok, "seg_end": k == len(toks) - 1})
+            t += 0.35
+        t += 0.6
+    s = E.sentences(words, run_on_words=6)
+    assert [x["text"] for x in s] == ["we are growing very fast this year", "and the team is hiring in every office",
+                                      "so it is a big year"]
+    assert all(x["complete"] for x in s)
+
+
+def test_a_cut_does_not_end_on_the_interviewer_starting_the_next_topic():
+    words = W([
+        ("G", "We crossed one billion in revenue this week and it took eighteen months.", 0.0, 0.4),
+        ("G", "For comparison the fastest company before us took twenty four months to do it.", 6.0, 0.4),
+        ("G", "So we are probably the fastest growing company in this space right now.", 12.5, 0.4),
+        ("G", "And the team is still small which makes it even more surprising to people.", 18.5, 0.4),
+        ("G", "We did not raise much money either which is unusual for our category today.", 25.0, 0.4),
+        ("H", "Like it is a controversial topic.", 31.5, 0.4),
+        ("H", "How do you calculate annualized revenue?", 34.0, 0.4),
+    ])
+    s = E.sentences(words)
+    plan = E.plan_cut(s, 0, RULES)
+    assert plan["last_line"].startswith("We did not raise")
+
+
+def test_the_opening_never_starts_after_the_context_line_and_headline_timing_is_reported():
+    words = W([
+        ("G", "I wanted to drop one more number for you, obviously AppLovin.", 0.0, 0.4),
+        ("G", "The company is worth over 200 billion dollars, it's insane.", 5.0, 0.4),
+        ("G", "So look, as we think long term these multiples do not matter that much.", 10.0, 0.4),
+        ("G", "We know we are building for the long term and we will be over 100 billion.", 16.0, 0.4),
+        ("G", "Most people never get the opportunity to go after the biggest industry in the world.", 22.5, 0.4),
+        ("G", "And that is exactly what we are doing with this company today, every day.", 29.5, 0.4),
+        ("H", "How do you think about hiring for that?", 35.5, 0.4),
+    ])
+    s = E.sentences(words)
+    plan = E.plan_cut(s, 1, RULES, latest_start_k=0)
+    assert plan["first_line"].startswith("I wanted to drop")
+    t = E.headline_reveal(s, plan, "AppLovin is worth over $200B")
+    assert t is not None and t < 8.0
