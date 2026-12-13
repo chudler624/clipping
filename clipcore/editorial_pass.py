@@ -28,6 +28,9 @@ SCHEMA = {
                  "emphasis_words", "reason", "editorial_score", "issues"],
 }
 MAX_HEADLINE_WORDS = 8
+# On-screen text in a sponsored clip must be brand-safe (spoken words in captions stay verbatim).
+PROFANITY = {"fuck", "fucking", "fucked", "shit", "bullshit", "shitty", "damn", "goddamn", "bitch", "ass", "asshole",
+             "crap", "hell", "dick", "piss", "bastard"}
 
 
 def fits_two_lines(text: str, max_chars: int) -> bool:
@@ -79,6 +82,8 @@ def validate(ans: dict, sents: list[dict], k0: int, k1: int, aliases: dict | Non
         probs.append("headline is empty")
     elif len(head.split()) > MAX_HEADLINE_WORDS:
         probs.append(f"headline has {len(head.split())} words; at most {MAX_HEADLINE_WORDS}")
+    elif any(re.sub(r"[^a-z]", "", w.lower()) in PROFANITY for w in head.split()):
+        probs.append("headline is not brand-safe (profanity); rephrase without it")
     elif max_line_chars and not fits_two_lines(head, max_line_chars):
         probs.append(f"headline does not fit on two lines of {max_line_chars} characters; shorten it")
     window_text = " ".join(sents[k]["text"] for k in range(k0, k1 + 1))

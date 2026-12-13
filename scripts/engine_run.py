@@ -128,18 +128,6 @@ def decide(cands: list[dict], sents: list[dict], rules: dict, aliases: dict, cal
     return out
 
 
-def pick(decisions: list[dict], n: int) -> list[dict]:
-    ok = sorted((d for d in decisions if d["status"] == "ok"), key=lambda d: -d["rank_score"])
-    chosen = []
-    for d in ok:
-        a, b = d["plan"]["start"], d["plan"]["end"]
-        if all(b <= x["plan"]["start"] or a >= x["plan"]["end"] for x in chosen):
-            chosen.append(d)
-        if len(chosen) == n:
-            break
-    return sorted(chosen, key=lambda d: d["plan"]["start"])
-
-
 # ------------------------------------------------------------------ render
 def render(out: Path, prepared: Path, chosen: list[dict], words: list[dict], aliases: dict) -> dict:
     cfg = R.E1Config(root=out, sources={}, arms=["D"], k=5)
@@ -199,7 +187,16 @@ def finish(out: Path, chosen: list[dict], sents: list[dict], aliases: dict, spec
     final_dir = out / "final"
     final_dir.mkdir(parents=True, exist_ok=True)
     cards = []
-    for n, (d, c) in enumerate(zip(chosen, clips), 1):
+    pairs = []  # match rendered clips to decisions by start time, never by position
+    for c in clips:
+        d = min(chosen, key=lambda d: abs(float(c.get("start", 0)) - d["plan"]["start"]))
+        if abs(float(c.get("start", 0)) - d["plan"]["start"]) > 1.0:
+            raise RuntimeError(f"rendered clip {c['file']} matches no decision")
+        pairs.append((d, c))
+    missing = [d["candidate_id"] for d in chosen if all(d is not x for x, _ in pairs)]
+    if missing:
+        print("WARNING: decided but not rendered:", missing, flush=True)
+    for n, (d, c) in enumerate(pairs, 1):
         src = out / "ep" / c["file"]
         name = f"{n:02d}_{slug(d['headline'] or d['plan']['first_line'])}.mp4"
         dst = final_dir / name
@@ -307,7 +304,7 @@ def run_holdout(a) -> None:
                            self_names=tuple(spec.get("self_entities", [])))
     unload(MODEL)
     timings["editorial"] = {"wall_s": round(time.perf_counter() - t0, 1), "resources": mon.summary()}
-    chosen = pick(decisions, a.n)
+    chosen = E.choose_non_overlapping(decisions, a.n, min_gap=1.0)
     jdump(out / "selection.json", {"mode": "holdout", "holdout": hold, "pack": EP.pack_version(PACK), "rules": rules,
                                    "pool_size": len(pool), "votes": votes, "shortlist": [c["id"] for c in shortlist],
                                    "timings": timings, "decisions": decisions,

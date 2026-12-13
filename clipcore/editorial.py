@@ -591,3 +591,17 @@ def headline_reveal(sents: list[dict], plan: dict, headline: str) -> float | Non
                 return round(ws[wi]["end"] - plan["start"], 2)
         seen += numbers(sents[k]["text"])
     return None
+
+
+def choose_non_overlapping(decisions: list[dict], n: int, min_gap: float = 1.0) -> list[dict]:
+    """Best-ranked usable decisions whose cuts are at least ``min_gap`` seconds apart (the renderer drops moments that
+    touch), returned in source order."""
+    ok = sorted((d for d in decisions if d.get("status") == "ok"), key=lambda d: -d["rank_score"])
+    chosen: list[dict] = []
+    for d in ok:
+        a, b = d["plan"]["start"], d["plan"]["end"]
+        if all(b + min_gap <= x["plan"]["start"] or a >= x["plan"]["end"] + min_gap for x in chosen):
+            chosen.append(d)
+        if len(chosen) == n:
+            break
+    return sorted(chosen, key=lambda d: d["plan"]["start"])

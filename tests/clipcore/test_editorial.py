@@ -293,3 +293,10 @@ def test_the_clip_ends_on_the_main_speaker_even_when_the_payoff_is_a_reaction():
     assert not plan["last_line"].startswith("Can I ask")
     payoff_speaker_plan = E.plan_cut(s, 2, RULES)      # old default: end on the payoff's (reacting) speaker
     assert s[payoff_speaker_plan["end_k"]]["speaker"] == "H"
+
+
+def test_choose_non_overlapping_keeps_a_gap_and_ranks_first():
+    d = lambda cid, a, b, sc: {"candidate_id": cid, "status": "ok", "rank_score": sc, "plan": {"start": a, "end": b}}
+    picks = E.choose_non_overlapping([d(5, 4460.0, 4493.86, 6.06), d(12, 4493.93, 4531.9, 6.22), d(11, 4272, 4305, 8.2),
+                                      {"candidate_id": 9, "status": "dropped"}], n=5, min_gap=1.0)
+    assert [p["candidate_id"] for p in picks] == [11, 12]

@@ -113,3 +113,8 @@ def test_a_headline_too_long_for_two_lines_is_rejected():
                         max_line_chars=22)
     assert any("two lines" in p for p in probs)
     assert EP.validate(good_answer(headline="$4M+ a month on models"), sents(), 0, 5, ALIASES, max_line_chars=22) == []
+
+
+def test_profanity_in_a_headline_is_rejected():
+    probs = EP.validate(good_answer(headline="Over 4 million, no bullshit"), sents(), 0, 5, ALIASES)
+    assert any("brand-safe" in p for p in probs)

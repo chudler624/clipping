@@ -90,6 +90,7 @@ def main() -> None:
     ap.add_argument("--baseline", required=True)
     ap.add_argument("--rerender", required=True)
     ap.add_argument("--holdout")
+    ap.add_argument("--holdout-postfix")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     out = Path(a.out)
@@ -105,6 +106,9 @@ def main() -> None:
     if a.holdout:
         ho_c, ho_v = load(Path(a.holdout))
         folders["B-holdout"] = (ho_c, ho_v, Path(a.holdout))
+    if a.holdout_postfix:
+        hp_c, hp_v = load(Path(a.holdout_postfix))
+        folders["C-holdout-postfix"] = (hp_c, hp_v, Path(a.holdout_postfix))
     for name, (cards, vis, run) in folders.items():
         (out / name).mkdir(exist_ok=True)
         for c in cards:
@@ -115,12 +119,18 @@ def main() -> None:
     base_rel = "../../explore-hf/REVIEW/"
     parts.append(section("Before: rejected baseline (originals, untouched)", base_c, base_v, base_rel,
                          "Same five source selections; measured now with the new gates."))
-    parts.append(section("After: same five selections, engine v2 (A-same-five/)", rr_c, rr_v, "A-same-five/",
+    parts.append(section("After: same five selections, engine v2.1 (A-same-five/)", rr_c, rr_v, "A-same-five/",
                          "The engine re-decided cut points, headline, emphasis, framing; no per-clip edits."))
     if a.holdout:
         parts.append(section("Holdout: untouched section, full v2 pipeline (B-holdout/)", ho_c, ho_v, "B-holdout/",
                              "Section 3318 s to the end of the same episode, chosen before tuning; same episode, so not "
                              "an independent test."))
+    if a.holdout_postfix:
+        parts.append(section("Holdout re-render after the v2.1 fix (C-holdout-postfix/) - NOT a clean holdout",
+                             hp_c, hp_v, "C-holdout-postfix/",
+                             "The clean holdout above showed two headlines cut with an ellipsis. v2.1 makes headlines fit two "
+                             "lines and checks drawn text; this re-runs the editorial pass and render on the same holdout pool "
+                             "and votes. Because the fix was found on the holdout, this is no longer an unseen test."))
     base_by_id = {c["candidate_id"]: c for c in base_c}
     for name, (cards, vis, run) in folders.items():
         parts.append(f"<h2>{esc(name)}: clip details</h2>")
@@ -130,7 +140,8 @@ def main() -> None:
             parts.append(card_html(c, vis, f"{name}/{c['file']}", sheet, base_rel + b["file"] if b else None))
     parts.append("</body></html>")
     (out / "index.html").write_text("".join(parts), encoding="utf-8")
-    json.dump({"baseline": base_c, "rerender": rr_c, "holdout": folders.get("B-holdout", ([],))[0]},
+    json.dump({"baseline": base_c, "rerender": rr_c, "holdout": folders.get("B-holdout", ([],))[0],
+               "holdout_postfix": folders.get("C-holdout-postfix", ([],))[0]},
               open(out / "review.json", "w", encoding="utf-8"), indent=1, default=str)
     print("wrote", out / "index.html")
 
