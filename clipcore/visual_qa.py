@@ -81,3 +81,33 @@ def bbox_gray(px: bytes, w: int, h: int, thresh: int = 40) -> tuple[int, int, in
     if xs1 < 0:
         return None
     return (xs0, ys0, xs1 - xs0 + 1, ys1 - ys0 + 1)
+
+
+def _toks(text: str) -> list[str]:
+    import re
+    return [t for t in (re.sub(r"[^\w$%']", "", w.lower()) for w in text.replace("\\N", " ").split()) if t]
+
+
+def text_problems(intended_headline: str | None, rendered_headline: str | None, clip_words: list[str],
+                  caption_tokens: list[str]) -> list[dict]:
+    """The text actually drawn must be the text intended: the whole headline (no "…"), and every word left in the
+    clip present in the captions (count-aware)."""
+    probs = []
+    if intended_headline:
+        drawn = " ".join((rendered_headline or "").replace(" / ", " ").replace("\\N", " ").split())
+        if "…" in drawn or _toks(drawn) != _toks(intended_headline):
+            probs.append({"t": 0.0, "kind": "headline", "text": drawn, "check": "headline_truncated",
+                          "problem": f"drawn '{drawn}' but the headline is '{intended_headline}'"})
+    have: dict = {}
+    for t in _toks(" ".join(caption_tokens)):
+        have[t] = have.get(t, 0) + 1
+    missing = []
+    for t in _toks(" ".join(clip_words)):
+        if have.get(t, 0) > 0:
+            have[t] -= 1
+        else:
+            missing.append(t)
+    if missing:
+        probs.append({"t": 0.0, "kind": "caption", "text": " ".join(missing[:8]), "check": "caption_words_missing",
+                      "problem": f"{len(missing)} spoken word(s) not shown in captions, e.g. {missing[:8]}"})
+    return probs

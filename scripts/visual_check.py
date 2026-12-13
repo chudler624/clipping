@@ -109,6 +109,12 @@ def measure(card: dict, spec: dict, det) -> dict:
         faces[t] = [tuple(int(v * 2) for v in d["box"]) for d in det(small) if d["score"] >= 0.6]
     zones = V.ui_zones(spec, W, H)
     probs = V.check_events(measured, faces, tuple(card["watermark_box"]), zones, W, H)
+    drawn_head = next((e["text"] for e in events if e["style"] == "Headline"), None)
+    srt = Path(card.get("srt", ""))
+    clip_words = [ln for ln in srt.read_text(encoding="utf-8").splitlines()
+                  if ln.strip() and not ln.strip().isdigit() and "-->" not in ln] if srt.is_file() else []
+    cap_tokens = [e["text"] for e in events if e["style"] == "Cap"]
+    probs += V.text_problems(card.get("headline"), drawn_head, clip_words, cap_tokens)
     return {"events": len(measured), "measured_boxes": sum(1 for m in measured if m["box"]), "problems": probs,
             "watermark_in_ui_zone": V.watermark_in_ui(tuple(card["watermark_box"]), zones),
             "faces_sampled": sum(len(v) for v in faces.values()), "frames_sampled": len(times),

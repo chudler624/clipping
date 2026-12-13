@@ -30,6 +30,14 @@ SCHEMA = {
 MAX_HEADLINE_WORDS = 8
 
 
+def fits_two_lines(text: str, max_chars: int) -> bool:
+    """Can the headline be shown whole on at most two lines of max_chars (the renderer otherwise cuts it with "…")?"""
+    words = text.split()
+    if len(" ".join(words)) <= max_chars:
+        return True
+    return any(max(len(" ".join(words[:i])), len(" ".join(words[i:]))) <= max_chars for i in range(1, len(words)))
+
+
 def pack_version(pack: Path) -> str:
     m = re.search(r'version:\s*"?([\w.]+)"?', (Path(pack) / "SKILL.md").read_text(encoding="utf-8"))
     return m.group(1) if m else "unknown"
@@ -54,7 +62,8 @@ def build_prompt(pack: Path, sents: list[dict], k0: int, k1: int, notes: str = "
 
 
 def validate(ans: dict, sents: list[dict], k0: int, k1: int, aliases: dict | None = None,
-             payoff_range: tuple[int, int] | None = None, self_names: tuple = ()) -> list[str]:
+             payoff_range: tuple[int, int] | None = None, self_names: tuple = (),
+             max_line_chars: int | None = None) -> list[str]:
     """Blocking problems (indices, headline). Reason problems are separate: see ``reason_problems``."""
     probs = []
     p, c = ans.get("payoff_sentence"), ans.get("context_sentence")
@@ -70,6 +79,8 @@ def validate(ans: dict, sents: list[dict], k0: int, k1: int, aliases: dict | Non
         probs.append("headline is empty")
     elif len(head.split()) > MAX_HEADLINE_WORDS:
         probs.append(f"headline has {len(head.split())} words; at most {MAX_HEADLINE_WORDS}")
+    elif max_line_chars and not fits_two_lines(head, max_line_chars):
+        probs.append(f"headline does not fit on two lines of {max_line_chars} characters; shorten it")
     window_text = " ".join(sents[k]["text"] for k in range(k0, k1 + 1))
     basis = [b for b in ans.get("headline_basis", []) if isinstance(b, int) and k0 <= b <= k1]
     basis_text = " ".join(sents[b]["text"] for b in basis) or window_text
@@ -108,7 +119,8 @@ def reason_problems(ans: dict, sents: list[dict], k0: int, k1: int, aliases: dic
 
 
 def run_pass(call, pack: Path, sents: list[dict], k0: int, k1: int, aliases: dict | None, notes: str = "",
-             retries: int = 1, payoff_range: tuple[int, int] | None = None, self_names: tuple = ()) -> dict:
+             retries: int = 1, payoff_range: tuple[int, int] | None = None, self_names: tuple = (),
+             max_line_chars: int | None = None) -> dict:
     """Ask, verify, send the problems back up to ``retries`` times. Returns {'ok', 'answer', 'problems', 'attempts'}."""
     if payoff_range:
         notes = (notes + "\n" if notes else "") + (f"The selected moment is lines {payoff_range[0]}-{payoff_range[1]}: "
@@ -125,7 +137,7 @@ def run_pass(call, pack: Path, sents: list[dict], k0: int, k1: int, aliases: dic
             ans, probs = {}, ["answer was not valid JSON"]
         else:
             dropped = sanitize_emphasis(ans, sents, k0, k1)
-            probs = validate(ans, sents, k0, k1, aliases, payoff_range, self_names)
+            probs = validate(ans, sents, k0, k1, aliases, payoff_range, self_names, max_line_chars)
         attempts.append({"answer": dict(ans), "problems": probs})
         if not probs:
             rejected = reason_problems(ans, sents, k0, k1, aliases, self_names)

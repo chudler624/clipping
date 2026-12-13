@@ -57,7 +57,8 @@ def main() -> None:
                       "payoff_reveal_s": ev["payoff_reveal_s"], "penalties": ev["penalties"], "headline": p["hook"],
                       "headline_reveal_s": E.headline_reveal(sents, ev, p["hook"]), "watermark_box": [x, y, w, h],
                       "file_gate": gate, "model_reason": r.get("model_reason"),
-                      "ass": str(BASE / "hf20vc" / "production" / "ep" / "work" / (Path(c["file"]).stem + ".ass"))})
+                      "ass": str(BASE / "hf20vc" / "production" / "ep" / "work" / (Path(c["file"]).stem + ".ass")),
+                      "srt": str(BASE / "hf20vc" / "production" / "ep" / c["srt"]) if c.get("srt") else ""})
         print(f"{f.name}: payoff@{ev['time_to_payoff_s']}s pen {ev['penalties']} gate {[q['check'] for q in gate['problems']]}")
     wmp = ER.wmp_durations([Path(c["path"]) for c in cards])
     for c in cards:

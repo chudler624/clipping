@@ -44,6 +44,7 @@ BASE_PREPARED = ROOT / "runs" / "explore-hf" / "hf20vc" / "prepared"
 CLIPSMITH_PY = Path("C:/dev/clipsmith/.venv/Scripts/python.exe")
 NOTES = "Campaign: Higgsfield x 20VC podcast clips (business / AI founders). Clips must keep the speaker's words."
 MODEL = "gpt-oss:20b"
+HEADLINE_LINE_CHARS = int(re.search(r"max_chars_per_line:\s*(\d+)", YAML_V2.read_text(encoding="utf-8")).group(1))
 
 
 def jdump(path: Path, data) -> None:
@@ -89,7 +90,8 @@ def decide(cands: list[dict], sents: list[dict], rules: dict, aliases: dict, cal
         k0, k1 = window_ks(sents, c["start"], c["end"])
         core = window_ks(sents, c["start"], c["end"], 0.0, 0.0)  # the selected moment's own lines
         t0 = time.perf_counter()
-        res = EP.run_pass(call, PACK, sents, k0, k1, aliases, notes=NOTES, payoff_range=core, self_names=self_names)
+        res = EP.run_pass(call, PACK, sents, k0, k1, aliases, notes=NOTES, payoff_range=core, self_names=self_names,
+                          max_line_chars=HEADLINE_LINE_CHARS)
         entry = {"candidate_id": c["id"], "candidate_window": [c["start"], c["end"]], "lines": [k0, k1],
                  "moment_lines": list(core),
                  "votes": (votes or {}).get(c["id"], 0), "delivery_bonus": delivery(c),
@@ -107,7 +109,7 @@ def decide(cands: list[dict], sents: list[dict], rules: dict, aliases: dict, cal
         if head_probs:  # second chance: headline from the planned cut's own lines only
             res2 = EP.run_pass(call, PACK, sents, plan["start_k"], plan["end_k"], aliases, notes=NOTES,
                                payoff_range=(min(a["payoff_sentence"], plan["end_k"]), plan["end_k"]),
-                               self_names=self_names)
+                               self_names=self_names, max_line_chars=HEADLINE_LINE_CHARS)
             if res2["ok"] and not E.ground(res2["answer"]["headline"], cut_text, aliases):
                 head, head_probs = res2["answer"]["headline"], []
                 entry["headline_retry"] = res2["answer"]["headline"]
@@ -219,7 +221,8 @@ def finish(out: Path, chosen: list[dict], sents: list[dict], aliases: dict, spec
                       "file_gate": gate, "watermark_presence": pres, "loudness": loudness(dst),
                       "clipsmith_qa": cq, "reframe_note": c.get("reframe_note"),
                       "tightened_s": round(float(c.get("source_seconds", c["duration"])) - float(c["duration"]), 2),
-                      "ass": str(out / "ep" / "work" / (Path(c["file"]).stem + ".ass"))})
+                      "ass": str(out / "ep" / "work" / (Path(c["file"]).stem + ".ass")),
+                      "srt": str(out / "ep" / c["srt"]) if c.get("srt") else ""})
         print(f"  {name}: gate ok={gate['ok']} {[p['check'] for p in gate['problems']]} wm={pres['present_frames']}/{pres['frames']}",
               flush=True)
     wmp = wmp_durations([final_dir / c["file"] for c in cards])
@@ -275,19 +278,26 @@ def run_holdout(a) -> None:
     R._unload_loaded()
     t0 = time.perf_counter()
     with ResourceMonitor(2.0, default_sampler) as mon:
+        if a.reuse_prepared and not prepared.exists():
+            shutil.copytree(a.reuse_prepared, prepared)
         if not (prepared / "transcript.json").exists():
             R._clipper(cfg, ["prepare", str(SOURCE), "--out", str(prepared), "--start", f"{lo:.2f}", "--end",
                              f"{hi:.2f}"], out)
-        R._clipper(cfg, ["candidates", str(prepared), "--k", str(a.pool)], out)
+        if not a.reuse_prepared:
+            R._clipper(cfg, ["candidates", str(prepared), "--k", str(a.pool)], out)
     timings["prepare_candidates"] = {"wall_s": round(time.perf_counter() - t0, 1), "resources": mon.summary()}
-    from clipcore.run_selection import run_ollama_arm
-    t0 = time.perf_counter()
-    with ResourceMonitor(2.0, default_sampler) as mon:
-        sel = run_ollama_arm("D", "skilled", MODEL, prepared, k=a.vote_k, out_dir=out / "arm_D", pack=cfg.pack,
-                             episode="holdout", orders=cfg.orders)
-    timings["arm_D_vote"] = {"wall_s": round(time.perf_counter() - t0, 1), "resources": mon.summary()}
-    R.require_ok(sel, "D")
-    votes = {int(k): int(v) for k, v in (sel.settings.get("votes") or {}).items()}
+    if a.reuse_vote:  # post-fix re-run: the same pool and the same arm-D votes (the fix cannot change them)
+        votes = {int(k): int(v) for k, v in jload(Path(a.reuse_vote))["votes"].items()}
+        timings["arm_D_vote"] = {"reused_from": a.reuse_vote}
+    else:
+        from clipcore.run_selection import run_ollama_arm
+        t0 = time.perf_counter()
+        with ResourceMonitor(2.0, default_sampler) as mon:
+            sel = run_ollama_arm("D", "skilled", MODEL, prepared, k=a.vote_k, out_dir=out / "arm_D", pack=cfg.pack,
+                                 episode="holdout", orders=cfg.orders)
+        timings["arm_D_vote"] = {"wall_s": round(time.perf_counter() - t0, 1), "resources": mon.summary()}
+        R.require_ok(sel, "D")
+        votes = {int(k): int(v) for k, v in (sel.settings.get("votes") or {}).items()}
     pool = jload(prepared / "candidates.json")["candidates"]
     words, sents = load_episode(prepared, aliases)
     shortlist = sorted(pool, key=lambda c: (-votes.get(c["id"], 0), -c.get("score", 0)))[:a.shortlist]
@@ -320,6 +330,8 @@ def main() -> None:
     p.add_argument("--vote-k", type=int, default=5)
     p.add_argument("--shortlist", type=int, default=9)
     p.add_argument("--n", type=int, default=5)
+    p.add_argument("--reuse-prepared", help="copy this prepared folder (transcript + candidate pool) instead of rebuilding")
+    p.add_argument("--reuse-vote", help="selection.json of an earlier holdout run: reuse its arm-D votes")
     a = ap.parse_args()
     if a.mode == "rerender" and a.stage == "finish":
         spec = C.load_spec(SPEC_PATH)

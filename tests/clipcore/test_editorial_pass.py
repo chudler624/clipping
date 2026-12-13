@@ -106,3 +106,10 @@ def test_a_misattributing_reason_is_recorded_and_hidden_not_fatal():
     assert out["ok"]
     assert out["reason_rejected"] and "Higgsfield" in out["reason_rejected"][0]
     assert out["answer"]["reason"] == ""
+
+
+def test_a_headline_too_long_for_two_lines_is_rejected():
+    probs = EP.validate(good_answer(headline="Most social media content will be AI generated"), sents(), 0, 5, ALIASES,
+                        max_line_chars=22)
+    assert any("two lines" in p for p in probs)
+    assert EP.validate(good_answer(headline="$4M+ a month on models"), sents(), 0, 5, ALIASES, max_line_chars=22) == []

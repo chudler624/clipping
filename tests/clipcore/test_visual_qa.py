@@ -46,3 +46,12 @@ def test_bbox_of_bright_pixels():
             px[y * w + x] = 200
     assert V.bbox_gray(bytes(px), w, h, thresh=40) == (4, 3, 11, 3)
     assert V.bbox_gray(bytes(w * h), w, h) is None
+
+
+def test_rendered_text_must_match_what_was_intended():
+    assert V.text_problems("We crossed 1B in annualized revenue", "We crossed 1B in / annualized revenue",
+                           ["we", "crossed"], ["WE", "CROSSED"]) == []
+    probs = V.text_problems("Most social media content will be AI generated", "Most social media / content will be AI…",
+                            ["one", "two", "three"], ["ONE", "THREE"])
+    kinds = {p["check"] for p in probs}
+    assert kinds == {"headline_truncated", "caption_words_missing"}
