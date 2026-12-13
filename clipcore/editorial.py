@@ -152,6 +152,8 @@ def apply_glossary(words: list[dict], aliases: dict | None) -> list[dict]:
             toks, canon = hit
             last = words[i + len(toks) - 1]["word"]
             tail = re.search(r"(('s|’s)?[^\w]*)$", last).group(1)
+            if (not out or TERMINAL.search(out[-1]["word"])) and canon.isalpha() and canon.islower():
+                canon = canon[0].upper() + canon[1:]   # sentence-initial 'Igentic' -> 'Agentic', not 'agentic'
             out.append({**words[i], "word": canon + tail, "end": words[i + len(toks) - 1]["end"]})
             i += len(toks)
         else:
@@ -200,6 +202,9 @@ def merge_split_tokens(words: list[dict]) -> list[dict]:
         t = w["word"].strip()
         if out and re.match(r"^(,\d|-|&|%)", t):
             out[-1] = {**out[-1], "word": out[-1]["word"].rstrip() + t, "end": w["end"]}
+        elif out and t == "000" and re.fullmatch(r"\$?\d{1,3}", out[-1]["word"].strip()) and w["start"] - out[-1]["end"] < 0.4:
+            # an unpunctuated stretch writes "30" "000" for 30,000 (and a diarization flip can fall between them)
+            out[-1] = {**out[-1], "word": out[-1]["word"].strip() + ",000", "end": w["end"]}
         else:
             out.append(dict(w))
     return out

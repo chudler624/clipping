@@ -117,3 +117,12 @@ def test_gate_rejects_the_baseline_files_for_the_right_reasons():
     for n in ("01", "03", "04", "05"):
         assert {"stream_inventory", "chapters", "container_duration", "campaign_duration"} <= seen[n], (n, seen[n])
     assert "stream_inventory" in seen["02"] and "container_duration" not in seen["02"]
+
+
+def test_pts_irregularities_flags_jitter_and_jumps_but_not_a_regular_stream():
+    from clipcore import deliverable as D
+    regular = [-1024 + 1024 * i for i in range(100)]
+    assert D.pts_irregularities(regular)["irregular"] == 0
+    jittery = regular[:4] + [4096, 4097, 4098, 4314] + [4314 + 1024 * i for i in range(1, 20)]
+    r = D.pts_irregularities(jittery)
+    assert r["irregular"] >= 3 and r["largest_jump"] > 1024 and r["first_at_packet"] is not None

@@ -31,7 +31,8 @@ results.
   (A same five, B clean holdout 3318 s-end, C post-fix holdout). Known misses: ASR name errors in headlines/captions, run-on
   openings/endings, per-clip (not per-shot) zoom. Nothing approved for publication; owner must watch and listen.
 - **Creative benchmark (2026-12-13, branch `bench-creative-v1`, [docs/23](docs/23-creative-intelligence-benchmark-2026-12-13.md)):** diagnostic only, NOT conclusive, not merged into the formal benchmark. Arms A (gpt-oss), B (Sonnet via Claude Code subagent, $0), C (5 campaign moments), plus supplementary B2; arm D (OpusClip) prepared only. Blind review page `runs/bench-creative-v1/REVIEW/index.html` (answer key separate; human ratings EMPTY). Strongest bottleneck signal (INFERRED): candidate discovery (pool covers 22.7% of campaign-moment seconds). Four gates in `clipcore/readiness.py`; entity audit `clipcore/entities.py`; rights-gated music mixer `clipcore/music.py` (no music used). Nothing played or listened to by a human yet.
-- **Waiting for the owner:** review of `runs/engine-v2/REVIEW/`; listening check (names, splices); music stance; earlier items
+- **Engine v3 (2026-12-13, branch `engine-v3`, [docs/24](docs/24-engine-v3-human-feedback-2026-12-13.md)):** owner ratings analysed (arms within 0.1 point, identical files rated oppositely, ending defects in every arm -> the cut planner, not the model; **gpt-oss:20b stays default, verdict inconclusive**). New: natural-ending planner `clipcore/boundaries.py` (campaign-configurable duration, rejects rather than stretches), bounded model judge `clipcore/boundary_pass.py` + pack `skills/clip-boundaries` 0.1.0, feedback ledger/preferences `clipcore/feedback.py` + `config/feedback/`, preset `config/clipsmith/campaign-higgsfield-v3.yaml`, fork patches 6-7 (opening/held-face camera hold, timestamp-clean loudnorm). Runner `scripts/engine_v3.py regress|fresh`. Review page `runs/v3/REVIEW/index.html` (A previous benchmark, B six before/after, C five new clips, ratings export). Fresh run on the same episode (development validation): 30 evaluated, 17 rejected, 5 rendered, 5/5 pass technical, 0 clean editorial gate. Human approval of the new clips UNKNOWN.
+- **Waiting for the owner:** ratings of `runs/v3/REVIEW/` section C (export JSON); review of `runs/engine-v2/REVIEW/`; listening check (names, splices); music stance; earlier items
   (Serhant source, rater permissions, Gurudev brief + source, arm F, Whop wording). Do not join, submit, buy or contact anything.
 - **Read first:** [docs/18](docs/18-gates-marketplaces-niches.md) (gates, marketplaces, niches, brief checklist),
   [docs/16-pilot-readiness.md](docs/16-pilot-readiness.md) (pre-registered criteria, reliability results),
@@ -42,7 +43,7 @@ results.
   order), locator, blind rating with episode-clustered statistics and the answer key kept **outside** the rater folder,
   unattended batch runner with per-job hardware log, mock premium (flagged INVALID in scoring), evaluators, source guard,
   episode-manifest validator, campaign watermark/metadata layer, final-file gate, editorial engine, visual QA); `ops` (tracker,
-  gates, report). 359 unit tests pass (fork: 452 + 1 skipped).
+  gates, report). 387 unit tests pass (fork: 457 + 1 skipped).
 - **NOT done / blocked on the owner:** no real Sonnet (arm E), OpusClip or proven-moment arms; no human ratings; no
   authorized campaign footage; brief texts are locked behind a free Content Rewards account. Nothing about creative
   effectiveness or commercial viability is established.

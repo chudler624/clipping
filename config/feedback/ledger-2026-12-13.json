@@ -1,0 +1,1108 @@
+{
+ "source": "runs/v3/ratings.original.json + runs/bench-creative-v1/REVIEW/answer_key.json",
+ "records": [
+  {
+   "clip": "Clip 01",
+   "source_moment": {
+    "candidate": 17,
+    "start_s": 578.58,
+    "end_s": 610.03
+   },
+   "method": {
+    "selection": "Claude Sonnet (same picks as B)",
+    "cut": "engine plan_cut (rules)",
+    "headline": "Sonnet",
+    "production": "engine v2.1.1 preset",
+    "arm": "B2"
+   },
+   "headline": "One attempt left after burning over $10M",
+   "boundaries": {
+    "first_line": "Actually, we spent more than a year in a search of a product which could work.",
+    "last_line": "I think I just lost the touch with reality back then.",
+    "end_reason": "ends on the speaker's last complete sentence before the length limit",
+    "time_to_payoff_s": 26.38,
+    "duration_s": 31.45
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {
+     "long_setup": 6.46,
+     "payoff_after_half": 1.0
+    }
+   },
+   "ratings": {
+    "Moment selection": 5,
+    "Opening hook": 4,
+    "Headline quality": 4,
+    "Story completeness": null,
+    "Caption quality": 7,
+    "Framing and visual presentation": 5,
+    "Audio quality": 7,
+    "Overall engagement": 4
+   },
+   "publication": "no",
+   "rejection_reasons": [
+    "wrong_speaker_framing"
+   ],
+   "notes": "At one point, the focus was on the guy in the blue shirt, when the guy in the gray suit was talking",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "Clip 02",
+   "source_moment": {
+    "candidate": 7,
+    "start_s": 1009.18,
+    "end_s": 1063.52
+   },
+   "method": {
+    "selection": "Claude Sonnet (Claude Code subagent)",
+    "cut": "Sonnet's own boundaries (not repaired)",
+    "headline": "Sonnet",
+    "production": "engine v2.1.1 preset",
+    "arm": "B"
+   },
+   "headline": "From $99 a month to $6M a year",
+   "boundaries": {
+    "first_line": "So one customer started six months ago, spending just subscription $99 a month, $99 a month.",
+    "last_line": "if not thousands a week, where they can A-B test what performs well.",
+    "end_reason": "Sonnet's chosen ending: It ends on a complete sentence about hundreds of ads a week being A/B tested, which makes the spend tangible. He says 'multiple trends... so first', so the list",
+    "time_to_payoff_s": 10.14,
+    "duration_s": 54.34
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {
+     "connective_opening": 1.0,
+     "mid_thought_end": 3.0,
+     "long_setup": 1.05
+    }
+   },
+   "ratings": {
+    "Moment selection": 7,
+    "Opening hook": 7,
+    "Headline quality": 7,
+    "Story completeness": 7,
+    "Caption quality": 7,
+    "Framing and visual presentation": 6,
+    "Audio quality": 7,
+    "Overall engagement": 6
+   },
+   "publication": "no",
+   "rejection_reasons": [
+    "ending"
+   ],
+   "notes": "Video ended at an awkward spot, aside from that, one of the best videos",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "Clip 03",
+   "source_moment": {
+    "candidate": 12,
+    "start_s": 2795.68,
+    "end_s": 2843.75
+   },
+   "method": {
+    "selection": "Claude Sonnet (same picks as B)",
+    "cut": "engine plan_cut (rules)",
+    "headline": "Sonnet",
+    "production": "engine v2.1.1 preset",
+    "arm": "B2"
+   },
+   "headline": "Handshake deal, then a 30% lower valuation",
+   "boundaries": {
+    "first_line": "Did",
+    "last_line": "So there is definitely an upside.",
+    "end_reason": "ends on a complete sentence where the speaker's turn ends",
+    "time_to_payoff_s": 12.34,
+    "duration_s": 48.07
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {
+     "fragment_opening": 2.0,
+     "long_setup": 1.78
+    }
+   },
+   "ratings": {
+    "Moment selection": 3,
+    "Opening hook": 2,
+    "Headline quality": 3,
+    "Story completeness": 2,
+    "Caption quality": 5,
+    "Framing and visual presentation": 5,
+    "Audio quality": 6,
+    "Overall engagement": 3
+   },
+   "publication": "no",
+   "rejection_reasons": [
+    "ending",
+    "weak_second_half"
+   ],
+   "notes": "seems like 2 different cuts. Towards the end of the video, less interesting, video ends mid sentence",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "Clip 04",
+   "source_moment": {
+    "candidate": 12,
+    "start_s": 2795.68,
+    "end_s": 2843.75
+   },
+   "method": {
+    "selection": "Claude Sonnet (Claude Code subagent)",
+    "cut": "Sonnet's own boundaries (not repaired)",
+    "headline": "Sonnet",
+    "production": "engine v2.1.1 preset",
+    "arm": "B"
+   },
+   "headline": "Handshake deal, then a 30% lower valuation",
+   "boundaries": {
+    "first_line": "Did",
+    "last_line": "So there is definitely an upside.",
+    "end_reason": "Sonnet's chosen ending: It ends on 'So there is definitely an upside', a complete thought. It is weaker than the story's real payoff ('it didn't happen with Yuri'), and the last third ",
+    "time_to_payoff_s": 12.34,
+    "duration_s": 48.07
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {
+     "fragment_opening": 2.0,
+     "long_setup": 1.78
+    }
+   },
+   "ratings": {
+    "Moment selection": 4,
+    "Opening hook": 4,
+    "Headline quality": 5,
+    "Story completeness": 4,
+    "Caption quality": 5,
+    "Framing and visual presentation": 5,
+    "Audio quality": 6,
+    "Overall engagement": 4
+   },
+   "publication": "no",
+   "rejection_reasons": [],
+   "notes": "",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "Clip 05",
+   "source_moment": {
+    "candidate": 1019,
+    "start_s": 3023.96,
+    "end_s": 3076.56
+   },
+   "method": {
+    "selection": "campaign-suggested moments (human curators)",
+    "cut": "curator timestamps snapped to sentences",
+    "headline": "gpt-oss:20b editorial pass",
+    "production": "engine v2.1.1 preset",
+    "arm": "C"
+   },
+   "headline": "He spent all the time",
+   "boundaries": {
+    "first_line": "look this is goals even beyond that because my um from",
+    "last_line": "is i'm deeply personal obviously",
+    "end_reason": "campaign-curated end, snapped to the complete sentence ending nearest 51:17",
+    "time_to_payoff_s": 27.06,
+    "duration_s": 52.6
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {
+     "mid_thought_end": 3.0,
+     "long_setup": 6.69,
+     "payoff_after_half": 1.0
+    }
+   },
+   "ratings": {
+    "Moment selection": 2,
+    "Opening hook": 1,
+    "Headline quality": 1,
+    "Story completeness": 2,
+    "Caption quality": 3,
+    "Framing and visual presentation": 3,
+    "Audio quality": 7,
+    "Overall engagement": 3
+   },
+   "publication": "no",
+   "rejection_reasons": [
+    "headline_incomplete",
+    "not_interesting"
+   ],
+   "notes": "headline is incomplete. not a great clip",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "Clip 06",
+   "source_moment": {
+    "candidate": 21,
+    "start_s": 2017.16,
+    "end_s": 2066.19
+   },
+   "method": {
+    "selection": "gpt-oss:20b (5-order vote -> shortlist 9)",
+    "cut": "engine plan_cut (rules)",
+    "headline": "gpt-oss:20b editorial pass",
+    "production": "engine v2.1.1 preset",
+    "arm": "A"
+   },
+   "headline": "4M+ monthly model spend",
+   "boundaries": {
+    "first_line": "So how much do you spend on models per month?",
+    "last_line": "what actually started to happen is the creative team started to do vibe coding like the like like this month i was i just caught a guy who spent over 30k in a week on astra model",
+    "end_reason": "ends on a complete sentence where a pause follows a complete sentence",
+    "time_to_payoff_s": 2.92,
+    "duration_s": 49.03
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {}
+   },
+   "ratings": {
+    "Moment selection": 7,
+    "Opening hook": 7,
+    "Headline quality": 7,
+    "Story completeness": 6,
+    "Caption quality": 7,
+    "Framing and visual presentation": 6,
+    "Audio quality": 7,
+    "Overall engagement": 6
+   },
+   "publication": "yes",
+   "rejection_reasons": [],
+   "notes": "",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "Clip 07",
+   "source_moment": {
+    "candidate": 19,
+    "start_s": 1796.14,
+    "end_s": 1854.71
+   },
+   "method": {
+    "selection": "gpt-oss:20b (5-order vote -> shortlist 9)",
+    "cut": "engine plan_cut (rules)",
+    "headline": "gpt-oss:20b editorial pass",
+    "production": "engine v2.1.1 preset",
+    "arm": "A"
+   },
+   "headline": "Reinforcement learning most valuable",
+   "boundaries": {
+    "first_line": "customer data around like decisions they make like sequence of decisions and you can teach the model to actually take like learn how to compress these 10 steps into one step like this",
+    "last_line": "do believe that just because the capitalism works, I mean, open and philanthropic steel are going to have more than 50% of the markets.",
+    "end_reason": "ends on a complete sentence where the speaker's turn ends",
+    "time_to_payoff_s": 13.24,
+    "duration_s": 58.57
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {
+     "long_setup": 2.08
+    }
+   },
+   "ratings": {
+    "Moment selection": 3,
+    "Opening hook": 2,
+    "Headline quality": 2,
+    "Story completeness": 2,
+    "Caption quality": 6,
+    "Framing and visual presentation": 6,
+    "Audio quality": 7,
+    "Overall engagement": 2
+   },
+   "publication": "no",
+   "rejection_reasons": [
+    "ending"
+   ],
+   "notes": "thought cut off at the end",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "Clip 08",
+   "source_moment": {
+    "candidate": 15,
+    "start_s": 1912.62,
+    "end_s": 1959.67
+   },
+   "method": {
+    "selection": "gpt-oss:20b (5-order vote -> shortlist 9)",
+    "cut": "engine plan_cut (rules)",
+    "headline": "gpt-oss:20b editorial pass",
+    "production": "engine v2.1.1 preset",
+    "arm": "A"
+   },
+   "headline": "Margins over 80% with open models",
+   "boundaries": {
+    "first_line": "What's the comparison on margins between open versus closed for you?",
+    "last_line": "So we choose what model to use in over than 40% cases.",
+    "end_reason": "ends on a complete sentence where the speaker's turn ends",
+    "time_to_payoff_s": 5.3,
+    "duration_s": 47.05
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {}
+   },
+   "ratings": {
+    "Moment selection": 6,
+    "Opening hook": 5,
+    "Headline quality": 5,
+    "Story completeness": 6,
+    "Caption quality": 7,
+    "Framing and visual presentation": 6,
+    "Audio quality": 7,
+    "Overall engagement": 5
+   },
+   "publication": "undecided",
+   "rejection_reasons": [],
+   "notes": "",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "Clip 09",
+   "source_moment": {
+    "candidate": 17,
+    "start_s": 573.52,
+    "end_s": 623.13
+   },
+   "method": {
+    "selection": "Claude Sonnet (Claude Code subagent)",
+    "cut": "Sonnet's own boundaries (not repaired)",
+    "headline": "Sonnet",
+    "production": "engine v2.1.1 preset",
+    "arm": "B"
+   },
+   "headline": "One attempt left after burning over $10M",
+   "boundaries": {
+    "first_line": "So what happened when we launched?",
+    "last_line": "like everything instead of building a good product.",
+    "end_reason": "Sonnet's chosen ending: It ends on 'instead of building a good product', the completed self-diagnosis. The turnaround (talking to creative directors) is deliberately left out, so the c",
+    "time_to_payoff_s": 31.44,
+    "duration_s": 49.61
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {
+     "mid_thought_end": 3.0,
+     "long_setup": 8.15,
+     "payoff_after_half": 1.0
+    }
+   },
+   "ratings": {
+    "Moment selection": 5,
+    "Opening hook": 4,
+    "Headline quality": 6,
+    "Story completeness": 5,
+    "Caption quality": 5,
+    "Framing and visual presentation": 6,
+    "Audio quality": 7,
+    "Overall engagement": 3
+   },
+   "publication": "no",
+   "rejection_reasons": [
+    "late_payoff_buildup"
+   ],
+   "notes": "took too long to build up to the story",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "Clip 10",
+   "source_moment": {
+    "candidate": 1,
+    "start_s": 858.26,
+    "end_s": 912.51
+   },
+   "method": {
+    "selection": "gpt-oss:20b (5-order vote -> shortlist 9)",
+    "cut": "engine plan_cut (rules)",
+    "headline": "gpt-oss:20b editorial pass",
+    "production": "engine v2.1.1 preset",
+    "arm": "A"
+   },
+   "headline": "We crossed 1B in annualized revenue",
+   "boundaries": {
+    "first_line": "Where are you at revenue-wise today?",
+    "last_line": "By the way, your co-host, Jason, also asked this question in May.",
+    "end_reason": "ends on a complete sentence where a pause follows a complete sentence",
+    "time_to_payoff_s": 9.26,
+    "duration_s": 54.25
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {}
+   },
+   "ratings": {
+    "Moment selection": 6,
+    "Opening hook": 6,
+    "Headline quality": 6,
+    "Story completeness": 5,
+    "Caption quality": 6,
+    "Framing and visual presentation": 6,
+    "Audio quality": 7,
+    "Overall engagement": 6
+   },
+   "publication": "no",
+   "rejection_reasons": [
+    "ending"
+   ],
+   "notes": "ended mid way through a different discussion",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "Clip 11",
+   "source_moment": {
+    "candidate": 18,
+    "start_s": 1692.24,
+    "end_s": 1728.73
+   },
+   "method": {
+    "selection": "gpt-oss:20b (5-order vote -> shortlist 9)",
+    "cut": "engine plan_cut (rules)",
+    "headline": "gpt-oss:20b editorial pass",
+    "production": "engine v2.1.1 preset",
+    "arm": "A"
+   },
+   "headline": "From 1M to 20M ARR in 3 months",
+   "boundaries": {
+    "first_line": "Benchmarks just don't represent that.",
+    "last_line": "This is what allowed us to scale then from 20 to 100 million.",
+    "end_reason": "ends on a complete sentence where the speaker's turn ends",
+    "time_to_payoff_s": 9.02,
+    "duration_s": 36.49
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {}
+   },
+   "ratings": {
+    "Moment selection": 6,
+    "Opening hook": 3,
+    "Headline quality": 7,
+    "Story completeness": 6,
+    "Caption quality": 7,
+    "Framing and visual presentation": 5,
+    "Audio quality": 7,
+    "Overall engagement": 4
+   },
+   "publication": "no",
+   "rejection_reasons": [
+    "late_payoff_buildup"
+   ],
+   "notes": "took too long for the payoff",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "Clip 12",
+   "source_moment": {
+    "candidate": 11,
+    "start_s": 3556.46,
+    "end_s": 3608.66
+   },
+   "method": {
+    "selection": "Claude Sonnet (same picks as B)",
+    "cut": "engine plan_cut (rules)",
+    "headline": "Sonnet",
+    "production": "engine v2.1.1 preset",
+    "arm": "B2"
+   },
+   "headline": "What he did with his exit money",
+   "boundaries": {
+    "first_line": "Do you have a mega pad in Kazakhstan?",
+    "last_line": "So I'm not like a guy who's going to just show up with Lamborghini or Porsche.",
+    "end_reason": "ends on a complete sentence where a new question begins",
+    "time_to_payoff_s": 8.94,
+    "duration_s": 52.2
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {}
+   },
+   "ratings": {
+    "Moment selection": 5,
+    "Opening hook": 5,
+    "Headline quality": 6,
+    "Story completeness": 6,
+    "Caption quality": 6,
+    "Framing and visual presentation": 6,
+    "Audio quality": 7,
+    "Overall engagement": 5
+   },
+   "publication": "yes",
+   "rejection_reasons": [],
+   "notes": "",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "Clip 13",
+   "source_moment": {
+    "candidate": 21,
+    "start_s": 2048.18,
+    "end_s": 2094.33
+   },
+   "method": {
+    "selection": "Claude Sonnet (Claude Code subagent)",
+    "cut": "Sonnet's own boundaries (not repaired)",
+    "headline": "Sonnet",
+    "production": "engine v2.1.1 preset",
+    "arm": "B"
+   },
+   "headline": "Why a guy spent $30K in a week",
+   "boundaries": {
+    "first_line": "what actually started to happen is the creative team started to do vibe coding like the like like this month i was i just caught a guy who spent over 30k in a week on astra model",
+    "last_line": "000 in a week yeah yeah",
+    "end_reason": "Sonnet's chosen ending: It ends on the host's echo of '30,000 in a week' and the guest's 'yeah yeah', right after the 'we learned a lot' beat. It is complete and slightly anticlimactic",
+    "time_to_payoff_s": 40.53,
+    "duration_s": 46.15
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {
+     "mid_thought_end": 3.0,
+     "long_setup": 11.18,
+     "payoff_after_half": 1.0
+    }
+   },
+   "ratings": {
+    "Moment selection": 6,
+    "Opening hook": 6,
+    "Headline quality": 6,
+    "Story completeness": 6,
+    "Caption quality": 6,
+    "Framing and visual presentation": 7,
+    "Audio quality": 7,
+    "Overall engagement": 6
+   },
+   "publication": "yes",
+   "rejection_reasons": [],
+   "notes": "",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "Clip 14",
+   "source_moment": {
+    "candidate": 21,
+    "start_s": 2088.73,
+    "end_s": 2146.49
+   },
+   "method": {
+    "selection": "Claude Sonnet (same picks as B)",
+    "cut": "engine plan_cut (rules)",
+    "headline": "Sonnet",
+    "production": "engine v2.1.1 preset",
+    "arm": "B2"
+   },
+   "headline": "Why a guy spent $30K in a week",
+   "boundaries": {
+    "first_line": "learned a lot i wouldn't say it was production ready but we learned a lot 30",
+    "last_line": "going to get to to spend um close to 50k and 100k a month for those who can call 10x engineers 10x",
+    "end_reason": "length limit reached without a complete ending",
+    "time_to_payoff_s": -0.02,
+    "duration_s": 57.76
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {
+     "mid_thought_end": 3.0
+    }
+   },
+   "ratings": {
+    "Moment selection": 6,
+    "Opening hook": 6,
+    "Headline quality": 7,
+    "Story completeness": 4,
+    "Caption quality": 7,
+    "Framing and visual presentation": 6,
+    "Audio quality": 7,
+    "Overall engagement": 6
+   },
+   "publication": "no",
+   "rejection_reasons": [
+    "ending"
+   ],
+   "notes": "clip ended mid thought",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "Clip 15",
+   "source_moment": {
+    "candidate": 1012,
+    "start_s": 2187.75,
+    "end_s": 2241.13
+   },
+   "method": {
+    "selection": "campaign-suggested moments (human curators)",
+    "cut": "curator timestamps snapped to sentences",
+    "headline": "gpt-oss:20b editorial pass",
+    "production": "engine v2.1.1 preset",
+    "arm": "C"
+   },
+   "headline": "60%+ of support requests AI",
+   "boundaries": {
+    "first_line": "I can definitely say that I had sort of a feeling that legal customer support is going to be mostly replaced.",
+    "last_line": "especially the first line of defense can be handled with ai but when it especially comes B2B, it just doesn't work.",
+    "end_reason": "campaign-curated end, snapped to the complete sentence ending nearest 37:21",
+    "time_to_payoff_s": 33.95,
+    "duration_s": 53.38
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {
+     "reply_to_missing_question": 3.0,
+     "long_setup": 8.98,
+     "payoff_after_half": 1.0
+    }
+   },
+   "ratings": {
+    "Moment selection": 3,
+    "Opening hook": 3,
+    "Headline quality": 2,
+    "Story completeness": null,
+    "Caption quality": 6,
+    "Framing and visual presentation": 6,
+    "Audio quality": 7,
+    "Overall engagement": 3
+   },
+   "publication": "no",
+   "rejection_reasons": [
+    "not_interesting"
+   ],
+   "notes": "not interesting enough",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "Clip 16",
+   "source_moment": {
+    "candidate": 1009,
+    "start_s": 1171.33,
+    "end_s": 1224.76
+   },
+   "method": {
+    "selection": "campaign-suggested moments (human curators)",
+    "cut": "curator timestamps snapped to sentences",
+    "headline": "gpt-oss:20b editorial pass",
+    "production": "engine v2.1.1 preset",
+    "arm": "C"
+   },
+   "headline": "Subscriptions $20 a month doomed by AI",
+   "boundaries": {
+    "first_line": "But we also are fully cognizant that we will never be able to win in a market of subscriptions of $20 a month.",
+    "last_line": "of that's already- You're seeing it cannibalize Canva's growth, if you're honest.",
+    "end_reason": "campaign-curated end, snapped to the complete sentence ending nearest 20:22",
+    "time_to_payoff_s": 42.48,
+    "duration_s": 53.43
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {
+     "connective_opening": 1.0,
+     "long_setup": 11.83,
+     "payoff_after_half": 1.0
+    }
+   },
+   "ratings": {
+    "Moment selection": 4,
+    "Opening hook": 3,
+    "Headline quality": 3,
+    "Story completeness": 6,
+    "Caption quality": 6,
+    "Framing and visual presentation": 6,
+    "Audio quality": 7,
+    "Overall engagement": 5
+   },
+   "publication": "no",
+   "rejection_reasons": [
+    "stutter_opening",
+    "headline_unclear"
+   ],
+   "notes": "The guy studdered through the opening line, headline unclear",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "Clip 17",
+   "source_moment": {
+    "candidate": 1002,
+    "start_s": 2048.18,
+    "end_s": 2094.33
+   },
+   "method": {
+    "selection": "campaign-suggested moments (human curators)",
+    "cut": "curator timestamps snapped to sentences",
+    "headline": "gpt-oss:20b editorial pass",
+    "production": "engine v2.1.1 preset",
+    "arm": "C"
+   },
+   "headline": "30K in a week on Astra",
+   "boundaries": {
+    "first_line": "what actually started to happen is the creative team started to do vibe coding like the like like this month i was i just caught a guy who spent over 30k in a week on astra model",
+    "last_line": "000 in a week yeah yeah",
+    "end_reason": "campaign-curated end, snapped to the complete sentence ending nearest 34:58",
+    "time_to_payoff_s": 0.12,
+    "duration_s": 46.15
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {
+     "mid_thought_end": 3.0
+    }
+   },
+   "ratings": {
+    "Moment selection": 7,
+    "Opening hook": 7,
+    "Headline quality": 6,
+    "Story completeness": 6,
+    "Caption quality": 7,
+    "Framing and visual presentation": 7,
+    "Audio quality": 7,
+    "Overall engagement": 6
+   },
+   "publication": "no",
+   "rejection_reasons": [
+    "ending"
+   ],
+   "notes": "ended mid thought, otherwise good",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "Clip 18",
+   "source_moment": {
+    "candidate": 1020,
+    "start_s": 3556.46,
+    "end_s": 3608.66
+   },
+   "method": {
+    "selection": "campaign-suggested moments (human curators)",
+    "cut": "curator timestamps snapped to sentences",
+    "headline": "gpt-oss:20b editorial pass",
+    "production": "engine v2.1.1 preset",
+    "arm": "C"
+   },
+   "headline": null,
+   "boundaries": {
+    "first_line": "Do you have a mega pad in Kazakhstan?",
+    "last_line": "So I'm not like a guy who's going to just show up with Lamborghini or Porsche.",
+    "end_reason": "campaign-curated end, snapped to the complete sentence ending nearest 1:00:09",
+    "time_to_payoff_s": 8.94,
+    "duration_s": 52.2
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {}
+   },
+   "ratings": {
+    "Moment selection": 5,
+    "Opening hook": 2,
+    "Headline quality": 1,
+    "Story completeness": 6,
+    "Caption quality": 2,
+    "Framing and visual presentation": 6,
+    "Audio quality": 7,
+    "Overall engagement": 4
+   },
+   "publication": "no",
+   "rejection_reasons": [],
+   "notes": "",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "Clip 19",
+   "source_moment": {
+    "candidate": 7,
+    "start_s": 1009.18,
+    "end_s": 1058.55
+   },
+   "method": {
+    "selection": "Claude Sonnet (same picks as B)",
+    "cut": "engine plan_cut (rules)",
+    "headline": "Sonnet",
+    "production": "engine v2.1.1 preset",
+    "arm": "B2"
+   },
+   "headline": "From $99 a month to $6M a year",
+   "boundaries": {
+    "first_line": "So one customer started six months ago, spending just subscription $99 a month, $99 a month.",
+    "last_line": "So first, we're seeing a lot of direct-to-consumer e-commerce companies rebuilding their whole go-to-market to be AI native, where they just make hundreds of ads,",
+    "end_reason": "ends on a complete sentence where a pause follows a complete sentence",
+    "time_to_payoff_s": 10.14,
+    "duration_s": 49.37
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {
+     "connective_opening": 1.0,
+     "long_setup": 1.05
+    }
+   },
+   "ratings": {
+    "Moment selection": 7,
+    "Opening hook": 6,
+    "Headline quality": 7,
+    "Story completeness": 7,
+    "Caption quality": 5,
+    "Framing and visual presentation": 7,
+    "Audio quality": 7,
+    "Overall engagement": 6
+   },
+   "publication": "no",
+   "rejection_reasons": [
+    "ending"
+   ],
+   "notes": "ended mid thought",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "Clip 20",
+   "source_moment": {
+    "candidate": 11,
+    "start_s": 3556.46,
+    "end_s": 3608.66
+   },
+   "method": {
+    "selection": "Claude Sonnet (Claude Code subagent)",
+    "cut": "Sonnet's own boundaries (not repaired)",
+    "headline": "Sonnet",
+    "production": "engine v2.1.1 preset",
+    "arm": "B"
+   },
+   "headline": "What he did with his exit money",
+   "boundaries": {
+    "first_line": "Do you have a mega pad in Kazakhstan?",
+    "last_line": "So I'm not like a guy who's going to just show up with Lamborghini or Porsche.",
+    "end_reason": "Sonnet's chosen ending: It ends on the modesty punchline 'not a guy who is going to show up with Lamborghini or Porsche', a clean landing of the family-first theme.",
+    "time_to_payoff_s": 8.94,
+    "duration_s": 52.2
+   },
+   "preset": "campaign-higgsfield-v2",
+   "plan": {
+    "penalties": {}
+   },
+   "ratings": {
+    "Moment selection": 6,
+    "Opening hook": 3,
+    "Headline quality": 6,
+    "Story completeness": 6,
+    "Caption quality": 6,
+    "Framing and visual presentation": 2,
+    "Audio quality": 7,
+    "Overall engagement": 5
+   },
+   "publication": "no",
+   "rejection_reasons": [
+    "camera_switching_opening"
+   ],
+   "notes": "very jumpy in beginning switching fous several times in the first few seconds. ",
+   "campaign_constraints": {
+    "duration_s": [
+     30,
+     60
+    ],
+    "watermark": true,
+    "disclosure": true,
+    "spoken_words_unchanged": true
+   }
+  },
+  {
+   "clip": "polish1",
+   "source_moment": null,
+   "method": "production-polish demonstration (config only)",
+   "headline": null,
+   "boundaries": null,
+   "preset": "campaign-higgsfield-v2-polish",
+   "plan": null,
+   "ratings": {
+    "Moment selection": null,
+    "Opening hook": null,
+    "Headline quality": null,
+    "Story completeness": null,
+    "Caption quality": null,
+    "Framing and visual presentation": null,
+    "Audio quality": null,
+    "Overall engagement": null
+   },
+   "publication": "undecided",
+   "rejection_reasons": [
+    "spelling_agentic"
+   ],
+   "notes": "misspelled agentic in edited. Edited very good though",
+   "campaign_constraints": null
+  },
+  {
+   "clip": "polish2",
+   "source_moment": null,
+   "method": "production-polish demonstration (config only)",
+   "headline": null,
+   "boundaries": null,
+   "preset": "campaign-higgsfield-v2-polish",
+   "plan": null,
+   "ratings": {
+    "Moment selection": null,
+    "Opening hook": null,
+    "Headline quality": null,
+    "Story completeness": null,
+    "Caption quality": null,
+    "Framing and visual presentation": null,
+    "Audio quality": null,
+    "Overall engagement": null
+   },
+   "publication": "undecided",
+   "rejection_reasons": [
+    "camera_switching_opening"
+   ],
+   "notes": "very jump focus switching in beginning of video. Everything very good after that",
+   "campaign_constraints": null
+  }
+ ]
+}

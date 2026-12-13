@@ -365,3 +365,23 @@ def test_snap_keeps_the_curators_end_when_asr_sentences_are_unpunctuated_run_ons
     s[2]["complete"] = False            # the curator's last sentence is an unpunctuated ASR run-on
     k0, k1 = E.snap_to_sentences(s, 0.0, 52.0, RULES)
     assert (k0, k1) == (0, 2)
+
+
+def test_merge_split_tokens_joins_an_unpunctuated_thousand_split_across_tokens():
+    ws = [{"word": "learned", "start": 0.0, "end": 0.3}, {"word": "30", "start": 0.3, "end": 0.5, "speaker": "S1"},
+          {"word": "000", "start": 0.5, "end": 0.8, "speaker": "S2"}, {"word": "in", "start": 0.9, "end": 1.0}]
+    out = E.merge_split_tokens(ws)
+    assert [w["word"] for w in out] == ["learned", "30,000", "in"]
+    assert out[1]["speaker"] == "S1" and out[1]["end"] == 0.8
+    # a "000" after a long gap, or after a word, is left alone
+    ws2 = [{"word": "30", "start": 0.0, "end": 0.2}, {"word": "000", "start": 2.0, "end": 2.2}]
+    assert [w["word"] for w in E.merge_split_tokens(ws2)] == ["30", "000"]
+
+
+def test_glossary_fixes_agentic_and_keeps_sentence_initial_capital():
+    al = {"agentic": ["Igentic"]}
+    ws = [{"word": "create", "start": 0, "end": .3}, {"word": "those", "start": .3, "end": .6},
+          {"word": "Igentic", "start": .6, "end": 1.0}, {"word": "workflows.", "start": 1.0, "end": 1.4},
+          {"word": "Igentic", "start": 2.0, "end": 2.4}, {"word": "tools", "start": 2.4, "end": 2.8}]
+    out = [w["word"] for w in E.apply_glossary(ws, al)]
+    assert out == ["create", "those", "agentic", "workflows.", "Agentic", "tools"]

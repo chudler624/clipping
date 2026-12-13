@@ -127,6 +127,27 @@ def stream_end(path: Path, selector: str) -> float | None:
     return end
 
 
+def pts_irregularities(pts: list[int], frame: int = 1024, tol: int = 8) -> dict:
+    """AAC packets are stamped one frame (1024 samples) apart. Deltas that differ are timestamp jitter or jumps (found in
+    engine-v2 exports: loudnorm's irregular output stamps written straight into the MP4 sample table, harmless to a
+    player that plays packets in order but a hazard for any tool that resyncs audio to timestamps)."""
+    deltas = [b - a for a, b in zip(pts, pts[1:])]
+    bad = [(i + 1, d) for i, d in enumerate(deltas) if abs(d - frame) > tol]
+    return {"packets": len(pts), "irregular": len(bad), "largest_jump": max((d for _, d in bad), default=0),
+            "first_at_packet": bad[0][0] if bad else None}
+
+
+def audio_pts(path: Path) -> list[int]:
+    r = _run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "packet=pts", "-of", "csv=p=0", str(path)])
+    out = []
+    for line in r.stdout.splitlines():
+        try:
+            out.append(int(line.strip().split(",")[0]))
+        except ValueError:
+            continue
+    return out
+
+
 def decode_eof(path: Path) -> dict:
     """Decode every frame of the first video and audio stream to the end; count video frames; collect errors."""
     r = _run(["ffmpeg", "-v", "error", "-nostdin", "-i", str(path), "-map", "0:v:0", "-map", "0:a:0?", "-f", "null", "-"])
@@ -219,4 +240,11 @@ def check(path: Path, expected_s: float, spec: dict) -> dict:
     measured = {"streams": [f"{s.get('codec_type')}:{s.get('codec_name')}" for s in streams], "chapters": len(chapters),
                 "video_end_s": v_end, "audio_end_s": a_end, "declared_s": declared,
                 "video_frames": dec["video_frames"], "expected_s": expected_s}
-    return {"ok": not probs, "problems": probs, "measured": measured}
+    jit = pts_irregularities(audio_pts(path)) if audio else None
+    measured["audio_pts"] = jit
+    warnings = []
+    if jit and jit["irregular"]:
+        warnings.append(_p("audio_pts", f"{jit['irregular']} audio packet timestamps are irregular (largest jump "
+                           f"{jit['largest_jump']} samples, first at packet {jit['first_at_packet']}); audio decodes cleanly "
+                           "but a tool that resyncs to timestamps could drop audio"))
+    return {"ok": not probs, "problems": probs, "warnings": warnings, "measured": measured}
