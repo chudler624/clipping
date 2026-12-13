@@ -57,13 +57,30 @@ def probe(path: Path) -> dict:
 
 
 # ------------------------------------------------------------------ overlay
-def apply_watermark(src: Path, dst: Path, wm_png: Path, spec: dict, crf: int = 16) -> tuple[int, int, int, int]:
-    """Overlay the watermark for the whole clip (the still is repeated to the end of the video). One extra encode."""
+def apply_watermark(src: Path, dst: Path, wm_png: Path, spec: dict, crf: int = 16,
+                    fades: tuple[float, float] = (0.03, 0.05)) -> tuple[int, int, int, int]:
+    """Overlay the watermark for the whole clip (the still is repeated to the end of the video). One extra encode.
+
+    Exports exactly one video and one audio stream (explicit maps + ``deliverable.CLEAN_OUTPUT_ARGS``: no chapters,
+    data tracks or inherited metadata) and puts short fades on the first/last audio samples so the cut edges don't
+    click (``fades`` = (in, out) seconds; (0, 0) keeps the audio untouched apart from the re-encode)."""
+    from clipcore.deliverable import CLEAN_OUTPUT_ARGS, stream_end
     v, wm = probe(src), probe(wm_png)
     x, y, w, h = watermark_box(spec, wm["w"], wm["h"], v["w"], v["h"])
     fg = f"[1:v]scale={w}:{h}:flags=lanczos,format=rgba[wm];[0:v][wm]overlay={x}:{y}:eof_action=repeat:format=auto,format=yuv420p[v]"
+    amap = []
+    if v["has_audio"]:
+        a_end = stream_end(src, "a:0") or v["duration"]
+        fin, fout = fades
+        chain = []
+        if fin > 0:
+            chain.append(f"afade=t=in:st=0:d={fin}")
+        if fout > 0:
+            chain.append(f"afade=t=out:st={max(0.0, a_end - fout):.3f}:d={fout}")
+        fg += f";[0:a:0]{','.join(chain) or 'anull'}[a]"
+        amap = ["-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(src), "-i", str(wm_png), "-filter_complex", fg, "-map", "[v]",
-           "-map", "0:a?", "-c:v", "libx264", "-preset", "slow", "-crf", str(crf), "-c:a", "copy",
+           *amap, "-c:v", "libx264", "-preset", "slow", "-crf", str(crf), *CLEAN_OUTPUT_ARGS,
            "-movflags", "+faststart", str(dst)]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode:
