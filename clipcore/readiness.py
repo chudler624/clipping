@@ -86,6 +86,12 @@ def gate3(card: dict, visual: dict, entity_audit: dict) -> dict:
     for p, text in REVIEW_PENALTIES.items():
         if p in pens:
             reviews.append(f"{text} ({pens[p]})")
+    plan, render = card.get("duration_plan_s"), card.get("duration_render_s")
+    if plan and render:
+        if render > plan + 1.0:
+            fails.append(f"renderer extended the moment beyond the decision ({plan:.1f} s planned, {render:.1f} s rendered)")
+        elif render < plan - 6.0:
+            reviews.append(f"silence tightened by {plan - render:.1f} s ({plan:.1f} -> {render:.1f} s)")
     if not card.get("headline"):
         fails.append("no valid headline")
     elif card.get("headline_late"):

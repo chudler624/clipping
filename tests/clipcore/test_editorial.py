@@ -353,4 +353,15 @@ def test_snap_to_sentences_never_exceeds_the_campaign_maximum():
     s = E.sentences(convo())
     k0, k1 = E.snap_to_sentences(s, 0.0, 75.0, RULES)
     assert s[k1]["end"] - s[k0]["start"] <= RULES["max_s"] - RULES["margin_s"] + 1e-6
-    assert s[k1].get("complete", True)
+
+
+def test_snap_keeps_the_curators_end_when_asr_sentences_are_unpunctuated_run_ons():
+    """Regression (arm C, moment 2): an unpunctuated sentence at the curator's end used to shrink the clip to 18 s, which the
+    renderer then silently extended to 58 s. The curator's end must hold; only the length limit may move it."""
+    words = W([("G", "what actually started to happen is the team started to do vibe coding", 0.0, 0.4),
+               ("G", "I just caught a guy who spent over thirty thousand in a week on one model yeah yeah", 12.0, 0.4),
+               ("H", "many people spend over ten thousand in a week do you mind yeah my finance team will probably say", 30.0, 0.4)])
+    s = E.sentences(words)
+    s[2]["complete"] = False            # the curator's last sentence is an unpunctuated ASR run-on
+    k0, k1 = E.snap_to_sentences(s, 0.0, 52.0, RULES)
+    assert (k0, k1) == (0, 2)

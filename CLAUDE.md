@@ -30,6 +30,7 @@ results.
   (`scripts/visual_check.py`). Runner: `scripts/engine_run.py rerender|holdout`. Review: `runs/engine-v2/REVIEW/index.html`
   (A same five, B clean holdout 3318 s-end, C post-fix holdout). Known misses: ASR name errors in headlines/captions, run-on
   openings/endings, per-clip (not per-shot) zoom. Nothing approved for publication; owner must watch and listen.
+- **Creative benchmark (2026-12-13, branch `bench-creative-v1`, [docs/23](docs/23-creative-intelligence-benchmark-2026-12-13.md)):** diagnostic only, NOT conclusive, not merged into the formal benchmark. Arms A (gpt-oss), B (Sonnet via Claude Code subagent, $0), C (5 campaign moments), plus supplementary B2; arm D (OpusClip) prepared only. Blind review page `runs/bench-creative-v1/REVIEW/index.html` (answer key separate; human ratings EMPTY). Strongest bottleneck signal (INFERRED): candidate discovery (pool covers 22.7% of campaign-moment seconds). Four gates in `clipcore/readiness.py`; entity audit `clipcore/entities.py`; rights-gated music mixer `clipcore/music.py` (no music used). Nothing played or listened to by a human yet.
 - **Waiting for the owner:** review of `runs/engine-v2/REVIEW/`; listening check (names, splices); music stance; earlier items
   (Serhant source, rater permissions, Gurudev brief + source, arm F, Whop wording). Do not join, submit, buy or contact anything.
 - **Read first:** [docs/18](docs/18-gates-marketplaces-niches.md) (gates, marketplaces, niches, brief checklist),
@@ -41,7 +42,7 @@ results.
   order), locator, blind rating with episode-clustered statistics and the answer key kept **outside** the rater folder,
   unattended batch runner with per-job hardware log, mock premium (flagged INVALID in scoring), evaluators, source guard,
   episode-manifest validator, campaign watermark/metadata layer, final-file gate, editorial engine, visual QA); `ops` (tracker,
-  gates, report). 322 unit tests pass (fork: 452).
+  gates, report). 359 unit tests pass (fork: 452 + 1 skipped).
 - **NOT done / blocked on the owner:** no real Sonnet (arm E), OpusClip or proven-moment arms; no human ratings; no
   authorized campaign footage; brief texts are locked behind a free Content Rewards account. Nothing about creative
   effectiveness or commercial viability is established.

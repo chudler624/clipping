@@ -188,3 +188,10 @@ architecture were done by Opus in the main session.
 - Same five re-rendered (A) and a holdout (3318 s-end, declared before tuning; same episode) run end to end (B, frozen v2.0). Holdout
   showed truncated headlines and ASR name errors; v2.1/v2.1.1 fixes re-run as C (labelled not clean). Details: [../22-engine-v2-before-after-2026-12-13.md](../22-engine-v2-before-after-2026-12-13.md).
 - $0; nothing installed (system fonts only), no paid API, nothing posted or submitted; baseline originals untouched.
+
+## 2026-12-13 — Controlled creative-intelligence benchmark (branch `bench-creative-v1`)
+
+- Report: [../23-creative-intelligence-benchmark-2026-12-13.md](../23-creative-intelligence-benchmark-2026-12-13.md). Environment check + execution tests only; no web claims treated as VERIFIED beyond what the doc labels.
+- Arms A/B/B2/C rendered with one config; 20 blind clips + 4 polish clips in `runs/bench-creative-v1/REVIEW/`. Human ratings empty.
+- Web: OpusClip pricing/terms from third-party guides only (UNVERIFIED); Pixabay licence FAQ read; YouTube Audio Library terms for non-YouTube use not found.
+- Tests: project 359 passed; fork 452 passed, 1 skipped. Cost $0; nothing uploaded, published or pushed.

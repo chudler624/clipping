@@ -25,6 +25,13 @@ WELL_KNOWN = {"google", "openai", "anthropic", "nvidia", "meta", "microsoft", "a
 STOP = {"i", "i'm", "i've", "i'd", "i'll", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
         "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november",
         "december", "ok", "okay", "yes", "yeah", "no"}
+# Capitalised discourse words and everyday acronyms that are not names (ASR capitalises after a pause).
+COMMON_CAPS = {"and", "but", "so", "then", "yeah", "well", "like", "right", "you", "you're", "we", "he", "she", "they", "it",
+               "the", "that", "this", "oh", "did", "do", "why", "what", "how", "when", "who", "if", "because", "yes", "no",
+               "okay", "ok", "all", "one", "there", "here", "now", "just", "actually", "also", "or", "as", "at", "in", "on"}
+COMMON_ACRONYMS = {"vfx", "arr", "smb", "smbs", "nrr", "ceo", "cto", "cfo", "api", "saas", "roi", "ipo", "gpu", "gpus", "cpu",
+                   "llm", "llms", "ugc", "cgi", "ml", "b2b", "b2c", "kpi", "ux", "ui", "pc", "tv", "ad", "ads", "q1", "q2", "q3", "q4"}
+_NUM_SUFFIX = re.compile(r"^\d[\d,.]*(k|m|b|x|st|nd|rd|th|%)$", re.I)
 _TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9'’&.\-]*")
 
 
@@ -35,7 +42,8 @@ def _clean(tok: str) -> str:
 
 def _is_ent(tok: str) -> bool:
     t = _clean(tok)
-    if not t or t.lower() in STOP or t.upper() in E.GENERIC_ACRONYMS:
+    if not t or t.lower() in STOP or t.upper() in E.GENERIC_ACRONYMS or t.lower() in COMMON_CAPS \
+            or t.lower() in COMMON_ACRONYMS or _NUM_SUFFIX.match(t):
         return False
     return t[0].isupper() or (any(c.isdigit() for c in t) and any(c.isalpha() for c in t))
 
@@ -83,13 +91,17 @@ def low_confidence(words: list[dict], threshold: float = 0.6) -> list[dict]:
     return [w for w in words if isinstance(w.get("p"), (int, float)) and w["p"] < threshold]
 
 
-def audit(text: str, glossary: dict, evidence: dict, audio_confirmed: dict | None = None, headline: str = "") -> dict:
+def audit(text: str, glossary: dict, evidence: dict, audio_confirmed: dict | None = None, headline: str = "",
+          hints: dict | None = None) -> dict:
     """Classify every proper-name candidate in ``text`` (the raw ASR text of the clip).
 
     glossary:  canonical -> [misheard aliases]  (campaign spec)
     evidence:  canonical -> [independent sources that state this exact spelling]; an empty list means none.
     audio_confirmed: {heard form: canonical} from a targeted re-transcription whose result agreed.
+    hints: {heard form: canonical} suggested by a vocabulary-biased re-transcription for a name the glossary does not
+           know; never more than ``probable_correction`` (biasing can pull a decoder toward the vocabulary).
     """
+    hints = hints or {}
     audio_confirmed = audio_confirmed or {}
     canon = {_norm(c): c for c in {*glossary, *evidence}}
     alias = {_norm(a): c for c, al in glossary.items() for a in al}
@@ -99,7 +111,7 @@ def audit(text: str, glossary: dict, evidence: dict, audio_confirmed: dict | Non
     ents = []
     for e in extract(text, known_tokens):
         n = _norm(e["text"])
-        row = {"text": e["text"], "status": None, "canonical": None, "sources": [], "suggestion": None,
+        row = {"text": e["text"], "status": None, "canonical": None, "sources": [], "suggestion": None, "hint": False,
                "in_headline": bool(n and n in head_n)}
         if n in alias:
             c = alias[n]
@@ -115,6 +127,9 @@ def audit(text: str, glossary: dict, evidence: dict, audio_confirmed: dict | Non
             row.update(status="verified", sources=["part of a verified name"])
         elif n in WELL_KNOWN:
             row["status"] = "common_knowledge"
+        elif e["text"] in hints:
+            row.update(status="probable_correction", canonical=hints[e["text"]], hint=True,
+                       sources=ev.get(hints[e["text"]], []))
         else:
             row["status"] = "unresolved"
             best = difflib.get_close_matches(n, list(canon), n=1, cutoff=0.8)

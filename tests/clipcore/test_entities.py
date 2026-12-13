@@ -56,3 +56,16 @@ def test_low_confidence_words_are_reported():
     words = [{"word": "We", "p": 0.99}, {"word": "Avina", "p": 0.41}, {"word": "won.", "p": 0.97}]
     low = N.low_confidence(words, threshold=0.6)
     assert [w["word"] for w in low] == ["Avina"]
+
+
+def test_audio_hint_makes_an_unknown_name_a_probable_correction_never_verified():
+    r = N.audit("Then Higgs shipped it.", GLOSSARY, EVIDENCE, hints={"Higgs": "Higgsfield"}, headline="Higgs shipped it")
+    e = next(x for x in r["entities"] if x["text"] == "Higgs")
+    assert e["status"] == "probable_correction" and e["canonical"] == "Higgsfield" and e["hint"] is True
+    assert r["verdict"] == "blocked"   # a probable (unconfirmed) spelling in the headline still blocks
+
+
+def test_numbers_with_suffixes_and_common_acronyms_and_discourse_words_are_not_names():
+    ents = [e["text"] for e in N.extract("He spent 30k and 50K on VFX and ARR grew 10x, 21st century. And so, Yeah, You're right.")]
+    assert ents == []
+    assert "20VC" in [e["text"] for e in N.extract("We told 20VC about it.")]

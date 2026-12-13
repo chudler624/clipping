@@ -73,3 +73,15 @@ def test_gate4_is_never_automated_and_publication_is_never_ready():
     assert full["publication"] == "awaiting_human_review"
     bad = R.assess(card(headline=None), VIS, ENT, SPEC, caption_text="x", disclosure_drawn=True)
     assert bad["publication"].startswith("blocked") and "gate3" in bad["publication"]
+
+
+def test_gate3_fails_when_the_renderer_extended_the_decision_beyond_its_plan():
+    """Regression (arm C, moment 2): plan 18 s, renderer padded it to 57.7 s, so the card described footage that was not the clip."""
+    g = R.gate3(card(duration_plan_s=18.0, duration_render_s=57.7), VIS, ENT)
+    assert g["status"] == "fail" and any("extended" in r for r in g["hard"])
+    assert R.gate3(card(duration_plan_s=54.25, duration_render_s=51.97), VIS, ENT)["status"] == "pass"   # normal pause tightening
+
+
+def test_gate3_flags_heavy_tightening_for_review():
+    g = R.gate3(card(duration_plan_s=58.0, duration_render_s=48.0), VIS, ENT)
+    assert g["status"] == "needs_review" and any("tightened" in r for r in g["review"])

@@ -71,6 +71,26 @@ def audio_confirmations(rt: dict | None, glossary: dict) -> dict[str, dict]:
     return out
 
 
+def audio_hints(rt: dict | None, glossary: dict, evidence: dict) -> dict[str, dict]:
+    """label -> {plain-pass entity: canonical name}: a canonical spelling appears in BOTH vocabulary-biased passes but not in
+    the plain pass, and the plain pass has a similar-looking proper name that the biased passes do not. Hint only."""
+    import difflib
+    out: dict[str, dict] = {}
+    for row in (rt or {}).get("rows", []):
+        v = row["variants"]
+        plain_ents = set(v["plain"]["entities"])
+        biased_ents = set(v["initial_prompt"]["entities"]) | set(v["hotwords"]["entities"])
+        hint = {}
+        for canon in {*glossary, *evidence}:
+            if canon.lower() in v["initial_prompt"]["text"].lower() and canon.lower() in v["hotwords"]["text"].lower() \
+                    and canon.lower() not in v["plain"]["text"].lower():
+                for tok in plain_ents - biased_ents:
+                    if difflib.SequenceMatcher(None, tok.lower(), canon.lower()).ratio() >= 0.5 or canon.lower().startswith(tok.lower()[:4]):
+                        hint[tok] = canon
+        out[row["label"]] = hint
+    return out
+
+
 def window_label(arm: str, card: dict) -> str:
     return f"{arm}:{card['source_start']:.1f}-{card['source_end']:.1f}"
 
@@ -81,6 +101,7 @@ def records(rt: dict | None) -> list[dict]:
     ev = evidence_map()
     raw = E.words_from_transcript(ER.jload(ER.BASE_PREPARED / "transcript.json"))
     conf_by = audio_confirmations(rt, gloss)
+    hint_by = audio_hints(rt, gloss, ev)
     recs = []
     for arm, (folder, label) in ARMS.items():
         d = BENCH / folder
@@ -92,7 +113,8 @@ def records(rt: dict | None) -> list[dict]:
             v = vis.get(c["file"], {"problems": [], "watermark_in_ui_zone": []})
             text = " ".join(w["word"] for w in raw if c["source_start"] - 0.2 <= w["start"] <= c["source_end"] + 0.2)
             conf = conf_by.get(window_label(arm, c), {})
-            ent = N.audit(text, gloss, ev, audio_confirmed=conf, headline=c.get("headline") or "")
+            ent = N.audit(text, gloss, ev, audio_confirmed=conf, headline=c.get("headline") or "",
+                          hints=hint_by.get(window_label(arm, c), {}))
             disclosure = any(m.get("kind") == "disclosure" for m in v.get("_measured", []))
             gates = R.assess(c, v, ent, spec, c.get("headline") or "", disclosure)
             dec = next((x for x in sel["decisions"] if x["candidate_id"] == c["candidate_id"]), {})

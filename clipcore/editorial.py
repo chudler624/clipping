@@ -593,7 +593,8 @@ def snap_to_sentences(sents: list[dict], start_s: float, end_s: float, rules: di
                       before: float = 5.0, after: float = 3.0) -> tuple[int, int]:
     """Sentence range for a human-curated moment given as rounded timestamps: the sentence starting nearest ``start_s``
     (within ``before`` s earlier / ``after`` s later) through the complete sentence ending nearest ``end_s``; trimmed to
-    the last complete sentence that keeps the clip inside the campaign maximum. The curator's words are never edited."""
+    the campaign maximum if over it (a complete sentence is preferred only when within 3 s of the curator's end). The curator's
+    words are never edited."""
     starts = [k for k, s in enumerate(sents) if start_s - before <= s["start"] <= start_s + after]
     if not starts:
         starts = [min(range(len(sents)), key=lambda k: abs(sents[k]["start"] - start_s))]
@@ -604,9 +605,16 @@ def snap_to_sentences(sents: list[dict], start_s: float, end_s: float, rules: di
         ends = [min(range(k0, len(sents)), key=lambda k: abs(sents[k]["end"] - end_s))]
     k1 = min(ends, key=lambda k: (abs(sents[k]["end"] - end_s), k))
     limit = rules["max_s"] - rules["margin_s"]
-    while k1 > k0 and (sents[k1]["end"] - sents[k0]["start"] > limit
-                       or not sents[k1].get("complete", bool(TERMINAL.search(sents[k1]["text"])))):
+    over = lambda k: sents[k]["end"] - sents[k0]["start"] > limit
+    while k1 > k0 and over(k1):   # only the length limit may move the curator's end; ASR run-ons make 'complete' unreliable
         k1 -= 1
+    if over(k1):
+        return k0, k0
+    # prefer a complete sentence if one is within the limit and not much earlier than the curator's end
+    if not sents[k1].get("complete", bool(TERMINAL.search(sents[k1]["text"]))):
+        alt = next((k for k in range(k1 - 1, k0, -1) if sents[k].get("complete", bool(TERMINAL.search(sents[k]["text"])))), None)
+        if alt is not None and sents[k1]["end"] - sents[alt]["end"] <= 3.0:
+            k1 = alt
     return k0, k1
 
 
