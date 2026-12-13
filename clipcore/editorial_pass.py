@@ -53,11 +53,14 @@ def build_prompt(pack: Path, sents: list[dict], k0: int, k1: int, notes: str = "
     return system, user
 
 
-def validate(ans: dict, sents: list[dict], k0: int, k1: int, aliases: dict | None = None) -> list[str]:
+def validate(ans: dict, sents: list[dict], k0: int, k1: int, aliases: dict | None = None,
+             payoff_range: tuple[int, int] | None = None, self_names: tuple = ()) -> list[str]:
+    """Blocking problems (indices, headline). Reason problems are separate: see ``reason_problems``."""
     probs = []
     p, c = ans.get("payoff_sentence"), ans.get("context_sentence")
-    if not (isinstance(p, int) and k0 <= p <= k1):
-        probs.append(f"payoff_sentence {p} is not one of the lines {k0}-{k1}")
+    pr0, pr1 = payoff_range or (k0, k1)
+    if not (isinstance(p, int) and pr0 <= p <= pr1):
+        probs.append(f"payoff_sentence {p} must be one of lines {pr0}-{pr1} (the selected moment; other lines are context)")
     if not (isinstance(c, int) and k0 <= c <= k1):
         probs.append(f"context_sentence {c} is not one of the lines {k0}-{k1}")
     elif isinstance(p, int) and c > p:
@@ -72,10 +75,8 @@ def validate(ans: dict, sents: list[dict], k0: int, k1: int, aliases: dict | Non
     basis_text = " ".join(sents[b]["text"] for b in basis) or window_text
     for g in E.ground(head, basis_text, aliases):
         probs.append(f"headline: {g} (lines {basis or 'none given'})")
-    for g in E.pair_check(str(ans.get("reason", "")), [sents[k]["text"] for k in range(k0, k1 + 1)], aliases):
-        probs.append(f"reason: {g}")
-    for g in E.ground(str(ans.get("reason", "")), window_text, aliases):
-        probs.append(f"reason: {g}")
+    for g in E.pair_check(head, [sents[k]["text"] for k in range(k0, k1 + 1)], aliases, self_names):
+        probs.append(f"headline: {g}")
     low = E.clean_text(window_text).lower()
     bad = [w for w in ans.get("emphasis_words", []) if E.clean_text(str(w)).lower() not in low]
     if bad:
@@ -96,9 +97,22 @@ def sanitize_emphasis(ans: dict, sents: list[dict], k0: int, k1: int) -> list[st
     return dropped
 
 
+def reason_problems(ans: dict, sents: list[dict], k0: int, k1: int, aliases: dict | None = None,
+                    self_names: tuple = ()) -> list[str]:
+    """The rationale is internal, never on screen: a misattribution there is recorded and the reason is hidden."""
+    window_text = " ".join(sents[k]["text"] for k in range(k0, k1 + 1))
+    reason = str(ans.get("reason", ""))
+    return ([f"reason: {g}" for g in E.pair_check(reason, [sents[k]["text"] for k in range(k0, k1 + 1)], aliases,
+                                                  self_names)]
+            + [f"reason: {g}" for g in E.ground(reason, window_text, aliases)])
+
+
 def run_pass(call, pack: Path, sents: list[dict], k0: int, k1: int, aliases: dict | None, notes: str = "",
-             retries: int = 1) -> dict:
+             retries: int = 1, payoff_range: tuple[int, int] | None = None, self_names: tuple = ()) -> dict:
     """Ask, verify, send the problems back up to ``retries`` times. Returns {'ok', 'answer', 'problems', 'attempts'}."""
+    if payoff_range:
+        notes = (notes + "\n" if notes else "") + (f"The selected moment is lines {payoff_range[0]}-{payoff_range[1]}: "
+                                                    "the payoff must be one of them; the other lines are context.")
     system, user = build_prompt(pack, sents, k0, k1, notes)
     attempts = []
     ans: dict = {}
@@ -111,10 +125,14 @@ def run_pass(call, pack: Path, sents: list[dict], k0: int, k1: int, aliases: dic
             ans, probs = {}, ["answer was not valid JSON"]
         else:
             dropped = sanitize_emphasis(ans, sents, k0, k1)
-            probs = validate(ans, sents, k0, k1, aliases)
-        attempts.append({"answer": ans, "problems": probs})
+            probs = validate(ans, sents, k0, k1, aliases, payoff_range, self_names)
+        attempts.append({"answer": dict(ans), "problems": probs})
         if not probs:
-            return {"ok": True, "answer": ans, "problems": [], "attempts": attempts, "dropped_emphasis": dropped}
+            rejected = reason_problems(ans, sents, k0, k1, aliases, self_names)
+            if rejected:
+                ans["reason"] = ""
+            return {"ok": True, "answer": ans, "problems": [], "attempts": attempts, "dropped_emphasis": dropped,
+                    "reason_rejected": rejected}
         user = (user.split("\n\nYour previous answer had problems")[0] +
                 "\n\nYour previous answer had problems; fix them and answer again:\n- " + "\n- ".join(probs))
     return {"ok": False, "answer": ans, "problems": probs, "attempts": attempts}

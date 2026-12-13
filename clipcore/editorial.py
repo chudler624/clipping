@@ -183,6 +183,23 @@ def load_rules(path: Path) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))["rules"]
 
 
+def glossary(spec: dict) -> dict:
+    """Campaign glossary {canonical: [ASR spellings]} without note keys."""
+    return {k: list(v) for k, v in (spec.get("glossary") or {}).items() if not k.startswith("_")}
+
+
+def merge_split_tokens(words: list[dict]) -> list[dict]:
+    """Join ASR tokens split off a figure or compound ('$10' ',000' -> '$10,000', 'R' '&D' -> 'R&D', '30' '-day')."""
+    out: list[dict] = []
+    for w in words:
+        t = w["word"].strip()
+        if out and re.match(r"^(,\d|-|&|%)", t):
+            out[-1] = {**out[-1], "word": out[-1]["word"].rstrip() + t, "end": w["end"]}
+        else:
+            out.append(dict(w))
+    return out
+
+
 # ------------------------------------------------------------------ numbers and names
 _ONES = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen "
                                     "fourteen fifteen sixteen seventeen eighteen nineteen".split())}
@@ -318,18 +335,49 @@ def ground(text: str, source: str, aliases: dict | None = None) -> list[str]:
     return probs
 
 
-def pair_check(text: str, window_sentences: list[str], aliases: dict | None = None) -> list[str]:
-    """A claim that ties a name to a number (e.g. 'Higgsfield is worth $200B') must have both in the same or adjacent
-    source sentences. Catches rationales that attribute a figure to the wrong company."""
+FIRST_PERSON = {"we", "our", "us", "i", "were", "weve", "im", "my", "ours", "were"}
+
+
+def _figure_owners(sentence: str, n: tuple[str, float]) -> list[str]:
+    """For each place this figure is stated in the sentence: 'self' if a first-person word (we/our/I) comes within the
+    six words before it (the speaker's own company), else 'named'."""
+    toks = _tokens(sentence)
+    owners = []
+    for j in range(len(toks)):
+        before = numbers(" ".join(toks[:j]))
+        upto = numbers(" ".join(toks[:j + 1]))
+        if len([x for x in upto if _same_number(n, x)]) > len([x for x in before if _same_number(n, x)]):
+            lead = {norm(t).replace("'", "") for t in toks[max(0, j - 7):j]}
+            owners.append("self" if lead & FIRST_PERSON else "named")
+    return owners
+
+
+def pair_check(text: str, window_sentences: list[str], aliases: dict | None = None,
+               self_names: list[str] | tuple = ()) -> list[str]:
+    """A claim that ties a name to a figure (e.g. 'Higgsfield is worth $200B') must match the source: the figure stated
+    in a sentence that names it, or right after the sentence that names it, and not as the speaker's own figure ('we're
+    gonna be over 100 billion' belongs to the speaker's company, listed in ``self_names``, not to a company named
+    nearby). Catches rationales and headlines that attribute a figure to the wrong company."""
     src = [_alias_norm(s, aliases) for s in window_sentences]
-    joined = [" ".join(src[i:i + 2]) for i in range(len(src))] or [""]
+    selfs = {x.lower() for x in self_names}
     probs = []
     for clause in re.split(r"(?<=[.;!?])\s+", clean_text(text)):
         nums, nms = numbers(clause), names(clause, aliases)
         for nm in nms:
             for n in nums:
-                ok = any(re.search(rf"\b{re.escape(nm)}\b", j, flags=re.IGNORECASE)
-                         and any(_same_number(n, s) for s in numbers(j)) for j in joined)
+                ok = False
+                for i, sent in enumerate(src):
+                    owners = _figure_owners(sent, n)
+                    if not owners:
+                        continue
+                    if nm.lower() in selfs and "self" in owners:
+                        ok = True
+                    named_here = re.search(rf"\b{re.escape(nm)}\b", sent, flags=re.IGNORECASE)
+                    named_before = i > 0 and re.search(rf"\b{re.escape(nm)}\b", src[i - 1], flags=re.IGNORECASE)
+                    if "named" in owners and (named_here or named_before):
+                        ok = True
+                    if ok:
+                        break
                 if not ok:
                     probs.append(f"'{nm}' is tied to {_fmt(n[1])} ({n[0]}) but no source sentence says so")
     return probs
@@ -482,7 +530,9 @@ def plan_cut(sents: list[dict], payoff_k: int, rules: dict, latest_start_k: int 
     (the reference edits open on statements). Lowest score wins; ties go to the shorter setup.
     ``latest_start_k``: the opening may not start after this sentence (the line a cold viewer needs)."""
     p = sents[payoff_k]
-    top = payoff_k if latest_start_k is None else max(0, min(payoff_k, latest_start_k))
+    ignored = (latest_start_k is not None and
+               p["start"] - sents[max(0, min(payoff_k, latest_start_k))]["start"] > rules["question_lookback_s"])
+    top = payoff_k if latest_start_k is None or ignored else max(0, min(payoff_k, latest_start_k))
     options = [k for k in range(top, -1, -1) if p["start"] - sents[k]["start"] <= rules["question_lookback_s"]] or [top]
     best = None
     for k in options:
@@ -502,7 +552,7 @@ def plan_cut(sents: list[dict], payoff_k: int, rules: dict, latest_start_k: int 
         else:
             reason = "starts on a self-contained statement that sets up the payoff"
         ev.update(start_reason=reason + note, end_reason=end_reason, score=round(score, 2),
-                  hook_bonus=hook_bonus(first, p["speaker"]), options_tried=len(options))
+                  hook_bonus=hook_bonus(first, p["speaker"]), options_tried=len(options), context_ignored=ignored)
         if best is None or score < best["score"] - 1e-9:
             best = ev
     return best

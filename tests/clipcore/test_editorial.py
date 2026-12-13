@@ -244,3 +244,20 @@ def test_glossary_rewrites_asr_spellings_of_brand_names_and_keeps_timing():
     out = E.apply_glossary(words, {"AppLovin": ["Apple Lavin", "App Lovin"], "Higgsfield": ["Hicksfield"]})
     assert [w["word"] for w in out] == ["obviously", "AppLovin.", "Higgsfield's"]
     assert out[1]["start"] == 0.4 and out[1]["end"] == 0.9
+
+
+def test_a_context_line_beyond_the_lookback_is_ignored_and_flagged():
+    s = E.sentences(convo())
+    plan = E.plan_cut(s, 8, RULES, latest_start_k=0)    # "We have close to 400 people" with context 39 s earlier
+    assert s[8]["start"] - plan["start"] <= RULES["question_lookback_s"] + RULES["lead_in_s"]
+    assert plan.get("context_ignored") is True
+    assert plan["duration"] <= RULES["max_s"]
+
+
+def test_a_first_person_figure_belongs_to_the_speakers_company_not_a_named_third_party():
+    window = ["And second aspiration is obviously AppLovin.", "The company is worth over 200 billion dollars, it's insane.",
+              "As we think long term we're gonna be over 100 billion."]
+    aliases = {"Higgsfield": ["Hicksfield"], "AppLovin": ["Apple Lavin"]}
+    assert E.pair_check("AppLovin is worth over $200B", window, aliases, self_names=["Higgsfield"]) == []
+    assert E.pair_check("AppLovin is aiming for 100B", window, aliases, self_names=["Higgsfield"])
+    assert E.pair_check("Higgsfield aims for 100B", window, aliases, self_names=["Higgsfield"]) == []

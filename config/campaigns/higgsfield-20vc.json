@@ -13,7 +13,7 @@
     "default": "campaigns/higgsfield-20vc/watermarks/original/20vc-podcast-higgsfield-black.png",
     "by_platform": {},
     "width_frac": 0.62,
-    "y_center_frac": 0.76,
+    "y_center_frac": 0.69,
     "min_present_ratio": 0.8
   },
   "tags": {
@@ -83,5 +83,51 @@
   "edits": {
     "internal_cuts": "pauses_only",
     "evidence": "config/editorial/rules.json (reference edits shorten long silences, keep every word)"
-  }
+  },
+  "ui_zones": {
+    "_note": "ASSUMPTION: commonly used 1080x1920 safe-zone templates (header, caption/username/audio area, action buttons), not a platform specification. Rects are [x0, y0, x1, y1] shares.",
+    "instagram": [
+      [
+        0,
+        0,
+        1,
+        0.115
+      ],
+      [
+        0,
+        0.78,
+        1,
+        1
+      ],
+      [
+        0.87,
+        0.47,
+        1,
+        0.89
+      ]
+    ],
+    "youtube": [
+      [
+        0,
+        0,
+        1,
+        0.105
+      ],
+      [
+        0,
+        0.75,
+        1,
+        1
+      ],
+      [
+        0.87,
+        0.42,
+        1,
+        0.89
+      ]
+    ]
+  },
+  "self_entities": [
+    "Higgsfield"
+  ]
 }

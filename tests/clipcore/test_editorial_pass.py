@@ -50,8 +50,8 @@ def test_ungrounded_headline_number_is_rejected():
 
 
 def test_rationale_with_wrong_attribution_is_rejected():
-    probs = EP.validate(good_answer(payoff_sentence=4, headline_basis=[4], headline="AppLovin is worth over $200B",
-                                    reason="Higgsfield is worth $200B, a bold number."), sents(), 0, 5, ALIASES)
+    probs = EP.reason_problems(good_answer(payoff_sentence=4, headline_basis=[4], headline="AppLovin is worth over $200B",
+                                           reason="Higgsfield is worth $200B, a bold number."), sents(), 0, 5, ALIASES)
     assert any("reason" in p and "Higgsfield" in p for p in probs)
 
 
@@ -84,3 +84,25 @@ def test_emphasis_words_that_are_not_verbatim_are_dropped_not_fatal():
     assert out["ok"]
     assert out["answer"]["emphasis_words"] == ["4 million"]
     assert out["dropped_emphasis"] == ["+300%"]
+
+
+def test_payoff_must_lie_in_the_selected_moment():
+    probs = EP.validate(good_answer(payoff_sentence=4, headline="AppLovin is worth over $200B", headline_basis=[4],
+                                    context_sentence=4), sents(), 0, 5, ALIASES, payoff_range=(0, 3))
+    assert any("payoff_sentence" in p for p in probs)
+
+
+def test_headline_that_ties_a_figure_to_the_wrong_company_is_rejected():
+    probs = EP.validate(good_answer(payoff_sentence=4, context_sentence=4, headline_basis=[4, 5],
+                                    headline="AppLovin worth over 200B, aiming for 100B"), sents(), 0, 5, ALIASES)
+    assert any(p.startswith("headline") and "AppLovin" in p for p in probs)
+
+
+def test_a_misattributing_reason_is_recorded_and_hidden_not_fatal():
+    out = EP.run_pass(lambda s, u, sc: json.dumps(good_answer(payoff_sentence=4, context_sentence=4, headline_basis=[4],
+                                                              headline="AppLovin is worth over $200B",
+                                                              reason="Higgsfield is worth $200B.")),
+                      PACK, sents(), 0, 5, ALIASES, notes="", retries=0)
+    assert out["ok"]
+    assert out["reason_rejected"] and "Higgsfield" in out["reason_rejected"][0]
+    assert out["answer"]["reason"] == ""
