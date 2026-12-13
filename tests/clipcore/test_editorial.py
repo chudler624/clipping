@@ -206,3 +206,41 @@ def test_the_opening_never_starts_after_the_context_line_and_headline_timing_is_
     assert plan["first_line"].startswith("I wanted to drop")
     t = E.headline_reveal(s, plan, "AppLovin is worth over $200B")
     assert t is not None and t < 8.0
+
+
+def test_plus_prefixed_figures_are_parsed_so_they_get_checked():
+    assert E.numbers("Open models +80% margin") == [("percent", 80)]
+    assert E.numbers("~30% churn") == [("percent", 30)]
+    assert E.ground("Company worth +500B", "The company is worth over 200 billion dollars.")
+
+
+def test_a_diarizer_flip_mid_question_does_not_split_the_question():
+    words = [{"start": 0.0, "end": 0.3, "word": "So", "speaker": "H"}, {"start": 0.4, "end": 0.7, "word": "how", "speaker": "H"},
+             {"start": 0.8, "end": 1.1, "word": "much", "speaker": "H"}, {"start": 1.2, "end": 1.5, "word": "per", "speaker": "H"},
+             {"start": 1.6, "end": 1.9, "word": "month?", "speaker": "G"}, {"start": 2.2, "end": 2.5, "word": "Over", "speaker": "G"},
+             {"start": 2.6, "end": 2.9, "word": "four", "speaker": "G"}, {"start": 3.0, "end": 3.3, "word": "million.", "speaker": "G"}]
+    s = E.sentences(words)
+    assert [x["text"] for x in s] == ["So how much per month?", "Over four million."]
+    assert s[0]["speaker"] == "H" and s[0]["question"]
+
+
+def test_run_on_is_not_force_split_just_before_its_own_punctuation():
+    words = [{"start": i * 0.4, "end": i * 0.4 + 0.3, "word": w, "seg_end": i == 6} for i, w in
+             enumerate("so how much do you spend on models per month?".split())]
+    s = E.sentences(words, run_on_words=5)
+    assert s[-1]["text"].endswith("per month?") and len(s[-1]["text"].split()) >= 3
+
+
+def test_fragment_opening_is_penalised():
+    words = W([("G", "Month?", 0.0, 0.4), ("G", "So internal usage of models a month is over four million dollars.", 0.8, 0.4)])
+    s = E.sentences(words)
+    ev = E.evaluate_cut(s, 0.0, s[1]["end"], payoff_k=1, rules={**RULES, "min_s": 1})
+    assert "fragment_opening" in ev["penalties"]
+
+
+def test_glossary_rewrites_asr_spellings_of_brand_names_and_keeps_timing():
+    words = [{"start": 0.0, "end": 0.3, "word": "obviously"}, {"start": 0.4, "end": 0.6, "word": "Apple"},
+             {"start": 0.6, "end": 0.9, "word": "Lavin."}, {"start": 1.0, "end": 1.4, "word": "Hicksfield's"}]
+    out = E.apply_glossary(words, {"AppLovin": ["Apple Lavin", "App Lovin"], "Higgsfield": ["Hicksfield"]})
+    assert [w["word"] for w in out] == ["obviously", "AppLovin.", "Higgsfield's"]
+    assert out[1]["start"] == 0.4 and out[1]["end"] == 0.9

@@ -1,8 +1,14 @@
 {
   "campaign_id": "contentrewards:1ccf8238-ca36-4ff3-a6d1-76956d865ada",
   "name": "Higgsfield x 20VC (Clip Farm)",
-  "duration_s": [30, 60],
-  "platforms": ["instagram", "youtube"],
+  "duration_s": [
+    30,
+    60
+  ],
+  "platforms": [
+    "instagram",
+    "youtube"
+  ],
   "watermark": {
     "default": "campaigns/higgsfield-20vc/watermarks/original/20vc-podcast-higgsfield-black.png",
     "by_platform": {},
@@ -10,8 +16,73 @@
     "y_center_frac": 0.76,
     "min_present_ratio": 0.8
   },
-  "tags": {"instagram": ["@higgsfield.ai", "@20vchq"], "youtube": ["@HiggsfieldAI", "@20VC"]},
-  "disclosure": {"overlay_text": "#ad · paid promotion", "caption_prefix": "#ad", "platform_toggle": "Turn on the platform's paid-promotion label when posting"},
-  "reference_links": {"episode_page": "https://www.youtube.com/watch?v=jszn8rFtxm4"},
-  "caption_rules": ["original, short, accurate to the clip", "no clickbait", "no claim that the speaker endorses a product"]
+  "tags": {
+    "instagram": [
+      "@higgsfield.ai",
+      "@20vchq"
+    ],
+    "youtube": [
+      "@HiggsfieldAI",
+      "@20VC"
+    ]
+  },
+  "disclosure": {
+    "overlay_text": "#ad · paid promotion",
+    "caption_prefix": "#ad",
+    "platform_toggle": "Turn on the platform's paid-promotion label when posting"
+  },
+  "reference_links": {
+    "episode_page": "https://www.youtube.com/watch?v=jszn8rFtxm4"
+  },
+  "caption_rules": [
+    "original, short, accurate to the clip",
+    "no clickbait",
+    "no claim that the speaker endorses a product"
+  ],
+  "export": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "glossary": {
+    "_note": "Campaign-level brand/person names and their ASR spellings. Applied to captions and used by grounding checks. Not per clip.",
+    "Higgsfield": [
+      "Hicksfield",
+      "Higgs field",
+      "Hixfield",
+      "Higgsfeld"
+    ],
+    "AppLovin": [
+      "Apple Lavin",
+      "App Lovin",
+      "Applovin",
+      "Apple Lovin"
+    ],
+    "20VC": [
+      "20 VC",
+      "Twenty VC"
+    ],
+    "OpenAI": [
+      "Open AI",
+      "open the ion"
+    ],
+    "Anthropic": [
+      "Anthropics"
+    ],
+    "Harry Stebbings": [
+      "Harry Stebbins"
+    ],
+    "Mashrabov": [
+      "Mashrabav",
+      "Mashrabof"
+    ]
+  },
+  "music": {
+    "allowed": "unknown",
+    "policy": "dialogue only unless the brief allows music AND a track with verified rights is already on disk"
+  },
+  "edits": {
+    "internal_cuts": "pauses_only",
+    "evidence": "config/editorial/rules.json (reference edits shorten long silences, keep every word)"
+  }
 }

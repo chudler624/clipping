@@ -12,7 +12,7 @@ Decide:
    ..."), use the line that names what it refers to. Never earlier than needed: a long setup loses viewers.
 3. self_contained: true if the payoff line makes sense with no earlier line.
 4. headline: on-screen text for the first seconds, at most 8 words, sentence case. Only facts stated in the lines,
-   numbers exactly as said (you may write "4 million" as "4M", "over" as "+"). No clickbait, no claims the speakers
+   numbers exactly as said (you may write "4 million" as "4M" and "over 80%" as "80%+"; never put "+" before a number). No clickbait, no claims the speakers
    did not make, no product endorsement. It must be paid off by the payoff line.
 5. headline_basis: the line numbers that state every fact in the headline.
 6. emphasis_words: 2-6 words or short phrases copied exactly from the lines (key numbers, names, the surprising

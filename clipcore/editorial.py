@@ -19,7 +19,7 @@ CONTINUATIONS = {"and", "but", "so", "because", "which", "or"}
 GENERIC_ACRONYMS = {"AI", "CEO", "CTO", "VC", "IPO", "US", "USA", "UK", "EU", "AGI", "LLM", "API", "ARR", "R&D", "PMF",
                     "SAAS", "B2B", "B2C", "OK", "TV", "PR"}
 PENALTY = {"reply_to_missing_question": 3.0, "connective_opening": 1.0, "mid_thought_end": 3.0, "too_short": 3.0,
-           "too_long": 3.0, "payoff_after_half": 1.0}
+           "too_long": 3.0, "payoff_after_half": 1.0, "fragment_opening": 2.0}
 
 
 # ------------------------------------------------------------------ words and sentences
@@ -82,12 +82,13 @@ def sentences(words: list[dict], max_pause: float = 1.5, run_on_words: int = 18,
         text = clean_text(" ".join(w["word"] for w in ws))
         nxt = words[i1 + 1] if i1 + 1 < len(words) else None
         gap = (nxt["start"] - ws[-1]["end"]) if nxt else 9.9
-        complete = bool(TERMINAL.search(ws[-1]["word"])) or (forced and gap >= 0.3)
+        complete = bool(TERMINAL.search(ws[-1]["word"])) or (forced and gap >= 0.6)
         out.append({"i0": i0, "i1": i1, "start": ws[0]["start"], "end": max(w["end"] for w in ws), "text": text,
                     "speaker": max(set(spk), key=spk.count) if spk else None,
                     "question": text.rstrip("\"') ").endswith("?"), "complete": complete, "words": ws})
         cur.clear()
 
+    words = smooth_speakers(words)
     for i, w in enumerate(words):
         if cur:
             prev = cur[-1][1]
@@ -96,11 +97,61 @@ def sentences(words: list[dict], max_pause: float = 1.5, run_on_words: int = 18,
                 flush(True)
         cur.append((i, w))
         nxt = words[i + 1] if i + 1 < len(words) else None
+        ends_soon = any(TERMINAL.search(x["word"]) for x in words[i + 1:i + 4])
         if TERMINAL.search(w["word"]):
             flush(False)
-        elif len(cur) >= run_on_words and (w.get("seg_end") or (nxt and nxt["start"] - w["end"] >= run_on_pause)):
+        elif len(cur) >= run_on_words and not ends_soon and \
+                (w.get("seg_end") or (nxt and nxt["start"] - w["end"] >= run_on_pause)):
             flush(True)
     flush(True)
+    return out
+
+
+def smooth_speakers(words: list[dict], max_stub: int = 3) -> list[dict]:
+    """A speaker change can't happen mid-sentence: when the label flips after a word without end punctuation and the
+    sentence ends within ``max_stub`` words, those words keep the previous speaker (diarizer noise at turn edges)."""
+    out = [dict(w) for w in words]
+    i = 1
+    while i < len(out):
+        prev, w = out[i - 1], out[i]
+        if w.get("speaker") and prev.get("speaker") and w["speaker"] != prev["speaker"] and \
+                not TERMINAL.search(prev["word"]):
+            stub = next((j for j in range(i, min(len(out), i + max_stub)) if TERMINAL.search(out[j]["word"])), None)
+            if stub is not None:
+                for j in range(i, stub + 1):
+                    out[j]["speaker"] = prev["speaker"]
+                i = stub + 1
+                continue
+        i += 1
+    return out
+
+
+def apply_glossary(words: list[dict], aliases: dict | None) -> list[dict]:
+    """Rewrite ASR spellings of campaign names to the canonical spelling ('Apple Lavin.' -> 'AppLovin.'), merging
+    multi-word aliases into one word that spans their time. Trailing punctuation and possessives are kept."""
+    if not aliases:
+        return [dict(w) for w in words]
+    table = sorted(((tuple(a.lower().split()), canon) for canon, alts in aliases.items() for a in alts),
+                   key=lambda x: -len(x[0]))
+    out, i = [], 0
+    while i < len(words):
+        hit = None
+        for toks, canon in table:
+            seg = words[i:i + len(toks)]
+            if len(seg) == len(toks) and all(re.sub(r"[^\w]", "", w["word"].lower()) == t.replace("'", "") or
+                                            (k == len(toks) - 1 and re.sub(r"('s|’s)?[^\w]*$", "", w["word"].lower()) == t)
+                                            for k, (w, t) in enumerate(zip(seg, toks))):
+                hit = (toks, canon)
+                break
+        if hit:
+            toks, canon = hit
+            last = words[i + len(toks) - 1]["word"]
+            tail = re.search(r"(('s|’s)?[^\w]*)$", last).group(1)
+            out.append({**words[i], "word": canon + tail, "end": words[i + len(toks) - 1]["end"]})
+            i += len(toks)
+        else:
+            out.append(dict(words[i]))
+            i += 1
     return out
 
 
@@ -155,7 +206,7 @@ def numbers(text: str) -> list[tuple[str, float]]:
     i = 0
     while i < len(toks):
         raw = toks[i]
-        tok = raw.lower().strip("~≈(),.;:!?\"'")
+        tok = raw.lower().strip("~≈(),.;:!?\"'<>").lstrip("+")
         m = re.match(r"^(\$)?(\d[\d,]*(?:\.\d+)?)(%|k|m|mm|b|bn|t)?\+?$", tok)
         value = kind = None
         j = i + 1
@@ -332,6 +383,8 @@ def evaluate_cut(sents: list[dict], start: float, end: float, payoff_k: int, rul
         pen["reply_to_missing_question"] = PENALTY["reply_to_missing_question"]
     if _first_word(first) in CONNECTIVE_OPENERS and not first["question"]:
         pen["connective_opening"] = PENALTY["connective_opening"]
+    if len(first["text"].split()) < 3:
+        pen["fragment_opening"] = PENALTY["fragment_opening"]
     cut_inside_last = last["end"] > end + 0.05
     continues = (nxt is not None and nxt["speaker"] == last["speaker"] and nxt["start"] - last["end"] < 0.6
                  and _first_word(nxt) in CONTINUATIONS)

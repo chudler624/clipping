@@ -86,6 +86,16 @@ def validate(ans: dict, sents: list[dict], k0: int, k1: int, aliases: dict | Non
     return probs
 
 
+def sanitize_emphasis(ans: dict, sents: list[dict], k0: int, k1: int) -> list[str]:
+    """Keep only emphasis words that occur verbatim in the lines (they are highlighted in captions); return the dropped."""
+    low = E.clean_text(" ".join(sents[k]["text"] for k in range(k0, k1 + 1))).lower()
+    keep, dropped = [], []
+    for w in ans.get("emphasis_words", []) or []:
+        (keep if E.clean_text(str(w)).lower() in low else dropped).append(w)
+    ans["emphasis_words"] = keep
+    return dropped
+
+
 def run_pass(call, pack: Path, sents: list[dict], k0: int, k1: int, aliases: dict | None, notes: str = "",
              retries: int = 1) -> dict:
     """Ask, verify, send the problems back up to ``retries`` times. Returns {'ok', 'answer', 'problems', 'attempts'}."""
@@ -100,10 +110,11 @@ def run_pass(call, pack: Path, sents: list[dict], k0: int, k1: int, aliases: dic
         except json.JSONDecodeError:
             ans, probs = {}, ["answer was not valid JSON"]
         else:
+            dropped = sanitize_emphasis(ans, sents, k0, k1)
             probs = validate(ans, sents, k0, k1, aliases)
         attempts.append({"answer": ans, "problems": probs})
         if not probs:
-            return {"ok": True, "answer": ans, "problems": [], "attempts": attempts}
+            return {"ok": True, "answer": ans, "problems": [], "attempts": attempts, "dropped_emphasis": dropped}
         user = (user.split("\n\nYour previous answer had problems")[0] +
                 "\n\nYour previous answer had problems; fix them and answer again:\n- " + "\n- ".join(probs))
     return {"ok": False, "answer": ans, "problems": probs, "attempts": attempts}

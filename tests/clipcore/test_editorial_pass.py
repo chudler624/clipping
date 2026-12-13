@@ -76,3 +76,11 @@ def test_run_pass_reports_failure_after_retries():
     out = EP.run_pass(lambda s, u, sc: json.dumps(good_answer(headline="$40M a month")), PACK, sents(), 0, 5, ALIASES,
                       notes="", retries=1)
     assert not out["ok"] and out["problems"]
+
+
+def test_emphasis_words_that_are_not_verbatim_are_dropped_not_fatal():
+    out = EP.run_pass(lambda s, u, sc: json.dumps(good_answer(emphasis_words=["4 million", "+300%"])), PACK, sents(), 0, 5,
+                      ALIASES, notes="", retries=0)
+    assert out["ok"]
+    assert out["answer"]["emphasis_words"] == ["4 million"]
+    assert out["dropped_emphasis"] == ["+300%"]
