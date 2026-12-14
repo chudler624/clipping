@@ -151,3 +151,62 @@ def test_run_reads_as_running_as_soon_a_stage_is_running(session, settings, worl
     assert PR.run_view(session, run)["status"] == "queued"
     S.claim_next_job(session, settings, "w"); session.commit()
     assert PR.run_view(session, run)["status"] == "running"
+
+
+def test_non_serhant_campaigns_need_an_existing_instagram_watermark_png(session, settings, world):
+    from backend import requirements as R
+    R.add_version(session, "cmp_n", {"watermark_files": {"value": {"TikTok": str(world["wm"])}, "state": "owner_confirmed", "source": "owner"}}, actor="owner"); session.commit()
+    assert any("Instagram watermark" in m for m in PR.kit(session, session.get(models.Campaign, "cmp_n"))["missing"])
+    ready_kit(session, world)
+    assert PR.kit(session, session.get(models.Campaign, "cmp_n"))["ok"] is True
+
+
+def test_clips_made_by_a_production_can_be_packaged_for_the_platform_the_engine_rendered():
+    from backend import packages as PK
+    v = models.ClipVersion(spec_json='{"profile": "run_0123456789"}')
+    assert PK.export_platform(v) == "Instagram"
+    assert PK.export_platform(models.ClipVersion(spec_json='{"profile": "serhant-v35"}')) == "Instagram"
+    assert PK.export_platform(models.ClipVersion(spec_json='{"profile": "run_zz"}')) is None
+
+
+def _auth_source(session, world):
+    src = PR.register_source(session, "cmp_n", str(world["file"]), prober=PROBE); PR.authorize_source(session, src.id, "Owner-supplied episode file for this campaign"); session.commit()
+    return src
+
+
+def test_a_search_that_finds_nothing_says_so_and_shows_why(session, settings, factory, world):
+    ready_kit(session, world); src = _auth_source(session, world)
+    run = PR.start(session, settings, "cmp_n", src.id, {"target_count": 2, "direction": "NO_CLIPS"}, installed_models=MODELS); session.commit()
+    w = Worker(settings, factory, ask=ask)
+    while w.tick(): pass
+    session.expire_all(); run = session.get(models.ProductionRun, run.id)
+    v = PR.run_view(session, run)
+    assert run.status == "completed" and v["clips"] == [] and v["outcome"] == "no_clips"
+    assert v["plan"]["evaluated"] == 6 and [r["candidate_id"] for r in v["plan"]["rejected"]] == [1, 2] and "middle of a thought" in v["plan"]["rejected"][0]["reason"]
+    assert session.query(models.Clip).count() == 0
+
+
+def test_the_search_budget_grows_with_the_target_so_a_low_pass_rate_still_yields_clips(session, settings, world):
+    ready_kit(session, world); src = _auth_source(session, world)
+    run = PR.start(session, settings, "cmp_n", src.id, {"target_count": 2}, installed_models=MODELS); session.commit()
+    job = session.query(models.Job).filter_by(subject_id=run.id).one()
+    assert json.loads(job.input_json)["max_eval"] >= 20
+
+
+def test_a_second_run_reuses_the_moment_ranking_for_the_same_footage_and_instructions(session, settings, factory, world, tmp_path, monkeypatch):
+    ready_kit(session, world); src = _auth_source(session, world)
+    prepared = tmp_path / "prepared"; prepared.mkdir()
+    monkeypatch.setattr(PR, "find_cached_prepared", lambda s, x: (prepared, "reused transcript"))
+    w = Worker(settings, factory, ask=ask)
+    r1 = PR.start(session, settings, "cmp_n", src.id, {"target_count": 1, "direction": "NO_CLIPS"}, installed_models=MODELS); session.commit()
+    assert r1.stage == "select"
+    while w.tick(): pass
+    session.expire_all()
+    r2 = PR.start(session, settings, "cmp_n", src.id, {"target_count": 2, "direction": "NO_CLIPS"}, installed_models=MODELS); session.commit()    # same instructions: ranking reused
+    assert r2.stage == "plan" and (settings.data_dir / "productions" / r2.id / "engine" / "ep" / "arm_D" / "selection_D.json").exists()
+    v = PR.run_view(session, r2)
+    assert [s["status"] for s in v["stages"]][:2] == ["reused", "reused"] and r1.id in v["stages"][1]["note"]
+    while w.tick(): pass
+    session.expire_all(); assert session.get(models.ProductionRun, r2.id).status == "completed"
+    r3 = PR.start(session, settings, "cmp_n", src.id, {"target_count": 2, "direction": "NO_CLIPS but different words"}, installed_models=MODELS); session.commit()   # different instructions: ranked again
+    assert r3.stage == "select"

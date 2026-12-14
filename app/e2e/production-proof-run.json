@@ -1,0 +1,81 @@
+{
+ "id": "run_7891ec2581",
+ "campaign_id": "cmp_serhant",
+ "status": "completed",
+ "stage": "render",
+ "label": "integration test",
+ "config": {
+  "direction": "",
+  "duration_max_s": null,
+  "duration_min_s": null,
+  "headline_options": true,
+  "label": "integration test",
+  "target_count": 2
+ },
+ "created_at": "2026-12-14T22:40:07.765996",
+ "finished_at": "2026-12-14T23:28:09.985495",
+ "prepared_reused": true,
+ "prepared_note": "Reused the transcript and candidate files already produced for this exact file (C:\\dev\\clipping-biz\\runs\\v33\\serhant\\serhant\\prepared); checked: same file path and duration 3074.3 s.",
+ "stages": [
+  {
+   "id": "prepare",
+   "label": "Transcribe the source",
+   "status": "reused",
+   "started_at": null,
+   "elapsed_s": null,
+   "note": "Reused the transcript and candidate files already produced for this exact file (C:\\dev\\clipping-biz\\runs\\v33\\serhant\\serhant\\prepared); checked: same file path and duration 3074.3 s."
+  },
+  {
+   "id": "select",
+   "label": "Choose the strongest moments",
+   "status": "done",
+   "started_at": "2026-12-14T22:40:08.731248",
+   "elapsed_s": 1747,
+   "error": null
+  },
+  {
+   "id": "plan",
+   "label": "Plan cuts and headlines",
+   "status": "done",
+   "started_at": "2026-12-14T23:09:16.163386",
+   "elapsed_s": 1134,
+   "error": null
+  },
+  {
+   "id": "import",
+   "label": "Register the plan",
+   "status": "done",
+   "started_at": "2026-12-14T23:28:09.707535",
+   "elapsed_s": 0,
+   "error": null
+  },
+  {
+   "id": "render",
+   "label": "Render and check the clips",
+   "status": "pending",
+   "started_at": null,
+   "elapsed_s": null
+  }
+ ],
+ "clips": [],
+ "skipped": [],
+ "error": null,
+ "source": {
+  "id": "src_serhant",
+  "title": "idp-serhant-release-4k",
+  "path": "C:\\dev\\clipping-biz\\campaigns\\serhant-insidedeal\\source\\idp-serhant-release-4k.mp4",
+  "duration_s": 3074.33,
+  "width": null,
+  "height": null,
+  "sha256": null,
+  "origin": null,
+  "origin_url": null,
+  "authorized": true,
+  "authorization_note": "INTEGRATION TEST: existing Serhant campaign footage already supplied by the owner via the campaign brief link; recorded by the test harness.",
+  "authorized_at": "2026-12-14T22:40:06.776948"
+ },
+ "plan": {
+  "evaluated": 8,
+  "pool_size": 30
+ }
+}

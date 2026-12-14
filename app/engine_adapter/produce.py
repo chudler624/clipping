@@ -75,7 +75,7 @@ def run_stage(req: dict, root: Path, emit) -> dict:
             SR.RUNTIME_SPEC = out_root / "inputs" / "run-spec.json"
             SR.RUNTIME_SPEC.parent.mkdir(parents=True, exist_ok=True)
             link = out_root / SR.EP_ID / "prepared"
-            if Path(prof["prepared"]).resolve() != link.resolve() and stage in {"select", "prepare"}:
+            if Path(prof["prepared"]).resolve() != link.resolve():
                 _junction(link, Path(prof["prepared"]))
             a = SimpleNamespace(n=int(req.get("n", 3)), batch=int(req.get("batch", 4)), max_eval=int(req.get("max_eval", 8)))
             getattr(SR, "run_" + stage)(a)
@@ -95,7 +95,9 @@ def run_stage(req: dict, root: Path, emit) -> dict:
             p = d["plan"]
             clips.append({"candidate_id": cid, "start_k": p["start_k"], "end_k": p["end_k"], "payoff_k": p.get("payoff_k"), "headline": d["headline"], "emphasis": d.get("emphasis") or [],
                           "votes": d.get("votes"), "rank_score": d.get("rank_score"), "reason": (d.get("reason") or "")[:300], "issues": d.get("issues") or []})
-        result.update(evaluated=plan["evaluated"], pool_size=plan["pool_size"], clips=clips, skipped=plan.get("skipped", []))
+        rejected = [{"candidate_id": r["candidate_id"], "reason": str((r.get("final") or {}).get("reject_reason") or (r.get("final") or {}).get("status") or "")[:240]}
+                    for r in plan["records"] if (r.get("final") or {}).get("status") != "ok"]
+        result.update(evaluated=plan["evaluated"], pool_size=plan["pool_size"], clips=clips, skipped=plan.get("skipped", []), rejected=rejected)
     elif stage == "select":
         sel = json.loads((out_root / prof["episode_id"] / "arm_D" / "selection_D.json").read_text(encoding="utf-8"))
         result["picks"] = len(sel.get("picks", []))

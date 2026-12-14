@@ -21,9 +21,14 @@ if a.command == "produce-stage":
     if req["stage"] == "select" and prof_file and prof_file.exists() and "FAIL_SELECT" in prof_file.read_text():
         emit({"event": "result", "status": "failed", "error": {"code": "engine_error", "message": "simulated select failure", "stage": "select"}}); sys.exit(1)
     res = {"status": "stage_done", "stage": req["stage"], "wall_s": 0.1}
+    arm = Path(a.storage_root) / "productions" / req["profile"] / "engine" / "ep" / "arm_D"
+    if req["stage"] == "select":
+        arm.mkdir(parents=True, exist_ok=True); (arm / "selection_D.json").write_text('{"settings": {"votes": {}}}'); (arm / "moments_D.json").write_text("{}")
     if req["stage"] == "plan":
         res["evaluated"], res["pool_size"], res["skipped"] = 6, 30, []
-        res["clips"] = [{"candidate_id": 10 + i, "start_k": 5 * i, "end_k": 5 * i + 3, "payoff_k": 5 * i + 3, "headline": f"Clip number {i} headline", "emphasis": [], "votes": 3, "rank_score": 0.9, "reason": "r", "issues": []} for i in range(5)]
+        none = prof_file is not None and prof_file.exists() and "NO_CLIPS" in prof_file.read_text()
+        res["rejected"] = [{"candidate_id": 1, "reason": "the opening begins in the middle of a thought"}, {"candidate_id": 2, "reason": "no ending that leaves a finished thought"}]
+        res["clips"] = [] if none else [{"candidate_id": 10 + i, "start_k": 5 * i, "end_k": 5 * i + 3, "payoff_k": 5 * i + 3, "headline": f"Clip number {i} headline", "emphasis": [], "votes": 3, "rank_score": 0.9, "reason": "r", "issues": []} for i in range(5)]
     emit({"event": "result", **res}); sys.exit(0)
 if a.command == "render-version":
     h = req["spec"]["headline"]

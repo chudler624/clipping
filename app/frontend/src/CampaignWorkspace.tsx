@@ -64,6 +64,19 @@ function RequirementsCard({ id }: { id: string }) {
   );
 }
 
+function BriefLinks({ id }: { id: string }) {
+  const [links, setLinks] = useState<string[]>([]);
+  useEffect(() => { get<Requirements>(`/api/campaigns/${id}/requirements`).then((r) => { const v = r.rows.find((x) => x.field === "source_links")?.value; setLinks(Array.isArray(v) ? (v as unknown[]).filter((x): x is string => typeof x === "string" && /^https:\/\//.test(x)) : []); }).catch(() => setLinks([])); }, [id]);
+  if (links.length === 0) return null;
+  return (
+    <div className="callout" role="note" style={{ marginBottom: 10 }}>
+      <b>Footage links listed in the campaign brief</b>
+      <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>{links.map((l) => <li key={l} style={{ overflowWrap: "anywhere" }}><a href={l} target="_blank" rel="noopener noreferrer">{l}</a></li>)}</ul>
+      <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>The app does not download these. Save the file yourself, then register it below.</div>
+    </div>
+  );
+}
+
 function SourcesCard({ id, sources, reload }: { id: string; sources: SourceRow[]; reload: () => void }) {
   const [path, setPath] = useState(""), [title, setTitle] = useState(""), [err, setErr] = useState<string | null>(null), [open, setOpen] = useState<string | null>(null), [note, setNote] = useState("");
   const add = async () => { setErr(null); try { await post(`/api/campaigns/${id}/sources`, { path, title }); setPath(""); setTitle(""); reload(); } catch (e) { setErr(errText(e)); } };
@@ -72,6 +85,7 @@ function SourcesCard({ id, sources, reload }: { id: string; sources: SourceRow[]
     <div className="card" aria-labelledby="src-h">
       <h2 id="src-h">Source footage</h2>
       <p className="ink2" style={{ margin: "4px 0 10px" }}>Register the full video the campaign says you may use. The app never downloads anything: put the file on this computer first. You decide whether it is authorised; the AI does not.</p>
+      <BriefLinks id={id} />
       {sources.length === 0 ? <p className="muted">No footage registered yet.</p> : (
         <div style={{ display: "grid", gap: 8 }}>{sources.map((s) => (
           <div key={s.id} className="row2" style={{ alignItems: "flex-start", justifyContent: "space-between", borderTop: "1px solid var(--line)", paddingTop: 8 }}>
@@ -114,7 +128,11 @@ function RunCard({ r, go, reload }: { r: ProductionRunView; go: (h: string) => v
       {err && <div className="callout block" role="alert" style={{ marginTop: 6 }}>{err}</div>}
       <ol className="list" style={{ margin: "8px 0", paddingLeft: 18 }}>{r.stages.map((s) => (
         <li key={s.id}><span style={{ fontWeight: s.status === "running" ? 600 : 400 }}>{s.label}</span> — {STAGE_STATUS[s.status] ?? s.status}{s.status === "running" && s.started_at ? ` · ${elapsed(s.started_at)}` : s.elapsed_s != null ? ` · ${s.elapsed_s < 60 ? `${s.elapsed_s} s` : `${Math.floor(s.elapsed_s / 60)} min ${s.elapsed_s % 60} s`}` : ""}{s.note ? <div className="muted" style={{ fontSize: 12 }}>{s.note}</div> : null}{s.error?.message ? <div className="callout block">{s.error.message}</div> : null}</li>))}</ol>
-      {r.plan.evaluated != null && <p className="ink2">Looked at {r.plan.evaluated} of {r.plan.pool_size} candidate moments.</p>}
+      {r.plan.evaluated != null && <p className="ink2">Looked at {r.plan.evaluated} of {r.plan.pool_size} candidate moments{r.clips.length ? `; ${r.clips.length} passed the checks and ${r.clips.length === 1 ? "became a clip" : "became clips"}.` : "."}</p>}
+      {r.outcome === "no_clips" && (
+        <div className="callout" role="note"><b>No moment passed the engine's checks, so no clips were made.</b> Nothing is wrong with the app: clips are rejected when they open in the middle of a thought, lack a finished ending, or cannot carry a readable headline.
+          Try again with a different instruction or a longer search.
+          {r.plan.rejected.length > 0 && <details style={{ marginTop: 6 }}><summary>Why each moment was rejected ({r.plan.rejected.length})</summary><ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>{r.plan.rejected.map((x) => <li key={x.candidate_id} style={{ overflowWrap: "anywhere" }}><span className="num">Moment {x.candidate_id}</span>: {x.reason}</li>)}</ul></details>}</div>)}
       {r.error && <div className="callout block" role="alert">Stopped at {r.error.stage ?? "a stage"}: {r.error.message}</div>}
       {r.skipped.length > 0 && <p className="muted">Skipped: {r.skipped.map((x) => x.reason).join("; ")}</p>}
       {r.clips.length > 0 && <div><b>Clips</b><ul className="list" style={{ marginTop: 4 }}>{r.clips.map((c) => (

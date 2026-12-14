@@ -29,11 +29,11 @@ def start():
 
 
 def stop():
-    for p in procs:
-        p.terminate()
+    for p in procs:                                   # the venv python.exe is a launcher with a child interpreter: kill the whole tree this script started
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
     for p in procs:
         try: p.wait(timeout=15)
-        except subprocess.TimeoutExpired: p.kill()
+        except subprocess.TimeoutExpired: pass
     procs.clear()
 
 

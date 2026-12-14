@@ -22,10 +22,12 @@ def start():
 
 
 def stop():
-    for p in procs: p.terminate()
+    """The venv's python.exe is a launcher that starts the real interpreter as a child, so terminate() alone leaves the child running: kill each whole process tree (only processes this script started)."""
+    for p in procs:
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
     for p in procs:
         try: p.wait(timeout=20)
-        except subprocess.TimeoutExpired: p.kill()
+        except subprocess.TimeoutExpired: pass
     procs.clear()
 
 

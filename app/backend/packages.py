@@ -29,8 +29,14 @@ class PackageError(Exception):
         self.code, self.message, self.detail = code, message, detail
 
 
+RUN_PROFILE = re.compile(r"^run_[0-9a-f]{10}$")
+
+
 def export_platform(version: M.ClipVersion) -> str | None:
-    return PROFILE_EXPORT.get((version.spec or {}).get("profile", ""))
+    prof = (version.spec or {}).get("profile", "")
+    if RUN_PROFILE.match(prof):          # a production the app started: the engine's render path writes the Instagram-watermarked file
+        return "Instagram"
+    return PROFILE_EXPORT.get(prof)
 
 
 def _latest_approval(session, version_id: str):

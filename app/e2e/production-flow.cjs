@@ -109,6 +109,17 @@ const api = async (p) => (await page.request.get(BASE + p)).json();
     ok(mine.length >= 1, "no G clips in library"); ok(mine.every((i) => !i.owner_approved), "approved?!");
     return mine.map((i) => i.code + ":" + i.status).join(" ");
   });
+  await step("a produced clip can be approved (test approval) and packaged: production exports are Instagram files", async () => {
+    const r = await api("/api/productions/" + runId); const cl = r.clips[0]; const d = await api(`/api/clips/${cl.clip_id}`); const v = d.versions[d.versions.length - 1];
+    ok(v.approval.state === "undecided", "starts undecided");
+    const dec = await page.request.post(BASE + `/api/versions/${v.id}/decision`, { data: { decision: "approve", is_test: true, acknowledged: [] }, headers: { "X-ClipOps": "1" } });
+    ok(dec.ok(), "approve: " + (await dec.text()).slice(0, 300));
+    const pk = await page.request.post(BASE + `/api/versions/${v.id}/packages`, { data: { platform: "Instagram", handle: "@integration_test" }, headers: { "X-ClipOps": "1" } });
+    ok(pk.status() === 201, "package: " + (await pk.text()).slice(0, 300));
+    const tt = await page.request.post(BASE + `/api/versions/${v.id}/packages`, { data: { platform: "TikTok", handle: "@integration_test" }, headers: { "X-ClipOps": "1" } });
+    ok(tt.status() === 409, "TikTok must be refused (no such export), got " + tt.status());
+    const p = (await pk.json()); return `${cl.code} v${v.number} ${v.duration_s}s checks=${JSON.stringify(v.summary)} package ${p.status} caption "${p.caption.slice(0, 60)}"`;
+  });
   await step("no console errors", async () => { ok(errors.length === 0, errors.slice(0, 3).join(" | ")); });
   fs.writeFileSync(REPORT, JSON.stringify({ results, timeline, errors }, null, 1));
   await browser.close();

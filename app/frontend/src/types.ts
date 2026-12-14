@@ -71,5 +71,5 @@ export type RunClip = { clip_id: string; code: string; job_id: string; version_i
 export type ProductionRunView = {
   id: string; campaign_id: string; status: string; stage: string | null; label: string; config: Record<string, unknown>; created_at: string; finished_at: string | null;
   prepared_reused: boolean; prepared_note: string | null; stages: RunStage[]; clips: RunClip[]; skipped: { candidate_id?: number; reason?: string; detail?: string }[];
-  error: { code?: string; message?: string; stage?: string } | null; source: SourceRow; plan: { evaluated: number | null; pool_size: number | null };
+  error: { code?: string; message?: string; stage?: string } | null; source: SourceRow; plan: { evaluated: number | null; pool_size: number | null; rejected: { candidate_id: number; reason: string }[] }; outcome: "no_clips" | null;
 };

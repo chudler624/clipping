@@ -106,8 +106,8 @@ def kit(session, campaign: M.Campaign) -> dict:
         return {"ok": False, "spec_path": None, "built_in": False,
                 "missing": ["a confirmed watermark image for this campaign (the renderer adds the platform watermark; add the PNG file path under 'Watermark image per platform' in the campaign requirements)"]}
     files = {k: v for k, v in wf.items() if isinstance(v, str) and Path(v).is_file() and v.lower().endswith(".png")}
-    if not files:
-        return {"ok": False, "spec_path": None, "built_in": False, "missing": ["the registered watermark image files could not be found on disk (PNG files with transparency are required)"]}
+    if "Instagram" not in files:
+        return {"ok": False, "spec_path": None, "built_in": False, "missing": ["an Instagram watermark image (PNG with transparency, an existing file) under 'Watermark image per platform'; the renderer's default export is the Instagram file"]}
     return {"ok": True, "spec_path": None, "files": files, "built_in": False, "missing": []}
 
 
@@ -200,7 +200,19 @@ def write_profile(session, settings: Settings, run_id: str, campaign: M.Campaign
                "wm_y_center": 0.72, "out_root": str(out_root), "plan_bounds": [lo, hi], "glossary": SERHANT_GLOSSARY if campaign.key == SERHANT_KEY else {},
                "brief": brief, "notes": f"Campaign: {campaign.name}. Clips must keep the speaker's words."}
     (d / "profile.json").write_text(json.dumps(profile, indent=1), encoding="utf-8")
-    return {"prepared_reused": bool(cached), "note": cached[1] if cached else None}
+    return {"prepared_reused": bool(cached), "note": cached[1] if cached else None, "prepared": str(prepared),
+            "brief_sha": hashlib.sha256((brief + "|" + canon(profile["plan_bounds"]) + "|" + campaign.key).encode("utf-8")).hexdigest()}
+
+
+def find_cached_selection(session, src: M.Source, prepared: str, brief_sha: str):
+    """The moment ranking (the model's 5-order vote over the candidates) depends only on the footage's candidates and the brief given to the model. If an earlier production of the
+    same footage used exactly the same candidates and brief, its ranking is reused (checked, and reported); a different brief is ranked again."""
+    for r in session.execute(select(M.ProductionRun).where(M.ProductionRun.source_id == src.id).order_by(M.ProductionRun.created_at.desc())).scalars():
+        res = json.loads(r.result_json or "{}")
+        d = Path(res["selection_dir"]) if res.get("selection_dir") else None
+        if d and res.get("brief_sha") == brief_sha and res.get("prepared") == prepared and (d / "selection_D.json").is_file() and (d / "moments_D.json").is_file():
+            return d, r.id
+    return None
 
 
 def start(session, settings: Settings, campaign_id: str, source_id: str, config: dict, installed_models=None) -> M.ProductionRun:
@@ -214,11 +226,19 @@ def start(session, settings: Settings, campaign_id: str, source_id: str, config:
     cfg = clean_config(session, campaign_id, config)
     rid = "run_" + secrets.token_hex(5)
     info = write_profile(session, settings, rid, c, src, cfg)
-    run = M.ProductionRun(id=rid, campaign_id=campaign_id, source_id=source_id, status="queued", stage="select" if info["prepared_reused"] else "prepare", config_json=canon(cfg), label=cfg["label"],
-                          prepared_reused=info["prepared_reused"], prepared_note=info["note"])
+    sel = find_cached_selection(session, src, info["prepared"], info["brief_sha"]) if info["prepared_reused"] else None
+    res0 = {"brief_sha": info["brief_sha"], "prepared": info["prepared"]}
+    if sel:
+        arm = settings.data_dir / "productions" / rid / "engine" / "ep" / "arm_D"
+        arm.mkdir(parents=True, exist_ok=True)
+        for f in ("selection_D.json", "moments_D.json"):
+            shutil.copy2(sel[0] / f, arm / f)
+        res0.update(selection_dir=str(arm), selection_reused_from=sel[1])
+    run = M.ProductionRun(id=rid, campaign_id=campaign_id, source_id=source_id, status="queued", stage="plan" if sel else "select" if info["prepared_reused"] else "prepare", config_json=canon(cfg),
+                          label=cfg["label"], prepared_reused=info["prepared_reused"], prepared_note=info["note"], result_json=canon(res0))
     session.add(run)
     session.flush()
-    audit(session, "production.started", "production", rid, {"campaign": campaign_id, "source": source_id, "sha256": src.sha256, "config": cfg, "prepared_reused": info["prepared_reused"]})
+    audit(session, "production.started", "production", rid, {"campaign": campaign_id, "source": source_id, "sha256": src.sha256, "config": cfg, "prepared_reused": info["prepared_reused"], "selection_reused_from": res0.get("selection_reused_from")})
     enqueue_stage(session, run, run.stage)
     return run
 
@@ -226,7 +246,7 @@ def start(session, settings: Settings, campaign_id: str, source_id: str, config:
 def enqueue_stage(session, run: M.ProductionRun, stage: str):
     cfg = json.loads(run.config_json)
     n = cfg["target_count"]
-    payload = {"production_id": run.id, "stage": stage, "profile": run.id, "n": n, "batch": max(4, min(8, n + 2)), "max_eval": max(8, n * 4)}
+    payload = {"production_id": run.id, "stage": stage, "profile": run.id, "n": n, "batch": max(4, min(8, n + 2)), "max_eval": min(30, max(20, n * 10))}
     resource = "cpu" if stage == "import" else "gpu"
     return enqueue_job(session, kind="produce_stage" if stage != "import" else "produce_import", resource=resource, key=f"produce:{run.id}:{stage}", subject=("production", run.id), payload=payload, priority=10)
 
@@ -246,9 +266,13 @@ def stage_done(session, settings: Settings, run_id: str, stage: str, result: dic
         res = json.loads(run.result_json or "{}")
         res["prepared_dir"] = str(Path(settings.data_dir) / "productions" / run_id / "engine" / "ep" / "prepared")
         run.result_json = canon(res)
+    if stage == "select":
+        res = json.loads(run.result_json or "{}")
+        res["selection_dir"] = str(settings.data_dir / "productions" / run_id / "engine" / "ep" / "arm_D")
+        run.result_json = canon(res)
     if stage == "plan":
         res = json.loads(run.result_json or "{}")
-        res["plan"] = {k: result.get(k) for k in ("evaluated", "pool_size", "clips", "skipped")}
+        res["plan"] = {k: result.get(k) for k in ("evaluated", "pool_size", "clips", "skipped", "rejected")}
         run.result_json = canon(res)
     nxt = NEXT.get(stage)
     if nxt:
@@ -367,6 +391,10 @@ def run_view(session, run: M.ProductionRun) -> dict:
             st = "pending" if run.stage != "render" and not cl else ("running" if any(session.get(M.Job, c["job_id"]).status in ACTIVE for c in cl) else "done" if cl else "pending")
             stages.append({"id": sid, "label": label, "status": st, "started_at": None, "elapsed_s": None})
             continue
+        if sid == "select" and json.loads(run.result_json or "{}").get("selection_reused_from"):
+            stages.append({"id": sid, "label": label, "status": "reused", "started_at": None, "elapsed_s": None,
+                           "note": f"Reused the moment ranking from production {json.loads(run.result_json)['selection_reused_from']} (same footage, same candidates, same instructions)."})
+            continue
         if sid == "prepare" and run.prepared_reused:
             stages.append({"id": sid, "label": label, "status": "reused", "started_at": None, "elapsed_s": None, "note": run.prepared_note})
             continue
@@ -388,4 +416,5 @@ def run_view(session, run: M.ProductionRun) -> dict:
     return {"id": run.id, "campaign_id": run.campaign_id, "status": status, "stage": run.stage, "label": run.label, "config": json.loads(run.config_json), "created_at": run.created_at.isoformat(),
             "finished_at": run.finished_at.isoformat() if run.finished_at else None, "prepared_reused": bool(run.prepared_reused), "prepared_note": run.prepared_note, "stages": stages, "clips": clips,
             "skipped": res.get("skipped", []), "error": json.loads(run.error_json) if run.error_json else None, "source": source_dict(src),
-            "plan": {"evaluated": (res.get("plan") or {}).get("evaluated"), "pool_size": (res.get("plan") or {}).get("pool_size")}}
+            "plan": {"evaluated": (res.get("plan") or {}).get("evaluated"), "pool_size": (res.get("plan") or {}).get("pool_size"), "rejected": (res.get("plan") or {}).get("rejected") or []},
+            "outcome": "no_clips" if run.status == "completed" and not clips else None}

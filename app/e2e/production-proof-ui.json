@@ -3,17 +3,17 @@
   {
    "name": "open Serhant workspace from Campaigns",
    "ok": true,
-   "secs": 0.7,
+   "secs": 0.2,
    "detail": ""
   },
   {
    "name": "start is not offered while footage is missing, and says why",
-   "ok": false,
-   "secs": 0,
-   "error": "reason missing"
+   "ok": true,
+   "secs": 0.2,
+   "detail": ""
   },
   {
-   "name": "register the existing Serhant footage through the UI",
+   "name": "register the existing Serhant footage through the UI (same file = same record)",
    "ok": true,
    "secs": 0.1,
    "detail": ""
@@ -33,26 +33,26 @@
   {
    "name": "Start production appears only now, with the cached-transcript note",
    "ok": true,
-   "secs": 0.8,
+   "secs": 0.9,
    "detail": "cached transcript note shown"
   },
   {
    "name": "start a 2-clip production labelled as an integration test",
-   "ok": false,
-   "secs": 0,
-   "error": "one run"
+   "ok": true,
+   "secs": 0.2,
+   "detail": "run_7891ec2581"
   },
   {
    "name": "a second start is refused while running",
    "ok": true,
-   "secs": 0.1,
+   "secs": 0,
    "detail": ""
   },
   {
    "name": "watch the real stages until the run finishes (up to 120 min)",
    "ok": false,
-   "secs": 0,
-   "error": "Cannot read properties of undefined (reading 'map')"
+   "secs": 2882.5,
+   "error": "no clips produced"
   },
   {
    "name": "run view shows clips and no approval",
@@ -64,7 +64,7 @@
    "name": "clips are in Review with three headline options, not approved",
    "ok": false,
    "secs": 0,
-   "error": "Cannot read properties of undefined (reading '0')"
+   "error": "Cannot read properties of undefined (reading 'clip_id')"
   },
   {
    "name": "clips appear in Library as awaiting review",
@@ -79,6 +79,59 @@
    "detail": ""
   }
  ],
- "timeline": [],
+ "timeline": [
+  {
+   "at": "2026-12-14T22:40:07.937Z",
+   "min": 0,
+   "status": "queued",
+   "stages": [
+    "prepare:reused:",
+    "select:queued:",
+    "plan:pending:",
+    "import:pending:",
+    "render:pending:"
+   ],
+   "clips": []
+  },
+  {
+   "at": "2026-12-14T22:40:28.051Z",
+   "min": 0.3,
+   "status": "queued",
+   "stages": [
+    "prepare:reused:",
+    "select:running:19",
+    "plan:pending:",
+    "import:pending:",
+    "render:pending:"
+   ],
+   "clips": []
+  },
+  {
+   "at": "2026-12-14T23:09:29.385Z",
+   "min": 29.4,
+   "status": "running",
+   "stages": [
+    "prepare:reused:",
+    "select:done:1747",
+    "plan:running:13",
+    "import:pending:",
+    "render:pending:"
+   ],
+   "clips": []
+  },
+  {
+   "at": "2026-12-14T23:28:10.339Z",
+   "min": 48,
+   "status": "completed",
+   "stages": [
+    "prepare:reused:",
+    "select:done:1747",
+    "plan:done:1134",
+    "import:done:0",
+    "render:pending:"
+   ],
+   "clips": []
+  }
+ ],
  "errors": []
 }
