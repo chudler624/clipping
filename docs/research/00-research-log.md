@@ -234,3 +234,9 @@ architecture were done by Opus in the main session.
 - Reviewer policy `clipcore/review_policy.py` (mandatory defects vs advisory flags): 14 of 19 earlier reviewer rejections no longer vetoed alone; all 10 production cuts `publish_candidate_with_flags`.
 - 8 main clips 33.0-45.6 s (all meet the 30 s owner preference) + 2 shorter alternatives; known flag: P07/S2 captions at the chin 3.2-3.7 s. Nine experimental audio files preserved in Section D.
 - Freeze-check: only the fork commit differs (intentional). Tests: project 459 passed, fork 469 passed + 1 skipped. Review page real-browser check: 29 videos, 0 errors. Cost $0; nothing uploaded, published, submitted, joined or pushed. Nobody has watched/listened yet.
+
+## 2026-12-14 (platform) - Content operations platform discovery (branch `platform-discovery`)
+- Deliverables in `platform-plan/` (README, 01-06, index.html, 3 prototypes). Planning only: no app code, no engine/fork change, no installs, $0.
+- Engine seam VERIFIED (source): `scripts/serhant_prod_render.py:render_one` (decision dict -> Clipsmith `render --moments` with keep_times -> finish -> visual check), ~47 s/clip; discovery 1.5-4 h. Gaps: caption text correction; `keywords` emphasis dropped by the fork loader (bug).
+- Research (web, cited in 03): no clipping marketplace offers a campaign/submission API; Content Rewards requires link submission within 30 min of posting, 10% creator fee, one account per creator; TikTok public posting needs an audit that rejects internal tools; YouTube Personal-mode OAuth + no forced-private uploads since 2026-11-02; Instagram/Facebook Standard Access suffices for own accounts. Claude: app use requires an API key; subscription OAuth reuse not permitted.
+- Prototypes verified in Chromium via Playwright (9 screens, 0 page errors, all players readyState 4, compare D10 vs P05). v35 review files sha256-verified unchanged (19/19). Runtime noted in the final report.

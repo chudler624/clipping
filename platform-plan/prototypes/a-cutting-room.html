@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction A · Cutting Room — prototype</title>
+<style>
+:root{
+  --bg:#1C2024; --panel:#23282D; --panel2:#2A3036; --line:#363D44; --line2:#454D55;
+  --ink:#E4E7EA; --ink2:#AAB2BA; --ink3:#7D8791;
+  --tally:#E9A23B; --tally-ink:#1C1404;
+  --ok:#62B98A; --warn:#E3B341; --bad:#E06C5F; --ai:#8FB4D9;
+  --ui:"Bahnschrift","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --body:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 var(--body)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--tally);outline-offset:2px}
+.app{display:grid;grid-template-columns:64px 1fr;grid-template-rows:1fr 30px;height:100vh}
+/* rail */
+.rail{grid-row:1/3;background:#171A1E;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:4px}
+.mark{width:34px;height:34px;border:2px solid var(--tally);display:grid;place-items:center;font:600 13px var(--ui);color:var(--tally);margin-bottom:14px;letter-spacing:.5px}
+.rail button{width:56px;padding:8px 0 6px;border-radius:6px;font:500 10.5px var(--ui);color:var(--ink3);display:flex;flex-direction:column;align-items:center;gap:4px;font-stretch:condensed}
+.rail button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6}
+.rail button[aria-current=page]{color:var(--ink);background:var(--panel2)}
+.rail button[aria-current=page] svg{stroke:var(--tally)}
+.rail .spacer{flex:1}
+/* status bar */
+.status{grid-column:2;background:#15181B;border-top:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 14px;font:12px var(--ui);color:var(--ink2);font-variant-numeric:tabular-nums}
+.status .live{color:var(--tally);display:flex;gap:8px;align-items:center}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--tally);box-shadow:0 0 0 3px rgba(233,162,59,.18);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.status .grow{flex:1}
+.proto{color:var(--ink3)}
+.proto b{color:var(--ink2);font-weight:500}
+main{overflow:hidden;min-width:0}
+.screen{display:none;height:100%}
+.screen.on{display:grid}
+h1,h2,h3{font-family:var(--ui);font-weight:600;margin:0;letter-spacing:.1px}
+h1{font-size:17px}
+h2{font-size:13px;color:var(--ink2);font-weight:500}
+.tag{display:inline-flex;align-items:center;gap:5px;font:500 11.5px var(--ui);padding:1px 7px;border-radius:3px;white-space:nowrap}
+/* human = solid, AI = hollow */
+.tag.human{background:var(--ink);color:#15181B}
+.tag.ai{border:1px dashed var(--ai);color:var(--ai)}
+.tag.flag{border:1px solid var(--warn);color:var(--warn)}
+.tag.fail{background:var(--bad);color:#1b0c0a}
+.tag.okk{border:1px solid var(--ok);color:var(--ok)}
+.tag.ill{border:1px solid var(--line2);color:var(--ink3);font-size:10.5px}
+.num{font-family:var(--ui);font-variant-numeric:tabular-nums}
+
+/* ============ REVIEW ============ */
+#review{grid-template-columns:232px 1fr 340px;grid-template-rows:auto 1fr auto}
+.qhead{grid-column:1;grid-row:1/4;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.qhead header{padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+.qfilters{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
+.qfilters button{font:500 11.5px var(--ui);padding:3px 8px;border:1px solid var(--line2);border-radius:3px;color:var(--ink2)}
+.qfilters button[aria-pressed=true]{background:var(--panel2);color:var(--ink);border-color:var(--ink3)}
+.queue{overflow:auto;flex:1;padding:6px}
+.qi{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:7px;border-radius:5px;text-align:left;width:100%;align-items:center}
+.qi:hover{background:var(--panel2)}
+.qi[aria-selected=true]{background:#313840;box-shadow:inset 2px 0 0 var(--tally)}
+.qi img{width:44px;height:78px;object-fit:cover;border-radius:3px;background:#111}
+.qi .t{font:500 12.5px/1.3 var(--ui);color:var(--ink)}
+.qi .m{font:11.5px var(--ui);color:var(--ink3);margin-top:3px;display:flex;gap:6px;align-items:center}
+.sdot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+.s-review{border:1.5px solid var(--ink2)} .s-flagged{background:var(--warn)} .s-revise{border:1.5px dashed var(--ai)}
+.s-rendering{border:1.5px solid var(--tally);animation:pulse 1.4s infinite} .s-approved{background:var(--ok)} .s-rejected{background:var(--bad)}
+
+.vhead{grid-column:2;padding:12px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.vhead .id{font:600 12px var(--ui);color:var(--tally);border:1px solid var(--tally);padding:1px 6px;border-radius:3px}
+.vhead .vers{margin-left:auto;display:flex;gap:4px}
+.vers button{font:500 12px var(--ui);padding:3px 9px;border-radius:3px;border:1px solid var(--line2);color:var(--ink2)}
+.vers button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+.stage{grid-column:2;grid-row:2;display:flex;justify-content:center;align-items:center;gap:20px;padding:14px;min-height:0;background:
+  radial-gradient(ellipse at center,#20252A 0,#1A1E22 70%)}
+.player{height:100%;max-height:calc(100vh - 290px);aspect-ratio:9/16;position:relative;background:#000;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px #000,0 12px 40px rgba(0,0,0,.45)}
+.player video{width:100%;height:100%;display:block;object-fit:contain}
+.player .cap{position:absolute;left:8px;top:8px;font:500 11px var(--ui);background:rgba(0,0,0,.6);padding:2px 6px;border-radius:3px}
+.compare .player{max-height:calc(100vh - 300px)}
+.timeline{grid-column:2;grid-row:3;border-top:1px solid var(--line);background:var(--panel);padding:10px 18px 12px}
+.transport{display:flex;align-items:center;gap:10px;margin-bottom:9px;font:13px var(--ui)}
+.transport .tc{font-variant-numeric:tabular-nums;font-size:15px;letter-spacing:.5px;min-width:150px}
+.transport .tc span{color:var(--ink3)}
+.transport button.ic{width:30px;height:28px;border:1px solid var(--line2);border-radius:4px;display:grid;place-items:center}
+.transport button.ic svg{width:14px;height:14px;fill:currentColor}
+.transport select{background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:4px;font:12px var(--ui);padding:3px}
+.transport .keys{margin-left:auto;color:var(--ink3);font-size:11.5px}
+kbd{font:500 10.5px var(--ui);border:1px solid var(--line2);border-bottom-width:2px;border-radius:3px;padding:0 4px;color:var(--ink2)}
+.track{position:relative;height:66px;cursor:pointer;user-select:none}
+.strip{position:absolute;inset:16px 0 0 0;display:flex;border-radius:3px;overflow:hidden;opacity:.85}
+.strip img{flex:1;min-width:0;height:50px;object-fit:cover}
+.ranges{position:absolute;left:0;right:0;top:0;height:12px}
+.range{position:absolute;height:8px;top:2px;border-radius:2px;background:var(--ink)}
+.range.ai{background:none;border:1px dashed var(--ai)}
+.range.pt{width:8px;height:8px;border-radius:50%;transform:translateX(-4px)}
+.playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--tally);pointer-events:none}
+.playhead::before{content:"";position:absolute;top:-2px;left:-5px;border:6px solid transparent;border-top-color:var(--tally)}
+.inspector{grid-column:3;grid-row:1/4;border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px}
+.tabs button{font:500 12.5px var(--ui);padding:12px 8px 10px;color:var(--ink3);border-bottom:2px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--tally)}
+.tabpanel{overflow:auto;flex:1;padding:14px}
+.note{border-left:2px solid var(--ink);padding:2px 0 2px 10px;margin-bottom:14px}
+.note .when{font:500 12px var(--ui);color:var(--tally);font-variant-numeric:tabular-nums}
+.note p{margin:3px 0 6px}
+.interp{border:1px dashed var(--ai);border-radius:4px;padding:8px 10px;font-size:12.5px;color:var(--ink2)}
+.interp .op{font:500 12px var(--ui);color:var(--ai)}
+.interp .op span{margin-left:4px}
+.interp .op.no{color:var(--bad)}
+.compose{border-top:1px solid var(--line);padding:12px 14px;display:grid;gap:8px}
+.compose textarea{width:100%;min-height:58px;resize:vertical;background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:4px;padding:8px;font:13px var(--body)}
+.compose .row{display:flex;gap:8px;align-items:center;font:12px var(--ui);color:var(--ink3)}
+.btn{font:600 13px var(--ui);padding:8px 12px;border-radius:4px;border:1px solid var(--line2);color:var(--ink)}
+.btn.primary{background:var(--ink);color:#15181B;border-color:var(--ink)}
+.decide{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px 14px;border-top:1px solid var(--line);background:#20252A}
+.decide .btn{display:flex;justify-content:space-between;align-items:center}
+.decide .approve{grid-column:1/3;background:var(--ok);border-color:var(--ok);color:#0d1f15}
+.decide .approve kbd{color:#0d1f15;border-color:#2f6b4a}
+.decide .stamp{grid-column:1/3;font:12px var(--ui);color:var(--ink2)}
+.tx p{margin:0;padding:6px 8px;border-radius:4px;cursor:pointer;display:grid;grid-template-columns:44px 1fr;gap:8px}
+.tx p:hover{background:var(--panel2)}
+.tx p.now{background:#3a3424;box-shadow:inset 2px 0 0 var(--tally)}
+.tx span{font:12px var(--ui);color:var(--ink3);font-variant-numeric:tabular-nums}
+.chk{display:grid;grid-template-columns:18px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.chk small{display:block;color:var(--ink3);font-size:11.5px}
+.sect{font:600 11.5px var(--ui);color:var(--ink3);margin:14px 0 6px}
+.sect:first-child{margin-top:0}
+
+/* ============ TODAY ============ */
+#today{grid-template-columns:1.1fr 1.3fr .9fr;grid-template-rows:auto 1fr;gap:0}
+.pagehead{grid-column:1/4;padding:18px 22px 14px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:16px}
+.pagehead p{margin:0;color:var(--ink2)}
+.col{padding:16px 22px;border-right:1px solid var(--line);overflow:auto}
+.col:last-child{border-right:0}
+.need{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.need .n{font:600 22px var(--ui);min-width:34px;font-variant-numeric:tabular-nums}
+.need .d{color:var(--ink2);font-size:12.5px}
+.need .go{font:500 12px var(--ui);border:1px solid var(--line2);padding:5px 9px;border-radius:4px}
+.job{padding:12px 0 14px;border-bottom:1px solid var(--line)}
+.job .top{display:flex;gap:8px;align-items:center}
+.job .nm{font:500 13.5px var(--ui)}
+.stages{display:flex;gap:3px;margin:9px 0 5px}
+.stages div{flex:1;font:500 10.5px var(--ui);color:var(--ink3);border-top:3px solid var(--line2);padding-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stages .d{border-color:var(--ok);color:var(--ink2)}
+.stages .c{border-color:var(--tally);color:var(--tally)}
+.job .meta{font-size:12px;color:var(--ink3)}
+.ledger{display:grid;grid-template-columns:1fr auto;row-gap:10px;margin-top:10px}
+.ledger dt{color:var(--ink2)} .ledger dd{margin:0;font:600 18px var(--ui);text-align:right;font-variant-numeric:tabular-nums}
+.ledger .sub{grid-column:1/3;font-size:12px;color:var(--ink3);border-top:1px solid var(--line);padding-top:10px}
+.mini{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.mini img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:3px}
+
+/* ============ CAMPAIGNS ============ */
+#campaigns{grid-template-columns:1fr 420px;grid-template-rows:auto 1fr}
+.ctable{overflow:auto;grid-column:1;grid-row:2}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font:500 11.5px var(--ui);color:var(--ink3);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.sel td{background:#2A3036}
+tr:hover td{background:#252A2F;cursor:pointer}
+td .nm{font:500 13.5px var(--ui)}
+td .sub{font-size:12px;color:var(--ink3)}
+.bar{height:5px;background:var(--line);border-radius:3px;margin-top:5px;width:90px}
+.bar i{display:block;height:100%;background:var(--ink2);border-radius:3px}
+.chips{display:flex;gap:3px;flex-wrap:wrap}
+.chip{font:500 11px var(--ui);padding:0 5px;border:1px solid var(--line2);border-radius:3px;color:var(--ink2)}
+.chip.no{color:var(--ink3);text-decoration:line-through;border-style:dotted}
+.detail{grid-column:2;grid-row:2;border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:18px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;font-size:13px;margin:8px 0 14px}
+.kv dt{color:var(--ink3)} .kv dd{margin:0}
+.unk{border:1px solid var(--warn);border-radius:4px;padding:8px 10px;color:var(--warn);font-size:12.5px}
+.unk{padding-left:26px;margin:0}
+.filterbar{grid-column:1/3;display:flex;gap:8px;align-items:center;padding:12px 22px;border-bottom:1px solid var(--line)}
+.filterbar input{background:var(--panel2);border:1px solid var(--line2);color:var(--ink);border-radius:4px;padding:6px 10px;font:13px var(--body);width:240px}
+.coverage{margin-left:auto;font-size:12px;color:var(--ink3)}
+@media (max-width:1100px){
+  #review{grid-template-columns:200px 1fr}
+  .inspector{grid-column:1/3;grid-row:auto;max-height:46vh}
+  #today{grid-template-columns:1fr}
+  .col{border-right:0;border-bottom:1px solid var(--line)}
+  #campaigns{grid-template-columns:1fr}
+  .detail{grid-column:1;grid-row:auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Workspaces">
+    <div class="mark" title="Clipping operations">CO</div>
+    <button data-go="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>Today</button>
+    <button data-go="campaigns"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Campaigns</button>
+    <button data-go="review"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="1.5"/><path d="M11 10l3 2-3 2z"/></svg>Review</button>
+    <button data-go="none"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7"/><rect x="14" y="4" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Library</button>
+    <button data-go="none"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Publish</button>
+    <button data-go="none"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Money</button>
+    <div class="spacer"></div>
+    <button data-go="none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Settings</button>
+  </nav>
+
+  <main id="main">
+    <!-- TODAY -->
+    <section class="screen" id="today" aria-label="Today">
+      <div class="pagehead"><h1>Today</h1><p>Monday 14 December · 6 clips wait for your decision · nothing published yet</p></div>
+      <div class="col">
+        <h2>Needs your decision</h2>
+        <div id="needs"></div>
+      </div>
+      <div class="col">
+        <h2>Production</h2>
+        <div id="jobs"></div>
+      </div>
+      <div class="col">
+        <h2>Money</h2>
+        <dl class="ledger">
+          <dt>Received</dt><dd>$0.00</dd>
+          <dt>Approved by marketplaces</dt><dd>$0.00</dd>
+          <dt>Estimated (unverified)</dt><dd style="color:var(--ink3)">—</dd>
+          <dt>Published posts</dt><dd>0</dd>
+          <div class="sub">Real figures. Estimates appear only after a post has measured views, and are never added to received money.</div>
+        </dl>
+        <h2 style="margin-top:22px">Ready for you</h2>
+        <div class="mini" id="mini"></div>
+      </div>
+    </section>
+
+    <!-- CAMPAIGNS -->
+    <section class="screen" id="campaigns" aria-label="Campaigns">
+      <div class="filterbar">
+        <h1 style="margin-right:12px">Campaigns</h1>
+        <input type="search" placeholder="Filter by name, owner or niche" aria-label="Filter campaigns">
+        <button class="btn">Import a brief</button>
+        <span class="coverage">Coverage: Content Rewards (manual), Whop (API not yet connected). Not a complete market view.</span>
+      </div>
+      <div class="ctable"><table><thead><tr><th>Campaign</th><th>Rate / cap</th><th>Budget left</th><th>Platforms</th><th>Engine fit</th><th>Checked</th></tr></thead><tbody id="ctbody"></tbody></table></div>
+      <aside class="detail" id="cdetail"></aside>
+    </section>
+
+    <!-- REVIEW -->
+    <section class="screen" id="review" aria-label="Review">
+      <div class="qhead">
+        <header>
+          <h1>Review</h1>
+          <div class="qfilters" role="group" aria-label="Filter queue">
+            <button aria-pressed="true">All 10</button><button aria-pressed="false">To review 5</button><button aria-pressed="false">Flagged 1</button><button aria-pressed="false">Revising 2</button>
+          </div>
+        </header>
+        <div class="queue" id="queue" role="listbox" aria-label="Clips"></div>
+      </div>
+      <div class="vhead" id="vhead"></div>
+      <div class="stage" id="stage"></div>
+      <div class="timeline">
+        <div class="transport">
+          <button class="ic" id="playbtn" aria-label="Play or pause"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg></button>
+          <button class="ic" id="back" aria-label="Back one frame"><svg viewBox="0 0 10 10"><path d="M8 1v8L3 5zM2 1h1v8H2z"/></svg></button>
+          <button class="ic" id="fwd" aria-label="Forward one frame"><svg viewBox="0 0 10 10"><path d="M2 1v8l5-4zM7 1h1v8H7z"/></svg></button>
+          <div class="tc num" id="tc">00:00.0 <span>/ 00:39.0</span></div>
+          <select id="rate" aria-label="Playback speed"><option>0.5×</option><option selected>1×</option><option>1.5×</option><option>2×</option></select>
+          <span class="keys"><kbd>Space</kbd> play · <kbd>←</kbd><kbd>→</kbd> frame · <kbd>C</kbd> comment here · <kbd>A</kbd> approve · <kbd>R</kbd> revise · <kbd>↑</kbd><kbd>↓</kbd> next clip</span>
+        </div>
+        <div class="track" id="track" aria-label="Timeline">
+          <div class="ranges" id="ranges"></div>
+          <div class="strip" id="strip"></div>
+          <div class="playhead" id="ph" style="left:0"></div>
+        </div>
+      </div>
+      <aside class="inspector">
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="notes">Notes</button>
+          <button role="tab" aria-selected="false" data-tab="tx">Transcript</button>
+          <button role="tab" aria-selected="false" data-tab="checks">Checks</button>
+          <button role="tab" aria-selected="false" data-tab="camp">Campaign</button>
+        </div>
+        <div class="tabpanel" id="tabpanel"></div>
+        <div class="compose">
+          <textarea id="cmt" placeholder="Comment at the playhead. Plain words: “cut the first two seconds”, “move the headline up”."></textarea>
+          <div class="row"><span id="cmtat">At 00:00.0</span><span style="margin-left:auto">2 comments in this revision</span><button class="btn">Add</button></div>
+        </div>
+        <div class="decide" id="decide"></div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="status" aria-live="polite">
+    <span class="live"><span class="dot"></span>GPU · Revision P02 v3 · rendering, stage 3 of 5</span>
+    <span>Queue 1 waiting</span>
+    <span class="grow"></span>
+    <span class="proto"><b>Prototype.</b> Clips, checks, transcript and campaigns marked real come from the repo; jobs, comments and states marked illustrative are not.</span>
+  </footer>
+</div>
+<script src="data.js"></script>
+<script>
+const A = window.APP, $ = s => document.querySelector(s);
+const screens = ['today','campaigns','review'];
+function go(name){
+  if(!screens.includes(name)) return;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===name));
+  document.querySelectorAll('.rail button').forEach(b=>b.toggleAttribute('aria-current', b.dataset.go===name) || b.dataset.go===name && b.setAttribute('aria-current','page'));
+  document.querySelectorAll('.rail button').forEach(b=>{ if(b.dataset.go===name) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  if(location.hash.slice(1)!==name) history.replaceState(null,'','#'+name);
+}
+document.querySelectorAll('.rail button').forEach(b=>b.onclick=()=>go(b.dataset.go));
+const ill = r => r ? '' : ' <span class="tag ill">illustrative</span>';
+
+/* TODAY */
+$('#needs').innerHTML = [
+  [5,'clips awaiting review','Serhant batch · P05, P08, P06, P03, S1','review',true],
+  [1,'clip flagged by checks','P07 caption sits at the chin 3.2–3.7 s','review',true],
+  [1,'import needs confirmation','Northline: 3 ambiguous requirements','campaigns',false],
+  [2,'revisions back for review','P01, P02','review',false],
+].map(([n,t,d,to,r])=>`<div class="need"><span class="n">${n}</span><div><div>${t}${ill(r)}</div><div class="d">${d}</div></div><button class="go" onclick="go('${to}')">Open</button></div>`).join('');
+$('#jobs').innerHTML = A.jobs.map(j=>`<div class="job"><div class="top"><span class="nm">${j.name}</span>${ill(j.real)}<span style="margin-left:auto" class="tag ${j.state==='Needs you'?'flag':j.state==='Completed'?'okk':'ill'}">${j.state}</span></div>
+ <div class="stages">${j.stages.map((s,i)=>`<div class="${i<j.done?'d':i===j.done&&j.state==='Running'?'c':''}">${s}</div>`).join('')}</div><div class="meta">${j.note} · ${j.when}</div></div>`).join('');
+$('#mini').innerHTML = A.clips.slice(0,5).map(c=>`<img src="${A.THUMB+c.id}.jpg" alt="${c.headline}">`).join('');
+
+/* CAMPAIGNS */
+let selC = 'serhant';
+function renderC(){
+  $('#ctbody').innerHTML = A.campaigns.map(c=>`<tr class="${c.id===selC?'sel':''}" data-id="${c.id}">
+   <td><div class="nm">${c.name}${ill(c.real)}</div><div class="sub">${c.marketplace} · ${c.owner}</div></td>
+   <td class="num">$${c.rate.toFixed(2)} / 1k<div class="sub">cap $${c.maxPerClip}</div></td>
+   <td class="num">${c.budgetLeft==null?'<span class="sub">unknown</span>':'$'+c.budgetLeft.toLocaleString()}${c.budgetLeft!=null?`<div class="bar"><i style="width:${Math.round(c.budgetLeft/c.budgetTotal*100)}%"></i></div>`:''}</td>
+   <td><div class="chips">${c.platforms.map(p=>`<span class="chip">${p}</span>`).join('')}${c.notEligible.map(p=>`<span class="chip no" title="Not eligible for payout">${p}</span>`).join('')}</div></td>
+   <td><span class="tag ai">${c.fit}</span></td>
+   <td class="sub num">${c.observed}${c.status==='Info stale'?'<div style="color:var(--warn)">stale</div>':''}</td></tr>`).join('');
+  document.querySelectorAll('#ctbody tr').forEach(tr=>tr.onclick=()=>{selC=tr.dataset.id;renderC();});
+  const c = A.campaigns.find(x=>x.id===selC);
+  $('#cdetail').innerHTML = `<h1>${c.name}</h1>${ill(c.real)}<div class="sub" style="color:var(--ink3);margin-top:4px">${c.marketplace} · ${c.owner} · rules ${c.rulesVersion}</div>
+   <div class="sect">Confirmed requirements</div><dl class="kv">
+   <dt>Pay</dt><dd>$${c.rate.toFixed(2)} per 1,000 valid views, cap $${c.maxPerClip}/clip</dd>
+   <dt>Minimums</dt><dd>${c.minViews?c.minViews.toLocaleString()+' views · ':''}$${c.minPayout} payout · ${c.engagement}% engagement</dd>
+   <dt>Pays on</dt><dd>${c.platforms.join(', ')}</dd><dt>Not paid on</dt><dd>${c.notEligible.join(', ')}</dd>
+   <dt>Duration</dt><dd>${c.duration}</dd><dt>Music</dt><dd>${c.music}</dd><dt>Source</dt><dd>${c.source}</dd></dl>
+   ${c.unknowns.length?`<div class="sect">Unknown or unverified</div><ul class="unk">${c.unknowns.map(u=>`<li>${u}</li>`).join('')}</ul>`:''}
+   <div class="sect">AI assessment</div><div class="interp"><span class="tag ai">Recommendation · ${c.fit}</span><p style="margin:6px 0 0">${c.fitWhy}</p></div>
+   <div class="sect">Your decisions</div><dl class="kv"><dt>Joined</dt><dd>${c.joined}</dd><dt>Production</dt><dd>${c.id==='serhant'?'<span class="tag human">Authorized 2026-12-14</span>':'Not authorized'}</dd></dl>
+   <div style="display:flex;gap:8px"><button class="btn primary">Start production…</button><button class="btn">Open original brief</button></div>`;
+}
+renderC();
+
+/* REVIEW */
+let cur = A.clips[0], ver = 2, compare = false;
+const vid = () => document.querySelector('#stage video');
+function renderQueue(){
+  $('#queue').innerHTML = A.clips.map(c=>`<button class="qi" role="option" aria-selected="${c===cur}" data-id="${c.id}"><img src="${A.THUMB+c.id}.jpg" alt=""><div><div class="t">${c.headline}</div><div class="m"><span class="sdot s-${c.state}"></span>${A.stateName[c.state]}${c.stateReal?'':' *'}</div><div class="m num">${c.id} · ${c.dur.toFixed(1)} s</div></div></button>`).join('');
+  document.querySelectorAll('.qi').forEach(b=>b.onclick=()=>pick(b.dataset.id));
+}
+function pick(id){ cur = A.clips.find(c=>c.id===id); ver = cur.versions?cur.versions.length:1; compare=false; renderReview(); }
+function renderReview(){
+  renderQueue();
+  const vs = cur.versions || [{v:1,label:cur.id,file:cur.id+'.mp4',real:true}];
+  $('#vhead').innerHTML = `<span class="id">${cur.id}</span><h1>${cur.headline}</h1><span class="tag ${cur.checks?'okk':'flag'}">${cur.checks?'Technical checks pass':'Visual flag'}</span>
+   <div class="vers">${vs.map(v=>`<button aria-pressed="${v.v===ver&&!compare}" data-v="${v.v}">v${v.v}</button>`).join('')}${vs.length>1?`<button aria-pressed="${compare}" id="cmp">Compare</button>`:''}</div>`;
+  document.querySelectorAll('.vers [data-v]').forEach(b=>b.onclick=()=>{ver=+b.dataset.v;compare=false;renderReview();});
+  const cb=$('#cmp'); if(cb) cb.onclick=()=>{compare=!compare;renderReview();};
+  const v = vs.find(x=>x.v===ver);
+  const stage = $('#stage'); stage.classList.toggle('compare',compare);
+  stage.innerHTML = compare ? vs.map(x=>`<div class="player"><video src="${A.MEDIA+x.file}" preload="metadata" muted></video><span class="cap">v${x.v} · ${x.label}</span></div>`).join('')
+    : `<div class="player"><video src="${A.MEDIA+v.file}" poster="${A.THUMB+cur.id}.jpg" preload="metadata"></video></div>`;
+  $('#strip').innerHTML = cur.id==='P05' ? Array.from({length:16},(_,i)=>`<img src="${A.STRIP}P05_${String(i).padStart(2,'0')}.jpg" alt="">`).join('') : Array.from({length:8},()=>`<img src="${A.THUMB+cur.id}.jpg" alt="">`).join('');
+  const cm = cur.id==='P05' ? A.commentsP05 : [];
+  $('#ranges').innerHTML = cm.map(c=>c.to!=null?`<div class="range" style="left:${c.at/cur.dur*100}%;width:${(c.to-c.at)/cur.dur*100}%"></div>`:`<div class="range pt" style="left:${c.at/cur.dur*100}%"></div>`).join('')
+   + cur.flags.filter(f=>f.includes('Caption')).map(()=>`<div class="range ai" style="left:${3.2/cur.dur*100}%;width:${0.5/cur.dur*100}%" title="AI check flag"></div>`).join('');
+  renderTab(); renderDecide(); bindVideo();
+}
+let tab='notes';
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));renderTab();});
+function renderTab(){
+  const p=$('#tabpanel'); const cm = cur.id==='P05' ? A.commentsP05 : [];
+  if(tab==='notes'){
+    p.innerHTML = (cm.length? `<div class="sect">Your comments · revision draft ${ill(false)}</div>` + cm.map(c=>`<div class="note"><div class="when">${A.fmt(c.at)}${c.to!=null?' – '+A.fmt(c.to):''}</div><p>${c.text}</p>
+      <div class="interp">${c.ops.map(o=>`<div class="op ${o.ok?'':'no'}">${o.ok?'◇':'✕'} ${o.op} <span style="color:var(--ink2)">${o.value}</span></div>`).join('')}<div style="margin-top:4px">${c.ai}</div></div></div>`).join('')
+      : '<p style="color:var(--ink3)">No comments yet. Press C to comment at the playhead, or drag on the timeline to mark a range.</p>')
+      + `<div class="sect">AI review flags (advisory)</div>` + cur.flags.map(f=>`<div style="margin-bottom:6px"><span class="tag ${f.startsWith('Caption')?'flag':'ai'}">${f}</span></div>`).join('')
+      + `<div class="sect">Mandatory failures</div><p style="margin:0;color:var(--ink2)">${cur.mandatory.length?cur.mandatory.join(', '):'None. Nothing blocks approval.'}</p>`;
+  } else if(tab==='tx'){
+    p.innerHTML = cur.id==='P05' ? `<div class="tx">${A.transcriptP05.map(([t,s])=>`<p data-t="${t}"><span>${A.fmt(t)}</span>${s}</p>`).join('')}</div>`
+      : `<p style="color:var(--ink3)">Transcript excerpt shown for P05 in this prototype.</p><div class="sect">First line</div><p>${cur.first}</p><div class="sect">Last line</div><p>${cur.last}</p>`;
+    p.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{vid().currentTime=+x.dataset.t;});
+  } else if(tab==='checks'){
+    const rows=[['Export gate','Duration, timestamps, decode, 1080×1920, one video + one audio stream',true],['Headline clear of face','YuNet on frames 0–2 s and every 3 s',true],['Watermark present','Instagram watermark, not in a corner',true],['Caption vs audio','Caption words match ASR timing',true],['Caption vs face',cur.checks?'No overlap found':'Caption at chin 3.2–3.7 s',cur.checks],['Loudness','≈ −16.5 LUFS',true]];
+    p.innerHTML = `<div class="sect">Technical (real results from runs/v35)</div>`+rows.map(([a,b,ok])=>`<div class="chk"><span style="color:${ok?'var(--ok)':'var(--warn)'}">${ok?'✓':'!'}</span><div>${a}<small>${b}</small></div></div>`).join('')
+      + `<div class="sect">Source</div><p class="num" style="margin:0">Episode 51:14 · ${A.tc(cur.src[0])} – ${A.tc(cur.src[1])}</p>`;
+  } else {
+    const c=A.campaigns[0];
+    p.innerHTML = `<div class="sect">The Inside Deal × Ryan Serhant · rules r2</div><dl class="kv"><dt>Pays on</dt><dd>TikTok, Instagram, YouTube</dd><dt>Not paid</dt><dd>Facebook</dd><dt>Watermark</dt><dd>Per platform, whole clip, not in a corner</dd><dt>Engagement</dt><dd>≥ 0.8% (likes + comments)</dd><dt>Duration</dt><dd>Not stated. Your preference: ≥ 30 s</dd><dt>Music</dt><dd>Not stated</dd></dl><ul class="unk">${c.unknowns.map(u=>`<li>${u}</li>`).join('')}</ul>`;
+  }
+}
+function renderDecide(){
+  const d=$('#decide');
+  if(cur.state==='approved'){ d.innerHTML=`<div class="stamp"><span class="tag human">Approved v1 by you · ${'2026-12-14 11:40'}</span> ${ill(false)}<br>Approval covers v1 only. Any new version needs a new approval.</div><button class="btn">Prepare publishing package</button><button class="btn">Withdraw approval</button>`; return; }
+  d.innerHTML = `<button class="btn approve" id="ap"><span>Approve v${ver}</span><kbd>A</kbd></button>
+   <button class="btn" id="rv"><span>Request revision</span><kbd>R</kbd></button><button class="btn"><span>Reject</span><kbd>X</kbd></button>
+   <button class="btn"><span>Defer</span><kbd>D</kbd></button><button class="btn"><span>Restore v1</span></button>`;
+  $('#ap').onclick=approve;
+}
+function approve(){ cur.state='approved'; cur.stateReal=false; renderReview(); }
+function bindVideo(){
+  const v=vid(); if(!v) return;
+  const upd=()=>{const t=v.currentTime||0, d=v.duration||cur.dur; $('#tc').innerHTML=`${A.fmt(t)} <span>/ ${A.fmt(d)}</span>`; $('#ph').style.left=(t/d*100)+'%'; $('#cmtat').textContent='At '+A.fmt(t);
+    document.querySelectorAll('.tx p').forEach(p=>{const s=+p.dataset.t, n=p.nextElementSibling; p.classList.toggle('now', t>=s && (!n || t<+n.dataset.t));});};
+  v.ontimeupdate=upd; v.onloadedmetadata=upd;
+  if(compare){ const all=[...document.querySelectorAll('#stage video')]; v.onplay=()=>all.forEach(x=>x!==v&&x.play()); v.onpause=()=>all.forEach(x=>x.pause()); }
+}
+$('#playbtn').onclick=()=>{const v=vid(); v.paused?v.play():v.pause();};
+$('#back').onclick=()=>{vid().pause();vid().currentTime-=1/30;};
+$('#fwd').onclick=()=>{vid().pause();vid().currentTime+=1/30;};
+$('#rate').onchange=e=>{document.querySelectorAll('#stage video').forEach(v=>v.playbackRate=parseFloat(e.target.value));};
+$('#track').onclick=e=>{const r=e.currentTarget.getBoundingClientRect(); const v=vid(); v.currentTime=(e.clientX-r.left)/r.width*(v.duration||cur.dur);};
+document.addEventListener('keydown',e=>{
+  if(!$('#review').classList.contains('on')||e.target.tagName==='TEXTAREA') return;
+  const v=vid(), i=A.clips.indexOf(cur);
+  if(e.key===' '){e.preventDefault(); v.paused?v.play():v.pause();}
+  else if(e.key==='ArrowRight'){v.pause();v.currentTime+=1/30;}
+  else if(e.key==='ArrowLeft'){v.pause();v.currentTime-=1/30;}
+  else if(e.key==='ArrowDown'){e.preventDefault();pick(A.clips[Math.min(i+1,A.clips.length-1)].id);}
+  else if(e.key==='ArrowUp'){e.preventDefault();pick(A.clips[Math.max(i-1,0)].id);}
+  else if(e.key==='c'||e.key==='C'){e.preventDefault();v.pause();$('#cmt').focus();}
+  else if(e.key==='a'||e.key==='A'){approve();}
+});
+renderReview();
+go(location.hash.slice(1)||'review');
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content operations platform · design review (2026-12-14)</title>
+<style>
+:root{--bg:#F4F5F6;--card:#FFF;--ink:#1A1F24;--ink2:#46505A;--ink3:#5E6872;--line:#D9DEE3;--accent:#0F5A46;
+  --f:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--fd:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:36px 28px 80px}
+h1{font:600 28px/1.2 var(--fd);margin:0 0 6px;max-width:30ch}
+h2{font:600 20px var(--fd);margin:40px 0 10px}
+h3{font:600 16px var(--fd);margin:0 0 4px}
+p{max-width:78ch;margin:0 0 10px}
+.sub{color:var(--ink2)}
+.rec{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);padding:16px 20px;margin:20px 0}
+.rec p:last-child{margin:0}
+ol.dis li{margin-bottom:6px;max-width:80ch}
+.dirs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.dir{background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column}
+.dir .shots{display:grid;grid-template-columns:1fr;gap:1px;background:var(--line)}
+.dir img{width:100%;display:block;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+.dir .body{padding:14px 16px}
+.dir .body p{font-size:14px;color:var(--ink2)}
+.dir .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dir .links a{font-size:13px;border:1px solid var(--line);padding:3px 9px;color:var(--ink);text-decoration:none}
+.dir .links a:hover{border-color:var(--ink)}
+.dir.recd{border:2px solid var(--accent)}
+.badge{display:inline-block;font-size:12px;background:var(--accent);color:#fff;padding:1px 8px;margin-left:6px;vertical-align:2px}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);font-size:14px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--ink2);background:#FAFBFB}
+a{color:var(--accent)}
+code{font:13px "Cascadia Code",Consolas,monospace;background:#E9ECEE;padding:0 4px}
+.note{font-size:13px;color:var(--ink3)}
+@media (max-width:1000px){.dirs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Content operations platform: discovery, architecture and design</h1>
+  <p class="sub">Planning phase, 14 December 2026. No application code, no engine changes, no installs, nothing uploaded or published. Cost $0.</p>
+
+  <div class="rec">
+    <h3>Recommendation</h3>
+    <p>A local-first workspace for one owner, built around <b>review → revise → approve</b>. React + TypeScript UI, one Python (FastAPI) API process, one Python worker, SQLite. The engine is called through a JSON-in / JSON-out adapter at the per-clip render seam (about 47 s per clip). It is not rewritten. Revisions are a closed set of validated operations.</p>
+    <p>First release (MVP-0) loads the real v35 Serhant clips as version 1 and ships Review, revisions, version-bound approval and manual publishing packages with the 30-minute submission checklist. <b>Meanwhile, publish approved v35 clips by hand now:</b> nothing has been posted and received revenue is $0.</p>
+  </div>
+
+  <h2>Three design directions</h2>
+  <p class="sub">Each prototype plays the local v35 clips. Records marked real come from the repository; anything marked illustrative is not. Shared rule: human decisions are drawn solid, AI output hollow.</p>
+  <div class="dirs">
+    <article class="dir recd">
+      <div class="shots"><img src="../runs/design-proto/shots/a-cutting-room-review.png" alt="Direction A Review Studio: dark grading-suite layout with a large vertical player, filmstrip timeline and inspector"></div>
+      <div class="body"><h3>A · Cutting Room <span class="badge">base of recommended hybrid</span></h3>
+        <p>Grading-suite studio. Graphite neutrals, one amber tally for the playhead and live state, Bahnschrift for timecode. Player-dominant review, comment ranges on a filmstrip, synced version compare, jobs in a status bar.</p>
+        <div class="links"><a href="prototypes/a-cutting-room.html#review">Review</a><a href="prototypes/a-cutting-room.html#today">Today</a><a href="prototypes/a-cutting-room.html#campaigns">Campaigns</a></div></div>
+    </article>
+    <article class="dir">
+      <div class="shots"><img src="../runs/design-proto/shots/b-dispatch-ops.png" alt="Direction B Operations: light pipeline board with columns from Discovered to Paid"></div>
+      <div class="body"><h3>B · Dispatch</h3>
+        <p>Operations desk. Cool white, pine reserved for human approvals. Pipeline board where each column says who acts; review as keyboard triage with a numbered revision work order.</p>
+        <div class="links"><a href="prototypes/b-dispatch.html#review">Review</a><a href="prototypes/b-dispatch.html#ops">Operations</a><a href="prototypes/b-dispatch.html#camps">Campaigns</a></div></div>
+    </article>
+    <article class="dir">
+      <div class="shots"><img src="../runs/design-proto/shots/c-contact-sheet-loupe.png" alt="Direction C Loupe: framed player beside a serif transcript marked up in crimson grease pencil"></div>
+      <div class="body"><h3>C · Contact Sheet</h3>
+        <p>Editorial light table. Clips as frames, headlines set in Sitka. Review by marking up the transcript: strike to cut, bracket to start, margin notes. Your marks in crimson, the AI's in graphite.</p>
+        <div class="links"><a href="prototypes/c-contact-sheet.html#loupe">Loupe</a><a href="prototypes/c-contact-sheet.html#desk">Desk</a><a href="prototypes/c-contact-sheet.html#briefs">Briefs</a></div></div>
+    </article>
+  </div>
+  <p class="note" style="margin-top:10px">Recommended hybrid: A's review layout, C's manuscript as the transcript mode (start here / cut this / fix this word as direct marks), B's pipeline board as Today. Your choice (decision P4).</p>
+
+  <h2>Where I disagree with the brief</h2>
+  <ol class="dis">
+    <li><b>Publish first.</b> Phase 0 is posting the v35 clips by hand; no app feature tests the business.</li>
+    <li><b>No marketplace has a campaign API</b> (Content Rewards, Whop, Vyro checked). Discovery becomes a fast importer with provenance that states its coverage limits. No scraping.</li>
+    <li><b>Six workspaces, not nine.</b> Campaign Explorer and Manager merge; Production Studio lives inside a campaign; jobs are ambient.</li>
+    <li><b>Social APIs later.</b> TikTok cannot post publicly from a private app. Content Rewards' 30-minute submission rule matters more than API posting.</li>
+    <li><b>Python, not ASP.NET, for the API.</b> The engine and its validators are Python; .NET would duplicate the model across a process boundary.</li>
+  </ol>
+
+  <h2>Documents</h2>
+  <table>
+    <tr><th>Document</th><th>Covers</th></tr>
+    <tr><td><a href="README.md">README.md</a></td><td>Executive overview, decisions summary</td></tr>
+    <tr><td><a href="01-engine-assessment.md">01 · Engine assessment</a></td><td>References verified, production path and timings, integration seam, reuse matrix, revision capability, wrapping risks</td></tr>
+    <tr><td><a href="02-product-and-workflow.md">02 · Product and workflow</a></td><td>PRD, disagreements, 8-stage workflow, information architecture, Review requirements, MVP acceptance criteria, metrics</td></tr>
+    <tr><td><a href="03-integrations-and-ai.md">03 · Integrations and AI</a></td><td>Marketplaces, Instagram / TikTok / YouTube / Facebook feasibility, Claude terms, local-first AI strategy</td></tr>
+    <tr><td><a href="04-architecture.md">04 · Architecture</a></td><td>Alternatives A/B/C, components, data model, job orchestration, AI revision system, security</td></tr>
+    <tr><td><a href="05-design-directions.md">05 · Design directions</a></td><td>Three directions in full, hybrid recommendation, design tools evaluated</td></tr>
+    <tr><td><a href="06-roadmap-and-delivery.md">06 · Roadmap and delivery</a></td><td>Sequence, backlog, effort, costs, retention, testing, blockers, decisions P1–P12, model and effort</td></tr>
+  </table>
+
+  <h2>Decisions for you</h2>
+  <table>
+    <tr><th>ID</th><th>Decision</th><th>Recommendation</th></tr>
+    <tr><td>P1</td><td>Scope the development freeze for app work</td><td>App + adapter allowed; engine changes only via approved patches</td></tr>
+    <tr><td>P2</td><td>Architecture</td><td>A: React + FastAPI + Python worker + SQLite</td></tr>
+    <tr><td>P3</td><td>MVP scope and order</td><td>MVP-0 (review, revisions, approvals, packages) then MVP-1 (import, production launch)</td></tr>
+    <tr><td>P4</td><td>Visual direction</td><td>Hybrid (A + C manuscript + B board)</td></tr>
+    <tr><td>P5</td><td>Publish v35 by hand now</td><td>Yes</td></tr>
+    <tr><td>P6</td><td>AI providers</td><td>Local default; optional Anthropic API key capped at $10/month</td></tr>
+    <tr><td>P7</td><td>Caption-override and emphasis-keywords fixes</td><td>Yes, TDD, new fork branch</td></tr>
+    <tr><td>P8</td><td>Revision preview policy</td><td>Preview before render; auto only for trims and headline text after the gold set passes</td></tr>
+    <tr><td>P9</td><td>App location</td><td><code>C:\dev\clipping-biz\app\</code> on a new branch</td></tr>
+    <tr><td>P10</td><td>Facebook</td><td>Skip until a paying campaign includes it</td></tr>
+    <tr><td>P11</td><td>Social API timing</td><td>After 20+ clips published by hand</td></tr>
+    <tr><td>P12</td><td>Dependencies</td><td>Approve a pinned list (see 06 §8)</td></tr>
+  </table>
+  <p class="note" style="margin-top:16px">Screenshots and posters live in <code>runs/design-proto/</code> (git-ignored; they contain campaign footage). Verified in Chromium with Playwright: all nine screens render without page errors, every player loads the real clip.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction C · Contact Sheet — prototype</title>
+<style>
+:root{
+  --table:#E1E4E2; --sheet:#F7F8F7; --white:#FFFFFF; --line:#C9CECB; --line2:#AEB4B0;
+  --ink:#1E2321; --ink2:#4E5652; --ink3:#7A817D;
+  --mark:#B3122E; --mark-bg:#F7E3E6; --graphite:#5F6662; --ok:#2E6B4F; --warn:#8A5B00;
+  --serif:"Sitka Display","Sitka Text","Georgia",serif;
+  --serifT:"Sitka Text","Georgia",serif;
+  --ui:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --hand:"Segoe Print","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--table);color:var(--ink);font:14px/1.5 var(--ui);font-variant-numeric:lining-nums}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-rows:auto 1fr;height:100vh}
+.top{display:flex;align-items:baseline;gap:26px;padding:14px 28px 10px;border-bottom:1px solid var(--line)}
+.top .name{font:600 20px var(--serif);letter-spacing:-.2px}
+.top nav{display:flex;gap:20px}
+.top nav button{font-size:14px;color:var(--ink2);padding-bottom:4px;border-bottom:2px solid transparent}
+.top nav button[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
+.top .right{margin-left:auto;font-size:12.5px;color:var(--ink2);display:flex;gap:14px;align-items:baseline}
+.ill{font:11px var(--ui);color:var(--ink3);border:1px solid var(--line2);border-radius:2px;padding:0 4px;white-space:nowrap}
+main{overflow:hidden;min-height:0}
+.screen{display:none;height:100%;min-height:0}
+.screen.on{display:grid}
+.hand{font-family:var(--hand);color:var(--mark)}
+.pencil{color:var(--graphite);font-style:italic}
+
+/* ===== DESK (Command Center) ===== */
+#desk{grid-template-columns:1fr 340px;overflow:hidden}
+.lightbox{overflow:auto;padding:24px 28px}
+.lightbox h1{font:600 30px/1.1 var(--serif);margin:0 0 4px;letter-spacing:-.3px;max-width:22ch}
+.lightbox .lede{color:var(--ink2);margin:0 0 20px;max-width:62ch}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 18px}
+.frame{background:var(--white);padding:7px 7px 10px;box-shadow:0 1px 0 var(--line2),0 0 0 1px var(--line);position:relative;text-align:left}
+.frame img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;background:#222}
+.frame .cap{font:500 13.5px/1.25 var(--serifT);margin-top:7px}
+.frame .meta{font-size:11.5px;color:var(--ink3);margin-top:3px;display:flex;justify-content:space-between}
+.frame.approved::after{content:"";position:absolute;inset:-6px;border:2.5px solid var(--mark);border-radius:46% 54% 50% 50%/8% 6% 9% 7%;transform:rotate(-.6deg);pointer-events:none}
+.frame.rejected img{filter:grayscale(1) opacity(.45)}
+.frame.rejected::before{content:"";position:absolute;left:4%;right:4%;top:38%;height:2.5px;background:var(--mark);transform:rotate(-58deg);z-index:2}
+.frame .note{position:absolute;right:-6px;top:-10px;font:13px var(--hand);color:var(--mark);background:var(--sheet);padding:0 5px;transform:rotate(2deg);box-shadow:0 0 0 1px var(--line)}
+.frame .note.ai{font:italic 12px var(--serifT);color:var(--graphite);transform:none;border:1px dashed var(--line2);box-shadow:none}
+.deskside{border-left:1px solid var(--line);background:var(--sheet);overflow:auto;padding:22px 22px}
+.deskside h2{font:600 17px var(--serif);margin:0 0 8px}
+.deskside section{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.todo{display:grid;grid-template-columns:22px 1fr;gap:4px 6px;font-size:13.5px}
+.todo .bx{width:14px;height:14px;border:1.5px solid var(--ink);margin-top:3px}
+.ledger{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13.5px}
+.ledger b{font:600 16px var(--serif);text-align:right}
+.ledger .dim{color:var(--ink3)}
+.jobline{font-size:13px;margin:6px 0}
+.jobline small{display:block;color:var(--ink3)}
+.ticks{display:flex;gap:3px;margin-top:3px}
+.ticks i{width:16px;height:3px;background:var(--line)}
+.ticks i.d{background:var(--ink)} .ticks i.c{background:var(--mark)}
+
+/* ===== BRIEFS (Campaign Explorer) ===== */
+#briefs{grid-template-columns:1fr;overflow:auto}
+.bwrap{max-width:1180px;padding:24px 28px 60px}
+.bwrap h1{font:600 30px/1.1 var(--serif);margin:0 0 4px}
+.bwrap .lede{color:var(--ink2);margin:0 0 6px;max-width:70ch}
+.tools{display:flex;gap:10px;align-items:center;margin:14px 0 8px;font-size:13px}
+.tools button{border:1px solid var(--line2);padding:5px 11px;background:var(--white)}
+.tools button.on{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.brief{display:grid;grid-template-columns:1.25fr 1fr 210px;gap:28px;padding:22px 0;border-top:1px solid var(--line2)}
+.brief h2{font:600 22px/1.15 var(--serif);margin:0 0 3px}
+.brief .who{font-size:12.5px;color:var(--ink3)}
+.quote{font:14.5px/1.6 var(--serifT);color:var(--ink2);margin:10px 0 0;padding-left:12px;border-left:2px solid var(--line2)}
+.read{font-size:13px}
+.read dt{color:var(--ink3);font-size:12px;margin-top:7px}
+.read dd{margin:0}
+.read dd.q{color:var(--warn)}
+.read dd.q::before{content:"? ";font-weight:700}
+.verdict{font-size:13px}
+.verdict .ai{border:1px dashed var(--line2);padding:8px 10px;margin-bottom:10px}
+.verdict .ai b{font:italic 600 14px var(--serifT);display:block;color:var(--graphite)}
+.verdict .yours{border:2px solid var(--ink);padding:8px 10px;background:var(--white)}
+.verdict .yours b{display:block;font-weight:600}
+.dim{color:var(--ink3)}
+
+/* ===== LOUPE (Review Studio) ===== */
+#loupe{grid-template-columns:170px minmax(340px,auto) 1fr;min-height:0}
+.strip{overflow:auto;padding:14px 12px;border-right:1px solid var(--line)}
+.strip button{display:block;width:100%;margin-bottom:14px;background:var(--white);padding:5px 5px 7px;box-shadow:0 0 0 1px var(--line);text-align:left;position:relative}
+.strip button[aria-current=true]{box-shadow:0 0 0 2.5px var(--ink)}
+.strip img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block}
+.strip span{display:block;font:500 12px/1.25 var(--serifT);margin-top:5px}
+.strip small{font-size:11px;color:var(--ink3)}
+.strip .st{position:absolute;right:8px;top:8px;font:12px var(--hand);background:var(--white);color:var(--mark);padding:0 4px}
+.viewer{padding:18px 22px;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0;background:#D3D7D5}
+.viewer .pair{display:flex;gap:14px;height:100%;min-height:0;align-items:flex-start}
+.viewer video{height:calc(100vh - 205px);aspect-ratio:9/16;background:#000;display:block;box-shadow:0 0 0 7px var(--white),0 0 0 8px var(--line2)}
+.viewer .vl{font:12px var(--ui);color:var(--ink2);text-align:center;margin-top:12px}
+.ctrl{display:flex;gap:10px;align-items:center;font-size:13px}
+.ctrl button{border:1px solid var(--line2);background:var(--white);padding:4px 10px}
+.ctrl .tc{min-width:110px}
+.ms{overflow:auto;background:var(--sheet);border-left:1px solid var(--line);display:grid;grid-template-rows:auto 1fr auto;min-height:0}
+.mshead{padding:18px 30px 12px;border-bottom:1px solid var(--line)}
+.mshead h1{font:600 26px/1.15 var(--serif);margin:0;letter-spacing:-.2px}
+.mshead .alt{font:14px var(--serifT);color:var(--graphite);font-style:italic;margin-top:6px}
+.mshead .alt b{font-style:normal;font-weight:600}
+.mshead .row{display:flex;gap:16px;font-size:12.5px;color:var(--ink2);margin-top:8px;flex-wrap:wrap}
+.paper{overflow:auto;padding:18px 30px 30px;position:relative}
+.paper .instr{font-size:12.5px;color:var(--ink3);margin:0 0 12px;max-width:62ch}
+.line{display:grid;grid-template-columns:52px 1fr 190px;gap:12px;padding:3px 0;align-items:baseline;cursor:pointer}
+.line .t{font:12px var(--ui);color:var(--ink3);text-align:right}
+.line .tx{font:16.5px/1.65 var(--serifT);max-width:60ch}
+.line.now .tx{background:linear-gradient(transparent 62%,#F3E6A8 62%)}
+.line.cut .tx{text-decoration:line-through;text-decoration-color:var(--mark);text-decoration-thickness:2px;color:var(--ink3)}
+.line .mg{font-size:12.5px;line-height:1.35}
+.line .mg .hand{font-size:13.5px;display:block}
+.line .mg .pencil{font-size:12.5px;display:block;margin-top:2px}
+.bracket{color:var(--mark);font:700 20px var(--serifT);margin-right:2px}
+.line .tx .blocked{border-bottom:2px dotted var(--warn)}
+.foot{border-top:1px solid var(--line);padding:12px 30px;display:flex;gap:10px;align-items:center;background:var(--white);flex-wrap:wrap}
+.foot .b{border:1px solid var(--ink);padding:7px 14px;font-weight:600;font-size:13.5px}
+.foot .b.primary{background:var(--ink);color:var(--white)}
+.foot .b.mark{border-color:var(--mark);color:var(--mark)}
+.foot small{color:var(--ink3);font-size:12px;flex-basis:100%}
+@media (max-width:1200px){#loupe{grid-template-columns:120px 1fr}.ms{grid-column:1/3;max-height:60vh}.line{grid-template-columns:44px 1fr}.line .mg{grid-column:2}#desk{grid-template-columns:1fr}.brief{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span class="name">Contact Sheet</span>
+    <nav aria-label="Workspaces">
+      <button data-go="desk">Desk</button><button data-go="briefs">Briefs</button><button data-go="loupe">Loupe</button><button>Archive</button><button>Outbox</button><button>Ledger</button>
+    </nav>
+    <div class="right"><span>One render running <span class="ill">illustrative</span></span><span>Received $0.00</span></div>
+  </header>
+  <main>
+    <!-- DESK -->
+    <section class="screen" id="desk">
+      <div class="lightbox">
+        <h1>Ten Serhant clips are on the table.</h1>
+        <p class="lede">Rendered 14 December from The Inside Deal, episode 51:14. Nothing is approved, posted or submitted. Circle what you would publish; strike what you would not.</p>
+        <div class="sheet" id="sheet"></div>
+      </div>
+      <aside class="deskside">
+        <section><h2>Waiting on you</h2><div class="todo" id="todo"></div></section>
+        <section><h2>In the darkroom</h2><div id="jobs"></div></section>
+        <section><h2>Ledger</h2><div class="ledger"><span>Received</span><b>$0.00</b><span>Approved by marketplace</span><b>$0.00</b><span class="dim">Estimated</span><b class="dim">none yet</b><span>Posts live</span><b>0</b></div>
+          <p class="dim" style="font-size:12px;margin:8px 0 0">Estimates are shown only beside measured posts and never counted as earned.</p></section>
+      </aside>
+    </section>
+
+    <!-- BRIEFS -->
+    <section class="screen" id="briefs">
+      <div class="bwrap">
+        <h1>Briefs</h1>
+        <p class="lede">Every campaign you have imported, with its own words on the left and our reading of them beside it. Question marks are things the brief does not settle.</p>
+        <div class="tools"><button class="on">All 5</button><button>Recommended 2</button><button>Joined 1</button><button style="margin-left:auto">Paste a brief or URL</button></div>
+        <p class="dim" style="font-size:12.5px;margin:0">Coverage: imports only. No marketplace publishes a campaign API, so there may be live campaigns not shown here.</p>
+        <div id="blist"></div>
+      </div>
+    </section>
+
+    <!-- LOUPE -->
+    <section class="screen" id="loupe">
+      <nav class="strip" id="strip" aria-label="Clips"></nav>
+      <div class="viewer">
+        <div class="pair" id="pair"></div>
+        <div class="ctrl"><button id="pp">Play</button><button id="cmpb">Compare with v1</button><span class="tc num" id="tc">0:00.0 / 0:39.0</span><span class="dim" style="font-size:12px">Space play · ←/→ frame · S strike line · [ set start</span></div>
+      </div>
+      <article class="ms">
+        <div class="mshead" id="mshead"></div>
+        <div class="paper" id="paper"></div>
+        <div class="foot" id="foot"></div>
+      </article>
+    </section>
+  </main>
+</div>
+<script src="data.js"></script>
+<script>
+const A=window.APP,$=s=>document.querySelector(s);
+const IL=r=>r?'':' <span class="ill">illustrative</span>';
+function go(n){ if(!['desk','briefs','loupe'].includes(n))return; document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===n)); document.querySelectorAll('.top nav button').forEach(b=>b.dataset.go===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')); history.replaceState(null,'','#'+n); }
+document.querySelectorAll('.top nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+/* desk */
+const notes={P05:['3 notes',0],P07:['chin?',1],S1:['under 30 s',1],P01:['recut',0],P04:['yes',0]};
+$('#sheet').innerHTML=A.clips.map(c=>{const n=notes[c.id];return `<button class="frame ${c.state}" data-id="${c.id}"><img src="${A.THUMB+c.id}.jpg" alt=""><div class="cap">${c.headline}</div><div class="meta num"><span>${c.id}</span><span>${c.dur.toFixed(1)} s</span></div>${n?`<span class="note ${n[1]?'ai':''}">${n[0]}</span>`:''}</button>`}).join('');
+document.querySelectorAll('.frame').forEach(f=>f.onclick=()=>{cur=A.clips.find(c=>c.id===f.dataset.id);renderLoupe();go('loupe');});
+$('#todo').innerHTML=[['Watch and decide on 6 clips',1],['Look at P07 captions 3.2–3.7 s',1],['Decide whether S1/S2 may be under 30 s',1],['Confirm Northline import (3 questions)',0],['Check P01 and P02 revisions',0]].map(([t,r])=>`<span class="bx"></span><span>${t}${IL(r)}</span>`).join('');
+$('#jobs').innerHTML=A.jobs.map(j=>`<div class="jobline">${j.name}${IL(j.real)}<div class="ticks">${j.stages.map((s,i)=>`<i class="${i<j.done?'d':i===j.done&&j.state==='Running'?'c':''}" title="${s}"></i>`).join('')}</div><small>${j.state} · ${j.note}</small></div>`).join('');
+
+/* briefs */
+$('#blist').innerHTML=A.campaigns.map(c=>`<div class="brief">
+ <div><h2>${c.name}</h2><div class="who">${c.marketplace} · ${c.owner} · checked ${c.observed}${IL(c.real)}</div>
+ <p class="quote">${c.id==='serhant'?'“Pay rate: $1.25 per 1,000 valid views. Maximum payout: $400 per clip. Minimum qualifying views: 2,000… Correct platform watermark visible throughout the entire clip, not in a corner.”':c.id==='higgsfield'?'“Large legible Higgsfield watermark for the entire clip… at least 40% of views from US+UK+CA+AU combined… posts live ≥ 30 days.”':'Brief text would appear here exactly as imported.'}</p></div>
+ <dl class="read"><dt>Pays</dt><dd>$${c.rate.toFixed(2)} per 1k · cap $${c.maxPerClip} · min $${c.minPayout}</dd><dt>Counts on</dt><dd>${c.platforms.join(', ')} <span class="dim">(not ${c.notEligible.join(', ')})</span></dd>
+ <dt>Budget left</dt><dd class="${c.budgetLeft==null?'q':''}">${c.budgetLeft==null?'Not known':'$'+Math.round(c.budgetLeft).toLocaleString()+' of $'+c.budgetTotal.toLocaleString()}</dd>
+ <dt>Length</dt><dd class="${c.duration.startsWith('Not')?'q':''}">${c.duration}</dd><dt>Music</dt><dd class="${c.music==='Not stated'?'q':''}">${c.music}</dd>
+ ${c.unknowns.map(u=>`<dd class="q">${u}</dd>`).join('')}</dl>
+ <div class="verdict"><div class="ai"><b>Our reading: ${c.fit}</b>${c.fitWhy}</div><div class="yours"><b>Your call</b>${c.id==='serhant'?'Production authorized 14 Dec':'Not decided'}</div></div></div>`).join('');
+
+/* loupe */
+let cur=A.clips[0], cmp=false;
+const V=()=>$('#pair video');
+function renderLoupe(){
+ $('#strip').innerHTML=A.clips.map(c=>`<button aria-current="${c===cur}" data-id="${c.id}"><img src="${A.THUMB+c.id}.jpg" alt=""><span>${c.headline}</span><small class="num">${c.id} · ${c.dur.toFixed(1)} s</small>${c.state==='approved'?'<b class="st">yes</b>':c.state==='rejected'?'<b class="st">no</b>':''}</button>`).join('');
+ document.querySelectorAll('#strip button').forEach(b=>b.onclick=()=>{cur=A.clips.find(c=>c.id===b.dataset.id);cmp=false;renderLoupe();});
+ const vs=cur.versions||[{v:1,file:cur.id+'.mp4',label:cur.id,note:''}];
+ $('#pair').innerHTML=(cmp?vs:[vs[vs.length-1]]).map(v=>`<div><video src="${A.MEDIA+v.file}" ${cmp?'muted':`poster="${A.THUMB+cur.id}.jpg"`} preload="metadata"></video><div class="vl">v${v.v} · ${v.label}</div></div>`).join('');
+ $('#cmpb').style.display=vs.length>1?'':'none'; $('#cmpb').textContent=cmp?'Show v2 only':'Compare with v1';
+ $('#mshead').innerHTML=`<h1>${cur.headline}</h1>${cur.id==='P05'?'<div class="alt">Graphite alternatives: <b>“Regret what you did, not what you skipped”</b> · <b>“Try everything before you’re 24”</b> <span class="ill">illustrative</span></div>':''}
+  <div class="row num"><span>${cur.id} · v${vs.length}</span><span>${cur.dur.toFixed(2)} s</span><span>Source ${A.tc(cur.src[0])}–${A.tc(cur.src[1])}</span><span>${cur.speaker}</span><span style="color:${cur.checks?'var(--ok)':'var(--warn)'}">${cur.checks?'Technical checks pass':'Visual flag: caption at chin'}</span></div>`;
+ const lines=cur.id==='P05'?A.transcriptP05:[[0,cur.first],[cur.dur-3,cur.last]];
+ const marg={0:['<span class="hand">cut — open on the advice</span>','<span class="pencil">Clip would be 15.8 s; under your 30 s preference.</span>'],1:['',''],2:['',''],3:['',''],4:['',''],5:['<span class="hand">[ start here</span>','<span class="pencil">Sentence boundary at 23.47 s. Applies as set_start.</span>'],6:['<span class="hand">beat drop?</span>','<span class="pencil">Not possible yet: campaign music rules unknown.</span>']};
+ const cut=cur.id==='P05'?[0,1,2,3,4]:[];
+ $('#paper').innerHTML=`<p class="instr">Mark the words, not the timeline. Strike a line to cut it, bracket where it should start or end, write in the margin. Your marks are red; the AI’s notes are grey and only suggestions.${cur.id==='P05'?' Marks below are illustrative.':''}</p>`+
+  lines.map(([t,s],i)=>`<div class="line ${cut.includes(i)?'cut':''}" data-t="${t}"><span class="t num">${A.fmt(t)}</span><span class="tx">${cur.id==='P05'&&i===5?'<span class="bracket">[</span>':''}${cur.id==='P05'&&i===6?s.replace('best advice','<span class="blocked">best advice</span>'):s}</span><span class="mg">${cur.id==='P05'&&marg[i]?marg[i].join(''):''}</span></div>`).join('')+
+  (cur.id==='P05'?'':'<p class="dim" style="font-size:12.5px;margin-top:14px">Full transcript shown for P05 in this prototype; first and last lines shown here.</p>');
+ document.querySelectorAll('.line').forEach(l=>l.onclick=()=>{V().currentTime=+l.dataset.t;});
+ const ap=cur.state==='approved';
+ $('#foot').innerHTML=ap?`<span class="hand" style="font-size:16px">Approved v1 — yours</span>${IL(false)}<small>A recut makes a new version; it will need your mark again.</small>`
+  :`<button class="b primary" id="apb">Approve v${vs.length}</button><button class="b mark">Send ${cur.id==='P05'?'3 marks':'marks'} for recut</button><button class="b">Reject</button><button class="b">Later</button><small>Approval is your decision on this exact file. It does not post anything; posting is a separate step in Outbox.</small>`;
+ const a=$('#apb'); if(a) a.onclick=()=>{cur.state='approved';cur.stateReal=false;renderLoupe();};
+ const v=V(); if(v){const u=()=>{const t=v.currentTime,d=v.duration||cur.dur;$('#tc').textContent=A.fmt(t)+' / '+A.fmt(d);document.querySelectorAll('.line').forEach(l=>{const s=+l.dataset.t,n=l.nextElementSibling;l.classList.toggle('now',t>=s&&(!n||!n.dataset.t||t<+n.dataset.t));});};v.ontimeupdate=u;v.onloadedmetadata=u;
+  if(cmp){const all=[...document.querySelectorAll('#pair video')];v.onplay=()=>all.forEach(x=>x!==v&&x.play());v.onpause=()=>all.forEach(x=>x.pause());}}
+}
+$('#pp').onclick=()=>{const v=V();v.paused?v.play():v.pause();};
+$('#cmpb').onclick=()=>{cmp=!cmp;renderLoupe();};
+document.addEventListener('keydown',e=>{if(!$('#loupe').classList.contains('on'))return;const v=V();if(e.key===' '){e.preventDefault();v.paused?v.play():v.pause();}else if(e.key==='ArrowRight'){v.pause();v.currentTime+=1/30;}else if(e.key==='ArrowLeft'){v.pause();v.currentTime-=1/30;}});
+renderLoupe();
+go(location.hash.slice(1)||'loupe');
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@ results.
 
 ## Current status (update this block at the end of every session)
 
+- **Platform discovery (2026-12-14, branch `platform-discovery`, local only):** planning + design for a local-first content-operations app around the engine; NO app code, no engine change, no installs. Start at [platform-plan/README.md](platform-plan/README.md) and `platform-plan/index.html` (3 browser prototypes, real v35 clips). Recommends: React + FastAPI + Python worker + SQLite; JSON adapter at the per-clip render seam; closed revision-op catalog; MVP-0 = review/revise/approve/packages on v35; publish v35 by hand now. **Awaiting owner decisions P1-P12** (platform-plan/06 §8), including scoping the development freeze.
 - **Latest (2026-12-14, branch `prod-serhant-v1`, local only):** Serhant production corrections done ([docs/29](docs/29-serhant-production-corrections-2026-12-14.md)). Fork patch 10 `layout.top_reserve` + preset `campaign-serhant-v4.yaml` fix the headline-on-face and cropped-head defects; 8 improved clips (33.0-45.6 s) + 2 shorter alternatives await owner review at `runs/v35/REVIEW/index.html`. Nothing approved, published or submitted. Frozen files unchanged except the fork commit (intentional). Owner's 30 s minimum is a preference, not a campaign rule.
 - **Phase:** Tasks 1-8 implemented on branch `poc-implementation` (local only; `main` = approved planning `35bb227`).
   **Development is FROZEN** (owner, 2026-12-12): no features, algorithms or infrastructure unless a specific blocker stops
