@@ -1,0 +1,211 @@
+{
+ "note": "qualitative sample; local models only; $0; not a prediction of performance",
+ "results": [
+  {
+   "clip": "P01",
+   "duration_s": 45.63,
+   "existing": "PTO means you pay employees to not work",
+   "models": {
+    "qwen3.5:9b": {
+     "status": "ok",
+     "options": [
+      {
+       "text": "Salespeople get paid to rest",
+       "approach": "specific_result",
+       "evidence": [
+        219,
+        220,
+        223
+       ],
+       "why": "Uses the specific fact about PTO pay to create immediate curiosity.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": true
+      },
+      {
+       "text": "I had to learn sick days",
+       "approach": "story",
+       "evidence": [
+        219,
+        220,
+        221
+       ],
+       "why": "Personalizes the learning curve of a new CEO role.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      },
+      {
+       "text": "CEO is not top salesperson",
+       "approach": "contrarian",
+       "evidence": [
+        217,
+        218
+       ],
+       "why": "Directly challenges the assumption that sales expertise equals leadership capability.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      }
+     ],
+     "rejected": [],
+     "model": "qwen3.5:9b",
+     "attempts": 1,
+     "payoff": "Managing salespeople requires different skills than managing paid employees.",
+     "recommended": "Salespeople get paid to rest",
+     "message": "",
+     "wall_s": 16.8
+    }
+   }
+  },
+  {
+   "clip": "P05",
+   "duration_s": 39.03,
+   "existing": "Regret what you did, not what you missed",
+   "models": {
+    "qwen3.5:9b": {
+     "status": "ok",
+     "options": [
+      {
+       "text": "Your twenties matter more than your salary",
+       "approach": "specific_result",
+       "evidence": [
+        722,
+        723,
+        724,
+        725
+       ],
+       "why": "Highlights the long-term value of experience over immediate financial gain.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": true
+      },
+      {
+       "text": "Try everything before settling on a path",
+       "approach": "practical",
+       "evidence": [
+        715,
+        716,
+        717,
+        718,
+        719
+       ],
+       "why": "Offers a concrete method for career exploration using the clip's examples.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      },
+      {
+       "text": "Foundation built on what you don't learn",
+       "approach": "story",
+       "evidence": [
+        724,
+        725
+       ],
+       "why": "Frames the narrative around the lasting impact of early learning gaps.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      }
+     ],
+     "rejected": [],
+     "model": "qwen3.5:9b",
+     "attempts": 1,
+     "payoff": "I'd rather regret the things I did than the things I never tried.",
+     "recommended": "Your twenties matter more than your salary",
+     "message": "",
+     "wall_s": 9.3
+    }
+   }
+  },
+  {
+   "clip": "P08",
+   "duration_s": 33.0,
+   "existing": "Unbridled confidence",
+   "models": {
+    "qwen3.5:9b": {
+     "status": "ok",
+     "options": [
+      {
+       "text": "The one skill set she needs most",
+       "approach": "specific_result",
+       "evidence": [
+        580,
+        581
+       ],
+       "why": "Directly quotes the specific answer to the question about what to teach.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": true
+      },
+      {
+       "text": "Teach her to do whatever she wants",
+       "approach": "curiosity",
+       "evidence": [
+        582,
+        583
+       ],
+       "why": "Highlights the freedom and autonomy associated with the core message.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      },
+      {
+       "text": "Give her confidence in herself and ability",
+       "approach": "story",
+       "evidence": [
+        582
+       ],
+       "why": "Uses the exact phrasing of the speaker's stated mission to create a personal connection.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      }
+     ],
+     "rejected": [
+      {
+       "text": "Back yourself into a corner and make it work",
+       "problems": [
+        "9 words / 44 characters: the limit is 8 words and 56 characters",
+        "cites no transcript line inside the clip as evidence"
+       ]
+      }
+     ],
+     "model": "qwen3.5:9b",
+     "attempts": 1,
+     "payoff": "Unbridled confidence",
+     "recommended": "The one skill set she needs most",
+     "message": "",
+     "wall_s": 8.4
+    }
+   }
+  }
+ ]
+}

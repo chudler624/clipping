@@ -9,7 +9,9 @@ __all__ = ["ContractError", "validate_render_request", "validate_verify_request"
 
 ID_RX = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 RENDER_FIELDS = {"contract", "command", "request_id", "profile", "preset", "out_dir", "spec"}
-SPEC_FIELDS = {"start_k", "end_k", "payoff_k", "headline", "emphasis", "headline_layout"}
+SPEC_FIELDS = {"start_k", "end_k", "payoff_k", "headline", "emphasis", "headline_layout", "trim_start_s", "trim_end_s", "caption_fixes", "style"}
+STYLE_BOUNDS = {"headline_y": (-3, 1), "caption_y": (-4, 1), "headline_size": (-3, 2), "caption_size": (-3, 2)}      # steps from the preset; mirrors backend.interpret
+PLAIN = re.compile(r"[^\x00-\x1f\x7f<>]{1,40}")
 VERIFY_FIELDS = {"contract", "command", "request_id", "profile", "mp4", "engine_dir", "out_file", "expected", "prefs"}
 
 
@@ -87,6 +89,22 @@ def validate_render_request(req: dict, storage_root: Path) -> dict:
         raise ContractError("unsupported_spec_field", "headline_layout is not supported by this adapter version")
     out = dict(req)
     out["spec"] = {"start_k": spec["start_k"], "end_k": spec["end_k"], "payoff_k": spec.get("payoff_k"), "headline": h.strip(), "emphasis": list(em)}
+    for f in ("trim_start_s", "trim_end_s"):
+        if f in spec:
+            v = spec[f]
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not (-30 <= v <= 300):
+                raise ContractError("spec_type", f"spec.{f} must be a number of seconds between -30 and 300")
+            out["spec"][f] = float(v)
+    if "caption_fixes" in spec:
+        cf = spec["caption_fixes"]
+        if not isinstance(cf, list) or len(cf) > 8 or any(not isinstance(x, dict) or set(x) != {"from", "to"} or not all(isinstance(x[k], str) and PLAIN.fullmatch(x[k]) for k in ("from", "to")) for x in cf):
+            raise ContractError("caption_fixes", "caption_fixes must be at most 8 {from, to} pairs of plain text (1-40 characters)")
+        out["spec"]["caption_fixes"] = [{"from": x["from"], "to": x["to"]} for x in cf]
+    if "style" in spec:
+        st = spec["style"]
+        if not isinstance(st, dict) or any(k not in STYLE_BOUNDS or isinstance(v, bool) or not isinstance(v, int) or not (STYLE_BOUNDS[k][0] <= v <= STYLE_BOUNDS[k][1]) for k, v in st.items()):
+            raise ContractError("style", f"style keys must be among {sorted(STYLE_BOUNDS)} with whole-number steps inside the safe range")
+        out["spec"]["style"] = dict(st)
     out["out_dir"] = _safe_path(req.get("out_dir"), Path(storage_root), "out_dir", must_not_exist=True)
     return out
 

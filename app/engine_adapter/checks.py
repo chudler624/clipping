@@ -19,6 +19,13 @@ def _norm(text: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9' ]+", " ", t.lower()).split())
 
 
+def apply_fixes(text: str, fixes) -> str:
+    """The expected caption wording after the owner's word corrections (whole-word, case-insensitive)."""
+    for f in fixes or []:
+        text = re.sub(r"(?<![\w'])" + r"\s+".join(map(re.escape, f["from"].split())) + r"(?![\w'])", f["to"], text or "", flags=re.I)
+    return text
+
+
 def _c(cid, title, severity, status, detail, evidence=None):
     return {"id": cid, "title": title, "severity": severity, "status": status, "detail": detail, "evidence": evidence or {}}
 
@@ -62,8 +69,15 @@ def build_checks(m: dict, expected: dict, prefs: dict) -> dict:
         a, b = _norm(m.get("ass_text", "")), _norm(expected["headline"])
         out.append(_c("change.headline_in_render", "Headline in the rendered file is the intended headline", "mandatory", "pass" if b and b in a else "fail",
                       "the caption file used for the burn-in contains the headline" if b and b in a else f"the burn-in headline is '{a[:80]}', expected '{b}'"))
+    fixes = expected.get("caption_fixes") or []
+    if fixes and m.get("srt_text") is not None:
+        srt = _norm(m["srt_text"])
+        missing = [f["to"] for f in fixes if _norm(f["to"]) not in srt]
+        left = [f["from"] for f in fixes if re.search(r"(?<![\w'])" + re.escape(_norm(f["from"])) + r"(?![\w'])", srt) and _norm(f["from"]) != _norm(f["to"])]
+        out.append(_c("change.caption_fix_in_render", "Corrected caption words appear in the rendered captions", "mandatory", "fail" if (missing or left) else "pass",
+                      ("the captions still contain " + ", ".join(left) if left else "the corrected word(s) " + ", ".join(missing) + " are missing from the captions") if (missing or left) else "the caption file used for the burn-in has the corrected spelling"))
     if expected.get("first_line") is not None and m.get("first_cue") is not None:
-        a, b = _norm(m["first_cue"]).split()[:3], _norm(expected["first_line"]).split()[:3]
+        a, b = _norm(m["first_cue"]).split()[:3], _norm(apply_fixes(expected["first_line"], fixes)).split()[:3]
         out.append(_c("change.first_cue", "First spoken words in the render match the intended opening", "mandatory", "pass" if a == b and a else "fail",
                       f"first caption '{m['first_cue']}'" + ("" if a == b else f" does not start with '{' '.join(b)}'")))
     mo = m.get("moments")
@@ -72,6 +86,15 @@ def build_checks(m: dict, expected: dict, prefs: dict) -> dict:
         out.append(_c("change.source_range", "Rendered from the intended source timestamps", "mandatory", "pass" if ok else "fail",
                       f"source {mo['start']:.2f}-{mo['end']:.2f} s; intended {expected['plan_start']:.2f}-{expected['plan_end']:.2f} s"))
     # advisory
+    sc = expected.get("speech_clipped")
+    if sc is not None:
+        cut_in = max(sc.get("start_s", 0.0), sc.get("end_s", 0.0))
+        if cut_in > 0.04:
+            side = "start" if sc.get("start_s", 0.0) >= sc.get("end_s", 0.0) else "end"
+            out.append(_c("boundary.speech_clipped", "Trim leaves every spoken word whole", "advisory", "warn",
+                          f"the {side} trim removes {cut_in:.2f} s of the {'first' if side == 'start' else 'last'} sentence's speech; the {'opening' if side == 'start' else 'final'} word may be clipped. Listen to it before approving.", sc))
+        else:
+            out.append(_c("boundary.speech_clipped", "Trim leaves every spoken word whole", "advisory", "pass", "the trim only removes the quiet padding around the speech", sc))
     v = m["visual"]
     flags = list(v.get("problems", [])) + list(v.get("watermark_in_ui_zone", []))
     out.append(_c("text.layout", "Headline and captions clear of faces and platform UI", "advisory", "warn" if flags else "pass",

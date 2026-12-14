@@ -22,6 +22,7 @@ class Campaign(Base):
     marketplace = Column(String)
     platforms_json = Column(Text, default="[]")
     notes = Column(Text, default="")
+    url = Column(String)                               # the original marketplace page; shown as "Open campaign". Never invented: null until known.
     created_at = Column(DateTime, default=now)
 
 
@@ -173,6 +174,40 @@ class Approval(Base):
     note = Column(Text, default="")
     is_test = Column(Boolean, default=False)           # a clearly labelled test record, never counted as an owner approval
     decided_at = Column(DateTime, default=now)
+
+
+class HeadlineSet(Base):
+    """One generation of headline options for a clip (all versions of a clip share its transcript). Options are proposals: choosing one makes a revision."""
+    __tablename__ = "headline_set"
+    id = Column(String, primary_key=True)
+    clip_id = Column(String, ForeignKey("clip.id"), nullable=False, index=True)
+    version_id = Column(String, ForeignKey("clip_version.id"), nullable=False)   # the version whose headline was "current" when generated
+    direction = Column(String, default="")             # the owner's optional creative direction (data)
+    model = Column(String)
+    status = Column(String, nullable=False)            # ok | partial | failed | model_unavailable
+    payoff = Column(Text, default="")
+    message = Column(Text, default="")
+    rejected_json = Column(Text, default="[]")         # candidates that failed the checks, with reasons (transparency)
+    job_id = Column(String)
+    revision_id = Column(String)                       # set when generated for a natural-language revision request
+    created_at = Column(DateTime, default=now)
+
+
+class HeadlineOption(Base):
+    __tablename__ = "headline_option"
+    id = Column(String, primary_key=True)
+    set_id = Column(String, ForeignKey("headline_set.id"), nullable=False, index=True)
+    clip_id = Column(String, ForeignKey("clip.id"), nullable=False, index=True)
+    position = Column(Integer, nullable=False)
+    text = Column(String, nullable=False)
+    approach = Column(String)
+    evidence_json = Column(Text, default="[]")         # transcript line numbers that state the facts the headline relies on
+    why = Column(Text, default="")
+    readability = Column(String)
+    warnings_json = Column(Text, default="[]")
+    recommended = Column(Boolean, default=False)       # the AI's pick; the owner decides
+    selected_at = Column(DateTime)                     # the owner chose it (proposed -> selected); rendered/approved are derived from versions
+    selected_revision_id = Column(String)
 
 
 class FeedbackEvent(Base):

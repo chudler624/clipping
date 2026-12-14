@@ -9,7 +9,7 @@ from backend import db, models
 
 @pytest.fixture
 def settings(tmp_path):
-    return Settings(data_dir=tmp_path / "data", adapter_cmd=None, interpreter_model="")
+    return Settings(data_dir=tmp_path / "data", adapter_cmd=None, interpreter_model="", headline_model="fake:1b")
 
 
 @pytest.fixture

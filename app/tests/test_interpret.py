@@ -27,13 +27,14 @@ def interp(text, base=BASE):
 def ops(r): return [(o["op"], o["args"]) for o in r["operations"]]
 
 
-def test_trim_first_seconds_snaps_to_a_sentence_and_says_so():
-    r = interp("Cut the first two seconds.")
+def test_trim_first_seconds_is_exact_and_warns_that_it_cuts_into_speech():
+    r = interp("Cut the first two seconds.")                      # owner feedback 2026-12-14: exact amounts, never silently rounded to a sentence
     assert r["status"] == "ready" and ops(r) == [("trim_start", {"seconds": 2.0})]
-    assert r["proposed_spec"]["start_k"] == 1                     # next sentence start at/after +2 s
-    assert any("sentence" in o["resolved"]["note"] for o in r["operations"])
-    assert r["expected"]["first_line"].startswith("And his residency")
-    assert "opening_continuer" in {w["code"] for w in r["warnings"]}      # opens on "And": probably needs earlier context
+    assert r["proposed_spec"]["start_k"] == 0 and r["proposed_spec"]["trim_start_s"] == 2.0
+    assert "60 frames" in r["operations"][0]["resolved"]["note"]
+    assert "cuts_into_speech_start" in {w["code"] for w in r["warnings"]}
+    snapped = interp("Cut the first two seconds, on a sentence boundary.")
+    assert snapped["proposed_spec"]["start_k"] == 1 and "opening_continuer" in {w["code"] for w in snapped["warnings"]}      # opens on "And"
 
 
 def test_headline_change_with_quoted_text():
@@ -44,17 +45,16 @@ def test_headline_change_with_quoted_text():
     assert r["changes"] == [{"field": "headline", "from": BASE["headline"], "to": "Regret what you didn't try"}]
 
 
-def test_shorten_the_headline_without_text_needs_clarification_not_a_guess():
+def test_shorten_the_headline_without_text_is_a_creative_request_with_choices_not_a_refusal():
     r = interp("Shorten the headline.")
-    assert r["status"] == "needs_clarification" and not r["operations"]
-    assert r["questions"] and "headline" in r["questions"][0].lower()
+    assert r["status"] == "needs_choice" and not r["operations"] and r["pending"][0]["direction"]
     assert r["proposed_spec"] is None
 
 
 def test_multiple_operations_in_one_request():
     r = interp("Cut the first two seconds, change the headline to 'Use your twenties' and keep everything else exactly the same.")
     assert [o for o, _ in ops(r)] == ["trim_start", "set_headline"]
-    assert r["proposed_spec"]["headline"] == "Use your twenties" and r["proposed_spec"]["start_k"] == 1
+    assert r["proposed_spec"]["headline"] == "Use your twenties" and r["proposed_spec"]["trim_start_s"] == 2.0
     assert r["preserved"]                                         # states what stays the same
 
 
@@ -78,10 +78,11 @@ def test_phrase_not_found_is_reported():
     assert r["status"] == "needs_clarification" and "not found" in r["questions"][0].lower()
 
 
-def test_trim_end_seconds_snaps_back_to_a_sentence_end():
+def test_trim_end_seconds_is_exact_and_sentence_snapping_is_opt_in():
     r = interp("Remove the last 4 seconds")
+    assert r["proposed_spec"]["end_k"] == 7 and r["proposed_spec"]["trim_end_s"] == 4.0
+    r = interp("Remove the last 4 seconds, to the previous sentence")
     assert r["proposed_spec"]["end_k"] == 6            # sentence 7 would still end after 33.0-4; k=6 ends 27.0
-    assert r["proposed_spec"]["end_k"] < BASE["end_k"]
 
 
 def test_extend_start_earlier_by_sentences():
@@ -104,7 +105,9 @@ def test_supported_and_unsupported_together_keep_the_supported_part_and_flag_the
 
 
 def test_conflicting_start_instructions_are_not_silently_resolved():
-    r = interp("Cut the first two seconds and start at \"I'd rather regret\"")
+    r = interp("Start at line 3 and start at \"I'd rather regret\"")
+    assert r["status"] == "needs_clarification" and "conflict" in r["questions"][0].lower()
+    r = interp("Trim 1 second from the start and cut the first 2 seconds")
     assert r["status"] == "needs_clarification" and "conflict" in r["questions"][0].lower()
 
 

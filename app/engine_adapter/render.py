@@ -7,7 +7,7 @@ the engine's runtime-spec file, which the production script writes into runs/v33
 from __future__ import annotations
 import contextlib, hashlib, json, shutil, subprocess, sys, threading, time
 from pathlib import Path
-from . import CONTRACT, cut
+from . import CONTRACT, cut, style as ST
 from .profiles import PROFILES, PROJECT_ROOT, CLIPSMITH_ROOT
 
 
@@ -64,7 +64,7 @@ def render_version(req: dict, emit) -> dict:
             mods, spec, aliases, words, sents, rules3 = load_engine(req["profile"], out_dir / "inputs" / "serhant-run-spec.json")
             s = req["spec"]
             try:
-                plan = cut.plan_from_range(sents, s["start_k"], s["end_k"], s.get("payoff_k"))
+                plan = cut.plan_from_range(sents, s["start_k"], s["end_k"], s.get("payoff_k"), s.get("trim_start_s", 0.0), s.get("trim_end_s", 0.0))
             except cut.CutError as e:
                 raise AdapterFailure("range_invalid", str(e), stage)
             text = " ".join(sents[k]["text"] for k in range(s["start_k"], s["end_k"] + 1))
@@ -74,14 +74,26 @@ def render_version(req: dict, emit) -> dict:
             plan["start_reason"] = plan["end_reason"] = f"app revision {req['request_id']}"
             dec = mods["DR"].decision_of({"plan": plan, "headline": s["headline"], "emphasis": s["emphasis"], "candidate_id": 0,
                                           "render_key": "v"}, sents, aliases, rules3)
-            mods["PR"].PRESET = prof["presets"][req["preset"]]
+            preset_path = prof["presets"][req["preset"]]
+            applied_style = {}
+            if s.get("style"):
+                try:
+                    text, applied_style = ST.apply_style(preset_path.read_text(encoding="utf-8"), s["style"])
+                except ST.StyleError as e:
+                    raise AdapterFailure("style_unavailable", str(e), stage)
+                preset_path = out_dir / "inputs" / "preset.yaml"
+                preset_path.write_text(text, encoding="utf-8")
+            mods["PR"].PRESET = preset_path
+            render_aliases = dict(aliases)                    # caption word corrections reuse the engine's own glossary step: wrong spelling -> right spelling, timing kept
+            for fx in s.get("caption_fixes") or []:
+                render_aliases[fx["to"]] = [*render_aliases.get(fx["to"], []), fx["from"]]
             stage = "render"
             emit({"event": "stage", "stage": "render", "percent": 5, "plan": {k: plan[k] for k in ("start", "end", "duration", "first_line", "last_line")}})
             stop = threading.Event()
             poller = threading.Thread(target=_poll_progress, args=(out_dir / "engine" / "render" / "v" / "ep" / "progress.json", emit, stop), daemon=True)
             poller.start()
             try:
-                card = mods["PR"].render_one("v", dec, words, aliases, spec, sents, out_dir / "engine", force=False)
+                card = mods["PR"].render_one("v", dec, words, render_aliases, spec, sents, out_dir / "engine", force=False)
             finally:
                 stop.set()
                 poller.join(timeout=3)
@@ -97,11 +109,12 @@ def render_version(req: dict, emit) -> dict:
     dst = out_dir / "clip.mp4"
     shutil.copyfile(src_mp4, dst)
     erd = out_dir / "engine" / "render" / "v"
-    preset = prof["presets"][req["preset"]]
+    preset = preset_path
     result = {
         "contract": CONTRACT, "status": "rendered", "request_id": req["request_id"], "profile": req["profile"],
         "mp4": "clip.mp4", "sha256": sha256_file(dst), "bytes": dst.stat().st_size, "duration_s": card["duration_render_s"],
-        "plan": {k: plan[k] for k in ("start", "end", "duration", "start_k", "end_k", "payoff_k", "first_line", "last_line", "payoff_line")},
+        "plan": {k: plan[k] for k in ("start", "end", "duration", "start_k", "end_k", "payoff_k", "first_line", "last_line", "payoff_line", "trim_start_s", "trim_end_s", "speech_clipped")},
+        "applied_style": applied_style, "caption_fixes": s.get("caption_fixes") or [],
         "headline": s["headline"], "emphasis": s["emphasis"], "preset": req["preset"], "preset_sha256": sha256_file(preset),
         "engine": {"project_head": _git_head(PROJECT_ROOT), "fork_head": _git_head(CLIPSMITH_ROOT)},
         "engine_dir": "engine/render/v",

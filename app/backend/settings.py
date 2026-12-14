@@ -15,7 +15,9 @@ class Settings:
     engine_python: Path = PROJECT_ROOT / ".venv" / "Scripts" / "python.exe"
     adapter_cmd: list[str] | None = None                      # tests substitute a fake adapter
     ollama_url: str = os.environ.get("CLIPOPS_OLLAMA_URL", "http://127.0.0.1:11434")
-    interpreter_model: str = os.environ.get("CLIPOPS_INTERPRETER_MODEL", "")      # empty = deterministic rules only
+    interpreter_model: str = os.environ.get("CLIPOPS_INTERPRETER_MODEL", "qwen3.5:9b")   # reads what the precise rules cannot; empty = rules only (local, $0)
+    headline_model: str = os.environ.get("CLIPOPS_HEADLINE_MODEL", "gpt-oss:20b")       # Headline Intelligence; empty = headlines unavailable (nothing is invented)
+    headline_fallback_model: str = os.environ.get("CLIPOPS_HEADLINE_FALLBACK_MODEL", "qwen3.5:9b")   # used only when the primary model cannot be reached
     owner_prefs: dict = field(default_factory=lambda: {"owner_duration_s": [30, 45], "campaign_duration_s": None})
     lease_seconds: int = 90
     max_attempts: int = 2

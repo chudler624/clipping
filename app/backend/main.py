@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from starlette.concurrency import run_in_threadpool
 
-from . import models as M, services as S
+from . import campaigns as CA, library as LIB, models as M, services as S
 from .db import make_engine, make_session_factory
 from .migrate import upgrade
 from .security import COOKIE, SecurityMiddleware, load_or_create_token
@@ -31,6 +31,21 @@ class RevisionIn(BaseModel):
     anchor_t: float | None = None
 
 
+class HeadlineRequestIn(BaseModel):
+    direction: str = Field(default="", max_length=120)
+    version_id: str | None = None
+
+
+class HeadlineChoiceIn(BaseModel):
+    option_id: str | None = None
+    text: str | None = Field(default=None, max_length=120)
+    base_version_id: str | None = None
+
+
+class CampaignUrlIn(BaseModel):
+    url: str = Field(max_length=500)
+
+
 class DecisionIn(BaseModel):
     decision: str
     acknowledged: list[str] = []
@@ -44,6 +59,9 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
     engine = make_engine(settings)
     factory = make_session_factory(engine)
     token = load_or_create_token(settings)
+    with factory() as _s:
+        if CA.backfill_links(_s):
+            _s.commit()
     app = FastAPI(title="Clip operations", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(SecurityMiddleware, settings=settings, token=token, extra_hosts=extra_hosts)
     app.state.settings, app.state.factory, app.state.token = settings, factory, token
@@ -85,7 +103,14 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
         return {"id": r.id, "base_version_id": r.base_version_id, "instruction": r.instruction, "status": r.status, "interpreter": r.interpreter,
                 "interpretation": json.loads(r.interpretation_json) if r.interpretation_json else None, "result_version_id": r.result_version_id,
                 "error": json.loads(r.error_json) if r.error_json else None, "created_at": r.created_at.isoformat(),
-                "job": job_dict(s, job, events=True) if job else None}
+                "job": job_dict(s, job, events=True) if job else None, "headline_set": _revision_headline_set(s, r)}
+
+    def _revision_headline_set(s, r: M.RevisionRequest):
+        interp = json.loads(r.interpretation_json) if r.interpretation_json else {}
+        sid = ((interp.get("pending") or [{}])[0]).get("set_id")
+        if not sid:
+            return None
+        return next((x for x in S.headline_sets(s, r.clip_id) if x["id"] == sid), None)
 
     def job_dict(s, j: M.Job, events: bool = False) -> dict:
         d = {"id": j.id, "kind": j.kind, "status": j.status, "resource": j.resource, "attempts": j.attempts, "subject_type": j.subject_type, "subject_id": j.subject_id,
@@ -151,12 +176,31 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
         cur = st["current"]
         lo, hi = max(min(v.spec["start_k"] for v in c.versions) - 3, 0), min(max(v.spec["end_k"] for v in c.versions) + 3, len(sents) - 1)
         revs = s.execute(select(M.RevisionRequest).where(M.RevisionRequest.clip_id == clip_id).order_by(M.RevisionRequest.created_at.desc())).scalars().all()
-        return {"clip": {"id": c.id, "code": c.code, "role": c.role, "note": c.note, "state": st["state"], "current_version_id": cur.id, "campaign": {"id": camp.id, "name": camp.name, "marketplace": camp.marketplace}},
+        return {"clip": {"id": c.id, "code": c.code, "role": c.role, "note": c.note, "state": st["state"], "current_version_id": cur.id, "campaign": {"id": camp.id, "name": camp.name, "marketplace": camp.marketplace, "url": camp.url}},
                 "versions": [version_dict(s, v) for v in c.versions],
                 "checks": {v.id: [check_dict(r) for r in S.latest_checks(s, v.id)] for v in c.versions},
                 "comments": [{"id": x.id, "version_id": x.version_id, "t_start": x.t_start, "t_end": x.t_end, "body": x.body, "created_at": x.created_at.isoformat()} for x in S.list_comments(s, clip_id)],
                 "revisions": [revision_dict(s, r) for r in revs],
-                "transcript": sents[lo:hi + 1], "owner_prefs": settings.owner_prefs}
+                "transcript": sents[lo:hi + 1], "owner_prefs": settings.owner_prefs, "headlines": S.headline_sets(s, clip_id),
+                "headline_job": next((job_dict(s, j) for j in s.execute(select(M.Job).where(M.Job.kind == "headlines", M.Job.subject_id == clip_id, M.Job.status.in_(["queued", "running"]))).scalars()), None)}
+
+    @app.get("/api/library")
+    def library(status: str | None = None, q: str | None = None, campaign: str | None = None, s=Depends(db)):
+        return LIB.library(s, status=status, q=q, campaign_id=campaign)
+
+    @app.get("/api/campaigns")
+    def campaigns(s=Depends(db)):
+        return {"campaigns": [CA.campaign_dict(s, c) for c in s.execute(select(M.Campaign).order_by(M.Campaign.name)).scalars()]}
+
+    @app.put("/api/campaigns/{campaign_id}/url")
+    def campaign_url(campaign_id: str, body: CampaignUrlIn, s=Depends(db)):
+        try:
+            c = CA.set_link(s, campaign_id, body.url)
+        except LookupError:
+            return JSONResponse({"error": {"code": "not_found", "message": "No such campaign."}}, status_code=404)
+        except CA.LinkError as e:
+            return JSONResponse({"error": {"code": "bad_link", "message": str(e)}}, status_code=400)
+        return CA.campaign_dict(s, c)
 
     @app.get("/api/today")
     def today(s=Depends(db)):
@@ -202,6 +246,28 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
         r.status = "cancelled"
         S.audit(s, "revision.cancelled", "clip", r.clip_id, {"revision_id": r.id})
         return {"ok": True}
+
+    @app.post("/api/clips/{clip_id}/headlines", status_code=202)
+    def request_headlines(clip_id: str, body: HeadlineRequestIn, s=Depends(db)):
+        if not s.get(M.Clip, clip_id):
+            return JSONResponse({"error": {"code": "not_found", "message": "No such clip."}}, status_code=404)
+        j = S.enqueue_headline_job(s, clip_id=clip_id, direction=body.direction, version_id=body.version_id)
+        s.flush()
+        return job_dict(s, j)
+
+    @app.post("/api/clips/{clip_id}/headline-revision", status_code=201)
+    def headline_revision(clip_id: str, body: HeadlineChoiceIn, s=Depends(db)):
+        if not body.base_version_id:
+            raise S.RevisionError("bad_request", "base_version_id is required")
+        r = S.create_revision_from_headline(s, settings, clip_id=clip_id, base_version_id=body.base_version_id, option_id=body.option_id, text=body.text)
+        s.flush()
+        return revision_dict(s, r)
+
+    @app.post("/api/revisions/{rev_id}/headline", status_code=200)
+    def choose_headline(rev_id: str, body: HeadlineChoiceIn, s=Depends(db)):
+        r = S.choose_headline(s, settings, rev_id, option_id=body.option_id, text=body.text)
+        s.flush()
+        return revision_dict(s, r)
 
     @app.post("/api/versions/{version_id}/decision", status_code=201)
     def decision(version_id: str, body: DecisionIn, s=Depends(db)):

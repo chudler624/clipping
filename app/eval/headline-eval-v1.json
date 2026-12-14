@@ -1,0 +1,1152 @@
+{
+ "note": "qualitative sample; local models only; $0; not a prediction of performance",
+ "results": [
+  {
+   "clip": "P01",
+   "duration_s": 45.63,
+   "existing": "PTO means you pay employees to not work",
+   "models": {
+    "qwen3.5:9b": {
+     "status": "ok",
+     "options": [
+      {
+       "text": "Salespeople get paid to rest",
+       "approach": "specific_result",
+       "evidence": [
+        219,
+        220,
+        223
+       ],
+       "why": "Uses the specific fact about PTO pay to create immediate curiosity.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": true
+      },
+      {
+       "text": "I had to learn sick days",
+       "approach": "story",
+       "evidence": [
+        219,
+        220,
+        221
+       ],
+       "why": "Personalizes the learning curve of a new CEO role.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      },
+      {
+       "text": "CEO is not top salesperson",
+       "approach": "contrarian",
+       "evidence": [
+        217,
+        218
+       ],
+       "why": "Directly challenges the assumption that sales expertise equals leadership capability.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      }
+     ],
+     "rejected": [],
+     "model": "qwen3.5:9b",
+     "attempts": 1,
+     "payoff": "Managing salespeople requires different skills than managing paid employees.",
+     "recommended": "Salespeople get paid to rest",
+     "message": "",
+     "wall_s": 10.3
+    },
+    "gpt-oss:20b": {
+     "status": "ok",
+     "options": [
+      {
+       "text": "From sales to CEO, PTO blew my mind",
+       "approach": "story",
+       "evidence": [
+        217,
+        218,
+        219,
+        220
+       ],
+       "why": "It frames PTO as a personal shock.",
+       "claims": [],
+       "readability": "ok",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": true
+      },
+      {
+       "text": "You pay staff to take sick days",
+       "approach": "specific_result",
+       "evidence": [
+        220,
+        221,
+        222
+       ],
+       "why": "It gives a concrete, unsettling fact.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      },
+      {
+       "text": "How to handle PTO in your contract",
+       "approach": "practical",
+       "evidence": [
+        222,
+        223
+       ],
+       "why": "It offers a direct solution to a common issue.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      }
+     ],
+     "rejected": [
+      {
+       "text": "PTO isn\u2019t a benefit, it\u2019s a cost",
+       "problems": [
+        "quotes \"t a benefit, it\", which nobody says in the clip"
+       ]
+      }
+     ],
+     "model": "gpt-oss:20b",
+     "attempts": 2,
+     "payoff": "managing salespeople is not the same as managing paid employees took me a honestly the biggest thing for me was trying to understand what pto was i was like what's pto what does paid time",
+     "recommended": "From sales to CEO, PTO blew my mind",
+     "message": "",
+     "wall_s": 65.2
+    }
+   }
+  },
+  {
+   "clip": "P02",
+   "duration_s": 45.3,
+   "existing": "AI knows a kitchen renovation 5 years ago",
+   "models": {
+    "qwen3.5:9b": {
+     "status": "ok",
+     "options": [
+      {
+       "text": "Your agent finds off-market deals before you do",
+       "approach": "specific_result",
+       "evidence": [
+        189,
+        190,
+        191
+       ],
+       "why": "Promises a concrete advantage of finding hidden inventory early.",
+       "claims": [],
+       "readability": "ok",
+       "layout_lines": 3,
+       "warnings": [
+        "fills three lines on screen: check it against the speaker's face in the preview"
+       ],
+       "problems": [],
+       "recommended": true
+      },
+      {
+       "text": "Stop doing sales work manually anymore",
+       "approach": "transformation",
+       "evidence": [
+        186,
+        194
+       ],
+       "why": "Offers a direct benefit of eliminating tedious manual labor for the agent.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      },
+      {
+       "text": "It pulls data you cannot find publicly",
+       "approach": "contrarian",
+       "evidence": [
+        187,
+        191
+       ],
+       "why": "Challenges the assumption that public internet searches are sufficient for research.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      }
+     ],
+     "rejected": [],
+     "model": "qwen3.5:9b",
+     "attempts": 1,
+     "payoff": "It knows a kitchen renovation happened five years ago.",
+     "recommended": "Your agent finds off-market deals before you do",
+     "message": "",
+     "wall_s": 18.6
+    },
+    "gpt-oss:20b": {
+     "status": "ok",
+     "options": [
+      {
+       "text": "Your buyer\u2019s kitchen was updated five years ago",
+       "approach": "story",
+       "evidence": [
+        188,
+        189,
+        190,
+        191,
+        192
+       ],
+       "why": "Puts the data into a client scenario",
+       "claims": [
+        "Buyer wants West 38th Street",
+        "Agent pulls off\u2011market data",
+        "It knows a kitchen renovation five years ago"
+       ],
+       "readability": "ok",
+       "layout_lines": 3,
+       "warnings": [
+        "fills three lines on screen: check it against the speaker's face in the preview"
+       ],
+       "problems": [],
+       "recommended": true
+      },
+      {
+       "text": "It spots a kitchen remodel five years back",
+       "approach": "specific_result",
+       "evidence": [
+        192
+       ],
+       "why": "Shows concrete insight that saves time",
+       "claims": [
+        "It knows a kitchen renovation five years ago"
+       ],
+       "readability": "ok",
+       "layout_lines": 3,
+       "warnings": [
+        "fills three lines on screen: check it against the speaker's face in the preview"
+       ],
+       "problems": [],
+       "recommended": false
+      },
+      {
+       "text": "Your inbox gets a renovation alert",
+       "approach": "conflict",
+       "evidence": [
+        193,
+        194
+       ],
+       "why": "Highlights the surprise of automatic outreach",
+       "claims": [
+        "It alerts you about a renovation",
+        "It reaches out on your behalf"
+       ],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      }
+     ],
+     "rejected": [],
+     "model": "gpt-oss:20b",
+     "attempts": 1,
+     "payoff": "It knows a kitchen renovation five years ago",
+     "recommended": "Your buyer\u2019s kitchen was updated five years ago",
+     "message": "",
+     "wall_s": 29.0
+    }
+   }
+  },
+  {
+   "clip": "P03",
+   "duration_s": 36.33,
+   "existing": "20M watched our LA property tour",
+   "models": {
+    "qwen3.5:9b": {
+     "status": "ok",
+     "options": [
+      {
+       "text": "LA property tour hit twenty million views",
+       "approach": "specific_result",
+       "evidence": [
+        449
+       ],
+       "why": "Uses the exact number spoken to prove massive scale without exaggeration.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": true
+      },
+      {
+       "text": "We moved from local tours to global reach",
+       "approach": "transformation",
+       "evidence": [
+        449,
+        451
+       ],
+       "why": "Highlights the shift from standard network viewing to massive digital audiences.",
+       "claims": [],
+       "readability": "ok",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      },
+      {
+       "text": "Bravo viewership shifted while we scaled up",
+       "approach": "conflict",
+       "evidence": [
+        449,
+        450
+       ],
+       "why": "Contrasts the speaker's success with the network's limitations at that moment.",
+       "claims": [],
+       "readability": "ok",
+       "layout_lines": 3,
+       "warnings": [
+        "fills three lines on screen: check it against the speaker's face in the preview"
+       ],
+       "problems": [],
+       "recommended": false
+      }
+     ],
+     "rejected": [
+      {
+       "text": "One LA tour reached twenty million viewers",
+       "problems": [
+        "number 1 (plain) is not stated in the source"
+       ]
+      },
+      {
+       "text": "Two hundred million people saw our content",
+       "problems": [
+        "number 200,000,000 (plain) is not stated in the source"
+       ]
+      }
+     ],
+     "model": "qwen3.5:9b",
+     "attempts": 1,
+     "payoff": "Twenty million people watched a single property tour in LA.",
+     "recommended": "LA property tour hit twenty million views",
+     "message": "",
+     "wall_s": 18.1
+    },
+    "gpt-oss:20b": {
+     "status": "ok",
+     "options": [
+      {
+       "text": "The LA tour that sold everything online",
+       "approach": "story",
+       "evidence": [
+        449,
+        454,
+        455,
+        456
+       ],
+       "why": "Links success to video strategy",
+       "claims": [
+        "20 million viewers",
+        "video drove sales",
+        "sellers needed video"
+       ],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": true
+      },
+      {
+       "text": "LA tour proved video sells unseen homes",
+       "approach": "transformation",
+       "evidence": [
+        449,
+        452,
+        454,
+        456
+       ],
+       "why": "Shows shift from physical to virtual sales",
+       "claims": [
+        "20 million viewers",
+        "video enabled unseen purchases"
+       ],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      },
+      {
+       "text": "LA tour drew 20 million viewers",
+       "approach": "specific_result",
+       "evidence": [
+        449
+       ],
+       "why": "Shows scale instantly",
+       "claims": [
+        "20 million viewers"
+       ],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      }
+     ],
+     "rejected": [
+      {
+       "text": "How a single LA tour captured 20 million eyes",
+       "problems": [
+        "9 words / 45 characters: the limit is 8 words and 56 characters"
+       ]
+      }
+     ],
+     "model": "gpt-oss:20b",
+     "attempts": 1,
+     "payoff": "You know, we did a property tour in LA and 20 million people watched it.",
+     "recommended": "The LA tour that sold everything online",
+     "message": "",
+     "wall_s": 25.6
+    }
+   }
+  },
+  {
+   "clip": "P04",
+   "duration_s": 34.13,
+   "existing": "Three recommendations required",
+   "models": {
+    "qwen3.5:9b": {
+     "status": "ok",
+     "options": [
+      {
+       "text": "No sales under $10M allowed",
+       "approach": "specific_result",
+       "evidence": [
+        365
+       ],
+       "why": "States a hard number that immediately filters viewers based on their own revenue.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": true
+      },
+      {
+       "text": "Strict hiring rules explained",
+       "approach": "story",
+       "evidence": [
+        364,
+        365,
+        366
+       ],
+       "why": "Frames the clip as a narrative about how difficult it is to join.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      },
+      {
+       "text": "$10M minimum to work here",
+       "approach": "contrarian",
+       "evidence": [
+        365
+       ],
+       "why": "Challenges the common assumption that companies hire anyone who wants a job.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      }
+     ],
+     "rejected": [
+      {
+       "text": "Only top sellers hired",
+       "problems": [
+        "claims \"only\", which the clip never says"
+       ]
+      }
+     ],
+     "model": "qwen3.5:9b",
+     "attempts": 1,
+     "payoff": "You cannot be at the company if you do less than $10 million in sales.",
+     "recommended": "No sales under $10M allowed",
+     "message": "",
+     "wall_s": 19.1
+    },
+    "gpt-oss:20b": {
+     "status": "ok",
+     "options": [
+      {
+       "text": "10M sales? That\u2019s the minimum here",
+       "approach": "curiosity",
+       "evidence": [
+        365
+       ],
+       "why": "Piques curiosity about why such a threshold exists",
+       "claims": [
+        "must have at least 10 million in sales"
+       ],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": true
+      },
+      {
+       "text": "No sales below 10M: our rule",
+       "approach": "contrarian",
+       "evidence": [
+        365
+       ],
+       "why": "Flips the usual hiring myth\u2014high standards are rare",
+       "claims": [
+        "must have at least 10 million in sales"
+       ],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      },
+      {
+       "text": "10M sales or less? Not welcome",
+       "approach": "conflict",
+       "evidence": [
+        365
+       ],
+       "why": "Creates tension by stating a strict cutoff",
+       "claims": [
+        "must have at least 10 million in sales"
+       ],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      }
+     ],
+     "rejected": [
+      {
+       "text": "Only 10\u2011million sales get you in",
+       "problems": [
+        "claims \"only\", which the clip never says"
+       ]
+      },
+      {
+       "text": "Only 10M+ sales to join our crew",
+       "problems": [
+        "claims \"only\", which the clip never says"
+       ]
+      },
+      {
+       "text": "Only the top 10M sales earn a spot",
+       "problems": [
+        "claims \"only\", which the clip never says"
+       ]
+      }
+     ],
+     "model": "gpt-oss:20b",
+     "attempts": 2,
+     "payoff": "Like you can't be at the company if you do less than 10 million in sales.",
+     "recommended": "10M sales? That\u2019s the minimum here",
+     "message": "",
+     "wall_s": 29.7
+    }
+   }
+  },
+  {
+   "clip": "P05",
+   "duration_s": 39.03,
+   "existing": "Regret what you did, not what you missed",
+   "models": {
+    "qwen3.5:9b": {
+     "status": "ok",
+     "options": [
+      {
+       "text": "Your twenties matter more than your salary",
+       "approach": "specific_result",
+       "evidence": [
+        722,
+        723,
+        724,
+        725
+       ],
+       "why": "Highlights the long-term value of experience over immediate financial gain.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": true
+      },
+      {
+       "text": "Try everything before settling on a path",
+       "approach": "practical",
+       "evidence": [
+        715,
+        716,
+        717,
+        718,
+        719
+       ],
+       "why": "Offers a concrete method for career exploration using the clip's examples.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      },
+      {
+       "text": "Foundation built on what you don't learn",
+       "approach": "story",
+       "evidence": [
+        724,
+        725
+       ],
+       "why": "Frames the narrative around the lasting impact of early learning gaps.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      }
+     ],
+     "rejected": [],
+     "model": "qwen3.5:9b",
+     "attempts": 1,
+     "payoff": "I'd rather regret the things I did than the things I never tried.",
+     "recommended": "Your twenties matter more than your salary",
+     "message": "",
+     "wall_s": 19.6
+    },
+    "gpt-oss:20b": {
+     "status": "ok",
+     "options": [
+      {
+       "text": "Choose action over regret",
+       "approach": "specific_result",
+       "evidence": [
+        720
+       ],
+       "why": "Highlights a clear, actionable takeaway that viewers can apply.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": true
+      },
+      {
+       "text": "Learn before you lose",
+       "approach": "story",
+       "evidence": [
+        720
+       ],
+       "why": "Frames the advice as a personal lesson, making it relatable.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 1,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      },
+      {
+       "text": "Your 20s are a risk lab",
+       "approach": "conflict",
+       "evidence": [
+        720
+       ],
+       "why": "Creates tension between risk and regret, compelling viewers to stay.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      }
+     ],
+     "rejected": [
+      {
+       "text": "Regret what you did, not what you missed",
+       "problems": [
+        "is the current headline or nearly the same"
+       ]
+      },
+      {
+       "text": "Act now, regret later",
+       "problems": [
+        "clickbait or false urgency (\"Act now\") that the clip cannot satisfy"
+       ]
+      }
+     ],
+     "model": "gpt-oss:20b",
+     "attempts": 1,
+     "payoff": "I'd rather regret the things I did than the things I never tried.",
+     "recommended": "Choose action over regret",
+     "message": "",
+     "wall_s": 26.2
+    }
+   }
+  },
+  {
+   "clip": "P06",
+   "duration_s": 39.7,
+   "existing": "2M viewers watched live weekly",
+   "models": {
+    "qwen3.5:9b": {
+     "status": "ok",
+     "options": [
+      {
+       "text": "Four months of two million weekly viewers",
+       "approach": "story",
+       "evidence": [
+        398,
+        399
+       ],
+       "why": "Combines duration and audience size to tell a brief story of scale.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": true
+      },
+      {
+       "text": "Why millions watched live for four months",
+       "approach": "curiosity",
+       "evidence": [
+        398,
+        399
+       ],
+       "why": "Frames the massive numbers as an event worth investigating.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      },
+      {
+       "text": "Two million viewers tuned in weekly",
+       "approach": "specific_result",
+       "evidence": [
+        399
+       ],
+       "why": "Delivers a concrete, impressive statistic directly from the clip.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      }
+     ],
+     "rejected": [],
+     "model": "qwen3.5:9b",
+     "attempts": 1,
+     "payoff": "Over 2 million people watched the show live every week for four months.",
+     "recommended": "Four months of two million weekly viewers",
+     "message": "",
+     "wall_s": 18.1
+    },
+    "gpt-oss:20b": {
+     "status": "ok",
+     "options": [
+      {
+       "text": "The show drew 2 million viewers weekly",
+       "approach": "story",
+       "evidence": [
+        399
+       ],
+       "why": "Frames the clip as part of a larger narrative",
+       "claims": [
+        "Over 2 million people watched live each week"
+       ],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": true
+      },
+      {
+       "text": "Live viewership hit 2 million for a season",
+       "approach": "specific_result",
+       "evidence": [
+        399
+       ],
+       "why": "Quantifies success, drawing attention to scale",
+       "claims": [
+        "Over 2 million people watched live each week"
+       ],
+       "readability": "ok",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      },
+      {
+       "text": "Millions tuned in to the live show",
+       "approach": "curiosity",
+       "evidence": [
+        399
+       ],
+       "why": "Suggests a massive audience, sparking intrigue",
+       "claims": [
+        "Over 2 million people watched live each week"
+       ],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      }
+     ],
+     "rejected": [],
+     "model": "gpt-oss:20b",
+     "attempts": 1,
+     "payoff": "Over 2 million people watched that show live every week",
+     "recommended": "The show drew 2 million viewers weekly",
+     "message": "",
+     "wall_s": 26.9
+    }
+   }
+  },
+  {
+   "clip": "P07",
+   "duration_s": 33.0,
+   "existing": "No investor capital at first",
+   "models": {
+    "qwen3.5:9b": {
+     "status": "ok",
+     "options": [
+      {
+       "text": "I built this alone before taking money",
+       "approach": "story",
+       "evidence": [
+        258,
+        263
+       ],
+       "why": "Establishes a timeline of independence followed by a specific choice.",
+       "claims": [
+        "Bootstrapped first four years",
+        "Didn't take investor capital at first"
+       ],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": true
+      },
+      {
+       "text": "Venture money would make me indebted",
+       "approach": "specific_result",
+       "evidence": [
+        263,
+        269
+       ],
+       "why": "Connects the abstract concept of capital directly to the fear of debt.",
+       "claims": [
+        "Didn't want a boss",
+        "Don't want to be indebted"
+       ],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      },
+      {
+       "text": "Success or failure was mine alone",
+       "approach": "transformation",
+       "evidence": [
+        265,
+        267
+       ],
+       "why": "Highlights the shift from shared risk to total personal responsibility.",
+       "claims": [
+        "If it worked great for me",
+        "If it failed great"
+       ],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      }
+     ],
+     "rejected": [
+      {
+       "text": "He refused outside money for one reason",
+       "problems": [
+        "number 1 (plain) is not stated in the source"
+       ]
+      },
+      {
+       "text": "No investors means no one owns me",
+       "problems": [
+        "claims \"no one\", which the clip never says",
+        "number 1 (plain) is not stated in the source"
+       ]
+      }
+     ],
+     "model": "qwen3.5:9b",
+     "attempts": 1,
+     "payoff": "I didn't take on investor capital at first because I didn't want to have a boss.",
+     "recommended": "I built this alone before taking money",
+     "message": "",
+     "wall_s": 20.7
+    },
+    "gpt-oss:20b": {
+     "status": "ok",
+     "options": [
+      {
+       "text": "I stayed independent to avoid a boss",
+       "approach": "curiosity",
+       "evidence": [
+        263,
+        264,
+        265,
+        266,
+        267,
+        268
+       ],
+       "why": "Hints at a bold personal choice that sparks intrigue",
+       "claims": [
+        "I didn't take on investor capital",
+        "I didn't want a boss"
+       ],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": true
+      },
+      {
+       "text": "Running solo: no investors, no boss",
+       "approach": "specific_result",
+       "evidence": [
+        263,
+        264,
+        265,
+        266,
+        267,
+        268
+       ],
+       "why": "Shows clear outcome of staying independent",
+       "claims": [
+        "I didn't take on investor capital",
+        "I didn't want a boss"
+       ],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      },
+      {
+       "text": "Why I refused outside money",
+       "approach": "story",
+       "evidence": [
+        263,
+        264,
+        265,
+        266,
+        267,
+        268
+       ],
+       "why": "Presents a narrative of personal conviction",
+       "claims": [
+        "I didn't take on investor capital",
+        "I didn't want a boss"
+       ],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      }
+     ],
+     "rejected": [],
+     "model": "gpt-oss:20b",
+     "attempts": 1,
+     "payoff": "I didn't take on investor capital at first because I didn't want to have a boss.",
+     "recommended": "I stayed independent to avoid a boss",
+     "message": "",
+     "wall_s": 27.3
+    }
+   }
+  },
+  {
+   "clip": "P08",
+   "duration_s": 33.0,
+   "existing": "Unbridled confidence",
+   "models": {
+    "qwen3.5:9b": {
+     "status": "ok",
+     "options": [
+      {
+       "text": "The one skill set she needs most",
+       "approach": "specific_result",
+       "evidence": [
+        580,
+        581
+       ],
+       "why": "Directly quotes the specific answer to the question about what to teach.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": true
+      },
+      {
+       "text": "Teach her to do whatever she wants",
+       "approach": "curiosity",
+       "evidence": [
+        582,
+        583
+       ],
+       "why": "Highlights the freedom and autonomy associated with the core message.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      },
+      {
+       "text": "Give her confidence in herself and ability",
+       "approach": "story",
+       "evidence": [
+        582
+       ],
+       "why": "Uses the exact phrasing of the speaker's stated mission to create a personal connection.",
+       "claims": [],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      }
+     ],
+     "rejected": [
+      {
+       "text": "Back yourself into a corner and make it work",
+       "problems": [
+        "9 words / 44 characters: the limit is 8 words and 56 characters",
+        "cites no transcript line inside the clip as evidence"
+       ]
+      }
+     ],
+     "model": "qwen3.5:9b",
+     "attempts": 1,
+     "payoff": "Unbridled confidence",
+     "recommended": "The one skill set she needs most",
+     "message": "",
+     "wall_s": 18.0
+    },
+    "gpt-oss:20b": {
+     "status": "ok",
+     "options": [
+      {
+       "text": "She can be nine, she can be anything",
+       "approach": "story",
+       "evidence": [
+        583,
+        584
+       ],
+       "why": "Highlights freedom of choice",
+       "claims": [
+        "any age, any role"
+       ],
+       "readability": "ok",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": true
+      },
+      {
+       "text": "Give her confidence, not permission",
+       "approach": "conflict",
+       "evidence": [
+        581,
+        582,
+        583
+       ],
+       "why": "Presents tension between limits and freedom",
+       "claims": [
+        "confidence empowers"
+       ],
+       "readability": "good",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      },
+      {
+       "text": "Let her walk in, then run the room",
+       "approach": "practical",
+       "evidence": [
+        582,
+        583
+       ],
+       "why": "Offers actionable image",
+       "claims": [
+        "confidence leads to leadership"
+       ],
+       "readability": "ok",
+       "layout_lines": 2,
+       "warnings": [],
+       "problems": [],
+       "recommended": false
+      }
+     ],
+     "rejected": [
+      {
+       "text": "Teach her to own every room",
+       "problems": [
+        "claims \"every\", which the clip never says"
+       ]
+      },
+      {
+       "text": "Confidence: the skill that never ages",
+       "problems": [
+        "claims \"never\", which the clip never says"
+       ]
+      }
+     ],
+     "model": "gpt-oss:20b",
+     "attempts": 1,
+     "payoff": "Unbridled confidence",
+     "recommended": "She can be nine, she can be anything",
+     "message": "",
+     "wall_s": 25.6
+    }
+   }
+  }
+ ]
+}

@@ -91,3 +91,21 @@ def test_verify_request_validation(tmp_path):
     bad = dict(ok, out_file=str(K.PROJECT_ROOT / "runs" / "v35" / "x.json"))
     with pytest.raises(K.ContractError):
         K.validate_verify_request(bad, storage_root=tmp_path)
+
+
+def test_fine_trims_caption_fixes_and_style_are_accepted_and_normalised(req):
+    r, root = req
+    r["spec"].update(trim_end_s=0.2667, trim_start_s=-0.1, caption_fixes=[{"from": "Sloan", "to": "Slone"}], style={"caption_y": -2, "headline_size": 1})
+    out = K.validate_render_request(r, storage_root=root)["spec"]
+    assert out["trim_end_s"] == 0.2667 and out["trim_start_s"] == -0.1 and out["caption_fixes"] == [{"from": "Sloan", "to": "Slone"}] and out["style"] == {"caption_y": -2, "headline_size": 1}
+
+
+@pytest.mark.parametrize("field,value", [
+    ("trim_end_s", "0.25"), ("trim_end_s", 999.0), ("trim_start_s", True), ("caption_fixes", [{"from": "a"}]), ("caption_fixes", [{"from": "a", "to": "b\n"}]),
+    ("caption_fixes", [{"from": "a", "to": "b", "x": 1}]), ("caption_fixes", "Sloan->Slone"), ("style", {"caption_y": 9}), ("style", {"font": 1}), ("style", {"caption_y": 1.5}),
+])
+def test_bad_fine_trim_caption_or_style_values_are_rejected(req, field, value):
+    r, root = req
+    r["spec"][field] = value
+    with pytest.raises(K.ContractError):
+        K.validate_render_request(r, storage_root=root)

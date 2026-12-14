@@ -99,3 +99,34 @@ def test_loudness_out_of_range_is_advisory():
 def test_text_defects_from_the_existing_policy_are_mandatory():
     r = C.build_checks(GOOD, {**EXPECTED, "last_line": "and then we"}, PREFS)
     assert by_id(r)["text.complete"]["status"] == "fail" and r["summary"]["approvable"] is False
+
+
+# ---- fine trims and caption corrections -------------------------------------------------------------------------------------------------------------
+def test_a_trim_inside_the_padding_leaves_speech_untouched():
+    r = C.build_checks(GOOD, {**EXPECTED, "speech_clipped": {"start_s": 0.0, "end_s": 0.0}}, PREFS)
+    assert by_id(r)["boundary.speech_clipped"]["status"] == "pass"
+
+
+def test_a_trim_into_speech_is_an_advisory_flag_the_owner_must_accept():
+    r = C.build_checks(GOOD, {**EXPECTED, "speech_clipped": {"start_s": 0.0, "end_s": 0.62}}, PREFS)
+    c = by_id(r)["boundary.speech_clipped"]
+    assert c["status"] == "warn" and c["severity"] == "advisory" and "0.62" in c["detail"]
+    assert r["summary"]["approvable"] is True
+
+
+def test_no_trim_record_means_the_check_is_not_added():
+    assert "boundary.speech_clipped" not in by_id(C.build_checks(GOOD, EXPECTED, PREFS))
+
+
+def test_caption_fix_must_be_in_the_rendered_captions():
+    exp = {**EXPECTED, "caption_fixes": [{"from": "Sloan", "to": "Slone"}]}
+    ok = C.build_checks({**GOOD, "srt_text": "my uncle works at Slone\nKettering"}, exp, PREFS)
+    assert by_id(ok)["change.caption_fix_in_render"]["status"] == "pass"
+    bad = C.build_checks({**GOOD, "srt_text": "my uncle works at Sloan\nKettering"}, exp, PREFS)
+    assert by_id(bad)["change.caption_fix_in_render"]["status"] == "fail" and bad["summary"]["approvable"] is False
+
+
+def test_first_cue_check_accounts_for_a_caption_fix():
+    exp = {**EXPECTED, "first_line": "Sloan Kettering called me", "caption_fixes": [{"from": "Sloan", "to": "Slone"}]}
+    r = C.build_checks({**GOOD, "first_cue": "Slone Kettering called", "srt_text": "Slone Kettering called"}, exp, PREFS)
+    assert by_id(r)["change.first_cue"]["status"] == "pass"

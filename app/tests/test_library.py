@@ -1,0 +1,54 @@
+"""Library: every clip and every version from awaiting review onward, with honest statuses, filters, and no inherited approval."""
+import pytest
+from backend import library as L, models, services as S
+from conftest import make_mp4, good_checks
+
+
+def approve(session, settings, vid, test=False):
+    v = session.get(models.ClipVersion, vid)
+    S.record_checks(session, vid, good_checks(), sha256=v.sha256)
+    S.decide(session, settings, vid, "approve", is_test=test); session.commit()
+
+
+def add_v2(session, settings):
+    p = settings.versions_dir / "ver_v2" / "clip.mp4"
+    sha = make_mp4(p, b"second")
+    S.register_version(session, clip_id="clp_1", version_id="ver_v2", kind="revision", parent_version_id="ver_v1", spec={"start_k": 0, "end_k": 7, "payoff_k": 5, "headline": "A new line", "emphasis": []},
+                       preset="serhant-v4", profile="serhant-v35", mp4_path=str(p), engine_dir=None, sha256=sha, nbytes=6, duration_s=32.0, source_start=0.0, source_end=33.0, meta={})
+    session.commit()
+
+
+def test_unreviewed_clip_is_listed_as_awaiting_review(session, seeded):
+    items = L.library(session)["items"]
+    assert len(items) == 1 and items[0]["status"] == "awaiting_review" and items[0]["campaign"]["name"] == "Test campaign"
+    assert items[0]["current"]["media_url"] == "/media/versions/ver_v1" and items[0]["approved_versions"] == []
+
+
+def test_approved_clip_is_in_the_approved_filter(session, seeded, settings):
+    approve(session, settings, "ver_v1")
+    assert [i["code"] for i in L.library(session, status="approved")["items"]] == ["P05"]
+    assert L.library(session, status="awaiting_review")["items"] == []
+
+
+def test_a_revised_version_does_not_inherit_the_approval(session, seeded, settings):
+    approve(session, settings, "ver_v1"); add_v2(session, settings)
+    it = L.library(session)["items"][0]
+    assert it["status"] == "revised" and it["current"]["number"] == 2 and it["current"]["approval"]["state"] == "undecided"
+    assert [v["number"] for v in it["approved_versions"]] == [1]                       # v1 stays approved and reachable
+    assert [v["number"] for v in it["versions"]] == [1, 2] and [v["approval"]["state"] for v in it["versions"]] == ["approved", "undecided"]
+
+
+def test_test_approvals_are_labelled_not_counted_as_owner_approvals(session, seeded, settings):
+    approve(session, settings, "ver_v1", test=True)
+    it = L.library(session)["items"][0]
+    assert it["status"] == "approved" and it["approved_versions"][0]["is_test"] is True and it["owner_approved"] is False
+
+
+def test_search_matches_code_headline_and_campaign(session, seeded):
+    assert len(L.library(session, q="regret")["items"]) == 1 and len(L.library(session, q="p05")["items"]) == 1 and len(L.library(session, q="test camp")["items"]) == 1
+    assert L.library(session, q="nothing like this")["items"] == []
+
+
+def test_filters_by_campaign_and_counts(session, seeded):
+    out = L.library(session, campaign_id="cmp_other")
+    assert out["items"] == [] and out["counts"]["all"] == 1 and out["counts"]["awaiting_review"] == 1

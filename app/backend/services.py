@@ -4,7 +4,7 @@ import hashlib, json, secrets
 from datetime import timedelta
 from pathlib import Path
 from sqlalchemy import select, text, func, literal_column
-from . import interpret as I, models as M
+from . import headlines as HL, interpret as I, llm_interpret as LI, models as M
 from .models import now
 from .settings import Settings
 
@@ -34,8 +34,17 @@ def audit(session, action: str, subject_type: str | None = None, subject_id: str
 
 
 # ------------------------------------------------------------------ versions
+OPTIONAL_SPEC = ("trim_start_s", "trim_end_s", "caption_fixes", "style")
+RENDER_SPEC_FIELDS = ("start_k", "end_k", "payoff_k", "headline", "emphasis", *OPTIONAL_SPEC)
+
+
 def normalized_spec(spec: dict) -> dict:
-    return {"start_k": spec["start_k"], "end_k": spec["end_k"], "payoff_k": spec.get("payoff_k"), "headline": spec["headline"], "emphasis": list(spec.get("emphasis", []))}
+    """The fields that define a render. Optional fields appear only when set, so versions made before they existed keep their identity (and hash)."""
+    out = {"start_k": spec["start_k"], "end_k": spec["end_k"], "payoff_k": spec.get("payoff_k"), "headline": spec["headline"], "emphasis": list(spec.get("emphasis", []))}
+    for k in OPTIONAL_SPEC:
+        if spec.get(k):
+            out[k] = spec[k]
+    return out
 
 
 def spec_hash(profile: str, preset: str, spec: dict) -> str:
@@ -168,7 +177,36 @@ def _aliases(session, source_id):
     return {}  # glossary spellings only matter for grounding names; the adapter's own check re-applies them before any render
 
 
-def create_revision(session, settings: Settings, *, clip_id: str, base_version_id: str, instruction: str, comment_ids=(), anchor_t: float | None = None) -> M.RevisionRequest:
+STATUS_OF = {"ready": "awaiting_confirmation", "needs_clarification": "needs_clarification", "unsupported": "unsupported", "needs_choice": "needs_choice"}
+
+
+def _context(session, clip: M.Clip, base: M.ClipVersion) -> dict:
+    camp = session.get(M.Campaign, clip.campaign_id)
+    prev = [r.instruction for r in session.execute(select(M.RevisionRequest).where(M.RevisionRequest.clip_id == clip.id, M.RevisionRequest.status.in_(["completed", "queued", "running"])).order_by(M.RevisionRequest.created_at)).scalars()]
+    return {"duration_s": base.duration_s, "campaign": camp.name if camp else "", "previous": prev}
+
+
+def _record_revision(session, clip, base, instruction, interp, comment_ids) -> M.RevisionRequest:
+    interp["target"] = {"clip_id": clip.id, "code": clip.code, "base_version_id": base.id, "base_version_number": base.number}
+    r = M.RevisionRequest(id=new_id("rev"), clip_id=clip.id, base_version_id=base.id, instruction=instruction, comment_ids_json=json.dumps(list(comment_ids)),
+                          interpretation_json=canon(interp), interpreter=interp["interpreter"], status=STATUS_OF[interp["status"]])
+    session.add(r)
+    session.flush()
+    for o in interp["operations"]:
+        session.add(M.FeedbackEvent(revision_id=r.id, clip_id=clip.id, campaign_id=clip.campaign_id, scope="clip", category=o["op"], supported=True, text=o.get("source", "")[:300]))
+    for p in interp.get("pending", []):
+        session.add(M.FeedbackEvent(revision_id=r.id, clip_id=clip.id, campaign_id=clip.campaign_id, scope="clip", category="suggest_headline", supported=True, text=p.get("source", "")[:300]))
+    for u in interp["unsupported"]:
+        session.add(M.FeedbackEvent(revision_id=r.id, clip_id=clip.id, campaign_id=clip.campaign_id, scope="clip", category="unsupported:" + u["topic"], supported=False, text=u["text"][:300]))
+    for i in interp.get("issues", []):
+        if i["kind"] in {"unreadable", "ambiguous", "missing_context"}:
+            session.add(M.FeedbackEvent(revision_id=r.id, clip_id=clip.id, campaign_id=clip.campaign_id, scope="clip", category="unresolved:" + i["kind"], supported=False, text=(i.get("clause") or i["text"])[:300]))
+    audit(session, "revision.requested", "clip", clip.id, {"revision_id": r.id, "status": r.status})
+    session.flush()
+    return r
+
+
+def create_revision(session, settings: Settings, *, clip_id: str, base_version_id: str, instruction: str, comment_ids=(), anchor_t: float | None = None, ask=None) -> M.RevisionRequest:
     clip = session.get(M.Clip, clip_id)
     base = session.get(M.ClipVersion, base_version_id)
     if not clip or not base or base.clip_id != clip_id:
@@ -180,21 +218,128 @@ def create_revision(session, settings: Settings, *, clip_id: str, base_version_i
         raise RevisionError("too_long", "keep the request under 2000 characters")
     sents = transcript(session, clip.source_id)
     spec = base.spec
-    interp = I.interpret_rules(instruction, base_spec=spec, sents=sents, aliases=_aliases(session, clip.source_id), prefs=settings.owner_prefs, clip_start_k=spec["start_k"],
-                               anchor_t=anchor_t, base_plan_start=base.source_start)
-    interp["target"] = {"clip_id": clip_id, "code": clip.code, "base_version_id": base_version_id, "base_version_number": base.number}
-    status = {"ready": "awaiting_confirmation", "needs_clarification": "needs_clarification", "unsupported": "unsupported"}[interp["status"]]
-    r = M.RevisionRequest(id=new_id("rev"), clip_id=clip_id, base_version_id=base_version_id, instruction=instruction, comment_ids_json=json.dumps(list(comment_ids)),
-                          interpretation_json=canon(interp), interpreter=interp["interpreter"], status=status)
-    session.add(r)
-    session.flush()
-    for o in interp["operations"]:
-        session.add(M.FeedbackEvent(revision_id=r.id, clip_id=clip_id, campaign_id=clip.campaign_id, scope="clip", category=o["op"], supported=True, text=o.get("source", "")[:300]))
-    for u in interp["unsupported"]:
-        session.add(M.FeedbackEvent(revision_id=r.id, clip_id=clip_id, campaign_id=clip.campaign_id, scope="clip", category="unsupported:" + u["topic"], supported=False, text=u["text"][:300]))
-    audit(session, "revision.requested", "clip", clip_id, {"revision_id": r.id, "status": status})
+    aliases = _aliases(session, clip.source_id)
+    if not instruction:
+        interp = I.interpret_rules("", base_spec=spec, sents=sents, aliases=aliases, prefs=settings.owner_prefs, clip_start_k=spec["start_k"])
+    else:
+        reading = I.read_rules(instruction, base_spec=spec, sents=sents, clip_start_k=spec["start_k"], anchor_t=anchor_t, base_plan_start=base.source_start)
+        interpreter = "rules/2"
+        if reading["residual"] and settings.interpreter_model:
+            m = LI.read_residual(reading["residual"], model=settings.interpreter_model, base_spec=spec, sents=sents, context=_context(session, clip, base), ask=ask or LI.default_ask)
+            reading["ops"] += m["ops"]
+            reading["pending"] += m["pending"]
+            reading["issues"] += m["issues"]
+            reading["residual"] = []
+            interpreter = f"rules/2+ollama:{settings.interpreter_model}"
+        interp = I.build_result(reading, instruction=instruction, interpreter=interpreter, base_spec=spec, sents=sents, aliases=aliases, prefs=settings.owner_prefs, clip_start_k=spec["start_k"])
+    r = _record_revision(session, clip, base, instruction, interp, comment_ids)
+    if interp["status"] == "needs_choice":
+        p = interp["pending"][0]
+        job = enqueue_headline_job(session, clip_id=clip_id, direction=p.get("direction", ""), revision_id=r.id)
+        r.job_id = job.id
+        r.status = "generating_headlines"
+    return r
+
+
+def create_revision_from_headline(session, settings: Settings, *, clip_id: str, base_version_id: str, option_id: str | None = None, text: str | None = None) -> M.RevisionRequest:
+    """Headline Studio: the owner chose (or typed) a headline. The choice becomes an ordinary revision the owner then confirms."""
+    clip = session.get(M.Clip, clip_id)
+    base = session.get(M.ClipVersion, base_version_id)
+    if not clip or not base or base.clip_id != clip_id:
+        raise RevisionError("not_found", "unknown clip or version")
+    if current_version(session, clip_id).id != base_version_id:
+        raise RevisionError("not_latest", "Revise the latest version of the clip.")
+    opt = None
+    if option_id:
+        opt = session.get(M.HeadlineOption, option_id)
+        if not opt or opt.clip_id != clip_id:
+            raise RevisionError("not_found", "unknown headline option")
+        text = opt.text
+    text = (text or "").strip()
+    if not text:
+        raise RevisionError("empty", "Choose one of the options or type a headline.")
+    sents = transcript(session, clip.source_id)
+    ops = [{"op": "set_headline", "args": {"text": text}, "source": f"headline {'option' if opt else 'typed by you'}: {text}", "origin": "owner_choice"}]
+    interp = I.interpretation_from_operations(ops, instruction=f'Use the headline "{text}"', interpreter="headline-studio", base_spec=base.spec, sents=sents,
+                                              aliases=_aliases(session, clip.source_id), prefs=settings.owner_prefs, clip_start_k=base.spec["start_k"])
+    r = _record_revision(session, clip, base, f'Use the headline "{text}"', interp, [])
+    if opt:
+        opt.selected_at, opt.selected_revision_id = now(), r.id
+    return r
+
+
+def choose_headline(session, settings: Settings, revision_id: str, option_id: str | None = None, text: str | None = None) -> M.RevisionRequest:
+    r = session.get(M.RevisionRequest, revision_id)
+    if not r:
+        raise RevisionError("not_found", "unknown revision")
+    if r.status not in {"needs_choice", "generating_headlines", "awaiting_confirmation"}:
+        raise RevisionError("not_choosable", f"This request is '{r.status}'; there is no headline to choose.")
+    clip, base = session.get(M.Clip, r.clip_id), session.get(M.ClipVersion, r.base_version_id)
+    opt = None
+    if option_id:
+        opt = session.get(M.HeadlineOption, option_id)
+        if not opt or opt.clip_id != r.clip_id:
+            raise RevisionError("not_found", "unknown headline option")
+        text = opt.text
+    text = (text or "").strip()
+    if not text:
+        raise RevisionError("empty", "Choose one of the options or type a headline.")
+    interp = json.loads(r.interpretation_json)
+    new = I.apply_choice(interp, headline=text, base_spec=base.spec, sents=transcript(session, clip.source_id), aliases=_aliases(session, clip.source_id),
+                         prefs=settings.owner_prefs, clip_start_k=base.spec["start_k"])
+    new["target"] = interp.get("target", {})
+    new["chosen_headline"] = {"text": text, "option_id": option_id}
+    r.interpretation_json, r.status = canon(new), STATUS_OF[new["status"]]
+    if opt:
+        opt.selected_at, opt.selected_revision_id = now(), r.id
+    audit(session, "revision.headline_chosen", "clip", r.clip_id, {"revision_id": r.id, "option_id": option_id, "text": text})
     session.flush()
     return r
+
+
+# ------------------------------------------------------------------ headline options (Headline Intelligence)
+def enqueue_headline_job(session, *, clip_id: str, direction: str = "", revision_id: str | None = None, version_id: str | None = None) -> M.Job:
+    v = session.get(M.ClipVersion, version_id) if version_id else current_version(session, clip_id)
+    return enqueue_job(session, kind="headlines", resource="gpu", key=f"headlines:{clip_id}:{new_id('h')}", subject=("clip", clip_id), max_attempts=1,
+                       payload={"clip_id": clip_id, "version_id": v.id, "direction": (direction or "")[:120], "revision_id": revision_id})
+
+
+def store_headline_set(session, *, clip_id: str, version_id: str, direction: str, result: dict, job_id: str | None, revision_id: str | None) -> M.HeadlineSet:
+    hs = M.HeadlineSet(id=new_id("hls"), clip_id=clip_id, version_id=version_id, direction=direction or "", model=result.get("model"), status=result["status"],
+                       payoff=result.get("payoff", ""), message=result.get("message", ""), rejected_json=canon(result.get("rejected", [])), job_id=job_id, revision_id=revision_id)
+    session.add(hs)
+    session.flush()
+    for i, o in enumerate(result.get("options", [])):
+        session.add(M.HeadlineOption(id=new_id("hlo"), set_id=hs.id, clip_id=clip_id, position=i, text=o["text"], approach=o["approach"], evidence_json=canon(o["evidence"]),
+                                     why=o.get("why", ""), readability=o["readability"], warnings_json=canon(o.get("warnings", [])), recommended=bool(o.get("recommended"))))
+    audit(session, "headlines.generated", "clip", clip_id, {"set_id": hs.id, "status": result["status"], "n": len(result.get("options", [])), "model": result.get("model")})
+    if revision_id and (rev := session.get(M.RevisionRequest, revision_id)):
+        interp = json.loads(rev.interpretation_json)
+        if interp.get("pending"):
+            interp["pending"][0]["set_id"] = hs.id
+        rev.interpretation_json = canon(interp)
+        if rev.status == "generating_headlines":
+            rev.status = "needs_choice"
+    session.flush()
+    return hs
+
+
+def headline_sets(session, clip_id: str) -> list[dict]:
+    """Every headline set for the clip, newest first, with each option's lifecycle: proposed -> selected -> rendered -> approved (derived from versions and approvals)."""
+    versions = list(session.execute(select(M.ClipVersion).where(M.ClipVersion.clip_id == clip_id).order_by(M.ClipVersion.number)).scalars())
+    out = []
+    for hs in session.execute(select(M.HeadlineSet).where(M.HeadlineSet.clip_id == clip_id).order_by(M.HeadlineSet.created_at.desc(), M.HeadlineSet.id.desc())).scalars():
+        opts = []
+        for o in session.execute(select(M.HeadlineOption).where(M.HeadlineOption.set_id == hs.id).order_by(M.HeadlineOption.position)).scalars():
+            rendered = [v for v in versions if v.headline.strip().lower() == o.text.strip().lower()]
+            approved = [v.number for v in rendered if approval_state(session, v.id)["state"] == "approved"]
+            state = "approved" if approved else "rendered" if rendered else "selected" if o.selected_at else "proposed"
+            opts.append({"id": o.id, "text": o.text, "approach": o.approach, "evidence": json.loads(o.evidence_json or "[]"), "why": o.why, "readability": o.readability,
+                         "warnings": json.loads(o.warnings_json or "[]"), "recommended": bool(o.recommended), "state": state,
+                         "rendered_in": [v.number for v in rendered], "approved_in": approved})
+        out.append({"id": hs.id, "status": hs.status, "model": hs.model, "direction": hs.direction, "payoff": hs.payoff, "message": hs.message, "created_at": hs.created_at.isoformat(),
+                    "version_id": hs.version_id, "revision_id": hs.revision_id, "rejected": json.loads(hs.rejected_json or "[]"), "options": opts})
+    return out
 
 
 def confirm_revision(session, settings: Settings, revision_id: str) -> M.Job:
@@ -213,7 +358,7 @@ def confirm_revision(session, settings: Settings, revision_id: str) -> M.Job:
     if current_version(session, r.clip_id).id != base.id:
         raise RevisionError("stale", "A newer version exists; make a new request from the latest version.")
     # re-validate from the stored operations: the request and the stored proposal must still agree
-    re = I.interpretation_from_operations([{"op": o["op"], "args": o["args"], "source": o.get("source", "")} for o in interp["operations"]], instruction=r.instruction,
+    re = I.interpretation_from_operations([{"op": o["op"], "args": o["args"], "source": o.get("source", ""), "origin": o.get("origin", "rules")} for o in interp["operations"]], instruction=r.instruction,
                                           interpreter=interp["interpreter"], base_spec=base.spec, sents=transcript(session, clip.source_id),
                                           aliases=_aliases(session, clip.source_id), prefs=settings.owner_prefs, clip_start_k=base.spec["start_k"])
     if re["status"] != "ready" or re["proposed_spec"] != interp["proposed_spec"]:
@@ -264,7 +409,7 @@ def claim_next_job(session, settings: Settings, worker_id: str) -> M.Job | None:
             j = session.get(M.Job, jid)
             session.add(M.JobEvent(job_id=jid, kind="started", data_json=canon({"attempt": j.attempts, "worker": worker_id})))
             rid = json.loads(j.input_json).get("revision_id")
-            if rid and (rev := session.get(M.RevisionRequest, rid)):
+            if rid and j.kind == "render_revision" and (rev := session.get(M.RevisionRequest, rid)):
                 rev.status = "running"
             session.flush()
             return j
@@ -287,7 +432,13 @@ def fail_job(session, job_id: str, error: dict) -> None:
     j = session.get(M.Job, job_id)
     j.status, j.error_json, j.finished_at, j.lease_owner = "failed", canon(error), now(), None
     for r in _revisions_of(session, j):
-        r.status, r.error_json, r.completed_at = "failed", canon(error), now()
+        if j.kind == "render_revision":
+            r.status, r.error_json, r.completed_at = "failed", canon(error), now()
+        elif j.kind == "headlines" and r.status == "generating_headlines":
+            r.status = "needs_choice"                  # the owner can still type a headline or ask again
+            interp = json.loads(r.interpretation_json)
+            interp.setdefault("issues", []).append(I._issue("model_unavailable", "Headline options could not be written: " + error.get("message", "the job failed"), clause=""))
+            r.interpretation_json = canon(interp)
     session.add(M.JobEvent(job_id=job_id, kind="failed", data_json=canon(error)))
     audit(session, "job.failed", "job", job_id, error)
 
@@ -296,7 +447,8 @@ def succeed_job(session, job_id: str, result: dict, version_id: str | None) -> N
     j = session.get(M.Job, job_id)
     j.status, j.result_json, j.finished_at, j.lease_owner = "succeeded", canon(result), now(), None
     for r in _revisions_of(session, j):
-        r.status, r.result_version_id, r.completed_at = "completed", version_id, now()
+        if j.kind == "render_revision":
+            r.status, r.result_version_id, r.completed_at = "completed", version_id, now()
     session.add(M.JobEvent(job_id=job_id, kind="succeeded", data_json=canon({"version_id": version_id})))
 
 
@@ -308,7 +460,43 @@ def recover_interrupted(session, settings: Settings) -> int:
         if j.attempts < j.max_attempts:
             j.status, j.lease_owner, j.lease_expires_at = "queued", None, None
             for r in _revisions_of(session, j):
-                r.status = "queued"
+                if j.kind == "render_revision":
+                    r.status = "queued"
         else:
             fail_job(session, j.id, {"code": "interrupted", "message": "The job was interrupted more than once and was not retried again.", "stage": "unknown"})
     return n
+
+
+# ------------------------------------------------------------------ library: one persistent inventory built from the authoritative records
+OPEN_REVISION = {"awaiting_confirmation", "needs_choice", "needs_clarification", "generating_headlines", "unsupported"}
+
+
+def review_status(session, clip: M.Clip) -> dict:
+    """The clip's review state, derived (never stored) from versions, approvals and revision requests."""
+    cur = current_version(session, clip.id)
+    ap = approval_state(session, cur.id)
+    revs = list(session.execute(select(M.RevisionRequest).where(M.RevisionRequest.clip_id == clip.id).order_by(M.RevisionRequest.created_at.desc())).scalars())
+    active = next((r for r in revs if r.status in {"queued", "running"}), None)
+    open_ = next((r for r in revs if r.status in OPEN_REVISION and r.base_version_id == cur.id), None)
+    if active:
+        state = "revision_in_progress"
+    elif open_ and ap["state"] != "approved":
+        state = "revision_requested"
+    elif ap["state"] == "approved":
+        state = "approved"
+    elif ap["state"] in {"rejected", "deferred"}:
+        state = ap["state"]
+    elif cur.number > 1:
+        state = "revised"
+    else:
+        state = "awaiting_review"
+    return {"state": state, "current": cur, "approval": ap, "active_revision_id": active.id if active else None, "open_revision_id": open_.id if open_ else None}
+
+
+def approved_versions(session, clip_id: str) -> list[dict]:
+    out = []
+    for v in session.execute(select(M.ClipVersion).where(M.ClipVersion.clip_id == clip_id).order_by(M.ClipVersion.number)).scalars():
+        a = approval_state(session, v.id)
+        if a["state"] == "approved":
+            out.append({"version_id": v.id, "number": v.number, "is_test": a["is_test"], "decided_at": a["decided_at"], "sha256": v.sha256})
+    return out

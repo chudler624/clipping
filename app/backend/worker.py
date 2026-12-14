@@ -7,13 +7,14 @@ from __future__ import annotations
 import json, os, shutil, subprocess, sys, threading, time, uuid
 from pathlib import Path
 from sqlalchemy import select
-from . import models as M, services as S
+from . import headlines as HL, models as M, ollama as O, services as S
 from .db import make_engine, make_session_factory, session_scope
 from .settings import Settings, PROJECT_ROOT, APP_DIR
 
 
 class Worker:
-    def __init__(self, settings: Settings, factory=None):
+    def __init__(self, settings: Settings, factory=None, ask=None):
+        self.ask = ask                                            # tests inject a fake model; None = the local Ollama client
         self.settings = settings
         self.factory = factory or make_session_factory(make_engine(settings))
         self.id = f"worker-{os.getpid()}-{uuid.uuid4().hex[:6]}"
@@ -62,6 +63,8 @@ class Worker:
                 self.render_revision(job, payload)
             elif job.kind == "verify_version":
                 self.verify_version(job, payload)
+            elif job.kind == "headlines":
+                self.headlines(job, payload)
             else:
                 raise RuntimeError(f"no handler for job kind {job.kind}")
         except Exception as e:     # an unexpected error is a failed job with the reason, not a dead worker
@@ -77,7 +80,7 @@ class Worker:
         version_dir = self.settings.versions_dir / p["version_id"]
         self._quarantine(version_dir, job.id)                      # a retry never reuses a partial folder
         req = {"contract": "engine-adapter/1", "command": "render-version", "request_id": job.id, "profile": p["profile"], "preset": p["preset"],
-               "out_dir": str(version_dir), "spec": {k: p["spec"][k] for k in ("start_k", "end_k", "payoff_k", "headline", "emphasis")}}
+               "out_dir": str(version_dir), "spec": {k: p["spec"][k] for k in S.RENDER_SPEC_FIELDS if k in p["spec"]}}
         res = self.run_adapter("render-version", req, job.id, f"{job.id}-render")
         if res.get("status") != "rendered":
             self._quarantine(version_dir, job.id)
@@ -90,7 +93,8 @@ class Worker:
         ver_req = {"contract": "engine-adapter/1", "command": "verify-version", "request_id": job.id + "-v", "profile": p["profile"],
                    "mp4": str(version_dir / res["mp4"]), "engine_dir": str(version_dir / res["engine_dir"]), "out_file": str(version_dir / "verification.json"),
                    "expected": {"duration_s": res["duration_s"], "headline": res["headline"], "start_k": plan["start_k"], "end_k": plan["end_k"], "first_line": plan["first_line"],
-                                "last_line": plan["last_line"], "plan_start": plan["start"], "plan_end": plan["end"]},
+                                "last_line": plan["last_line"], "plan_start": plan["start"], "plan_end": plan["end"],
+                                "speech_clipped": plan.get("speech_clipped"), "caption_fixes": p["spec"].get("caption_fixes") or []},
                    "prefs": self.settings.owner_prefs}
         vres = self.run_adapter("verify-version", ver_req, job.id, f"{job.id}-verify")
         if vres.get("status") != "verified":
@@ -113,6 +117,32 @@ class Worker:
             S.record_checks(s, v.id, vres["checks"], sha256=res["sha256"])
             S.succeed_job(s, job.id, {"version_id": v.id, "summary": vres["summary"]}, v.id)
 
+    def headlines(self, job: M.Job, p: dict) -> None:
+        """Headline Intelligence job: the local model proposes, the deterministic checks decide, the options are stored. No video is rendered."""
+        with session_scope(self.factory) as s:
+            v = s.get(M.ClipVersion, p["version_id"])
+            clip = s.get(M.Clip, p["clip_id"])
+            spec = v.spec
+            sents = S.transcript(s, clip.source_id)
+            ctx = HL.build_context(sents, spec["start_k"], spec["end_k"], spec.get("payoff_k"))
+            camp = s.get(M.Campaign, clip.campaign_id)
+            note = camp.name if camp else ""
+            earlier = [o.text for o in s.execute(select(M.HeadlineOption).where(M.HeadlineOption.clip_id == clip.id)).scalars()][-12:]
+            current, aliases = v.headline, S._aliases(s, clip.source_id)
+            S.add_job_event(s, job.id, "stage", {"stage": "writing headline options"})
+        model = self.settings.headline_model
+        if not model:
+            result = {"status": "model_unavailable", "options": [], "rejected": [], "model": "", "payoff": "", "message": "No local headline model is configured, so no headlines were written."}
+        else:
+            ask = self.ask or (lambda system, user, **k: O.chat_json(k["model"], system, user, k["schema"], num_ctx=8192, num_predict=1100, temperature=k["temperature"], timeout=240))
+            result = HL.generate(ask, ctx, current=current, aliases=aliases, model=model, direction=p.get("direction", ""), avoid=earlier, campaign_note=note)
+            fb = self.settings.headline_fallback_model
+            if result["status"] == "model_unavailable" and fb and fb != model:
+                result = HL.generate(ask, ctx, current=current, aliases=aliases, model=fb, direction=p.get("direction", ""), avoid=earlier, campaign_note=note)
+        with session_scope(self.factory) as s:
+            hs = S.store_headline_set(s, clip_id=p["clip_id"], version_id=p["version_id"], direction=p.get("direction", ""), result=result, job_id=job.id, revision_id=p.get("revision_id"))
+            S.succeed_job(s, job.id, {"set_id": hs.id, "status": result["status"], "options": len(result["options"])}, None)
+
     def verify_version(self, job: M.Job, p: dict) -> None:
         with session_scope(self.factory) as s:
             v = s.get(M.ClipVersion, p["version_id"])
@@ -120,11 +150,12 @@ class Worker:
             plan = meta.get("plan") or {}
             sents = S.transcript(s, clip.source_id)
             data = dict(mp4=v.mp4_path, engine_dir=v.engine_dir, sha=v.sha256, vid=v.id, dur=v.duration_s, headline=v.headline, spec=spec,
-                        first=sents[spec["start_k"]]["text"], last=sents[spec["end_k"]]["text"], start=v.source_start, end=v.source_end, profile=spec["profile"])
+                        first=sents[spec["start_k"]]["text"], last=sents[spec["end_k"]]["text"], start=v.source_start, end=v.source_end, profile=spec["profile"], plan=plan)
         out_file = self.settings.work_dir / "verify" / f"{data['vid']}-{job.id}.json"
         req = {"contract": "engine-adapter/1", "command": "verify-version", "request_id": job.id, "profile": data["profile"], "mp4": data["mp4"], "engine_dir": data["engine_dir"],
                "out_file": str(out_file), "expected": {"duration_s": data["dur"], "headline": data["headline"], "start_k": data["spec"]["start_k"], "end_k": data["spec"]["end_k"],
-                                                        "first_line": data["first"], "last_line": data["last"], "plan_start": data["start"], "plan_end": data["end"]},
+                                                        "first_line": data["first"], "last_line": data["last"], "plan_start": data["start"], "plan_end": data["end"],
+                                                        "speech_clipped": data["plan"].get("speech_clipped"), "caption_fixes": data["spec"].get("caption_fixes") or []},
                "prefs": self.settings.owner_prefs}
         res = self.run_adapter("verify-version", req, job.id, f"{job.id}-verify")
         if res.get("status") != "verified":

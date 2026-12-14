@@ -51,13 +51,15 @@ def verify_version(req: dict, emit) -> dict:
     vis = next(iter(vis_all.values()), {"problems": [], "watermark_in_ui_zone": []})
     ass = Path(card.get("ass", ""))
     ass_text = ass.read_text(encoding="utf-8", errors="replace") if ass.exists() else ""
+    srt_p = Path(card["srt"]) if card.get("srt") else None
+    srt_text = re.sub(r"^\d+\s*$|^\d\d:\d\d:\d\d[,.]\d+ --> .*$", " ", srt_p.read_text(encoding="utf-8", errors="replace"), flags=re.M) if srt_p and srt_p.exists() else None
     moments = json.loads((ed / "ep" / "moments_final.json").read_text(encoding="utf-8"))[0]
     text = " ".join(sents[k]["text"] for k in range(exp["start_k"], exp["end_k"] + 1)) if "start_k" in exp else ""
     hp = mods["E"].ground(exp["headline"], text, aliases) if exp.get("headline") and text else []
     m = {"probe": probe, "gate": {"ok": gate["ok"], "problems": gate["problems"]},
          "watermark": {"ok": pres.get("ok"), "present_frames": pres.get("present_frames"), "frames": pres.get("frames")},
          "loudness": loud, "visual": vis, "clipsmith_qa": card.get("clipsmith_qa", {"ok": False, "problems": ["missing"]}),
-         "headline_problems": hp, "ass_text": ass_text, "first_cue": _first_cue(Path(card["srt"])) if card.get("srt") else None,
+         "headline_problems": hp, "ass_text": ass_text, "srt_text": srt_text, "first_cue": _first_cue(Path(card["srt"])) if card.get("srt") else None,
          "moments": {"start": float(moments["start"]), "end": float(moments["end"])}}
     res = build_checks(m, exp, req.get("prefs") or {})
     result = {"contract": CONTRACT, "status": "verified", "request_id": req["request_id"], "mp4": str(mp4), "sha256": sha256_file(mp4),
