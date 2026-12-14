@@ -5,17 +5,19 @@ import { useHash, useLive, useNow } from "./hooks";
 import type { Today } from "./types";
 import { elapsed } from "./util";
 import Review from "./review/Review";
-import { TodayPage, NotBuilt } from "./pages";
+import { TodayPage } from "./pages";
 import { CampaignsPage } from "./Campaigns";
 import { LibraryPage } from "./Library";
+import { PublishPage } from "./Publish";
+import { MoneyPage } from "./Money";
 
 const NAV = [
   { id: "today", label: "Today", icon: LayoutDashboard, built: true },
   { id: "campaigns", label: "Campaigns", icon: Target, built: true },
   { id: "review", label: "Review", icon: Clapperboard, built: true },
   { id: "library", label: "Library", icon: LibraryBig, built: true },
-  { id: "publish", label: "Publish", icon: Send, built: false },
-  { id: "money", label: "Money", icon: Banknote, built: false },
+  { id: "publish", label: "Publish", icon: Send, built: true },
+  { id: "money", label: "Money", icon: Banknote, built: true },
 ];
 
 export default function App() {
@@ -43,8 +45,8 @@ export default function App() {
         {route === "campaigns" && <CampaignsPage go={go} />}
         {route === "review" && <Review clipId={hash.split("/")[2]} go={go} />}
         {route === "library" && <LibraryPage go={go} />}
-        {route === "publish" && <NotBuilt name="Publish" milestone="Milestone 5" text="Manual publishing packages, published-link tracking and submission checklists. Nothing is posted by this app." />}
-        {route === "money" && <NotBuilt name="Money" milestone="Milestone 6" text="Submissions, payouts received, costs and revenue per active hour. Only money actually received will count." />}
+        {route === "publish" && <PublishPage go={go} />}
+        {route === "money" && <MoneyPage />}
       </main>
       <footer className="status" aria-live="polite">
         {running ? (

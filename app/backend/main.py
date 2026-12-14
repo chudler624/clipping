@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from starlette.concurrency import run_in_threadpool
 
-from . import campaigns as CA, library as LIB, models as M, packages as PK, publications as PB, requirements as RQ, services as S
+from . import campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, publications as PB, requirements as RQ, services as S
 from .db import make_engine, make_session_factory
 from .migrate import upgrade
 from .security import COOKIE, SecurityMiddleware, load_or_create_token
@@ -44,6 +44,21 @@ class HeadlineChoiceIn(BaseModel):
 
 class CampaignUrlIn(BaseModel):
     url: str = Field(max_length=500)
+
+
+class ImportIn(BaseModel):
+    url: str = Field(max_length=500)
+
+
+class ManualCampaignIn(BaseModel):
+    name: str = Field(max_length=120)
+    marketplace: str | None = Field(default=None, max_length=60)
+    url: str | None = Field(default=None, max_length=500)
+    brief: str | None = Field(default=None, max_length=60000)
+
+
+class BriefIn(BaseModel):
+    text: str = Field(max_length=60000)
 
 
 class PackageIn(BaseModel):
@@ -132,6 +147,7 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
     app = FastAPI(title="Clip operations", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(SecurityMiddleware, settings=settings, token=token, extra_hosts=extra_hosts)
     app.state.settings, app.state.factory, app.state.token = settings, factory, token
+    app.state.fetcher = IN.default_fetcher
 
     def db():
         s = factory()
@@ -149,6 +165,12 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
 
     @app.exception_handler(S.RevisionError)
     async def _re(_, e): return JSONResponse({"error": {"code": e.code, "message": e.message, "detail": e.detail}}, status_code=404 if e.code == "not_found" else 409)
+
+    @app.exception_handler(IN.IntakeError)
+    async def _ie(_, e): return JSONResponse({"error": {"code": e.code, "message": e.message}}, status_code=404 if e.code == "not_found" else 400)
+
+    @app.exception_handler(CA.LinkError)
+    async def _le(_, e): return JSONResponse({"error": {"code": "bad_link", "message": str(e)}}, status_code=400)
 
     @app.exception_handler(PK.PackageError)
     async def _pe(_, e): return JSONResponse({"error": {"code": e.code, "message": e.message, "detail": e.detail}}, status_code=404 if e.code == "not_found" else 409)
@@ -276,6 +298,24 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
         return CA.campaign_dict(s, c)
 
     # ---------------------------------------------------------------- requirements
+    @app.post("/api/campaigns/import", status_code=201)
+    def import_campaign(body: ImportIn, s=Depends(db)):
+        return IN.import_url(s, body.url, fetcher=app.state.fetcher)
+
+    @app.post("/api/campaigns", status_code=201)
+    def create_campaign(body: ManualCampaignIn, s=Depends(db)):
+        return IN.create_manual(s, body.name, body.marketplace, body.url, body.brief)
+
+    @app.post("/api/campaigns/{campaign_id}/refresh")
+    def refresh_campaign(campaign_id: str, s=Depends(db)):
+        if not s.get(M.Campaign, campaign_id):
+            return JSONResponse({"error": {"code": "not_found", "message": "No such campaign."}}, status_code=404)
+        return IN.refresh(s, campaign_id, fetcher=app.state.fetcher)
+
+    @app.post("/api/campaigns/{campaign_id}/brief")
+    def paste_brief(campaign_id: str, body: BriefIn, s=Depends(db)):
+        return IN.paste_brief(s, campaign_id, body.text)
+
     @app.get("/api/campaigns/{campaign_id}/requirements")
     def requirements(campaign_id: str, s=Depends(db)):
         if not s.get(M.Campaign, campaign_id):

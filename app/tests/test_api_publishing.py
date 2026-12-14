@@ -62,3 +62,16 @@ def test_requirements_can_be_read_and_owner_edits_are_versioned(client):
     assert r["version"] == 2 and next(x for x in r["rows"] if x["field"] == "submission_window_minutes")["state"] == "owner_confirmed"
     assert client.put("/api/campaigns/cmp_1/requirements/not_a_field", headers=H, json={"value": 1, "state": "owner_confirmed"}).status_code == 400
     assert client.put("/api/campaigns/cmp_1/requirements/min_views", headers=H, json={"value": 1, "state": "extracted"}).status_code == 400
+
+
+def test_intake_endpoints_use_the_injected_fetcher_and_never_the_network(client):
+    from test_intake import URL, PAGE, Fake
+    client.app.state.fetcher = Fake({URL: PAGE})
+    r = client.post("/api/campaigns/import", headers=H, json={"url": URL}); assert r.status_code == 201, r.text
+    cid = r.json()["campaign_id"]
+    assert client.post("/api/campaigns/import", headers=H, json={"url": URL}).json()["existing"] is True
+    assert client.post("/api/campaigns/import", headers=H, json={"url": "https://evil.example/c/campaigns/0c325871-d6b5-48e5-a19b-1f8f75a4839c"}).status_code == 400
+    assert client.post(f"/api/campaigns/{cid}/refresh", headers=H).status_code == 200
+    assert client.post(f"/api/campaigns/{cid}/brief", headers=H, json={"text": "Maximum payout $400 per clip."}).json()["version"] >= 1
+    assert client.post("/api/campaigns", headers=H, json={"name": "By hand", "brief": "Minimum 2,000 views."}).status_code == 201
+    assert client.post("/api/campaigns", headers=H, json={"name": "Bad", "url": "javascript:x"}).status_code == 400

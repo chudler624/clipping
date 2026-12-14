@@ -39,3 +39,26 @@ export type LibraryItem = {
   approved_versions: { version_id: string; number: number; is_test: boolean; decided_at: string | null; sha256: string }[]; owner_approved: boolean; summary: Summary;
 };
 export type Library = { items: LibraryItem[]; counts: Record<string, number>; statuses: { id: string; label: string }[] };
+
+export type PkgCheck = { id: string; kind: "technical" | "manual"; status: "passed" | "failed" | "owner_confirmed" | "unchecked" | "unknown" | "not_applicable" | "requires_attention"; detail: string; at: string | null };
+export type Pkg = {
+  id: string; clip_id: string; clip_code: string; version_id: string; version_number: number; headline: string; duration_s: number; platform: string; handle: string; caption: string; hashtags: string[];
+  credit: string; cta: string; file_sha256: string; status: string; needs_revalidation: boolean; requirement_version_id: string | null; approval_is_test: boolean; media_url: string; campaign_id: string;
+  checks: PkgCheck[]; readiness: { ready: boolean; blockers: string[]; to_confirm: string[]; unknown: string[] };
+};
+export type Countdown = { state: "not_started" | "confirmation_needed" | "running" | "overdue" | "met" | "late"; deadline_at: string | null; seconds_remaining: number | null; message: string };
+export type PubEvent = { kind: string; at: string; data: Record<string, unknown>; note: string };
+export type Publication = {
+  id: string; package_id: string; clip_id: string; clip_code: string; version_number: number; headline: string; campaign: { id: string; name: string; url: string | null }; platform: string; handle: string;
+  state: "ready" | "posted" | "submitted" | "accepted" | "rejected" | "paid"; post_url: string | null; posted_at: string | null; submitted_at: string | null; decided_at: string | null; rejection_reason: string | null;
+  public_views: number | null; eligible_views: number | null; estimated_cents: number | null; approved_cents: number | null; settled_cents: number | null; settled_at: string | null; currency: string;
+  countdown: Countdown; is_test: boolean; package_status: string; events: PubEvent[];
+};
+export type ApprovedRow = { version_id: string; clip_id: string; clip_code: string; number: number; headline: string; duration_s: number; is_test: boolean; export_platform: string | null; has_package: boolean; media_url: string; campaign_id: string };
+export type PublishView = { approved: ApprovedRow[]; publications: Publication[]; packages: Record<string, Pkg> };
+export type Money = {
+  totals: { public_views: number | null; eligible_views: number | null; estimated_cents: number | null; approved_cents: number | null; settled_cents: number | null };
+  realized_revenue_cents: number; costs_cents: number; profit_cents: number; active_minutes: number | null; profit_per_active_hour_cents: number | null; publication_count: number; by_state: Record<string, number>; note: string;
+  costs: { id: number; campaign_id: string | null; kind: string; cents: number; note: string; at: string }[]; work: { id: number; campaign_id: string | null; activity: string; minutes: number; note: string; at: string }[];
+};
+export type Requirements = { version: number | null; version_id: string | null; rows: { field: string; label: string; value: unknown; state: string; source: string; at: string | null }[]; has_brief: boolean; missing: string[]; created_at: string | null };
