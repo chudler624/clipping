@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
-import { ApiError, get, put } from "./api";
+import { ApiError, get, post, put } from "./api";
 import { useLive } from "./hooks";
 import type { CampaignRow } from "./types";
 
@@ -23,6 +23,42 @@ export function CampaignLink({ c, onSaved }: { c: CampaignRow; onSaved: () => vo
   );
 }
 
+function AddCampaign({ go, onDone }: { go: (h: string) => void; onDone: () => void }) {
+  const [mode, setMode] = useState<"url" | "manual">("url"), [url, setUrl] = useState(""), [name, setName] = useState(""), [mkt, setMkt] = useState(""), [brief, setBrief] = useState("");
+  const [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null), [note, setNote] = useState<string | null>(null);
+  const run = async (fn: () => Promise<{ campaign_id: string; existing?: boolean }>) => {
+    setBusy(true); setErr(null); setNote(null);
+    try { const r = await fn(); onDone(); go(`/campaigns/${r.campaign_id}`); } catch (e) { setErr(e instanceof ApiError ? e.message : String(e)); if (e instanceof ApiError && mode === "url") setNote("You can add the campaign by hand and paste its brief instead."); } finally { setBusy(false); }
+  };
+  return (
+    <details className="card" open={false}>
+      <summary><b>Add a campaign</b></summary>
+      <div className="seg" role="tablist" aria-label="How to add" style={{ marginTop: 10 }}>
+        <button role="tab" aria-selected={mode === "url"} className={mode === "url" ? "on" : ""} onClick={() => setMode("url")}>From a campaign link</button>
+        <button role="tab" aria-selected={mode === "manual"} className={mode === "manual" ? "on" : ""} onClick={() => setMode("manual")}>By hand</button>
+      </div>
+      {mode === "url" ? (
+        <div style={{ display: "grid", gap: 8, marginTop: 10, maxWidth: 620 }}>
+          <label htmlFor="imp-url">Campaign page link</label>
+          <input id="imp-url" className="field" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.contentrewards.com/c/campaigns/…" />
+          <p className="muted" style={{ fontSize: 12 }}>The app reads that one public page once and shows what it found as unconfirmed. It does not log in, join, or download anything.</p>
+          <div><button className="btn primary" disabled={busy || !url.trim()} onClick={() => run(() => post("/api/campaigns/import", { url }))}>Read the campaign page</button></div>
+        </div>
+      ) : (
+        <div style={{ display: "grid", gap: 8, marginTop: 10, maxWidth: 620 }}>
+          <label htmlFor="man-name">Campaign name</label><input id="man-name" className="field" value={name} onChange={(e) => setName(e.target.value)} />
+          <label htmlFor="man-mkt">Marketplace (optional)</label><input id="man-mkt" className="field" value={mkt} onChange={(e) => setMkt(e.target.value)} />
+          <label htmlFor="man-url">Campaign link (optional)</label><input id="man-url" className="field" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" />
+          <label htmlFor="man-brief">Brief text (optional, you can paste it later)</label><textarea id="man-brief" className="field" rows={5} value={brief} onChange={(e) => setBrief(e.target.value)} />
+          <div><button className="btn primary" disabled={busy || !name.trim()} onClick={() => run(() => post("/api/campaigns", { name, marketplace: mkt || null, url: url || null, brief: brief || null }))}>Add campaign</button></div>
+        </div>
+      )}
+      {err && <div className="callout block" role="alert" style={{ marginTop: 8 }}>{err}</div>}
+      {note && <div className="callout" role="note" style={{ marginTop: 8 }}>{note}</div>}
+    </details>
+  );
+}
+
 export function CampaignsPage({ go }: { go: (h: string) => void }) {
   const [rows, setRows] = useState<CampaignRow[] | null>(null);
   const load = useCallback(() => { get<{ campaigns: CampaignRow[] }>("/api/campaigns").then((r) => setRows(r.campaigns)).catch(() => setRows([])); }, []);
@@ -31,12 +67,13 @@ export function CampaignsPage({ go }: { go: (h: string) => void }) {
   return (
     <div className="page">
       <div><h1>Campaigns</h1><p className="ink2" style={{ marginTop: 6 }}>The campaigns this app knows about. The link opens the original marketplace page in a new tab; it is only shown when it is recorded, never guessed.</p></div>
+      <AddCampaign go={go} onDone={load} />
       <div className="card">
         {rows === null ? <p className="muted">Loading…</p> : rows.length === 0 ? <p className="muted">No campaigns yet.</p> : (
           <table className="table"><thead><tr><th>Campaign</th><th>Marketplace</th><th>Platforms</th><th>Clips</th><th>Link</th><th /></tr></thead><tbody>
             {rows.map((c) => (
               <tr key={c.id}><td><b>{c.name}</b></td><td>{c.marketplace ?? "—"}</td><td>{c.platforms.join(", ") || "—"}</td><td className="num">{c.clips}</td>
-                <td><CampaignLink c={c} onSaved={load} /></td><td><button className="btn sm" onClick={() => go("/library")}>Clips in Library</button></td></tr>
+                <td><CampaignLink c={c} onSaved={load} /></td><td><div className="row2"><button className="btn sm primary" onClick={() => go(`/campaigns/${c.id}`)} aria-label={`Open workspace for ${c.name}`}>Workspace</button><button className="btn sm" onClick={() => go("/library")}>Clips in Library</button></div></td></tr>
             ))}
           </tbody></table>
         )}

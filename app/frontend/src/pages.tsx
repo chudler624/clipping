@@ -1,6 +1,8 @@
 import type { Today } from "./types";
 import { elapsed } from "./util";
 
+const JOB_LABEL: Record<string, string> = { render_revision: "Render clip or revision", verify_version: "Check clip", headlines: "Write headline options", produce_stage: "Production stage", produce_import: "Register moments" };
+
 export function NotBuilt({ name, milestone, text }: { name: string; milestone: string; text: string }) {
   return (
     <div className="page">
@@ -25,22 +27,42 @@ export function TodayPage({ today, go }: { today: Today | null; go: (h: string) 
           <div className="stat" key={k}><b>{c[k] ?? 0}</b><span className="ink2">{l}</span></div>
         ))}
       </div>
+      {today.pipeline && (
+        <section className="card" aria-labelledby="pipe-h">
+          <h3 id="pipe-h">After approval</h3>
+          <div className="grid3" style={{ marginTop: 8 }}>
+            {[["ready", "Ready to post"], ["posted", "Posted, not submitted"], ["submitted", "Submitted, awaiting decision"], ["accepted", "Accepted"], ["rejected", "Rejected"], ["paid", "Paid"]].map(([k, l]) => (
+              <div className="stat" key={k}><b>{today.pipeline![k] ?? 0}</b><span className="ink2">{l}</span></div>))}
+          </div>
+          {(today.pipeline.overdue ?? 0) > 0 && <div className="callout block" role="alert" style={{ marginTop: 8 }}>{today.pipeline.overdue} submission deadline{today.pipeline.overdue === 1 ? " has" : "s have"} passed. Open Publish.</div>}
+          <div className="row2" style={{ marginTop: 8 }}><button className="btn sm" onClick={() => go("/publish")}>Open Publish</button><button className="btn sm" onClick={() => go("/money")}>Open Money</button></div>
+        </section>
+      )}
+      {(today.productions ?? []).length > 0 && (
+        <section className="card" aria-labelledby="prod-today-h">
+          <h3 id="prod-today-h">Productions in progress</h3>
+          <ul className="list" style={{ marginTop: 8 }}>{today.productions!.map((r) => {
+            const cur = r.stages.find((s) => s.status === "running" || s.status === "queued");
+            return <li key={r.id} className="row2"><span className="tag ai">{r.label || "Production"}</span><span>{r.source.title}: {cur ? `${cur.label} (${cur.status === "running" ? `running ${elapsed(cur.started_at)}` : "waiting"})` : "finishing"}</span><button className="btn sm" onClick={() => go(`/campaigns/${r.campaign_id}`)}>Open</button></li>;
+          })}</ul>
+        </section>
+      )}
       <section className="card">
         <h3>Running now</h3>
         {today.active_jobs.length === 0 ? <p className="ink2" style={{ marginTop: 8 }}>No jobs are running or queued.</p> : (
           <table className="table" style={{ marginTop: 8 }}><thead><tr><th>Job</th><th>State</th><th>Stage reported by the engine</th><th>Elapsed</th></tr></thead><tbody>
-            {today.active_jobs.map((j) => <tr key={j.id}><td>{j.kind === "render_revision" ? "Render revision" : j.kind === "verify_version" ? "Check clip" : j.kind}</td><td>{j.status === "queued" ? "Waiting" : "Running"}</td><td>{j.stage ?? "—"}</td><td className="num">{j.started_at ? elapsed(j.started_at) : "—"}</td></tr>)}
+            {today.active_jobs.map((j) => <tr key={j.id}><td>{JOB_LABEL[j.kind] ?? j.kind}</td><td>{j.status === "queued" ? "Waiting" : "Running"}</td><td>{j.stage ?? "—"}</td><td className="num">{j.started_at ? elapsed(j.started_at) : "—"}</td></tr>)}
           </tbody></table>
         )}
       </section>
       {today.recent_failures.length > 0 && (
         <section className="card" style={{ borderColor: "var(--bad)" }}>
           <h3>Needs your attention</h3>
-          <ul className="list" style={{ marginTop: 8 }}>{today.recent_failures.map((j) => <li key={j.id}><span className="tag fail">Failed</span> {j.kind === "render_revision" ? "A revision did not render" : "A check did not run"}: {j.error?.message ?? "unknown error"}</li>)}</ul>
+          <ul className="list" style={{ marginTop: 8 }}>{today.recent_failures.map((j) => <li key={j.id}><span className="tag fail">Failed</span> {j.kind === "render_revision" ? "A clip or revision did not render" : "A job did not finish"}: {j.error?.message ?? "unknown error"}</li>)}</ul>
         </section>
       )}
       <div><button className="btn primary" onClick={() => go("/review")}>Open Review</button></div>
-      <p className="muted" style={{ maxWidth: 640 }}>Today shows only real counts. The full operations board (campaign comparison, money, exceptions across jobs) arrives with Milestones 3–6.</p>
+      <p className="muted" style={{ maxWidth: 640 }}>Today shows only real counts. Nothing on this page is estimated.</p>
     </div>
   );
 }

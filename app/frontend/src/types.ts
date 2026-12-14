@@ -30,6 +30,7 @@ export type ClipDetail = {
 export type Today = {
   counts: Record<string, number>; total_clips: number; owner_approved: number; active_jobs: Job[]; recent_failures: Job[];
   campaigns: { id: string; name: string; marketplace: string | null; platforms: string[]; clips: number }[];
+  pipeline?: Record<string, number>; productions?: ProductionRunView[];
 };
 
 export type CampaignRow = { id: string; key: string; name: string; marketplace: string | null; platforms: string[]; url: string | null; clips: number; notes: string };
@@ -62,3 +63,13 @@ export type Money = {
   costs: { id: number; campaign_id: string | null; kind: string; cents: number; note: string; at: string }[]; work: { id: number; campaign_id: string | null; activity: string; minutes: number; note: string; at: string }[];
 };
 export type Requirements = { version: number | null; version_id: string | null; rows: { field: string; label: string; value: unknown; state: string; source: string; at: string | null }[]; has_brief: boolean; missing: string[]; created_at: string | null };
+
+export type SourceRow = { id: string; title: string; path: string; duration_s: number | null; width: number | null; height: number | null; sha256: string | null; origin: string | null; origin_url: string | null; authorized: boolean; authorization_note: string | null; authorized_at: string | null };
+export type Readiness = { can_start: boolean; missing: string[]; source_id?: string | null; cached_transcript?: boolean; cached_note?: string | null; note?: string };
+export type RunStage = { id: string; label: string; status: string; started_at: string | null; elapsed_s: number | null; note?: string | null; error?: { message?: string } | null };
+export type RunClip = { clip_id: string; code: string; job_id: string; version_id?: string | null; status: string; error?: { message?: string } | null; has_headline_options: boolean; headline?: string };
+export type ProductionRunView = {
+  id: string; campaign_id: string; status: string; stage: string | null; label: string; config: Record<string, unknown>; created_at: string; finished_at: string | null;
+  prepared_reused: boolean; prepared_note: string | null; stages: RunStage[]; clips: RunClip[]; skipped: { candidate_id?: number; reason?: string; detail?: string }[];
+  error: { code?: string; message?: string; stage?: string } | null; source: SourceRow; plan: { evaluated: number | null; pool_size: number | null };
+};

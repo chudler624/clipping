@@ -7,6 +7,7 @@ import { elapsed } from "./util";
 import Review from "./review/Review";
 import { TodayPage } from "./pages";
 import { CampaignsPage } from "./Campaigns";
+import { CampaignWorkspace } from "./CampaignWorkspace";
 import { LibraryPage } from "./Library";
 import { PublishPage } from "./Publish";
 import { MoneyPage } from "./Money";
@@ -42,7 +43,7 @@ export default function App() {
       </nav>
       <main>
         {route === "today" && <TodayPage today={today} go={go} />}
-        {route === "campaigns" && <CampaignsPage go={go} />}
+        {route === "campaigns" && (hash.split("/")[2] ? <CampaignWorkspace id={hash.split("/")[2]} go={go} /> : <CampaignsPage go={go} />)}
         {route === "review" && <Review clipId={hash.split("/")[2]} go={go} />}
         {route === "library" && <LibraryPage go={go} />}
         {route === "publish" && <PublishPage go={go} />}
@@ -50,7 +51,7 @@ export default function App() {
       </main>
       <footer className="status" aria-live="polite">
         {running ? (
-          <span className="live"><span className="dot" aria-hidden />{running.kind === "render_revision" ? "Rendering a revision" : running.kind === "verify_version" ? "Checking a clip" : running.kind}
+          <span className="live"><span className="dot" aria-hidden />{({ render_revision: "Rendering a clip", verify_version: "Checking a clip", headlines: "Writing headline options", produce_stage: "Production", produce_import: "Registering moments" } as Record<string, string>)[running.kind] ?? running.kind}
             {running.stage ? ` · ${running.stage}` : ""} · {elapsed(running.started_at)}{queued ? ` · ${queued} waiting` : ""}</span>
         ) : (
           <span className="live" style={{ color: "var(--ink2)" }}><span className="idle" aria-hidden />Worker idle{queued ? ` · ${queued} queued` : ""}</span>

@@ -509,7 +509,13 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
             counts[k] = counts.get(k, 0) + 1
         jobs = s.execute(select(M.Job).where(M.Job.status.in_(["queued", "running"])).order_by(M.Job.created_at)).scalars().all()
         failed = s.execute(select(M.Job).where(M.Job.status == "failed").order_by(M.Job.finished_at.desc()).limit(5)).scalars().all()
+        pubs = s.execute(select(M.Publication)).scalars().all()
+        pipeline = {k: sum(1 for p in pubs if p.state == k) for k in ("ready", "posted", "submitted", "accepted", "rejected", "paid")}
+        cds = [PB.countdown(p) for p in pubs if p.state in {"posted", "submitted"}]
+        pipeline["overdue"] = sum(1 for c in cds if c["state"] == "overdue")
+        runs = s.execute(select(M.ProductionRun).where(M.ProductionRun.status.in_(["queued", "running"])).order_by(M.ProductionRun.created_at)).scalars().all()
         return {"counts": counts, "total_clips": sum(counts.values()), "owner_approved": S.owner_approved_count(s), "active_jobs": [job_dict(s, j, events=True) for j in jobs],
+                "pipeline": pipeline, "productions": [PR.run_view(s, r) for r in runs],
                 "recent_failures": [job_dict(s, j) for j in failed],
                 "campaigns": [{"id": c.id, "name": c.name, "marketplace": c.marketplace, "platforms": json.loads(c.platforms_json or "[]"), "clips": s.execute(select(func.count()).select_from(M.Clip).where(M.Clip.campaign_id == c.id)).scalar()}
                               for c in s.execute(select(M.Campaign)).scalars()]}
