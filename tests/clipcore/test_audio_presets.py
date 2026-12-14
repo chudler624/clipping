@@ -1,23 +1,36 @@
-"""Audio presets are a draft: they must be well-formed and must go through the same rights gate; nothing is rendered."""
+"""Audio presets (V3.2): well-formed, music always well under dialogue, every referenced asset has a complete rights record on disk."""
 import json
 from pathlib import Path
 
-from clipcore import music as M
+from clipcore import audio_mix as A
 
-PRESETS = json.loads((Path(__file__).resolve().parents[2] / "config/audio/presets.json").read_text(encoding="utf-8"))
+ROOT = Path(__file__).resolve().parents[2]
+PRESETS = json.loads((ROOT / "config/audio/presets.json").read_text(encoding="utf-8"))
 
 
-def test_three_presets_each_build_a_ducking_graph_with_fades():
-    assert set(PRESETS["presets"]) == {"documentary_business", "cinematic_tension", "emotional_storytelling"}
+def test_presets_cover_the_four_treatments_and_the_control_has_no_music():
+    assert set(PRESETS["presets"]) == {"clean_podcast", "business_documentary", "cinematic_tension", "emotional_storytelling"}
+    assert PRESETS["presets"]["clean_podcast"]["music"] is None
     for name, p in PRESETS["presets"].items():
-        m, d = p["music"], p["ducking"]
-        g = M.filter_graph(40.0, m["level_db_under_dialogue"] - 0.0, m["fade_in_s"], m["fade_out_s"], d["ratio"], d["threshold"])
+        if p["music"] is None:
+            continue
+        assert p["music"]["level_db_under_dialogue"] <= -15, name
+        g = A.build_graph(30.0, p, p["music_start_s"], [{"t": 0.12, "db": -3}])
         assert "sidechaincompress" in g and "afade=t=in" in g and "afade=t=out" in g, name
-        assert m["level_db_under_dialogue"] <= -20, name        # music always well under dialogue
+        assert p["effects"]["max_count"] <= 2, name        # effects stay sparing
 
 
-def test_unknown_permission_or_missing_rights_record_blocks_every_preset():
-    spec = {"music": {"allowed": "unknown"}}
-    probs = M.check_rights(spec, Path("does-not-exist.mp3"), None)
-    assert any("not confirmed" in p for p in probs) and any("no licence" in p for p in probs)
-    assert PRESETS["status"].startswith("DEFERRED")
+def test_each_asset_has_a_complete_rights_record_matching_the_file():
+    for name, p in PRESETS["presets"].items():
+        if p["music"] is None:
+            continue
+        rec = json.loads((ROOT / "config/audio/rights" / f"{p['asset']}.json").read_text(encoding="utf-8"))
+        f = ROOT / rec["file"]
+        if f.exists():           # the audio files are git-ignored; the record is tracked
+            assert A.check_rights(f, rec) == [], name
+        assert rec["license"].startswith("CC0") and rec["campaign_compatibility"]["label"].startswith("Experimental audio")
+        assert rec["integrated_lufs"] is not None
+
+
+def test_status_says_experimental_and_not_cleared():
+    assert PRESETS["status"].startswith("EXPERIMENTAL") and "not cleared" in PRESETS["common"]["label"]

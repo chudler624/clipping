@@ -166,3 +166,26 @@ def test_a_story_whose_payoff_arrives_far_into_the_clip_is_rejected():
     a = {"opening_sentence": 0, "payoff_sentence": 6, "conclusion_sentence": 7, "optional_context_sentence": -1}
     r = S.build_cut(sents, a, V3, LEGACY, lo=5.0, hi=120.0)
     assert r["status"] == "rejected" and r["stage"] == "late_payoff" and "plan" in r
+
+
+def test_the_cut_never_ends_in_the_middle_of_the_next_sentence():
+    """Regression (V3.2, found by verifying the export): the conclusion sentence ran straight into 'And frankly, I feel I am ...' with no gap,
+    so it was not a valid ending itself; the planner then snapped forward to a pause INSIDE the next sentence and ended on 'I feel I am'."""
+    from clipcore import editorial as E
+    lines = [("A", "We burned more than ten million dollars of the sixteen million we raised.", 0),          # 0 payoff
+             ("A", "So we felt we had just one attempt left.", 0.0),                                         # 1 conclusion (gap 0 to the next)
+             ("A", "And frankly I feel I am responsible because I was focusing on the wrong things.", 0.0),   # 2 continues the thought
+             ("A", "I think I lost the touch with reality back then.", 0.3)]                                 # 3
+    words, _ = mk(lines)
+    k = next(i for i, w in enumerate(words) if w["word"] == "frankly")
+    for w in words[k + 1:]:                                    # a pause inside sentence 2, right after the opener "And frankly"
+        w["start"] += 0.3
+        w["end"] += 0.3
+    sents = E.sentences(words)
+    a = ans(conclusion_sentence=1, payoff_sentence=0, opening_sentence=0, optional_context_sentence=-1, headline_basis=[0])
+    r = S.build_cut(sents, a, V3, LEGACY, lo=0.0, hi=60.0)
+    assert "frankly" not in r.get("plan", {}).get("last_line", "")[-12:] or r["status"] != "ok"
+    if r["status"] == "ok":
+        fl = B.flat(sents)
+        end_i = max(i for i, w in enumerate(fl) if w["end"] <= r["plan"]["end"] + 1e-6)
+        assert any(end_i == s["i1"] for s in sents), "the cut must end where a sentence ends, not inside one"

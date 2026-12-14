@@ -3,7 +3,7 @@ name: clip-story
 description: Story-first (ending-first) editorial planning for a podcast moment, plus an independent cold-viewer review of the finished cut. Engine v3.1 production pack; separate from clip-editorial 0.1.0, clip-boundaries 0.1.0 and the frozen benchmark packs.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # clip-story

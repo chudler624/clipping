@@ -1,0 +1,136 @@
+{
+ "campaign_id": "contentrewards:0c325871-d6b5-48e5-a19b-1f8f75a4839c",
+ "brand": "ClipUp Official",
+ "title": "Theinsidedeal X Ryan Serhant Clipping",
+ "marketplace": "Content Rewards",
+ "url": "https://contentrewards.com/c/campaigns/0c325871-d6b5-48e5-a19b-1f8f75a4839c",
+ "status": "SOURCE NOT AVAILABLE: no authorised episode file or link has been supplied; nothing has been processed",
+ "requirements_source": "owner screenshots 2026-12-12 (brief box + Google Doc) and the public campaign page re-read 2026-12-13; the public page shows no brief text, no source link and no audio or duration rule",
+ "duration_s": null,
+ "duration_note": "NOT STATED in the captured brief. The Higgsfield 30-60 s range does NOT apply; no minimum or maximum is assumed.",
+ "music": {
+  "allowed": "not stated",
+  "policy": "the brief lists no audio rule; permission is not confirmed with the campaign, so any music/effects version is labelled 'Experimental audio - not cleared for campaign submission.'"
+ },
+ "caption_required": [
+  "#TheInsideDeal",
+  "#SamSchneider"
+ ],
+ "watermark": {
+  "required": "correct platform watermark for the full video",
+  "position": "away from corners",
+  "files": {
+   "YouTube": {
+    "original": "campaigns/serhant-insidedeal/watermarks/original/7aad8524-d1d8-488f-a79c-d5a43b125280.webp",
+    "sha256": "00a1920b1f2bf10b6100cc64e1be394d36455ff1149553e04f7c1101919400f3",
+    "format": "WebP RGBA (alpha)",
+    "size_px": "1322x208",
+    "campaign_label": "YouTube-The-Inside-Deal",
+    "text_in_image": "@InsideDealPodcast",
+    "mapping_evidence": "visual inspection of contact sheet (platform logo + handle text); URL order was not assumed",
+    "converted_png": "campaigns/serhant-insidedeal/watermarks/converted/7aad8524-d1d8-488f-a79c-d5a43b125280.png"
+   },
+   "Instagram": {
+    "original": "campaigns/serhant-insidedeal/watermarks/original/f3350f37-6cfc-4d0b-b14e-b3e2e33452d1.webp",
+    "sha256": "2c66fcd8f9e16d989398c7873f1a3447ebff59dc0439a465ad59325ff780f50c",
+    "format": "WebP RGBA (alpha)",
+    "size_px": "1304x208",
+    "campaign_label": "Instagram-The-Inside-Deal",
+    "text_in_image": "@insidedealpodcast",
+    "mapping_evidence": "visual inspection of contact sheet (platform logo + handle text); URL order was not assumed",
+    "converted_png": "campaigns/serhant-insidedeal/watermarks/converted/f3350f37-6cfc-4d0b-b14e-b3e2e33452d1.png"
+   },
+   "TikTok": {
+    "original": "campaigns/serhant-insidedeal/watermarks/original/c79af910-5641-4e7c-b845-139477ef2124.webp",
+    "sha256": "ba8fdff74f397ff3349ea4f1d2901ba5d2a202c980ba74a2a88cf89efaaa8993",
+    "format": "WebP RGBA (alpha)",
+    "size_px": "1068x208",
+    "campaign_label": "TikTok-InsideDealHQ",
+    "text_in_image": "@InsideDealHQ",
+    "mapping_evidence": "visual inspection of contact sheet (platform logo + handle text); URL order was not assumed",
+    "converted_png": "campaigns/serhant-insidedeal/watermarks/converted/c79af910-5641-4e7c-b845-139477ef2124.png"
+   }
+  }
+ },
+ "engagement": {
+  "min_rate_pct": 0.8,
+  "formula": "(likes + comments) / views x 100",
+  "only_likes_and_comments_count": true
+ },
+ "pay": {
+  "rate_per_1k_views_usd": 1.25,
+  "rate_note": "up to; varies by audience country (Tier 1 = Canada, US, Australia, UK)",
+  "min_valid_views": 2000,
+  "min_payout_usd": 2.5,
+  "max_payout_per_clip_usd": 400,
+  "tiktok_youtube": "paid only for views from Tier 1 countries",
+  "instagram": "at least 40% of views from US+CA+AU+UK combined"
+ },
+ "platforms": [
+  "TikTok",
+  "Instagram",
+  "YouTube"
+ ],
+ "disclosure": "not addressed by the brief; the project's default (on-screen '#ad \u00b7 paid promotion' + caption starts with #ad) is a project decision, not a campaign requirement",
+ "ui_zones": {
+  "_note": "ASSUMPTION: commonly used 1080x1920 safe-zone templates (header, caption/username/audio area, action buttons), not a platform specification. Rects are [x0, y0, x1, y1] shares.",
+  "instagram": [
+   [
+    0,
+    0,
+    1,
+    0.115
+   ],
+   [
+    0,
+    0.78,
+    1,
+    1
+   ],
+   [
+    0.87,
+    0.47,
+    1,
+    0.89
+   ]
+  ],
+  "youtube": [
+   [
+    0,
+    0,
+    1,
+    0.105
+   ],
+   [
+    0,
+    0.75,
+    1,
+    1
+   ],
+   [
+    0.87,
+    0.42,
+    1,
+    0.89
+   ]
+  ]
+ },
+ "rejection_triggers_listed": [
+  "watermark missing or in a corner",
+  "either hashtag missing",
+  "AI-generated footage",
+  "botted/bought/boosted views or engagement",
+  "engagement < 0.8%",
+  "eligible-country views < 40% (Instagram only)"
+ ],
+ "public_page_2026_12_13": {
+  "creators": 120,
+  "budget_total_usd": 5000,
+  "budget_left_usd": 1661.02,
+  "note": "observed by re-reading the public page; the 2026-12-12 screenshots showed 71 creators and $3,867 left, so the budget is being used up quickly"
+ },
+ "source_authorization": {
+  "status": "NOT ESTABLISHED",
+  "detail": "Neither the page, the brief box nor the Google Doc screenshots identify the episode or provide a source file/link. Only 'use real campaign footage' and 'Ryan Serhant's conversation with host Sam Schneider'. Public availability is not authorization."
+ }
+}

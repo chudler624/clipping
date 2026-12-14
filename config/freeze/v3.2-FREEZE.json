@@ -1,0 +1,36 @@
+{
+ "engine": "3.2.0",
+ "frozen_at": "2026-12-13 20:22:46",
+ "planner_model": "gpt-oss:20b (think=medium)",
+ "reviewer_and_rubric_model": "qwen3.5:9b (think=False, num_ctx 8192)",
+ "skill_pack": {
+  "clip-story": "0.2.0",
+  "clip-editorial": "0.1.0",
+  "clip-boundaries": "0.1.0"
+ },
+ "editorial_planner": "story_plan (ending-first, V3.1 + V3.2 sentence-end snap fix) + plan_compare (rubric, protected approvals)",
+ "rules_version": "0.2.0",
+ "production_preset": "campaign-higgsfield-v3.yaml (v3, unchanged) + per-moment headline layout (fork patch 8)",
+ "clipsmith_fork_commit": "a8beb22716e90406a28a2a201387d5aab3e08fc8",
+ "sha256": {
+  "engine_v3": "f030fd17d7ead4d22a5f92254773ade649a2adf44308a5243de8c174259f53a1",
+  "engine_v31": "2b8ff8abd66d67411f0e7fa90bac26ffb55d850ede34c72782b1eb988dbdbcb0",
+  "engine_v32": "a6737d3c1e17a389f894dbf280cd3167dfb6ca86dea5b1fccdea29acc5020a9d",
+  "engine_run": "883c366591895559d1fd7310753d583ad5af2f681942ec161f871228a0627dc1",
+  "story_plan": "b6102a6f492b6bbba2172a287c2ba1e3b0500bdee330332ff25f21bea400e459",
+  "boundaries": "23270ef6e010db435a71f59688003f12b906949413cbeaa52dd02fecd71098c1",
+  "plan_compare": "32a96c89e945d10e5ea23879682f57330a04cdb00204c608185216844aa34d05",
+  "export_verify": "ab9457f1bae51b777c7bd87a7f6329bf3f20e3d27d9e57f8d71c189651e2e4e9",
+  "headline_place": "c15640bfd49f7897a858014d2f619b01b839bcc70cf5f1f8d3727b6b08c2bbe0",
+  "audio_mix": "ee1fa820abc25917783f7a8dea57f8b02ac78d93a88187154e01a122d5e3705b",
+  "clip-story/prompt": "47faa6d66529161119ee3093ef9f1fa57618d65e4f1d845fb7053fce2958b2fb",
+  "clip-story/reviewer": "0cb41d68f15a9c7a21be30dc6dc88aec96c4480d040aebc018b6a9d3d09623d7",
+  "clip-story/rubric": "c72c6ccd77fdc637459734b7379a4ccc7f74a42c04bfbc21057b2a2b1e4ef225",
+  "production_preset": "09bf414089277d013e925433252f94ababbd145f93039c2f2f16f9deaed7c0e8",
+  "audio_presets": "bbf2e892aed5d13cf45c5cd872a40c737e98d11612436eebd5b05eae4c5ac24e",
+  "spec_higgsfield": "5e4764b337adcd9038f3c80d29f149cf4bd3489ed57475c37939c65239b17c2a",
+  "spec_serhant": "e21c1cf04327fe08b4b89f6f5783127444511975e4d54a5a3db1a233f3041fa9",
+  "preferences": "e2b6665a55c5f5fac4ec0fc75010ee592c67e052a0f48d6f056fbe8c8060412e"
+ },
+ "status": "FROZEN for the Serhant independent test. No Serhant source has been processed; any later change must be labelled post-validation development."
+}

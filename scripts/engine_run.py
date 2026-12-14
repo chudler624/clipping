@@ -143,6 +143,8 @@ def render(out: Path, prepared: Path, chosen: list[dict], words: list[dict], ali
         moments.append({"start": d["plan"]["start"], "end": d["plan"]["end"], "keep_times": True,
                         "title": d["headline"] or d["plan"]["first_line"][:60], "headline": d["headline"] or "",
                         "keywords": kw})
+        if d.get("headline_layout"):       # fork patch 8: a position/size chosen by the headline placement check
+            moments[-1]["headline_layout"] = d["headline_layout"]
     jdump(work / "moments.json", moments)
     shutil.copyfile(yaml_path, out / "clipper.yaml")
     R._unload_loaded()

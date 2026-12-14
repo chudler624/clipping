@@ -1,0 +1,27 @@
+{
+ "id": "holizna_boredom",
+ "asset_name": "Boredom",
+ "creator": "HoliznaCC0",
+ "source_url": "https://freemusicarchive.org/music/holiznacc0/only-in-the-milky-way-part-1/boredom/",
+ "download_url": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/bjbzOIpmAIJcjJh9iCeTcSTS7w0FlDTnvANB4laC.mp3",
+ "license": "CC0 1.0 Universal (page: 'HoliznaCC0 is licensed under a CC0 1.0 Universal License'; 'AI generated? No'; instrumental lo-fi)",
+ "file": "assets/audio/holizna_boredom.mp3",
+ "mood": "business documentary (steady lo-fi bed; closest verified fit, not a classic corporate-documentary sound)",
+ "acquired": "2026-12-13",
+ "cost_usd": 0,
+ "has_lyrics": false,
+ "attribution_required": false,
+ "commercial_use": true,
+ "synchronization_allowed": true,
+ "cross_platform_restrictions": "none stated by the licence (CC0 1.0 Universal waives all rights; no platform-specific limits)",
+ "content_id_risk": "UNKNOWN. CC0 does not prevent a third party or distributor from registering a recording; nothing was checked against Content ID. Keep the source page and this record for any dispute.",
+ "campaign_compatibility": {
+  "higgsfield-20vc": "unknown: campaign spec music.allowed = unknown; nothing in the captured brief permits or forbids music",
+  "serhant-insidedeal": "not stated in the captured brief (no audio rule listed); not confirmed with the campaign",
+  "label": "Experimental audio - not cleared for campaign submission."
+ },
+ "verification": "licence text read on the source page by the assistant on the acquisition date (not only reported by a search agent)",
+ "sha256": "5fd746ad9665243a1d050fb40c9adddface6bc52c73aede8410b3c320b878e13",
+ "size_bytes": 6826765,
+ "integrated_lufs": -13.0
+}

@@ -101,6 +101,11 @@ def measure(card: dict, spec: dict, det) -> dict:
                                int(min(H, ys.max() + pad + 1) - max(0, ys.min() - pad)))
                 measured.append({"t": e["t"], "kind": KIND.get(style, style), "box": box, "text": e["text"],
                                  "line_h": styles.get(style, {}).get("size", 80) * 1.25})
+    # The headline stays up for seconds while the camera and the speaker move: check its (fixed) box at seven more moments.
+    for m in [x for x in measured if x["kind"] == "headline"]:
+        e = next(x for x in events if x["style"] == "Headline")
+        for k in range(1, 8):
+            measured.append({**m, "t": round(min(dur - 0.04, e["start"] + (e["end"] - e["start"]) * k / 8), 3)})
     times = sorted({m["t"] for m in measured})
     frames = frames_at(["-i", card["path"]], "", [int(t * FPS) for t in times], ROOT, gray=False)
     faces = {}

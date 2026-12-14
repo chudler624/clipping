@@ -1,0 +1,27 @@
+{
+ "id": "holizna_burning-in-the-atmosphere",
+ "asset_name": "Burning In The Atmosphere",
+ "creator": "HoliznaCC0",
+ "source_url": "https://freemusicarchive.org/music/holiznacc0/stranger-than-fiction-halloween-sci-fi/burning-in-the-atmosphere/",
+ "download_url": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/CAsMyXsiK0RkmsBG2K75J4wdewYDJElKJCe1tSQM.mp3",
+ "license": "CC0 1.0 Universal (page: 'HoliznaCC0 is licensed under a CC0 1.0 Universal License'; 'AI generated? No'; instrumental)",
+ "file": "assets/audio/holizna_burning-in-the-atmosphere.mp3",
+ "mood": "cinematic tension (dark ambient synth)",
+ "acquired": "2026-12-13",
+ "cost_usd": 0,
+ "has_lyrics": false,
+ "attribution_required": false,
+ "commercial_use": true,
+ "synchronization_allowed": true,
+ "cross_platform_restrictions": "none stated by the licence (CC0 1.0 Universal waives all rights; no platform-specific limits)",
+ "content_id_risk": "UNKNOWN. CC0 does not prevent a third party or distributor from registering a recording; nothing was checked against Content ID. Keep the source page and this record for any dispute.",
+ "campaign_compatibility": {
+  "higgsfield-20vc": "unknown: campaign spec music.allowed = unknown; nothing in the captured brief permits or forbids music",
+  "serhant-insidedeal": "not stated in the captured brief (no audio rule listed); not confirmed with the campaign",
+  "label": "Experimental audio - not cleared for campaign submission."
+ },
+ "verification": "licence text read on the source page by the assistant on the acquisition date (not only reported by a search agent)",
+ "sha256": "494088e5b6ae8ca53f2e28ed6c5d21aa1d8c29648bef5058cf02022bbb7d5bad",
+ "size_bytes": 10594765,
+ "integrated_lufs": -10.2
+}

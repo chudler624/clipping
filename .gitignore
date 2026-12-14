@@ -209,3 +209,10 @@ tracker/manifests/*.json
 # --- Campaign assets: briefs, watermarks, source footage, examples, isolated reference answers (all local only) ---
 /campaigns/*
 !/campaigns/README.md
+
+# --- Audio assets (downloaded CC0 tracks and generated effects; rights records in config/audio/rights/ ARE tracked) ---
+assets/audio/*.mp3
+assets/audio/*.ogg
+assets/audio/*.wav
+assets/audio/_raw/
+assets/audio/sfx/

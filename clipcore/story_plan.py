@@ -190,6 +190,9 @@ def build_cut(sents: list[dict], ans: dict, rules3: dict, legacy: dict, lo: floa
     fl = B.flat(sents)
     conc = sents[c]
     ends = B.end_options(fl, sents, conc["i1"], rules3, conc["end"] + MAX_END_SEARCH_S, None, sents[p]["i0"], max_cross=0)
+    # A snap forward may only land where a sentence ends. A pause after an opener ("And frankly, | I feel...") is a boundary for the
+    # V3 planner but is the middle of a thought here; it made V3.1 end a clip on "And" (found by verifying the export).
+    ends = [x for x in ends if x["terminal"] or x["i"] == conc["i1"]]
     f_at = B.gap_features(fl, sents, conc["i1"], rules3, sents[p]["i0"])
     if ends and ends[0]["i"] == conc["i1"]:
         e = ends[0]

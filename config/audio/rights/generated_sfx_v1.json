@@ -1,0 +1,30 @@
+{
+ "id": "generated_sfx_v1",
+ "creator": "this project (generated locally with FFmpeg lavfi: filtered pink noise; decaying low sine; soft sine swell)",
+ "source_url": "none: synthesised; the commands are in scripts/audio_experiment.py (make_sfx)",
+ "license": "no third-party material; generated on the owner's machine",
+ "commercial_use": true,
+ "synchronization_allowed": true,
+ "attribution_required": false,
+ "has_lyrics": false,
+ "acquired": "2026-12-13",
+ "cost_usd": 0,
+ "content_id_risk": "none expected (synthetic, not sampled); not checked",
+ "files": {
+  "headline_in": {
+   "file": "assets/audio/sfx/headline_in.wav",
+   "sha256": "0f7a46f894b3680428c96032c2bcde8b3e6a0f4c2cbd886fb662bf692e4c3d72"
+  },
+  "figure_hit": {
+   "file": "assets/audio/sfx/figure_hit.wav",
+   "sha256": "469adf5fc6e89daf80bf74cee97ceebb223a745d542a799aa06978f34827889e"
+  },
+  "payoff_soft": {
+   "file": "assets/audio/sfx/payoff_soft.wav",
+   "sha256": "3fd07dd642beb27388dd9a663c8217586014d4c02878a7ad8b6b8221596608ac"
+  }
+ },
+ "campaign_compatibility": {
+  "label": "Experimental audio - not cleared for campaign submission."
+ }
+}

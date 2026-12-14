@@ -1,0 +1,27 @@
+{
+ "id": "ishizaka_goldberg_01_aria",
+ "asset_name": "J.S. Bach: Goldberg Variations, BWV 988 - 01 Aria (Open Goldberg Variations recording)",
+ "creator": "Kimiko Ishizaka (performer, recording); J.S. Bach (composition, public domain)",
+ "source_url": "https://archive.org/details/OpenGoldbergVariations",
+ "download_url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2001%20Aria.mp3",
+ "license": "CC0 1.0 Universal (archive.org metadata licenseurl http://creativecommons.org/publicdomain/zero/1.0/); recording and composition both free of copyright",
+ "file": "assets/audio/ishizaka_goldberg_01_aria.mp3",
+ "mood": "emotional storytelling (solo piano)",
+ "acquired": "2026-12-13",
+ "cost_usd": 0,
+ "has_lyrics": false,
+ "attribution_required": false,
+ "commercial_use": true,
+ "synchronization_allowed": true,
+ "cross_platform_restrictions": "none stated by the licence (CC0 1.0 Universal waives all rights; no platform-specific limits)",
+ "content_id_risk": "UNKNOWN. CC0 does not prevent a third party or distributor from registering a recording; nothing was checked against Content ID. Keep the source page and this record for any dispute.",
+ "campaign_compatibility": {
+  "higgsfield-20vc": "unknown: campaign spec music.allowed = unknown; nothing in the captured brief permits or forbids music",
+  "serhant-insidedeal": "not stated in the captured brief (no audio rule listed); not confirmed with the campaign",
+  "label": "Experimental audio - not cleared for campaign submission."
+ },
+ "verification": "licence text read on the source page by the assistant on the acquisition date (not only reported by a search agent)",
+ "sha256": "a36593c51a4afb80f6494abf975cb7b51e35f9fa6903f456edf53a31106b3749",
+ "size_bytes": 5849600,
+ "integrated_lufs": -26.6
+}
