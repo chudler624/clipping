@@ -219,3 +219,11 @@ architecture were done by Opus in the main session.
 - Findings (not tuned): reviewer veto rate 26/27; 4 persistent planner OutputTruncated failures; watermark presence check was Higgsfield-specific (new tested module used at run time).
 - Tests: project 444 passed. Cost $0; nothing uploaded, published, submitted, joined or pushed.
 
+
+## 2026-12-14 (later) - Serhant diagnostic: reviewer calibration, model comparison, audio (branch `diag-serhant-v1`)
+- Report: [../28-serhant-diagnostic-2026-12-14.md](../28-serhant-diagnostic-2026-12-14.md). Diagnostic phase only: no engine revision, frozen config and results unchanged (freeze-check and sha256 before/after), thresholds not relaxed.
+- Owner's official brief recorded (campaign manifest, git-ignored): explicit requirements vs assumptions; no duration/headline/music/SFX rules; the engine's 15-90 s and 8 s bounds are not campaign rules.
+- 20 diagnostic exports (14 distinct V3 near-miss cuts, 5 extra story-first, 1 hidden accepted control); 16/20 clean export check; D03 really ends mid-sentence (transcript sentence-end timestamps precede end of speech by ~3.5 s).
+- Reviewer audit: 25 vetoes; about half rest on soft/unsupported grounds; 0 campaign-rule objections; identical cuts judged oppositely; 13/25 had a real boundary defect. Discovery audit: 24.8% of the body never evaluated; no overlap suppression in the 60-pool.
+- Model comparison (exploratory): GPT-OSS 20B vs Sonnet (skills / simple brief), 13 clips from 10 moments; planner truncation did not reproduce under frozen settings (non-determinism); recommendation only: record truncation as infrastructure failure, max_output 8192.
+- Audio: the nine experimental files re-verified (not cleared for campaign submission; Content ID unknown). Review page `runs/v34/REVIEW/index.html` (42 MP4s load). Cost $0; nothing uploaded, published, submitted, joined or pushed.
