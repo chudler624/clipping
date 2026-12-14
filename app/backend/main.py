@@ -1,5 +1,5 @@
 from __future__ import annotations
-import asyncio, json, sys
+import asyncio, json, re, sys
 from pathlib import Path
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
@@ -64,6 +64,14 @@ class ProductionIn(BaseModel):
     direction: str = Field(default="", max_length=300)
     headline_options: bool = True
     label: str = Field(default="", max_length=60)
+
+
+class FeedbackIn(BaseModel):
+    scope: str
+    category: str = Field(max_length=40)
+    text: str = Field(max_length=1500)
+    clip_id: str | None = None
+    campaign_id: str | None = None
 
 
 class ImportIn(BaseModel):
@@ -321,6 +329,26 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
         except CA.LinkError as e:
             return JSONResponse({"error": {"code": "bad_link", "message": str(e)}}, status_code=400)
         return CA.campaign_dict(s, c)
+
+    # ---------------------------------------------------------------- feedback (recorded and counted; nothing changes automatically)
+    @app.post("/api/feedback", status_code=201)
+    def add_feedback(body: FeedbackIn, s=Depends(db)):
+        text = body.text.strip()
+        if not text or body.scope not in {"clip", "campaign", "general"}:
+            return JSONResponse({"error": {"code": "bad_feedback", "message": "Write what you would like changed, and choose what it is about."}}, status_code=400)
+        if body.clip_id and not s.get(M.Clip, body.clip_id) or body.campaign_id and not s.get(M.Campaign, body.campaign_id):
+            return JSONResponse({"error": {"code": "not_found", "message": "That clip or campaign does not exist."}}, status_code=404)
+        e = M.FeedbackEvent(clip_id=body.clip_id, campaign_id=body.campaign_id, scope=body.scope, category=re.sub(r"[^a-z_:]", "", body.category.lower())[:40] or "other", supported=True, text=text)
+        s.add(e); s.flush()
+        return {"id": e.id}
+
+    @app.get("/api/feedback")
+    def feedback(s=Depends(db)):
+        rows = s.execute(select(M.FeedbackEvent).order_by(M.FeedbackEvent.id.desc()).limit(200)).scalars().all()
+        counts: dict = {}
+        for r in rows: counts[r.category] = counts.get(r.category, 0) + 1
+        return {"counts": counts, "items": [{"id": r.id, "scope": r.scope, "category": r.category, "text": r.text, "clip_id": r.clip_id, "campaign_id": r.campaign_id, "supported": r.supported, "created_at": r.created_at.isoformat()} for r in rows[:30]],
+                "note": "Feedback is recorded and counted so recurring requests are visible. It does not change how the app behaves by itself."}
 
     # ---------------------------------------------------------------- sources and production
     def no_campaign(): return JSONResponse({"error": {"code": "not_found", "message": "No such campaign."}}, status_code=404)

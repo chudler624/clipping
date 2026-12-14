@@ -189,7 +189,7 @@
    "id": "am-01",
    "ok": true,
    "why": [],
-   "status": "needs_clarification"
+   "status": "needs_choice"
   },
   {
    "id": "am-02",
@@ -249,7 +249,7 @@
    "id": "un-05",
    "ok": true,
    "why": [],
-   "status": "unsupported"
+   "status": "needs_clarification"
   },
   {
    "id": "un-06",
@@ -333,7 +333,7 @@
    "id": "bd-03",
    "ok": true,
    "why": [],
-   "status": "needs_clarification"
+   "status": "needs_choice"
   },
   {
    "id": "bd-04",

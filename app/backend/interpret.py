@@ -59,7 +59,7 @@ UNSUPPORTED = [
     ("broll", r"\b(b-?roll|overlay|transition|sticker|emoji)\b", "Overlays and transitions are not supported."),
     ("font", r"\b(font|typeface|color|colour)\b", "Fonts and colours are fixed by the campaign preset."),
     ("approve", r"\b(approve|approved)\b", "Approving is your decision; use the Approve button on a version."),
-    ("publish", r"\b(publish|post it|upload|submit)\b", "Publishing and campaign submission are never done by this assistant."),
+    ("publish", r"\b(publish|upload|submit)\b|\b(post|share|send)\b.*\b(this|it|clip|video|tiktok|instagram|youtube|reels?|shorts?|campaign)\b", "Publishing and campaign submission are never done by this assistant."),
 ]
 # creative requests that need the clip's own transcript to answer: read by the local model when it is available
 CREATIVE = [
@@ -195,6 +195,9 @@ def validate_operations(ops: list[dict], *, base_spec: dict, sents: list[dict], 
         raise OperationError("conflict", f"more than one instruction changes the {'start' if n['start'] > 1 else 'end'} sentence; say which one you want")
     if n["fine_start"] > 1 or n["fine_end"] > 1:
         raise OperationError("conflict", f"more than one instruction trims the {'start' if n['fine_start'] > 1 else 'end'}; combine them into one amount")
+    for side in ("start", "end"):
+        if n["fine_" + side] and n[side]:
+            raise OperationError("conflict", f"one instruction trims the {side} by an amount and another moves the {side} to a different sentence; say which comes first, or send them as two requests")
     if spec["start_k"] > spec["end_k"]:
         raise OperationError("removes_whole_clip", "the new start is after the end")
     # whole-sentence moves restart the fine trim on that side; the fine trim operations then apply to the new boundary
@@ -414,7 +417,7 @@ def read_rules(instruction: str, *, base_spec: dict, sents: list[dict], clip_sta
             R["notes"].append(f"Instruction-override text was ignored: \"{show(c)}\". Only the change requests in your message are read.")
             continue
         # --- caption wording
-        if re.search(r"\b(captions?|subtitles?|spelling|spelled|misspell\w*|typo|lettering)\b", cl) and not re.search(r"\b(higher|lower|bigger|smaller|larger|up|down|size|move|position)\b", cl):
+        if re.search(r"\b(captions?|subtitles?|spelling|spelled|misspell\w*|typo|lettering)\b", cl) and not re.search(r"\b(higher|lower|bigger|smaller|larger|up|down|size|move|position|fonts?|typeface|colou?rs?)\b", cl):
             qa, qb = quote_of(c, 0), quote_of(c, 1)
             frm = to = None
             if qa and qb:

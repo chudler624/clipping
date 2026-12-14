@@ -1,3 +1,5 @@
+import { useCallback, useEffect, useState } from "react";
+import { ApiError, get, post } from "./api";
 import type { Today } from "./types";
 import { elapsed } from "./util";
 
@@ -9,6 +11,32 @@ export function NotBuilt({ name, milestone, text }: { name: string; milestone: s
       <div><h1>{name}</h1><p className="ink2" style={{ marginTop: 6 }}>Not built yet · planned for {milestone}</p></div>
       <div className="card" style={{ maxWidth: 560 }}><p>{text}</p><p className="muted" style={{ marginTop: 10 }}>This workspace is deliberately empty: it shows no sample data. Use Review for the working part of the app.</p></div>
     </div>
+  );
+}
+
+const FB_CATEGORIES: [string, string][] = [["headlines", "Headlines"], ["editing", "Cuts and trims"], ["captions", "Captions"], ["campaigns", "Campaign information"], ["production", "Finding and making clips"], ["publishing", "Posting and tracking"], ["money", "Money"], ["other", "Something else"]];
+type FeedbackView = { counts: Record<string, number>; items: { id: number; scope: string; category: string; text: string; created_at: string }[]; note: string };
+
+function FeedbackCard() {
+  const [fb, setFb] = useState<FeedbackView | null>(null), [cat, setCat] = useState("headlines"), [text, setText] = useState(""), [err, setErr] = useState<string | null>(null), [sent, setSent] = useState(false);
+  const load = useCallback(() => { get<FeedbackView>("/api/feedback").then(setFb).catch(() => setFb(null)); }, []);
+  useEffect(load, [load]);
+  const send = async () => { setErr(null); setSent(false); try { await post("/api/feedback", { scope: "general", category: cat, text }); setText(""); setSent(true); load(); } catch (e) { setErr(e instanceof ApiError ? e.message : String(e)); } };
+  const label = (k: string) => FB_CATEGORIES.find((c) => c[0] === k)?.[1] ?? k.replace(/_/g, " ");
+  return (
+    <section className="card" id="feedback" aria-labelledby="fb-h">
+      <h3 id="fb-h">Tell me what to improve</h3>
+      <p className="ink2" style={{ margin: "4px 0 8px" }}>{fb?.note ?? "Feedback is recorded and counted."}</p>
+      <div style={{ display: "grid", gap: 8, maxWidth: 560 }}>
+        <label htmlFor="fb-cat">About</label>
+        <select id="fb-cat" className="field" value={cat} onChange={(e) => setCat(e.target.value)}>{FB_CATEGORIES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+        <label htmlFor="fb-text">What would you like to be different?</label>
+        <textarea id="fb-text" className="field" rows={3} maxLength={1500} value={text} onChange={(e) => setText(e.target.value)} />
+        {err && <div className="callout block" role="alert">{err}</div>}{sent && <div className="callout" role="status">Recorded.</div>}
+        <div><button className="btn" disabled={!text.trim()} onClick={send}>Record feedback</button></div>
+      </div>
+      {fb && Object.keys(fb.counts).length > 0 && <p className="ink2" style={{ marginTop: 10 }}>Recorded so far: {Object.entries(fb.counts).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${label(k)} ${n}`).join(" · ")}</p>}
+    </section>
   );
 }
 
@@ -62,6 +90,7 @@ export function TodayPage({ today, go }: { today: Today | null; go: (h: string) 
         </section>
       )}
       <div><button className="btn primary" onClick={() => go("/review")}>Open Review</button></div>
+      <FeedbackCard />
       <p className="muted" style={{ maxWidth: 640 }}>Today shows only real counts. Nothing on this page is estimated.</p>
     </div>
   );

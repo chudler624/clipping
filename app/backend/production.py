@@ -218,7 +218,6 @@ def start(session, settings: Settings, campaign_id: str, source_id: str, config:
                           prepared_reused=info["prepared_reused"], prepared_note=info["note"])
     session.add(run)
     session.flush()
-    src.profile = rid
     audit(session, "production.started", "production", rid, {"campaign": campaign_id, "source": source_id, "sha256": src.sha256, "config": cfg, "prepared_reused": info["prepared_reused"]})
     enqueue_stage(session, run, run.stage)
     return run
@@ -278,7 +277,12 @@ def register_plan(session, settings: Settings, run_id: str, lines: list[dict]) -
     run = session.get(M.ProductionRun, run_id)
     src = session.get(M.Source, run.source_id)
     cfg = json.loads(run.config_json)
-    if not session.execute(select(M.TranscriptLine).where(M.TranscriptLine.source_id == src.id).limit(1)).first():
+    have = list(session.execute(select(M.TranscriptLine).where(M.TranscriptLine.source_id == src.id).order_by(M.TranscriptLine.k)).scalars())
+    if have:                                                    # lines already stored for this source (an earlier import): the engine's sentence numbers must be exactly the same, or clips would point at the wrong words
+        same = len(have) == len(lines) and all(h.k == i and abs(h.start - s["start"]) < 0.01 and abs(h.end - s["end"]) < 0.01 and h.text == s["text"] for i, (h, s) in enumerate(zip(have, lines)))
+        if not same:
+            raise ProductionError("transcript_mismatch", "The transcript already stored for this footage differs from the one the engine just used, so clip positions could not be trusted. Nothing was created.")
+    else:
         for k, s in enumerate(lines):
             session.add(M.TranscriptLine(source_id=src.id, k=k, start=s["start"], end=s["end"], speaker=s.get("speaker"), text=s["text"]))
         session.flush()
@@ -380,7 +384,8 @@ def run_view(session, run: M.ProductionRun) -> dict:
         v = session.get(M.ClipVersion, c["version_id"])
         clips.append({**c, "status": "ready_for_review" if v else j.status, "error": json.loads(j.error_json) if j.error_json else None, "has_headline_options": bool(v and session.execute(select(M.HeadlineSet.id).where(M.HeadlineSet.clip_id == c["clip_id"])).first())})
     src = session.get(M.Source, run.source_id)
-    return {"id": run.id, "campaign_id": run.campaign_id, "status": run.status, "stage": run.stage, "label": run.label, "config": json.loads(run.config_json), "created_at": run.created_at.isoformat(),
+    status = "running" if run.status == "queued" and any(s["status"] == "running" for s in stages) else run.status
+    return {"id": run.id, "campaign_id": run.campaign_id, "status": status, "stage": run.stage, "label": run.label, "config": json.loads(run.config_json), "created_at": run.created_at.isoformat(),
             "finished_at": run.finished_at.isoformat() if run.finished_at else None, "prepared_reused": bool(run.prepared_reused), "prepared_note": run.prepared_note, "stages": stages, "clips": clips,
             "skipped": res.get("skipped", []), "error": json.loads(run.error_json) if run.error_json else None, "source": source_dict(src),
             "plan": {"evaluated": (res.get("plan") or {}).get("evaluated"), "pool_size": (res.get("plan") or {}).get("pool_size")}}

@@ -129,3 +129,25 @@ def test_cancel_while_a_stage_runs_stops_after_that_stage_and_queues_nothing_mor
     assert run.status == "cancelled" and run.finished_at is not None
     w = Worker(settings, factory, ask=ask)
     assert w.tick() is False and session.query(models.Clip).count() == 0
+
+
+def test_stored_transcript_must_match_the_engines_sentences_exactly(session, settings, world):
+    ready_kit(session, world)
+    src = PR.register_source(session, "cmp_n", str(world["file"]), prober=PROBE); PR.authorize_source(session, src.id, "Owner-supplied episode file for this campaign"); session.commit()
+    run = PR.start(session, settings, "cmp_n", src.id, {"target_count": 1}, installed_models=MODELS); session.commit()
+    lines = [{"start": k * 4.0, "end": k * 4.0 + 3.8, "speaker": "S1", "text": f"line {k}"} for k in range(3)]
+    for k, l in enumerate(lines): session.add(models.TranscriptLine(source_id=src.id, k=k, **l))
+    session.commit()
+    run_res = json.loads(session.get(models.ProductionRun, run.id).result_json or "{}"); run_res["plan"] = {"clips": []}; session.get(models.ProductionRun, run.id).result_json = json.dumps(run_res)
+    with pytest.raises(PR.ProductionError) as e: PR.register_plan(session, settings, run.id, lines[:2])
+    assert e.value.code == "transcript_mismatch"
+    assert PR.register_plan(session, settings, run.id, lines)["made"] == []                      # identical lines are accepted
+
+
+def test_run_reads_as_running_as_soon_a_stage_is_running(session, settings, world):
+    ready_kit(session, world)
+    src = PR.register_source(session, "cmp_n", str(world["file"]), prober=PROBE); PR.authorize_source(session, src.id, "Owner-supplied episode file for this campaign"); session.commit()
+    run = PR.start(session, settings, "cmp_n", src.id, {"target_count": 1}, installed_models=MODELS); session.commit()
+    assert PR.run_view(session, run)["status"] == "queued"
+    S.claim_next_job(session, settings, "w"); session.commit()
+    assert PR.run_view(session, run)["status"] == "running"

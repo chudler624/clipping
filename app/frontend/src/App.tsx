@@ -57,7 +57,7 @@ export default function App() {
           <span className="live" style={{ color: "var(--ink2)" }}><span className="idle" aria-hidden />Worker idle{queued ? ` · ${queued} queued` : ""}</span>
         )}
         <span className="num">GPU: {running && running.resource === "gpu" ? "in use" : "free"}</span>
-        <span className="grow" />
+        <span className="grow" /><a href="#/today" onClick={(e) => { e.preventDefault(); go("/today"); window.setTimeout(() => document.getElementById("feedback")?.scrollIntoView(), 50); }}>Give feedback</a>
         <span>Local only · nothing is published or submitted from this app</span>
       </footer>
     </div>

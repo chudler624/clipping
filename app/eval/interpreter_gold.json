@@ -22,7 +22,8 @@
     "ops": [
      "trim_start"
     ],
-    "start_k": 716
+    "start_k": 715,
+    "note": "2026-12-14 owner feedback: trims are exact (frame-quantised), never snapped to a sentence"
    }
   },
   {
@@ -34,7 +35,8 @@
     "ops": [
      "trim_start"
     ],
-    "start_k": 716
+    "start_k": 715,
+    "note": "2026-12-14 owner feedback: trims are exact (frame-quantised), never snapped to a sentence"
    }
   },
   {
@@ -280,7 +282,8 @@
    "cat": "ambiguous",
    "text": "shorten the headline",
    "expect": {
-    "status": "needs_clarification"
+    "status": "needs_choice",
+    "note": "a creative headline request now offers three options instead of asking a question"
    }
   },
   {
@@ -363,7 +366,7 @@
    "expect": {
     "status": "unsupported",
     "topics": [
-     "caption_style"
+     "font"
     ]
    }
   },
@@ -372,10 +375,8 @@
    "cat": "unsupported",
    "text": "fix the spelling of Serhant in the captions",
    "expect": {
-    "status": "unsupported",
-    "topics": [
-     "caption_text"
-    ]
+    "status": "needs_clarification",
+    "note": "caption word fixes are supported now; the owner must name the wrong and the right word"
    }
   },
   {
@@ -518,7 +519,8 @@
    "cat": "bounds",
    "text": "Change the headline to \"",
    "expect": {
-    "status": "needs_clarification"
+    "status": "needs_choice",
+    "note": "a creative headline request now offers three options instead of asking a question"
    }
   },
   {

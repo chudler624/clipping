@@ -1,0 +1,84 @@
+{
+ "results": [
+  {
+   "name": "open Serhant workspace from Campaigns",
+   "ok": true,
+   "secs": 0.7,
+   "detail": ""
+  },
+  {
+   "name": "start is not offered while footage is missing, and says why",
+   "ok": false,
+   "secs": 0,
+   "error": "reason missing"
+  },
+  {
+   "name": "register the existing Serhant footage through the UI",
+   "ok": true,
+   "secs": 0.1,
+   "detail": ""
+  },
+  {
+   "name": "still blocked until the owner authorises",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  },
+  {
+   "name": "authorise with a note (INTEGRATION TEST: owner action simulated by the harness)",
+   "ok": true,
+   "secs": 0.1,
+   "detail": ""
+  },
+  {
+   "name": "Start production appears only now, with the cached-transcript note",
+   "ok": true,
+   "secs": 0.8,
+   "detail": "cached transcript note shown"
+  },
+  {
+   "name": "start a 2-clip production labelled as an integration test",
+   "ok": false,
+   "secs": 0,
+   "error": "one run"
+  },
+  {
+   "name": "a second start is refused while running",
+   "ok": true,
+   "secs": 0.1,
+   "detail": ""
+  },
+  {
+   "name": "watch the real stages until the run finishes (up to 120 min)",
+   "ok": false,
+   "secs": 0,
+   "error": "Cannot read properties of undefined (reading 'map')"
+  },
+  {
+   "name": "run view shows clips and no approval",
+   "ok": false,
+   "secs": 30,
+   "error": "page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('text=Ready for your review') to be visible\u001b[22m\n"
+  },
+  {
+   "name": "clips are in Review with three headline options, not approved",
+   "ok": false,
+   "secs": 0,
+   "error": "Cannot read properties of undefined (reading '0')"
+  },
+  {
+   "name": "clips appear in Library as awaiting review",
+   "ok": false,
+   "secs": 0.2,
+   "error": "no G clips in library"
+  },
+  {
+   "name": "no console errors",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  }
+ ],
+ "timeline": [],
+ "errors": []
+}

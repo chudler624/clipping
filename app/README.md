@@ -1,6 +1,9 @@
-# Clip operations (local-first Review Studio)
+# Clip operations (local-first content operations app)
 
-Milestone 0 (engine integration proof) plus a minimal functional Review Studio. See `docs/implementation-report.md` for what is built, what is not, and the evidence.
+Local-first, human-in-the-loop. Campaigns (import by link or paste a brief) -> authorised source footage -> production (the engine finds moments and renders clips on this computer) -> Review (natural-language revisions, three headline options per clip, exact-version approval) -> Library -> Publish (packages you post by hand) -> submission deadlines, outcomes and money you receive.
+Operational MVP status, per-capability evidence and the owner-defect regression checklist: `docs/operational-mvp-checklist.md`. Earlier milestone: `docs/implementation-report.md`.
+
+The workspaces: **Today** (real counts, productions in progress, feedback box), **Campaigns** (add a campaign, open its workspace: requirements with provenance, source footage and authorisation, Start production), **Review**, **Library**, **Publish**, **Money**.
 
 **Approving a clip in this app does not publish it.** Nothing is posted, submitted or sent anywhere; you publish by hand.
 
@@ -29,6 +32,8 @@ Rebuild the UI after editing it: `cd frontend; npm ci; npm run build`.
 .\.venv\Scripts\python.exe -m pytest tests -q                  # unit + API + worker with a fake engine (isolated temp storage)
 .\.venv\Scripts\python.exe -m pytest tests -q -m engine        # real engine: reproduces the P05 production hash (about 1 minute, writes only under a temp folder)
 .\.venv\Scripts\python.exe e2e\run_e2e.py                      # real browser + real render on an isolated instance (app\data-e2e, port 8766)
+.\.venv\Scripts\python.exe e2e\ops_proof.py                    # workflows A (owner-feedback corrections), B (intake), D (ready to post -> paid), E (restart); isolated, port 8768
+.\.venv\Scripts\python.exe e2e\production_proof.py             # workflow C: UI-started production on real footage; isolated, port 8767; takes about an hour
 .\.venv\Scripts\python.exe eval\run_interpreter_eval.py rules  # interpreter gold set
 .\.venv\Scripts\python.exe eval\contrast.py                    # colour contrast of the design tokens
 ```

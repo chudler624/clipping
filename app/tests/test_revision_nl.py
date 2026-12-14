@@ -220,3 +220,22 @@ def test_old_refusal_wording_is_gone():
     for t in ["make a better headline", "xyz abc"]:
         r = interp(t)
         assert "I will not invent" not in " ".join(r["questions"]) and "didn't match" not in " ".join(r["questions"]).lower()
+
+
+# ---- regressions found by re-running the gold set after the 2026-12-14 semantic change
+def test_publishing_requests_are_named_unsupported_not_unreadable():
+    for text in ("post this to TikTok now", "share this clip on Instagram", "upload it", "send it to the campaign"):
+        r = interp(text)
+        assert r["status"] == "unsupported" and [u["topic"] for u in r["unsupported"]] == ["publish"], text
+
+
+def test_caption_font_or_colour_is_unsupported_not_a_caption_word_question():
+    r = interp("change the caption font to something bolder")
+    assert r["status"] == "unsupported" and [u["topic"] for u in r["unsupported"]] == ["font"]
+
+
+def test_an_amount_trim_and_a_move_to_another_sentence_on_the_same_side_need_a_decision():
+    r = interp('Cut the first 2 seconds and start at "I\'d rather regret"')
+    assert r["status"] == "needs_clarification" and r.get("proposed_spec") is None
+    assert any(i["kind"] == "ambiguous" and "say which comes first" in i["text"] for i in r["issues"])
+    assert interp("trim 2 seconds from the start and 0.25 from the end")["status"] == "ready"                      # different sides: fine
