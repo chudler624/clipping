@@ -139,3 +139,4 @@ results.
   measured parity exists.
 - Update the status block above and [docs/research/00-research-log.md](docs/research/00-research-log.md) at the end
   of each session.
+- **Serhant independent test (2026-12-14, [docs/27](docs/27-serhant-independent-test-2026-12-14.md)):** frozen V3.2 engine run on the Inside Deal episode (source sha256-verified; authorization = owner statement, the brief Google Doc is login-gated and was NOT read). 40 candidates evaluated, **1 clip** produced (17.7 s, from the episode's pre-roll teaser; headline/face-box flag). Reviewer vetoed 26 of 27 reviewed plans; yield not tuned (frozen). Review page `runs/v33/REVIEW/index.html`; nothing rated or approved yet. Project tests 444 passed; $0; nothing uploaded, published or pushed.

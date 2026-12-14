@@ -212,3 +212,10 @@ architecture were done by Opus in the main session.
 - Verified by re-transcribing exports: V3.1 Burned recut ended before its planned last sentence (fork dropped keep_times; planner end was mid-sentence). Fixed (fork patches 8-9, story_plan snap rule).
 - Audio: three CC0 tracks (licence text read on archive.org / freemusicarchive.org pages), synthesised effects, 6 audio-enhanced files + 3 controls; technical measurements only.
 - Tests: project 435 passed; fork 463 passed, 1 skipped. Cost $0; nothing uploaded, published, submitted, joined or pushed.
+
+## 2026-12-14 - Serhant independent test (branch `engine-v3-2`)
+- Report: [../27-serhant-independent-test-2026-12-14.md](../27-serhant-independent-test-2026-12-14.md). Source: owner-supplied MP4 (sha256 recorded, full decode clean, identity matched by transcript). The campaign brief Google Doc is login-gated: fetched unauthenticated, only the sign-in page came back; not read, authentication not bypassed (VERIFIED by fetch result).
+- Frozen engine run: 40 candidates evaluated, 1 usable clip; pool extension (30 -> 60, 10 new non-overlapping) and planner retries labelled in the doc. Frozen hashes re-checked before and after: unchanged.
+- Findings (not tuned): reviewer veto rate 26/27; 4 persistent planner OutputTruncated failures; watermark presence check was Higgsfield-specific (new tested module used at run time).
+- Tests: project 444 passed. Cost $0; nothing uploaded, published, submitted, joined or pushed.
+

@@ -1,0 +1,10 @@
+# Serhant x Inside Deal independent test (V3.2 resumption): pool/transcription settings only.
+# The campaign duration is "not stated" in the captured brief, so these are ENGINE PLANNING BOUNDS for building the
+# candidate pool, not a campaign rule. The story, not this range, decides each clip's final length.
+whisper_model: large-v3-turbo
+whisper_device: cuda
+min_seconds: 20
+max_seconds: 90
+variation:
+  enabled: false
+zoom_punch: "off"
