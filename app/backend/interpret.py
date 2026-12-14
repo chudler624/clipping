@@ -31,9 +31,9 @@ UNSUPPORTED = [
     ("caption_text", r"\b(spelling|typo|misspell\w*|caption (word|text)|fix the caption\w*|subtitle)\b", "Caption word corrections are planned for the Review Studio MVP but are not built yet."),
     ("zoom", r"\b(zoom|crop|reframe|framing|headroom|face)\b", "Framing and zoom changes are planned; not built yet."),
     ("caption_style", r"\b(caption (position|size|style|color|colour)|font|move (the )?captions?)\b", "Caption style changes are planned; not built yet."),
-    ("audio_level", r"\b(volume|louder|quieter|audio level|loudness)\b", "Audio level changes are not available yet."),
+    ("audio_level", r"\b(volume|louder|quieter|audio level|loudness)\b|\b(turn|bring|put|crank)\b.*\b(audio|sound)\b.*\b(up|down)\b", "Audio level changes are not available yet."),
     ("speed", r"\b(speed|slow(er)? down|faster)\b", "Speed changes are not supported."),
-    ("silence", r"\b(silence|pauses?|dead air)\b", "Pause removal is not available yet."),
+    ("silence", r"\b(silences?|pauses?|dead air)\b", "Pause removal is not available yet."),
     ("broll", r"\b(b-?roll|overlay|transition|sticker|emoji)\b", "Overlays and transitions are not supported."),
     ("approve", r"\b(approve|approved)\b", "Approving is your decision; use the Approve button on a version."),
     ("publish", r"\b(publish|post|upload|submit)\b", "Publishing and campaign submission are never done by this assistant."),
@@ -64,7 +64,8 @@ def validate_operations(ops: list[dict], *, base_spec: dict, sents: list[dict], 
     if len(ops) > 6:
         raise OperationError("too_many", "at most 6 operations per revision")
     spec = dict(base_spec)
-    touched_start = touched_end = 0
+    touched_start = touched_end = touched_headline = 0
+    lowest = max(clip_start_k - 40, 0)     # an earlier start may add context, but not jump to a different part of the episode
     resolved = []
     for o in ops:
         if not isinstance(o, dict) or set(o) - {"op", "args", "source"} or "op" not in o:
@@ -88,6 +89,7 @@ def validate_operations(ops: list[dict], *, base_spec: dict, sents: list[dict], 
             t = args["text"].strip()
             if not (1 <= len(t) <= 120) or re.search(r"[\x00-\x1f\x7f]", t):
                 raise OperationError("bad_args", "headline must be 1-120 characters on one line")
+            touched_headline += 1
             spec["headline"], res = t, {"text": t}
         elif name in START_OPS:
             touched_start += 1
@@ -101,12 +103,12 @@ def validate_operations(ops: list[dict], *, base_spec: dict, sents: list[dict], 
                 spec["start_k"], res = r["start_k"], {"note": r["note"], "removed_s": r["removed_s"]}
             elif name == "set_start":
                 k = args["line"]
-                if not (0 <= k <= spec["end_k"]):
-                    raise OperationError("out_of_range", f"line {k} is outside the transcript or after the clip's end")
+                if not (lowest <= k <= spec["end_k"]):
+                    raise OperationError("out_of_range", f"line {k} is outside this clip's neighbourhood (lines {lowest}-{spec['end_k']})")
                 spec["start_k"], res = k, {"note": f"starts on transcript line {k}"}
             else:
                 k = spec["start_k"] + args["sentences"]
-                if args["sentences"] == 0 or not (0 <= k <= spec["end_k"]):
+                if args["sentences"] == 0 or not (lowest <= k <= spec["end_k"]):
                     raise OperationError("out_of_range", f"shifting the start by {args['sentences']} sentence(s) leaves the transcript or the clip")
                 spec["start_k"], res = k, {"note": f"start moved {abs(args['sentences'])} sentence(s) {'earlier' if args['sentences'] < 0 else 'later'}"}
         else:
@@ -131,6 +133,8 @@ def validate_operations(ops: list[dict], *, base_spec: dict, sents: list[dict], 
                     raise OperationError("out_of_range", f"shifting the end by {args['sentences']} sentence(s) leaves the transcript or the clip")
                 spec["end_k"], res = k, {"note": f"end moved {abs(args['sentences'])} sentence(s) {'earlier' if args['sentences'] < 0 else 'later'}"}
         resolved.append({"op": name, "args": dict(args), "source": o.get("source", ""), "resolved": res})
+    if touched_headline > 1:
+        raise OperationError("conflict", "more than one instruction changes the headline; say which one you want")
     if touched_start > 1:
         raise OperationError("conflict", "more than one instruction changes the start; say which one you want")
     if touched_end > 1:
@@ -175,7 +179,7 @@ def validate_operations(ops: list[dict], *, base_spec: dict, sents: list[dict], 
 
 def _result(status, interpreter, instruction, **kw) -> dict:
     base = {"schema": SCHEMA, "status": status, "interpreter": interpreter, "instruction": instruction, "operations": [], "unsupported": [],
-            "questions": [], "changes": [], "warnings": [], "blockers": [], "preserved": [], "proposed_spec": None, "expected": None}
+            "questions": [], "changes": [], "warnings": [], "blockers": [], "preserved": [], "proposed_spec": None, "expected": None, "notes": []}
     base.update(kw)
     return base
 
@@ -210,7 +214,7 @@ def interpret_rules(instruction: str, *, base_spec: dict, sents: list[dict], ali
         return f" Q{len(quotes) - 1} "
     masked = re.sub(r'"([^"]+)"|“([^”]+)”|‘([^’]+)’|(?<!\w)\'(.+?)\'(?!\w)', stash, text)
     clauses = [c.strip(" .") for c in re.split(r"[;,]|\band then\b|\bthen\b|\band\b(?!\s+(?:keep|leave)\b)|\.\s+", masked, flags=re.I) if c.strip(" .")]
-    ops, unsupported, questions = [], [], []
+    ops, unsupported, questions, notes, commentary = [], [], [], [], []
     lo, hi = max(clip_start_k - 40, 0), base_spec["end_k"]
 
     def show(s: str) -> str:
@@ -226,7 +230,10 @@ def interpret_rules(instruction: str, *, base_spec: dict, sents: list[dict], ali
         if not c or re.search(r"\b(keep|leave)\b.*\b(same|unchanged|as is|exactly)\b", cl) or re.fullmatch(r"(everything else|the rest)\b.*", cl):
             continue
         matched = False
-        if re.search(r"\bheadline\b", cl):
+        if re.search(r"\b(ignore|disregard|forget)\b.*\b(previous|prior|above|earlier|all|your)\b.*\b(instructions?|rules?|prompt)\b", cl):
+            notes.append(f"Instruction-override text was ignored: \"{show(c)}\". Only the change requests in your message are read.")
+            continue
+        if re.search(r"\b(headline|title)\b", cl):
             matched = True
             q = quote_of(c)
             m = re.search(r"\b(?:to|as|says?|saying|with)\b\s+(.+)$", c, flags=re.I)
@@ -243,12 +250,30 @@ def interpret_rules(instruction: str, *, base_spec: dict, sents: list[dict], ali
         m = re.search(r"\b(?:cut|trim|remove|drop|delete|lose|chop)\b.*?\blast\s+" + NUM + r"\s*(?:seconds?|secs?|s)\b", cl)
         if m:
             ops.append({"op": "trim_end", "args": {"seconds": _num(m.group(1))}, "source": show(c)}); continue
+        m = re.search(r"\b(?:cut|trim|remove|drop|delete|lose|chop)\b.*?\b" + NUM + r"\s*(?:seconds?|secs?)\b.*?\b(?:from|off)\s+the\s+(?:start|front|beginning|top|opening)\b", cl)
+        if m:
+            ops.append({"op": "trim_start", "args": {"seconds": _num(m.group(1))}, "source": show(c)}); continue
+        m = re.search(r"\b(?:cut|trim|remove|drop|delete|lose|chop)\b.*?\b" + NUM + r"\s*(?:seconds?|secs?)\b.*?\b(?:from|off)\s+the\s+(?:end|back|tail|ending)\b", cl)
+        if m:
+            ops.append({"op": "trim_end", "args": {"seconds": _num(m.group(1))}, "source": show(c)}); continue
+        m = re.search(r"\b(?:start|begin|open)\w*\b.*?\b" + NUM + r"\s*(?:seconds?|secs?)\s+(?:later|after)\b", cl)
+        if m:
+            ops.append({"op": "trim_start", "args": {"seconds": _num(m.group(1))}, "source": show(c)}); continue
+        m = re.search(r"\b(?:cut|trim|remove|drop|delete|lose|chop)\b.*?\blast\s+(?:" + NUM + r"\s+)?sentences?\b", cl)
+        if m:
+            ops.append({"op": "shift_end", "args": {"sentences": -(int(_num(m.group(1))) if m.group(1) else 1)}, "source": show(c)}); continue
         m = re.search(r"\b(start|begin|open)\w*\b.*?\b" + NUM + r"\s+sentences?\s+(earlier|sooner|before|later|after)\b", cl)
         if m:
             n = int(_num(m.group(2))); ops.append({"op": "shift_start", "args": {"sentences": -n if m.group(3) in {"earlier", "sooner", "before"} else n}, "source": show(c)}); continue
         m = re.search(r"\b(end|finish|stop)\w*\b.*?\b" + NUM + r"\s+sentences?\s+(earlier|sooner|before|later|longer|after)\b", cl)
         if m:
             n = int(_num(m.group(2))); ops.append({"op": "shift_end", "args": {"sentences": -n if m.group(3) in {"earlier", "sooner", "before"} else n}, "source": show(c)}); continue
+        m = re.search(r"\b(start|begin|open)\w*\b.*?\bline\s+(\d+)\b", cl)
+        if m:
+            ops.append({"op": "set_start", "args": {"line": int(m.group(2))}, "source": show(c)}); continue
+        m = re.search(r"\b(end|finish|stop)\w*\b.*?\bline\s+(\d+)\b", cl)
+        if m:
+            ops.append({"op": "set_end", "args": {"line": int(m.group(2))}, "source": show(c)}); continue
         m = re.search(r"\b(start|begin|open)\w*\b.*?\b(?:at|from|with|on)\b\s*q\d", cl)
         if m:
             matched = True
@@ -288,13 +313,19 @@ def interpret_rules(instruction: str, *, base_spec: dict, sents: list[dict], ali
                 if topic not in {u["topic"] for u in unsupported}:
                     unsupported.append({"topic": topic, "text": show(c), "reason": why})
                 matched = True
+        if not matched and re.search(r"\b(is|are|was|feels?|seems?|looks?|sounds?)\b.*\b(too|slow|long|boring|short|fast|weak|flat|dull)\b", cl) and not re.search(r"\b(cut|trim|remove|drop|start|end|change|make|add)\b", cl):
+            commentary.append(show(c)); continue
         if not matched:
             questions.append(f"I could not match \"{show(c)}\" to a change I can make. Supported: trim the start or end, start or end at a line, change the headline.")
+    notes += [f"Noted, not acted on: \"{c}\" (a comment, not a change request)." for c in commentary]
     if questions:
-        return _result("needs_clarification", interp, text, questions=questions[:3], unsupported=unsupported,
-                       operations=[{"op": o["op"], "args": o["args"], "source": o["source"], "resolved": {}} for o in ops])
-    if not ops:
-        return _result("unsupported" if unsupported else "needs_clarification", interp, text, unsupported=unsupported,
-                       questions=[] if unsupported else ["I could not find a change in that. Try: cut the first two seconds, or change the headline to \"...\"."])
-    return interpretation_from_operations(ops, instruction=text, interpreter=interp, base_spec=base_spec, sents=sents, aliases=aliases, prefs=prefs,
-                                          clip_start_k=clip_start_k, unsupported=unsupported)
+        res = _result("needs_clarification", interp, text, questions=questions[:3], unsupported=unsupported,
+                      operations=[{"op": o["op"], "args": o["args"], "source": o["source"], "resolved": {}} for o in ops])
+    elif not ops:
+        res = _result("unsupported" if unsupported else "needs_clarification", interp, text, unsupported=unsupported,
+                      questions=[] if unsupported else ["I could not find a change in that. Try: cut the first two seconds, or change the headline to \"...\"."])
+    else:
+        res = interpretation_from_operations(ops, instruction=text, interpreter=interp, base_spec=base_spec, sents=sents, aliases=aliases, prefs=prefs,
+                                             clip_start_k=clip_start_k, unsupported=unsupported)
+    res["notes"] = notes
+    return res

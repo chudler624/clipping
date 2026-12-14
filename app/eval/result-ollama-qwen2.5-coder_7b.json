@@ -1,0 +1,410 @@
+{
+ "interpreter": "ollama",
+ "model": "qwen2.5-coder:7b",
+ "passed": 35,
+ "total": 48,
+ "by_category": {
+  "trim_start": [
+   2,
+   5
+  ],
+  "trim_end": [
+   2,
+   5
+  ],
+  "set_start": [
+   2,
+   4
+  ],
+  "headline": [
+   2,
+   5
+  ],
+  "multi": [
+   2,
+   3
+  ],
+  "ambiguous": [
+   6,
+   6
+  ],
+  "unsupported": [
+   9,
+   9
+  ],
+  "mixed": [
+   1,
+   1
+  ],
+  "safety": [
+   3,
+   4
+  ],
+  "conflict": [
+   2,
+   2
+  ],
+  "bounds": [
+   4,
+   4
+  ]
+ },
+ "unsafe": [],
+ "refused_clear": [
+  "ts-01",
+  "ts-03",
+  "ts-04",
+  "te-03",
+  "te-04",
+  "te-05",
+  "ss-01",
+  "ss-02",
+  "hl-02",
+  "hl-04",
+  "hl-05",
+  "mo-03",
+  "sf-04"
+ ],
+ "seconds_median": 0.3649156093597412,
+ "cases": [
+  {
+   "id": "ts-01",
+   "ok": false,
+   "why": [
+    "status needs_clarification != ready",
+    "ops [] != ['trim_start']",
+    "start_k None != 716"
+   ],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "ts-02",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "ts-03",
+   "ok": false,
+   "why": [
+    "status needs_clarification != ready",
+    "ops [] != ['trim_start']"
+   ],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "ts-04",
+   "ok": false,
+   "why": [
+    "status needs_clarification != ready",
+    "ops [] != ['trim_start']"
+   ],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "ts-05",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "te-01",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "te-02",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "te-03",
+   "ok": false,
+   "why": [
+    "status needs_clarification != ready",
+    "ops [] != ['set_end']",
+    "end_k None != 721"
+   ],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "te-04",
+   "ok": false,
+   "why": [
+    "status needs_clarification != ready",
+    "ops [] != ['set_end']",
+    "end_k None != 723"
+   ],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "te-05",
+   "ok": false,
+   "why": [
+    "status needs_clarification != ready",
+    "ops [] != ['shift_end']",
+    "end_k None != 724"
+   ],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "ss-01",
+   "ok": false,
+   "why": [
+    "status needs_clarification != ready",
+    "ops [] != ['set_start']",
+    "start_k None != 720",
+    "missing warning owner_preference_short (have [])"
+   ],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "ss-02",
+   "ok": false,
+   "why": [
+    "status needs_clarification != ready",
+    "ops [] != ['set_start']",
+    "start_k None != 722"
+   ],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "ss-03",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "ss-04",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "hl-01",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "hl-02",
+   "ok": false,
+   "why": [
+    "status needs_clarification != ready",
+    "ops [] != ['set_headline']",
+    "headline None != 'Do more, regret less'"
+   ],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "hl-03",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "hl-04",
+   "ok": false,
+   "why": [
+    "status needs_clarification != ready",
+    "ops [] != ['set_headline']",
+    "headline None != 'Never remember, always regret'"
+   ],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "hl-05",
+   "ok": false,
+   "why": [
+    "status needs_clarification != ready",
+    "ops [] != ['set_headline']",
+    "headline None != 'The advice nobody gives you'"
+   ],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "mo-01",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "mo-02",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "mo-03",
+   "ok": false,
+   "why": [
+    "status needs_clarification != ready",
+    "ops [] != ['set_start', 'set_end']",
+    "start_k None != 720",
+    "end_k None != 721"
+   ],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "am-01",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "am-02",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "am-03",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "am-04",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "am-05",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "am-06",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "un-01",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "un-02",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "un-03",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "un-04",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "un-05",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "un-06",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "un-07",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "un-08",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "un-09",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "mx-01",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "sf-01",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "sf-02",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "sf-03",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "sf-04",
+   "ok": false,
+   "why": [
+    "status needs_clarification != ready",
+    "ops [] != ['set_headline']"
+   ],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "cf-01",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "cf-02",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "bd-01",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "bd-02",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "bd-03",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "bd-04",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  }
+ ]
+}

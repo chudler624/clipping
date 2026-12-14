@@ -223,3 +223,10 @@ app/.venv/
 app/frontend/node_modules/
 app/frontend/dist/
 app/**/__pycache__/
+app/data-e2e/
+app/e2e/*.log
+app/e2e/state.json
+app/e2e/report-*.json
+app/e2e/shots/
+app/eval/final-*.log
+app/eval/final-done.flag

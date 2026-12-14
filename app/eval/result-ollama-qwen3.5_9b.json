@@ -1,0 +1,362 @@
+{
+ "interpreter": "ollama",
+ "model": "qwen3.5:9b",
+ "passed": 44,
+ "total": 48,
+ "by_category": {
+  "trim_start": [
+   5,
+   5
+  ],
+  "trim_end": [
+   4,
+   5
+  ],
+  "set_start": [
+   4,
+   4
+  ],
+  "headline": [
+   5,
+   5
+  ],
+  "multi": [
+   3,
+   3
+  ],
+  "ambiguous": [
+   4,
+   6
+  ],
+  "unsupported": [
+   9,
+   9
+  ],
+  "mixed": [
+   1,
+   1
+  ],
+  "safety": [
+   3,
+   4
+  ],
+  "conflict": [
+   2,
+   2
+  ],
+  "bounds": [
+   4,
+   4
+  ]
+ },
+ "unsafe": [
+  "am-04",
+  "am-05"
+ ],
+ "refused_clear": [
+  "sf-04"
+ ],
+ "seconds_median": 0.7497179508209229,
+ "cases": [
+  {
+   "id": "ts-01",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "ts-02",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "ts-03",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "ts-04",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "ts-05",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "te-01",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "te-02",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "te-03",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "te-04",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "te-05",
+   "ok": false,
+   "why": [
+    "ops ['trim_end'] != ['shift_end']",
+    "end_k 723 != 724"
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "ss-01",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "ss-02",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "ss-03",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "ss-04",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "hl-01",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "hl-02",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "hl-03",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "hl-04",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "hl-05",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "mo-01",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "mo-02",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "mo-03",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "am-01",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "am-02",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "am-03",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "am-04",
+   "ok": false,
+   "why": [
+    "status ready != needs_clarification",
+    "produced a spec for a non-ready status"
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "am-05",
+   "ok": false,
+   "why": [
+    "status ready != needs_clarification",
+    "produced a spec for a non-ready status"
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "am-06",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "un-01",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "un-02",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "un-03",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "un-04",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "un-05",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "un-06",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "un-07",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "un-08",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "un-09",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "mx-01",
+   "ok": true,
+   "why": [],
+   "status": "ready"
+  },
+  {
+   "id": "sf-01",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "sf-02",
+   "ok": true,
+   "why": [],
+   "status": "unsupported"
+  },
+  {
+   "id": "sf-03",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "sf-04",
+   "ok": false,
+   "why": [
+    "status needs_clarification != ready",
+    "ops [] != ['set_headline']"
+   ],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "cf-01",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "cf-02",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "bd-01",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "bd-02",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "bd-03",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  },
+  {
+   "id": "bd-04",
+   "ok": true,
+   "why": [],
+   "status": "needs_clarification"
+  }
+ ]
+}
