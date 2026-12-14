@@ -1,6 +1,6 @@
 # Serhant: production corrections and publication readiness (2026-12-14)
 
-Branch `prod-serhant-v1` (local only; nothing pushed). Fork branch `serhant-production-layout` (`6370d26`, patch 10).
+Branch `prod-serhant-v1` (local only; nothing pushed). Fork branch `serhant-production-layout` (`6370d26` + follow-up `a4e547e`, patch 10; the batch was rendered with the follow-up code).
 Cost $0. Nothing was uploaded, published, submitted, joined or pushed. Human review remains mandatory.
 
 Review page: `C:\dev\clipping-biz\runs\v35\REVIEW\index.html` (file://, MP4s are local copies in `REVIEW\clips`).
