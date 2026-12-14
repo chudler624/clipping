@@ -112,3 +112,10 @@ def test_prompt_contains_the_clip_the_surroundings_and_the_rules_but_not_the_who
 def test_layout_estimate_flags_headlines_that_would_need_four_lines():
     assert H.layout_lines("Three years in every specialty") <= 2
     assert H.layout_lines("Why every broker should rotate through everything") >= 3
+
+
+def test_skill_prompt_matches_the_prompt_in_code():
+    from pathlib import Path
+    from backend import headlines as H
+    f = Path(__file__).resolve().parents[2] / "skills" / "headline-intelligence" / "prompt.md"
+    assert f.read_text(encoding="utf-8").split("-->\n", 1)[1].strip() == H.SYSTEM.strip()

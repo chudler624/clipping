@@ -235,6 +235,119 @@ class AuditEvent(Base):
     data_json = Column(Text, default="{}")
 
 
+class RequirementVersion(Base):
+    """One immutable snapshot of what is known about a campaign's rules. Every field carries provenance (public_listing | extracted | owner_confirmed | owner_preference | unknown).
+    A refresh or re-import adds a new version; it never edits or erases an older one, and never overwrites an owner-confirmed field."""
+    __tablename__ = "requirement_version"
+    id = Column(String, primary_key=True)
+    campaign_id = Column(String, ForeignKey("campaign.id"), nullable=False, index=True)
+    number = Column(Integer, nullable=False)
+    fields_json = Column(Text, nullable=False)         # {field: {value, state, source, at}}
+    brief_text = Column(Text)                          # the pasted or imported brief, preserved verbatim (untrusted data)
+    brief_sha256 = Column(String)
+    reason = Column(String, default="")
+    created_at = Column(DateTime, default=now)
+    __table_args__ = (UniqueConstraint("campaign_id", "number"),)
+
+
+class PostingPackage(Base):
+    """Everything the owner needs to post one exact, approved version to one platform account by hand. Pinned: it never follows a later version or a changed brief."""
+    __tablename__ = "posting_package"
+    id = Column(String, primary_key=True)
+    clip_id = Column(String, ForeignKey("clip.id"), nullable=False, index=True)
+    version_id = Column(String, ForeignKey("clip_version.id"), nullable=False, index=True)
+    approval_id = Column(String, ForeignKey("approval.id"), nullable=False)
+    campaign_id = Column(String, ForeignKey("campaign.id"), nullable=False)
+    requirement_version_id = Column(String, ForeignKey("requirement_version.id"))
+    platform = Column(String, nullable=False)
+    handle = Column(String, nullable=False)
+    file_path = Column(String, nullable=False)
+    file_sha256 = Column(String, nullable=False)
+    caption = Column(Text, nullable=False)
+    hashtags_json = Column(Text, default="[]")
+    credit = Column(String, default="")
+    cta = Column(String, default="")
+    disclosure_json = Column(Text, default="{}")
+    status = Column(String, default="ready")           # ready | superseded | withdrawn
+    needs_revalidation = Column(Boolean, default=False)  # the campaign's requirements changed after this package was made
+    created_at = Column(DateTime, default=now)
+
+
+class PackageCheck(Base):
+    """Insert-only. The latest row per (package, check) is current. technical = measured by the app; manual = confirmed by the owner."""
+    __tablename__ = "package_check"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    package_id = Column(String, ForeignKey("posting_package.id"), nullable=False, index=True)
+    check_id = Column(String, nullable=False)
+    kind = Column(String, nullable=False)              # technical | manual
+    status = Column(String, nullable=False)            # passed|failed|owner_confirmed|unchecked|unknown|not_applicable|requires_attention
+    detail = Column(Text, default="")
+    requirement_version_id = Column(String)
+    created_at = Column(DateTime, default=now)
+
+
+class Publication(Base):
+    """What happened to one package after the owner handed it off: posted by hand, submitted by hand, decided by the campaign, paid. All figures are entered by the owner;
+    a missing figure is NULL, never zero. Changes are recorded as PublicationEvent rows."""
+    __tablename__ = "publication"
+    id = Column(String, primary_key=True)
+    package_id = Column(String, ForeignKey("posting_package.id"), nullable=False, unique=True)
+    clip_id = Column(String, ForeignKey("clip.id"), nullable=False, index=True)
+    version_id = Column(String, ForeignKey("clip_version.id"), nullable=False)
+    campaign_id = Column(String, ForeignKey("campaign.id"), nullable=False, index=True)
+    platform = Column(String, nullable=False)
+    handle = Column(String, nullable=False)
+    state = Column(String, nullable=False, default="ready")   # ready | posted | submitted | accepted | rejected | paid
+    post_url = Column(String)
+    posted_at = Column(DateTime)                       # UTC
+    submitted_at = Column(DateTime)
+    deadline_at = Column(DateTime)                     # only when a confirmed requirement defines a window
+    decided_at = Column(DateTime)
+    rejection_reason = Column(Text)
+    public_views = Column(Integer)
+    eligible_views = Column(Integer)
+    estimated_cents = Column(Integer)
+    approved_cents = Column(Integer)
+    settled_cents = Column(Integer)
+    settled_at = Column(DateTime)
+    currency = Column(String, default="USD")
+    created_at = Column(DateTime, default=now)
+
+
+class PublicationEvent(Base):
+    """Insert-only history of every change to a publication, including corrections (old value, new value, reason)."""
+    __tablename__ = "publication_event"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    publication_id = Column(String, ForeignKey("publication.id"), nullable=False, index=True)
+    kind = Column(String, nullable=False)              # created | posted | submitted | accepted | rejected | paid | metrics | correction
+    at = Column(DateTime, default=now)
+    data_json = Column(Text, default="{}")
+    note = Column(Text, default="")
+
+
+class WorkLog(Base):
+    """Active owner time, entered by the owner. Without entries, hands-on time is reported as unknown, not estimated."""
+    __tablename__ = "work_log"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    campaign_id = Column(String, ForeignKey("campaign.id"), index=True)
+    clip_id = Column(String, ForeignKey("clip.id"))
+    activity = Column(String, nullable=False)
+    minutes = Column(Float, nullable=False)
+    note = Column(Text, default="")
+    at = Column(DateTime, default=now)
+
+
+class CostEntry(Base):
+    """A real cost the owner paid. Revenue is not profit: profit subtracts these."""
+    __tablename__ = "cost_entry"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    campaign_id = Column(String, ForeignKey("campaign.id"), index=True)
+    kind = Column(String, nullable=False)
+    cents = Column(Integer, nullable=False)
+    note = Column(Text, default="")
+    at = Column(DateTime, default=now)
+
+
 Index("ix_job_status_resource", Job.status, Job.resource)
 
 
@@ -245,6 +358,9 @@ def _forbid(kind):
     return f
 
 
-for _cls in (ClipVersion, Approval, AuditEvent, CheckResult):
+for _cls in (ClipVersion, Approval, AuditEvent, CheckResult, RequirementVersion, PackageCheck, PublicationEvent):
     event.listen(_cls, "before_update", _forbid("update"))
     event.listen(_cls, "before_delete", _forbid("delete"))
+
+
+Index("ux_package_ready", PostingPackage.version_id, PostingPackage.platform, PostingPackage.handle, unique=True, sqlite_where=(PostingPackage.status == "ready"))

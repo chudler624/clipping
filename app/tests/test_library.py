@@ -52,3 +52,18 @@ def test_search_matches_code_headline_and_campaign(session, seeded):
 def test_filters_by_campaign_and_counts(session, seeded):
     out = L.library(session, campaign_id="cmp_other")
     assert out["items"] == [] and out["counts"]["all"] == 1 and out["counts"]["awaiting_review"] == 1
+
+
+def test_library_status_follows_the_furthest_publication_but_versions_keep_their_own(session, seeded, settings):
+    from backend import packages as P, publications as PB, requirements as R
+    session.get(models.Campaign, "cmp_1").key = "serhant-insidedeal"; session.commit(); R.seed_reference(session, "cmp_1")
+    approve(session, settings, "ver_v1")
+    pkg = P.create_package(session, settings, version_id="ver_v1", platform="Instagram", handle="@mypage"); pub = PB.open_for_package(session, pkg.id); session.commit()
+    it = L.library(session)["items"][0]
+    assert it["status"] == "ready_to_post" and it["versions"][0]["publications"][0]["state"] == "ready"
+    for c in P.MANUAL: P.confirm_manual(session, pkg.id, c)
+    PB.mark_posted(session, pub.id, post_url="https://www.instagram.com/reel/A/"); PB.mark_submitted(session, pub.id); PB.decide(session, pub.id, "accepted"); PB.mark_paid(session, pub.id, 500); session.commit()
+    assert L.library(session, status="paid")["items"][0]["status_label"] == "Paid"
+    add_v2(session, settings); session.expire_all()
+    it = L.library(session)["items"][0]
+    assert [v["publications"] for v in it["versions"]][1] == [] and it["current"]["number"] == 2          # the revised version carries nothing over

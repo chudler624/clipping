@@ -1,0 +1,221 @@
+"""Posting packages: an approved, exact version file prepared for one platform account to be posted BY HAND. The app never posts, uploads or connects an account.
+
+A package is pinned to the version, the approval, the file hash, the platform, the account handle and the requirement version it was made under. It never follows a newer
+version or a changed brief; changed requirements only flag it for revalidation."""
+from __future__ import annotations
+import json, re
+from pathlib import Path
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from . import models as M, requirements as R
+from .services import audit, canon, new_id, sha256_file, approval_state, latest_checks
+
+# The platform each engine profile's watermark/export is rendered for. Only these exports exist; a platform that is not here has NO file and is refused.
+PROFILE_EXPORT = {"serhant-v35": "Instagram"}
+PLATFORMS = ("Instagram", "TikTok", "YouTube")
+HANDLE = re.compile(r"^@?[A-Za-z0-9._]{1,30}$")
+MANUAL = {
+    "manual.source_authorized": "I confirm the source footage is authorised for this campaign",
+    "manual.account_eligible": "This account is eligible under the campaign's account rules",
+    "manual.watermark_correct": "The watermark shows the correct platform and handle for where I am posting",
+    "manual.caption_reviewed": "I read the caption and it says what I want to post",
+}
+BLOCKING_STATUS = {"failed"}
+
+
+class PackageError(Exception):
+    def __init__(self, code: str, message: str, **detail):
+        super().__init__(message)
+        self.code, self.message, self.detail = code, message, detail
+
+
+def export_platform(version: M.ClipVersion) -> str | None:
+    return PROFILE_EXPORT.get((version.spec or {}).get("profile", ""))
+
+
+def _latest_approval(session, version_id: str):
+    from .services import _latest_approval as la
+    return la(session, version_id)
+
+
+def default_caption(session, clip: M.Clip, version: M.ClipVersion, platform: str) -> str:
+    f = R.fields_of(R.current(session, clip.campaign_id))
+    val = lambda k: (f.get(k) or {}).get("value")
+    tags = val("required_hashtags") or []
+    cta = (val("platform_ctas") or {}).get(platform, "")
+    parts = [f"#ad {version.headline}".strip()]
+    side = []
+    if val("credit"):
+        side.append(f"Credit: {val('credit')}")
+    if cta:
+        side.append(cta)
+    if side:
+        parts.append("\n".join(side))
+    if tags:
+        parts.append(" ".join(tags))
+    return "\n\n".join(parts)
+
+
+def _expected_caption_items(session, campaign_id: str):
+    f = R.fields_of(R.current(session, campaign_id))
+    conf = lambda k: f[k]["value"] if k in f and f[k]["state"] == "owner_confirmed" and f[k]["value"] is not None else None
+    return conf("required_hashtags"), conf("credit"), conf("duration_min_s"), conf("duration_max_s")
+
+
+def _record(session, pkg_id: str, rows: list[dict], rv_id: str | None):
+    for r in rows:
+        session.add(M.PackageCheck(package_id=pkg_id, check_id=r["id"], kind=r["kind"], status=r["status"], detail=r["detail"], requirement_version_id=rv_id))
+
+
+def _technical(session, pkg: M.PostingPackage, version: M.ClipVersion) -> list[dict]:
+    tags, credit, dmin, dmax = _expected_caption_items(session, pkg.campaign_id)
+    out = []
+    p = Path(pkg.file_path)
+    ok = p.is_file() and sha256_file(p) == pkg.file_sha256 == version.sha256
+    out.append({"id": "file.hash_matches", "kind": "technical", "status": "passed" if ok else "failed",
+                "detail": f"sha256 {pkg.file_sha256[:12]}… matches the approved file." if ok else "The file on disk no longer matches the approved version."})
+    a = approval_state(session, version.id)
+    out.append({"id": "approval.exact_version", "kind": "technical", "status": "passed" if a["state"] == "approved" and a["sha256"] == version.sha256 else "failed",
+                "detail": "This exact file was approved." + (" (a test approval)" if a["is_test"] else "") if a["state"] == "approved" else "This version is not approved."})
+    out.append({"id": "export.platform_matches", "kind": "technical", "status": "passed" if export_platform(version) == pkg.platform else "failed",
+                "detail": f"The file was rendered for {export_platform(version) or 'an unknown platform'}."})
+    wm = next((c for c in latest_checks(session, version.id) if c.check_id == "watermark.present"), None)
+    out.append({"id": "watermark.present", "kind": "technical", "status": {"pass": "passed", "fail": "failed"}.get(wm.status, "unchecked") if wm else "unchecked",
+                "detail": "Measured on this exact file at verification." if wm else "Not measured on this file."})
+    ov = next((c for c in latest_checks(session, version.id) if c.check_id == "disclosure.overlay"), None)
+    out.append({"id": "video.disclosure_overlay", "kind": "technical", "status": {"pass": "passed", "fail": "failed", "warn": "requires_attention"}.get(ov.status, "unchecked") if ov else "unchecked",
+                "detail": (ov.detail if ov and ov.detail else "The on-screen disclosure was not measured; check it by eye in the exact file.")})
+    cap = pkg.caption or ""
+    if tags is None:
+        out.append({"id": "caption.required_hashtags", "kind": "technical", "status": "unknown", "detail": "No confirmed hashtag requirement for this campaign."})
+    else:
+        miss = [t for t in tags if t.lower() not in cap.lower()]
+        out.append({"id": "caption.required_hashtags", "kind": "technical", "status": "failed" if miss else "passed", "detail": ("Missing: " + ", ".join(miss)) if miss else "All required hashtags are in the caption."})
+    if credit is None:
+        out.append({"id": "caption.credit", "kind": "technical", "status": "unknown", "detail": "No confirmed credit requirement for this campaign."})
+    else:
+        has = credit.lower() in cap.lower()
+        out.append({"id": "caption.credit", "kind": "technical", "status": "passed" if has else "failed", "detail": "Credit present." if has else f"The caption does not credit {credit}."})
+    out.append({"id": "caption.disclosure_prefix", "kind": "technical", "status": "passed" if cap.lstrip().lower().startswith("#ad") else "requires_attention",
+                "detail": "Starts with #ad (project policy, not a campaign rule)." if cap.lstrip().lower().startswith("#ad") else "The caption does not start with #ad, which is this project's default disclosure."})
+    if dmin is None and dmax is None:
+        out.append({"id": "campaign.duration", "kind": "technical", "status": "unknown", "detail": "The campaign states no length rule. Your own length preference is not a campaign rule."})
+    else:
+        d = version.duration_s
+        bad = (dmin is not None and d < dmin) or (dmax is not None and d > dmax)
+        out.append({"id": "campaign.duration", "kind": "technical", "status": "failed" if bad else "passed", "detail": f"{d:.1f} s against the confirmed range {dmin or 0}–{dmax or '∞'} s."})
+    return out
+
+
+def create_package(session, settings, *, version_id: str, platform: str, handle: str, caption: str | None = None) -> M.PostingPackage:
+    v = session.get(M.ClipVersion, version_id)
+    if not v:
+        raise PackageError("not_found", "No such version.")
+    if platform not in PLATFORMS:
+        raise PackageError("unknown_platform", f"{platform!r} is not a platform this app prepares packages for.")
+    a = approval_state(session, version_id)
+    if a["state"] != "approved":
+        raise PackageError("not_approved", "Only an approved version can be prepared for posting. Approve this exact version first.")
+    h = (handle or "").strip()
+    if not HANDLE.match(h):
+        raise PackageError("bad_handle", "Enter the account handle you will post from, for example @mypage (letters, numbers, dots and underscores).")
+    h = "@" + h.lstrip("@")
+    if export_platform(v) != platform:
+        raise PackageError("no_export", f"There is no {platform} export of this version: its file was rendered for {export_platform(v) or 'no known platform'} (that watermark). Rendering platform variants is not built, so no {platform} package can be made.")
+    p = Path(v.mp4_path)
+    if not p.is_file() or sha256_file(p) != v.sha256 or a["sha256"] != v.sha256:
+        raise PackageError("file_changed", "The video file on disk no longer matches the approved version, so it cannot be packaged.")
+    existing = session.execute(select(M.PostingPackage).where(M.PostingPackage.version_id == version_id, M.PostingPackage.platform == platform, M.PostingPackage.handle == h,
+                                                              M.PostingPackage.status == "ready")).scalars().first()
+    if existing:
+        raise PackageError("duplicate", f"A package for this version, {platform} and {h} already exists.", package_id=existing.id)
+    clip = session.get(M.Clip, v.clip_id)
+    rv = R.current(session, clip.campaign_id)
+    ap = _latest_approval(session, version_id)
+    text = (caption if caption is not None else default_caption(session, clip, v, platform)).strip()
+    if not text or len(text) > 2200:
+        raise PackageError("bad_caption", "The caption must be between 1 and 2,200 characters.")
+    f = R.fields_of(rv)
+    pkg = M.PostingPackage(id=new_id("pkg"), clip_id=clip.id, version_id=v.id, approval_id=ap.id, campaign_id=clip.campaign_id, requirement_version_id=rv.id if rv else None, platform=platform, handle=h,
+                           file_path=str(p), file_sha256=v.sha256, caption=text, hashtags_json=json.dumps((f.get("required_hashtags") or {}).get("value") or []),
+                           credit=(f.get("credit") or {}).get("value") or "", cta=((f.get("platform_ctas") or {}).get("value") or {}).get(platform, ""),
+                           disclosure_json=json.dumps({"overlay": "#ad · paid promotion (first 3 s)", "caption_prefix": "#ad"}))
+    session.add(pkg)
+    try:
+        session.flush()
+    except IntegrityError:
+        session.rollback()
+        raise PackageError("duplicate", f"A package for this version, {platform} and {h} already exists.")
+    _record(session, pkg.id, _technical(session, pkg, v), pkg.requirement_version_id)
+    _record(session, pkg.id, [{"id": k, "kind": "manual", "status": "unchecked", "detail": label} for k, label in MANUAL.items()], pkg.requirement_version_id)
+    audit(session, "package.created", "package", pkg.id, {"version": v.id, "platform": platform, "handle": h, "sha256": v.sha256, "requirement_version": pkg.requirement_version_id})
+    session.flush()
+    return pkg
+
+
+def checks(session, package_id: str) -> list[dict]:
+    pkg = session.get(M.PostingPackage, package_id)
+    rows, seen = [], set()
+    for c in session.execute(select(M.PackageCheck).where(M.PackageCheck.package_id == package_id).order_by(M.PackageCheck.id.desc())).scalars():
+        if c.check_id in seen:
+            continue
+        seen.add(c.check_id)
+        rows.append({"id": c.check_id, "kind": c.kind, "status": c.status, "detail": c.detail, "at": c.created_at.isoformat()})
+    rows.reverse()
+    rows.append({"id": "campaign.requirements_current", "kind": "technical", "status": "requires_attention" if pkg.needs_revalidation else "passed",
+                 "detail": "The campaign's requirements changed after this package was made. Review them and revalidate." if pkg.needs_revalidation else "Made under the campaign's current requirements.", "at": None})
+    return rows
+
+
+def reverify(session, package_id: str) -> dict:
+    """Re-hash the file against the approved version. Called whenever the file is handed over (play, copy, mark posted)."""
+    pkg = session.get(M.PostingPackage, package_id)
+    v = session.get(M.ClipVersion, pkg.version_id)
+    p = Path(pkg.file_path)
+    ok = p.is_file() and sha256_file(p) == pkg.file_sha256 == v.sha256
+    msg = "The file matches the approved version." if ok else "The file on disk no longer matches the approved version. Do not post it."
+    _record(session, pkg.id, [{"id": "file.hash_matches", "kind": "technical", "status": "passed" if ok else "failed", "detail": msg}], pkg.requirement_version_id)
+    audit(session, "package.reverified", "package", pkg.id, {"ok": ok})
+    session.flush()
+    return {"ok": ok, "message": msg}
+
+
+def revalidate(session, package_id: str) -> M.PostingPackage:
+    pkg = session.get(M.PostingPackage, package_id)
+    v = session.get(M.ClipVersion, pkg.version_id)
+    rv = R.current(session, pkg.campaign_id)
+    pkg.requirement_version_id, pkg.needs_revalidation = (rv.id if rv else None), False
+    _record(session, pkg.id, _technical(session, pkg, v), pkg.requirement_version_id)
+    audit(session, "package.revalidated", "package", pkg.id, {"requirement_version": pkg.requirement_version_id})
+    session.flush()
+    return pkg
+
+
+def confirm_manual(session, package_id: str, check_id: str, note: str = "") -> None:
+    if check_id not in MANUAL:
+        raise PackageError("not_manual", "Only the owner's manual checks can be confirmed by hand; measured checks come from the file.")
+    pkg = session.get(M.PostingPackage, package_id)
+    _record(session, pkg.id, [{"id": check_id, "kind": "manual", "status": "owner_confirmed", "detail": (note or MANUAL[check_id])[:300]}], pkg.requirement_version_id)
+    audit(session, "package.manual_confirmed", "package", pkg.id, {"check": check_id, "note": note[:300]})
+    session.flush()
+
+
+def readiness(session, package_id: str) -> dict:
+    pkg = session.get(M.PostingPackage, package_id)
+    rows = checks(session, package_id)
+    blockers = [f"{r['id']}: {r['detail']}" for r in rows if r["kind"] == "technical" and (r["status"] in BLOCKING_STATUS or (r["id"] == "campaign.requirements_current" and r["status"] == "requires_attention"))]
+    if pkg.status != "ready":
+        blockers.append(f"The package is {pkg.status}.")
+    return {"ready": not blockers, "blockers": blockers, "to_confirm": [r["id"] for r in rows if r["kind"] == "manual" and r["status"] == "unchecked"],
+            "unknown": [r["id"] for r in rows if r["status"] in {"unknown", "unchecked"} and r["kind"] == "technical"]}
+
+
+def package_dict(session, pkg: M.PostingPackage) -> dict:
+    v = session.get(M.ClipVersion, pkg.version_id)
+    clip = session.get(M.Clip, pkg.clip_id)
+    ap = approval_state(session, pkg.version_id)
+    return {"id": pkg.id, "clip_id": pkg.clip_id, "clip_code": clip.code, "version_id": pkg.version_id, "version_number": v.number, "headline": v.headline, "duration_s": v.duration_s,
+            "platform": pkg.platform, "handle": pkg.handle, "caption": pkg.caption, "hashtags": json.loads(pkg.hashtags_json or "[]"), "credit": pkg.credit, "cta": pkg.cta,
+            "disclosure": json.loads(pkg.disclosure_json or "{}"), "file_sha256": pkg.file_sha256, "status": pkg.status, "needs_revalidation": bool(pkg.needs_revalidation),
+            "requirement_version_id": pkg.requirement_version_id, "approval_is_test": ap["is_test"], "media_url": f"/media/packages/{pkg.id}", "created_at": pkg.created_at.isoformat(),
+            "checks": checks(session, pkg.id), "readiness": readiness(session, pkg.id), "campaign_id": pkg.campaign_id}

@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from starlette.concurrency import run_in_threadpool
 
-from . import campaigns as CA, library as LIB, models as M, services as S
+from . import campaigns as CA, library as LIB, models as M, packages as PK, publications as PB, requirements as RQ, services as S
 from .db import make_engine, make_session_factory
 from .migrate import upgrade
 from .security import COOKIE, SecurityMiddleware, load_or_create_token
@@ -46,6 +46,71 @@ class CampaignUrlIn(BaseModel):
     url: str = Field(max_length=500)
 
 
+class PackageIn(BaseModel):
+    platform: str
+    handle: str = Field(max_length=60)
+    caption: str | None = Field(default=None, max_length=2200)
+
+
+class NoteIn(BaseModel):
+    note: str = Field(default="", max_length=300)
+
+
+class PostedIn(BaseModel):
+    post_url: str = Field(max_length=500)
+    posted_at: str | None = None
+    note: str = Field(default="", max_length=300)
+
+
+class SubmittedIn(BaseModel):
+    submitted_at: str | None = None
+    note: str = Field(default="", max_length=300)
+
+
+class OutcomeIn(BaseModel):
+    outcome: str
+    reason: str = Field(default="", max_length=1000)
+
+
+class MetricsIn(BaseModel):
+    public_views: int | None = None
+    eligible_views: int | None = None
+    estimated_cents: int | None = None
+    approved_cents: int | None = None
+
+
+class PaidIn(BaseModel):
+    settled_cents: int
+    settled_at: str | None = None
+
+
+class CorrectionIn(BaseModel):
+    field: str
+    value: str | int | None = None
+    reason: str = Field(max_length=500)
+
+
+class CostIn(BaseModel):
+    campaign_id: str | None = None
+    kind: str = Field(max_length=40)
+    cents: int
+    note: str = Field(default="", max_length=300)
+
+
+class WorkIn(BaseModel):
+    campaign_id: str | None = None
+    clip_id: str | None = None
+    activity: str = Field(max_length=60)
+    minutes: float
+    note: str = Field(default="", max_length=300)
+
+
+class RequirementIn(BaseModel):
+    value: object = None
+    state: str
+    source: str = Field(default="owner", max_length=200)
+
+
 class DecisionIn(BaseModel):
     decision: str
     acknowledged: list[str] = []
@@ -60,8 +125,10 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
     factory = make_session_factory(engine)
     token = load_or_create_token(settings)
     with factory() as _s:
-        if CA.backfill_links(_s):
-            _s.commit()
+        CA.backfill_links(_s)
+        for _c in _s.execute(select(M.Campaign)).scalars().all():
+            RQ.seed_reference(_s, _c.id)                                        # only the Serhant reference campaign is seeded, from the owner's brief
+        _s.commit()
     app = FastAPI(title="Clip operations", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(SecurityMiddleware, settings=settings, token=token, extra_hosts=extra_hosts)
     app.state.settings, app.state.factory, app.state.token = settings, factory, token
@@ -82,6 +149,12 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
 
     @app.exception_handler(S.RevisionError)
     async def _re(_, e): return JSONResponse({"error": {"code": e.code, "message": e.message, "detail": e.detail}}, status_code=404 if e.code == "not_found" else 409)
+
+    @app.exception_handler(PK.PackageError)
+    async def _pe(_, e): return JSONResponse({"error": {"code": e.code, "message": e.message, "detail": e.detail}}, status_code=404 if e.code == "not_found" else 409)
+
+    @app.exception_handler(PB.PublicationError)
+    async def _pu(_, e): return JSONResponse({"error": {"code": e.code, "message": e.message, "detail": e.detail}}, status_code=404 if e.code == "not_found" else 409 if e.code in {"wrong_state", "file_changed", "not_ready", "manual_checks_pending"} else 400)
 
     # ---------------------------------------------------------------- serialisation
     def version_dict(s, v: M.ClipVersion) -> dict:
@@ -201,6 +274,123 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
         except CA.LinkError as e:
             return JSONResponse({"error": {"code": "bad_link", "message": str(e)}}, status_code=400)
         return CA.campaign_dict(s, c)
+
+    # ---------------------------------------------------------------- requirements
+    @app.get("/api/campaigns/{campaign_id}/requirements")
+    def requirements(campaign_id: str, s=Depends(db)):
+        if not s.get(M.Campaign, campaign_id):
+            return JSONResponse({"error": {"code": "not_found", "message": "No such campaign."}}, status_code=404)
+        return RQ.summary(s, campaign_id)
+
+    @app.put("/api/campaigns/{campaign_id}/requirements/{field}")
+    def set_requirement(campaign_id: str, field: str, body: RequirementIn, s=Depends(db)):
+        if not s.get(M.Campaign, campaign_id):
+            return JSONResponse({"error": {"code": "not_found", "message": "No such campaign."}}, status_code=404)
+        if body.state not in {"owner_confirmed", "owner_preference", "unknown"}:
+            return JSONResponse({"error": {"code": "bad_state", "message": "You can mark a value confirmed, a preference or unknown."}}, status_code=400)
+        try:
+            RQ.add_version(s, campaign_id, {field: {"value": body.value if body.state != "unknown" else None, "state": body.state, "source": body.source or "owner"}}, actor="owner", reason=f"owner set {field}")
+        except ValueError as e:
+            return JSONResponse({"error": {"code": "bad_field", "message": str(e)}}, status_code=400)
+        return RQ.summary(s, campaign_id)
+
+    # ---------------------------------------------------------------- publishing: packages, publications, money
+    def publish_view(s) -> dict:
+        approved = []
+        pk_versions = {p.version_id for p in s.execute(select(M.PostingPackage).where(M.PostingPackage.status == "ready")).scalars()}
+        for v in s.execute(select(M.ClipVersion).order_by(M.ClipVersion.created_at)).scalars():
+            a = S.approval_state(s, v.id)
+            if a["state"] == "approved":
+                clip = s.get(M.Clip, v.clip_id)
+                approved.append({"version_id": v.id, "clip_id": clip.id, "clip_code": clip.code, "number": v.number, "headline": v.headline, "duration_s": v.duration_s, "is_test": a["is_test"],
+                                 "export_platform": PK.export_platform(v), "has_package": v.id in pk_versions, "media_url": f"/media/versions/{v.id}", "campaign_id": clip.campaign_id})
+        pubs = [PB.publication_dict(s, p) for p in s.execute(select(M.Publication).order_by(M.Publication.created_at.desc())).scalars()]
+        pkgs = {p.id: PK.package_dict(s, p) for p in s.execute(select(M.PostingPackage).where(M.PostingPackage.status == "ready")).scalars()}
+        return {"approved": approved, "publications": pubs, "packages": pkgs}
+
+    @app.get("/api/publish")
+    def publish(s=Depends(db)): return publish_view(s)
+
+    @app.post("/api/versions/{version_id}/packages", status_code=201)
+    def make_package(version_id: str, body: PackageIn, s=Depends(db)):
+        p = PK.create_package(s, settings, version_id=version_id, platform=body.platform, handle=body.handle, caption=body.caption)
+        PB.open_for_package(s, p.id)
+        s.flush()
+        return PK.package_dict(s, p)
+
+    @app.post("/api/packages/{package_id}/checks/{check_id}/confirm")
+    def confirm_check(package_id: str, check_id: str, body: NoteIn, s=Depends(db)):
+        if not s.get(M.PostingPackage, package_id):
+            return JSONResponse({"error": {"code": "not_found", "message": "No such package."}}, status_code=404)
+        PK.confirm_manual(s, package_id, check_id, body.note)
+        return PK.package_dict(s, s.get(M.PostingPackage, package_id))
+
+    @app.post("/api/packages/{package_id}/revalidate")
+    def revalidate(package_id: str, s=Depends(db)):
+        if not s.get(M.PostingPackage, package_id):
+            return JSONResponse({"error": {"code": "not_found", "message": "No such package."}}, status_code=404)
+        return PK.package_dict(s, PK.revalidate(s, package_id))
+
+    @app.post("/api/packages/{package_id}/reverify")
+    def reverify(package_id: str, s=Depends(db)):
+        if not s.get(M.PostingPackage, package_id):
+            return JSONResponse({"error": {"code": "not_found", "message": "No such package."}}, status_code=404)
+        PK.reverify(s, package_id)
+        return PK.package_dict(s, s.get(M.PostingPackage, package_id))
+
+    @app.get("/media/packages/{package_id}")
+    def package_media(package_id: str, s=Depends(db)):
+        pkg = s.get(M.PostingPackage, package_id)
+        if not pkg:
+            return JSONResponse({"error": {"code": "not_found", "message": "No such package."}}, status_code=404)
+        r = PK.reverify(s, package_id)                                              # the file is re-hashed every time it is handed over
+        s.commit()
+        p = Path(pkg.file_path).resolve()
+        if not r["ok"] or p.suffix.lower() != ".mp4" or not any(p.is_relative_to(x) for x in settings.media_roots()):
+            return JSONResponse({"error": {"code": "file_changed", "message": r["message"]}}, status_code=409)
+        return FileResponse(p, media_type="video/mp4", headers={"Cache-Control": "no-store", "Content-Disposition": f'attachment; filename="{pkg.platform.lower()}-{pkg.version_id}.mp4"'})
+
+    def pub_out(s, pub): s.flush(); return PB.publication_dict(s, pub)
+
+    @app.post("/api/publications/{pub_id}/posted")
+    def pub_posted(pub_id: str, body: PostedIn, s=Depends(db)): return pub_out(s, PB.mark_posted(s, pub_id, body.post_url, body.posted_at, body.note))
+
+    @app.post("/api/publications/{pub_id}/submitted")
+    def pub_submitted(pub_id: str, body: SubmittedIn, s=Depends(db)): return pub_out(s, PB.mark_submitted(s, pub_id, body.submitted_at, body.note))
+
+    @app.post("/api/publications/{pub_id}/outcome")
+    def pub_outcome(pub_id: str, body: OutcomeIn, s=Depends(db)): return pub_out(s, PB.decide(s, pub_id, body.outcome, body.reason))
+
+    @app.post("/api/publications/{pub_id}/metrics")
+    def pub_metrics(pub_id: str, body: MetricsIn, s=Depends(db)): return pub_out(s, PB.record_metrics(s, pub_id, **body.model_dump()))
+
+    @app.post("/api/publications/{pub_id}/paid")
+    def pub_paid(pub_id: str, body: PaidIn, s=Depends(db)): return pub_out(s, PB.mark_paid(s, pub_id, body.settled_cents, body.settled_at))
+
+    @app.post("/api/publications/{pub_id}/correction")
+    def pub_correct(pub_id: str, body: CorrectionIn, s=Depends(db)): return pub_out(s, PB.correct(s, pub_id, body.field, body.value, body.reason))
+
+    @app.get("/api/money")
+    def money(campaign: str | None = None, s=Depends(db)):
+        m = PB.money(s, campaign)
+        m["costs"] = [{"id": c.id, "campaign_id": c.campaign_id, "kind": c.kind, "cents": c.cents, "note": c.note, "at": c.at.isoformat()} for c in s.execute(select(M.CostEntry).order_by(M.CostEntry.at.desc())).scalars()]
+        m["work"] = [{"id": w.id, "campaign_id": w.campaign_id, "activity": w.activity, "minutes": w.minutes, "note": w.note, "at": w.at.isoformat()} for w in s.execute(select(M.WorkLog).order_by(M.WorkLog.at.desc()).limit(50)).scalars()]
+        return m
+
+    @app.post("/api/costs", status_code=201)
+    def add_cost(body: CostIn, s=Depends(db)):
+        c = PB.add_cost(s, body.campaign_id, body.kind, body.cents, body.note)
+        return {"id": c.id}
+
+    @app.post("/api/work", status_code=201)
+    def add_work(body: WorkIn, s=Depends(db)):
+        w = PB.add_work(s, body.campaign_id, body.activity, body.minutes, body.note, body.clip_id)
+        return {"id": w.id}
+
+    @app.get("/api/export/publications.csv")
+    def export_csv(s=Depends(db)):
+        from fastapi.responses import Response
+        return Response(PB.export_csv(s), media_type="text/csv; charset=utf-8", headers={"Content-Disposition": 'attachment; filename="publications.csv"', "Cache-Control": "no-store"})
 
     @app.get("/api/today")
     def today(s=Depends(db)):
