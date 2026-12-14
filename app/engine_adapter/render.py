@@ -43,9 +43,10 @@ def load_engine(profile_id: str, runtime_spec_path: Path):
     return dict(SR=SR, PR=PR, DR=DR, ER=ER, V3=V3, E=E), spec, aliases, words, sents, rules3
 
 
-def sentences_payload(profile_id: str, scratch: Path) -> list[dict]:
+def sentences_payload(profile_id: str, scratch: Path) -> dict:
     mods, spec, aliases, words, sents, rules3 = load_engine(profile_id, scratch / "runtime-spec.json")
-    return [{"k": k, "start": s["start"], "end": s["end"], "speaker": s["speaker"], "text": s["text"]} for k, s in enumerate(sents)]
+    return {"profile": profile_id, "campaign_key": PROFILES[profile_id]["campaign_key"], "aliases": aliases,
+            "sentences": [{"k": k, "start": s["start"], "end": s["end"], "speaker": s["speaker"], "text": s["text"]} for k, s in enumerate(sents)]}
 
 
 def render_version(req: dict, emit) -> dict:

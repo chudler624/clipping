@@ -73,7 +73,9 @@ def test_sentences_command_returns_the_episode_transcript(tmp_path):
     out = tmp_path / "s.json"
     p = subprocess.run([str(PY), "-m", "engine_adapter", "sentences", "--storage-root", str(tmp_path), "--out", str(out)], cwd=APP, capture_output=True, text=True, timeout=120)
     assert p.returncode == 0
-    s = json.loads(out.read_text())
+    d = json.loads(out.read_text())
+    s = d["sentences"]
+    assert "Serhant" in d["aliases"] and d["campaign_key"] == "serhant-insidedeal"
     assert len(s) == 749 and s[715]["text"].startswith("My brother-in-law") and s[720]["text"].startswith("I'd rather regret")
 
 

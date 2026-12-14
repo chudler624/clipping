@@ -37,7 +37,7 @@ def main(argv=None) -> int:
             with contextlib.redirect_stdout(sys.stderr):
                 payload = sentences_payload(a.profile, out.parent)
             out.write_text(json.dumps(payload), encoding="utf-8")
-            emit({"event": "result", "contract": CONTRACT, "status": "ok", "sentences": len(payload), "out": str(out)})
+            emit({"event": "result", "contract": CONTRACT, "status": "ok", "sentences": len(payload["sentences"]), "out": str(out)})
             return 0
         raw = json.loads(Path(a.request).read_text(encoding="utf-8"))
         if a.command == "render-version":

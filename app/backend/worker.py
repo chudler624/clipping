@@ -1,0 +1,168 @@
+"""Background worker: a separate process that claims jobs, runs the engine adapter as a subprocess and registers results.
+
+One process, one GPU job at a time (enforced by the claim query). A version is registered only after the adapter rendered AND
+verified it; a crash or failure leaves the partial folder under data/failed/, never a half-finished version.
+"""
+from __future__ import annotations
+import json, os, shutil, subprocess, sys, threading, time, uuid
+from pathlib import Path
+from sqlalchemy import select
+from . import models as M, services as S
+from .db import make_engine, make_session_factory, session_scope
+from .settings import Settings, PROJECT_ROOT, APP_DIR
+
+
+class Worker:
+    def __init__(self, settings: Settings, factory=None):
+        self.settings = settings
+        self.factory = factory or make_session_factory(make_engine(settings))
+        self.id = f"worker-{os.getpid()}-{uuid.uuid4().hex[:6]}"
+        self.settings.ensure_dirs()
+
+    # ---- adapter subprocess ---------------------------------------------------------------------------------------------------
+    def run_adapter(self, command: str, request: dict, job_id: str, req_name: str) -> dict:
+        """Run one adapter command; stream its JSON-line events into job_event rows; return the final result object."""
+        req_path = self.settings.work_dir / f"{req_name}.json"
+        req_path.write_text(json.dumps(request), encoding="utf-8")
+        cmd = [*self.settings.adapter_command(), command, "--request", str(req_path), "--storage-root", str(self.settings.data_dir)]
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+        proc = subprocess.Popen(cmd, cwd=APP_DIR, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", env=env)
+        err_chunks: list[str] = []
+        t = threading.Thread(target=lambda: err_chunks.append(proc.stderr.read()), daemon=True)
+        t.start()
+        final = None
+        last_beat = 0.0
+        for line in proc.stdout:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                ev = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if ev.get("event") == "result":
+                final = ev
+                continue
+            with session_scope(self.factory) as s:
+                S.add_job_event(s, job_id, ev.get("event", "event"), {k: v for k, v in ev.items() if k != "event"})
+                if time.monotonic() - last_beat > 5:
+                    S.heartbeat(s, job_id, self.settings)
+                    last_beat = time.monotonic()
+        proc.wait()
+        t.join(timeout=5)
+        if final is None:
+            return {"status": "failed", "error": {"code": "adapter_no_result", "message": ("".join(err_chunks))[-500:] or f"adapter exited with {proc.returncode}", "stage": "unknown"}}
+        return final
+
+    # ---- job handlers ---------------------------------------------------------------------------------------------------------
+    def handle(self, job: M.Job) -> None:
+        payload = json.loads(job.input_json)
+        try:
+            if job.kind == "render_revision":
+                self.render_revision(job, payload)
+            elif job.kind == "verify_version":
+                self.verify_version(job, payload)
+            else:
+                raise RuntimeError(f"no handler for job kind {job.kind}")
+        except Exception as e:     # an unexpected error is a failed job with the reason, not a dead worker
+            with session_scope(self.factory) as s:
+                S.fail_job(s, job.id, {"code": "worker_error", "message": f"{type(e).__name__}: {str(e)[-400:]}", "stage": "worker"})
+
+    def _quarantine(self, version_dir: Path, job_id: str) -> None:
+        if version_dir.exists():
+            dest = self.settings.failed_dir / f"{version_dir.name}__{job_id}__{int(time.time())}"
+            shutil.move(str(version_dir), str(dest))
+
+    def render_revision(self, job: M.Job, p: dict) -> None:
+        version_dir = self.settings.versions_dir / p["version_id"]
+        self._quarantine(version_dir, job.id)                      # a retry never reuses a partial folder
+        req = {"contract": "engine-adapter/1", "command": "render-version", "request_id": job.id, "profile": p["profile"], "preset": p["preset"],
+               "out_dir": str(version_dir), "spec": {k: p["spec"][k] for k in ("start_k", "end_k", "payoff_k", "headline", "emphasis")}}
+        res = self.run_adapter("render-version", req, job.id, f"{job.id}-render")
+        if res.get("status") != "rendered":
+            self._quarantine(version_dir, job.id)
+            with session_scope(self.factory) as s:
+                S.fail_job(s, job.id, {**(res.get("error") or {"code": "render_failed", "message": "render failed"}), "adapter_status": res.get("status")})
+            return
+        plan = res["plan"]
+        with session_scope(self.factory) as s:
+            S.add_job_event(s, job.id, "stage", {"stage": "verify"})
+        ver_req = {"contract": "engine-adapter/1", "command": "verify-version", "request_id": job.id + "-v", "profile": p["profile"],
+                   "mp4": str(version_dir / res["mp4"]), "engine_dir": str(version_dir / res["engine_dir"]), "out_file": str(version_dir / "verification.json"),
+                   "expected": {"duration_s": res["duration_s"], "headline": res["headline"], "start_k": plan["start_k"], "end_k": plan["end_k"], "first_line": plan["first_line"],
+                                "last_line": plan["last_line"], "plan_start": plan["start"], "plan_end": plan["end"]},
+                   "prefs": self.settings.owner_prefs}
+        vres = self.run_adapter("verify-version", ver_req, job.id, f"{job.id}-verify")
+        if vres.get("status") != "verified":
+            self._quarantine(version_dir, job.id)
+            with session_scope(self.factory) as s:
+                S.fail_job(s, job.id, {**(vres.get("error") or {"code": "verify_failed", "message": "verification failed"}), "stage": "verify"})
+            return
+        with session_scope(self.factory) as s:
+            base = s.get(M.ClipVersion, p["base_version_id"])
+            try:
+                v = S.register_version(s, clip_id=p["clip_id"], version_id=p["version_id"], kind="revision", parent_version_id=p["base_version_id"], spec=p["spec"],
+                                       preset=p["preset"], profile=p["profile"], mp4_path=str(version_dir / res["mp4"]), engine_dir=str(version_dir / res["engine_dir"]),
+                                       sha256=res["sha256"], nbytes=res["bytes"], duration_s=res["duration_s"], source_start=plan["start"], source_end=plan["end"],
+                                       meta={"plan": plan, "engine": res["engine"], "preset_sha256": res["preset_sha256"], "operations": p.get("operations", []),
+                                             "revision_id": p.get("revision_id"), "base_version_number": base.number if base else None, "render_wall_s": res["wall_s"],
+                                             "artifacts": res["artifacts"]})
+            except S.DuplicateVersion as d:
+                S.fail_job(s, job.id, {"code": "duplicate_version", "message": f"already exists as {d.existing_id}", "stage": "register"})
+                return
+            S.record_checks(s, v.id, vres["checks"], sha256=res["sha256"])
+            S.succeed_job(s, job.id, {"version_id": v.id, "summary": vres["summary"]}, v.id)
+
+    def verify_version(self, job: M.Job, p: dict) -> None:
+        with session_scope(self.factory) as s:
+            v = s.get(M.ClipVersion, p["version_id"])
+            meta, spec, clip = v.meta, v.spec, s.get(M.Clip, v.clip_id)
+            plan = meta.get("plan") or {}
+            sents = S.transcript(s, clip.source_id)
+            data = dict(mp4=v.mp4_path, engine_dir=v.engine_dir, sha=v.sha256, vid=v.id, dur=v.duration_s, headline=v.headline, spec=spec,
+                        first=sents[spec["start_k"]]["text"], last=sents[spec["end_k"]]["text"], start=v.source_start, end=v.source_end, profile=spec["profile"])
+        out_file = self.settings.work_dir / "verify" / f"{data['vid']}-{job.id}.json"
+        req = {"contract": "engine-adapter/1", "command": "verify-version", "request_id": job.id, "profile": data["profile"], "mp4": data["mp4"], "engine_dir": data["engine_dir"],
+               "out_file": str(out_file), "expected": {"duration_s": data["dur"], "headline": data["headline"], "start_k": data["spec"]["start_k"], "end_k": data["spec"]["end_k"],
+                                                        "first_line": data["first"], "last_line": data["last"], "plan_start": data["start"], "plan_end": data["end"]},
+               "prefs": self.settings.owner_prefs}
+        res = self.run_adapter("verify-version", req, job.id, f"{job.id}-verify")
+        if res.get("status") != "verified":
+            with session_scope(self.factory) as s:
+                S.fail_job(s, job.id, res.get("error") or {"code": "verify_failed", "message": "verification failed", "stage": "verify"})
+            return
+        if res["sha256"] != data["sha"]:
+            with session_scope(self.factory) as s:
+                S.fail_job(s, job.id, {"code": "file_changed", "message": "the file's hash differs from the registered version", "stage": "verify"})
+            return
+        with session_scope(self.factory) as s:
+            S.record_checks(s, data["vid"], res["checks"], sha256=data["sha"])
+            S.succeed_job(s, job.id, {"summary": res["summary"]}, None)
+
+    # ---- loop -----------------------------------------------------------------------------------------------------------------
+    def tick(self) -> bool:
+        with session_scope(self.factory) as s:
+            S.recover_interrupted(s, self.settings)
+        with session_scope(self.factory) as s:
+            job = S.claim_next_job(s, self.settings, self.id)
+        if not job:
+            return False
+        self.handle(job)
+        return True
+
+    def run_forever(self, poll_s: float = 1.0) -> None:
+        print(f"[{self.id}] worker started; data dir {self.settings.data_dir}", flush=True)
+        while True:
+            if not self.tick():
+                time.sleep(poll_s)
+
+
+def main() -> None:
+    from .migrate import upgrade
+    s = Settings()
+    upgrade(s)
+    Worker(s).run_forever()
+
+
+if __name__ == "__main__":
+    main()
