@@ -206,3 +206,9 @@ architecture were done by Opus in the main session.
 - Report: [../25-engine-v31-editorial-precision-2026-12-13.md](../25-engine-v31-editorial-precision-2026-12-13.md). Root cause of V3 padding diagnosed from records; story-first planner + reviewer built; regression 0/8 accepted (controls also rejected); duplicate check 0/5 distinct.
 - No independent authorized episode available; not run. Music deferred (no rights-verified asset). Headline-over-face unresolved.
 - Tests: project 409 passed; fork 457 passed, 1 skipped. Cost $0; nothing uploaded, published, submitted or pushed.
+
+## 2026-12-13 (night) — Engine V3.2: Serhant (blocked), regression corrections, audio experiments (branch `engine-v3-2`)
+- Report: [../26-engine-v32-serhant-and-audio-2026-12-13.md](../26-engine-v32-serhant-and-audio-2026-12-13.md). Re-read the public Serhant campaign page (no brief text, no source, no duration or audio rule; 120 creators, $1,661 left) - evidence kept in the doc, not treated as instructions.
+- Verified by re-transcribing exports: V3.1 Burned recut ended before its planned last sentence (fork dropped keep_times; planner end was mid-sentence). Fixed (fork patches 8-9, story_plan snap rule).
+- Audio: three CC0 tracks (licence text read on archive.org / freemusicarchive.org pages), synthesised effects, 6 audio-enhanced files + 3 controls; technical measurements only.
+- Tests: project 435 passed; fork 463 passed, 1 skipped. Cost $0; nothing uploaded, published, submitted, joined or pushed.
