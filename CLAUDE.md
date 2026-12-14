@@ -7,6 +7,7 @@ results.
 
 ## Current status (update this block at the end of every session)
 
+- **Latest (2026-12-14, branch `prod-serhant-v1`, local only):** Serhant production corrections done ([docs/29](docs/29-serhant-production-corrections-2026-12-14.md)). Fork patch 10 `layout.top_reserve` + preset `campaign-serhant-v4.yaml` fix the headline-on-face and cropped-head defects; 8 improved clips (33.0-45.6 s) + 2 shorter alternatives await owner review at `runs/v35/REVIEW/index.html`. Nothing approved, published or submitted. Frozen files unchanged except the fork commit (intentional). Owner's 30 s minimum is a preference, not a campaign rule.
 - **Phase:** Tasks 1-8 implemented on branch `poc-implementation` (local only; `main` = approved planning `35bb227`).
   **Development is FROZEN** (owner, 2026-12-12): no features, algorithms or infrastructure unless a specific blocker stops
   the approved experiment. Pilot methodology frozen before any rating ([docs/16](docs/16-pilot-readiness.md) §2b): 3

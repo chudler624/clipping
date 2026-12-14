@@ -227,3 +227,10 @@ architecture were done by Opus in the main session.
 - Reviewer audit: 25 vetoes; about half rest on soft/unsupported grounds; 0 campaign-rule objections; identical cuts judged oppositely; 13/25 had a real boundary defect. Discovery audit: 24.8% of the body never evaluated; no overlap suppression in the 60-pool.
 - Model comparison (exploratory): GPT-OSS 20B vs Sonnet (skills / simple brief), 13 clips from 10 moments; planner truncation did not reproduce under frozen settings (non-determinism); recommendation only: record truncation as infrastructure failure, max_output 8192.
 - Audio: the nine experimental files re-verified (not cleared for campaign submission; Content ID unknown). Review page `runs/v34/REVIEW/index.html` (42 MP4s load). Cost $0; nothing uploaded, published, submitted, joined or pushed.
+
+## 2026-12-14 (latest) - Serhant production corrections (branch `prod-serhant-v1`)
+- Report: [../29-serhant-production-corrections-2026-12-14.md](../29-serhant-production-corrections-2026-12-14.md). Root causes verified on rendered frames: full-bleed 4K crop puts the head under the fixed headline; `face.avoid_overlays` (static background objects) forced the crop top below the hair line.
+- Fix: fork patch 10 `layout.top_reserve` (reserved top band, speaker cropped below it) + new preset `campaign-serhant-v4.yaml`; frozen v3 preset untouched. Measured: headline-face overlap 9/9 before vs 0/10 after; head fully in frame.
+- Reviewer policy `clipcore/review_policy.py` (mandatory defects vs advisory flags): 14 of 19 earlier reviewer rejections no longer vetoed alone; all 10 production cuts `publish_candidate_with_flags`.
+- 8 main clips 33.0-45.6 s (all meet the 30 s owner preference) + 2 shorter alternatives; known flag: P07/S2 captions at the chin 3.2-3.7 s. Nine experimental audio files preserved in Section D.
+- Freeze-check: only the fork commit differs (intentional). Tests: project 459 passed, fork 469 passed + 1 skipped. Review page real-browser check: 29 videos, 0 errors. Cost $0; nothing uploaded, published, submitted, joined or pushed. Nobody has watched/listened yet.
