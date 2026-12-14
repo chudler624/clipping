@@ -1,0 +1,67 @@
+{
+ "recorded": "2026-12-14",
+ "project_head": "fe5b9a06c321275bad7060ca8349eb704f39d512",
+ "fork_head": "a4e547e27dc312dee112e5ead7b49f9893f5a2a4",
+ "files": [
+  {
+   "path": "runs/v35/prod/render/P05/cards.json",
+   "sha256": "8a0da42b683179cbf633c83f9c57d00f0c6f40bfdc304f2e14b42c4a257eba42",
+   "bytes": 3713
+  },
+  {
+   "path": "runs/v35/prod/render/P05/visual.json",
+   "sha256": "248b65732f052a386f921d14466a50e1c36156bff00a7b3c6e8ad36b1b7cc4a8",
+   "bytes": 18697
+  },
+  {
+   "path": "runs/v35/prod/render/P05/ep/moments_final.json",
+   "sha256": "ce6f07b4b9a96238e6e923bacc46a731d085bdfe9e83ec06dd2f44594022c2a7",
+   "bytes": 1260
+  },
+  {
+   "path": "runs/v35/prod/render/P05/ep/moments.json",
+   "sha256": "1f1117639ce4bfdd5fda476be46ad81c41d5ad07ad9225727fe790071f2052a6",
+   "bytes": 273
+  },
+  {
+   "path": "runs/v35/prod/render/P05/clipper.effective.yaml",
+   "sha256": "4e2d3ad73ff5727fe9713e9b1f5521848348137e174efc318aa4a629699ee46a",
+   "bytes": 5240
+  },
+  {
+   "path": "runs/v35/prod/render/P05/ep/transcript.json",
+   "sha256": "b61be8a916ed79836a5ba56c02b631a061c4fb431dfea425c4f7cab75b400263",
+   "bytes": 1050535
+  },
+  {
+   "path": "runs/v35/prod/render/P05/final/P05_01_regret-what-you-did-not-what-you-missed.mp4",
+   "sha256": "32472337a9123a816b03652e6ba366b5f6bf3e221be755e678c2bae76131bd2a",
+   "bytes": 21283849
+  },
+  {
+   "path": "runs/v35/prod/manifest.json",
+   "sha256": "2c6a74f018d105dbb64de28c7568bac302504331a8faffcf53a87dac120785d7",
+   "bytes": 19181
+  },
+  {
+   "path": "runs/v35/REVIEW/verification.json",
+   "sha256": "7ecd9e2578d4c36492d278a64470e16a71f0c51093e5e72f744b3fd4f99c93bd",
+   "bytes": 7466
+  },
+  {
+   "path": "config/clipsmith/campaign-serhant-v4.yaml",
+   "sha256": "0c7fd263c683cc84523be42cf4705307a92922c791828035d0ed4cc66cb9e00f",
+   "bytes": 5144
+  },
+  {
+   "path": "runs/v35/REVIEW/clips/P05.mp4",
+   "sha256": "32472337a9123a816b03652e6ba366b5f6bf3e221be755e678c2bae76131bd2a",
+   "bytes": 21283849
+  },
+  {
+   "path": "runs/v35/REVIEW/clips/D10_before.mp4",
+   "sha256": "ca698b40eaaf2fa79fd6af5fa08c6a1d4e080ecce360f5cc9a3ca3ac99f1a188",
+   "bytes": 19183018
+  }
+ ]
+}

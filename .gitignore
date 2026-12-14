@@ -216,3 +216,10 @@ assets/audio/*.ogg
 assets/audio/*.wav
 assets/audio/_raw/
 assets/audio/sfx/
+
+# app (local data, venvs, build output)
+app/data/
+app/.venv/
+app/frontend/node_modules/
+app/frontend/dist/
+app/**/__pycache__/

@@ -1,0 +1,101 @@
+"""Classification of verification measurements into mandatory / advisory results (pure logic)."""
+import pytest
+from engine_adapter import checks as C
+
+GOOD = {
+    "probe": {"width": 1080, "height": 1920, "fps": 30.0, "vcodec": "h264", "acodec": "aac", "duration_s": 39.03},
+    "gate": {"ok": True, "problems": []},
+    "watermark": {"ok": True, "present_frames": 79, "frames": 79},
+    "loudness": {"lufs": -14.4, "true_peak_dbtp": -1.3},
+    "visual": {"problems": [], "watermark_in_ui_zone": []},
+    "clipsmith_qa": {"ok": True, "problems": []},
+    "headline_problems": [],
+    "ass_text": "Regret what you did,\\Nnot what you missed",
+    "first_cue": "My brother-in-law is",
+    "moments": {"start": 2935.07, "end": 2974.33},
+}
+EXPECTED = {"duration_s": 39.03, "headline": "Regret what you did, not what you missed", "first_line": "My brother-in-law is a surgical oncologist",
+            "last_line": "that you went on to build.", "plan_start": 2935.07, "plan_end": 2974.33}
+PREFS = {"owner_duration_s": [30, 45], "campaign_duration_s": None}
+
+
+def by_id(res):
+    return {c["id"]: c for c in res["checks"]}
+
+
+def test_all_good_is_approvable_with_no_failures():
+    r = C.build_checks(GOOD, EXPECTED, PREFS)
+    ids = by_id(r)
+    assert r["summary"]["mandatory_failed"] == 0 and r["summary"]["approvable"] is True
+    assert ids["change.headline_in_render"]["status"] == "pass"
+    assert ids["change.first_cue"]["status"] == "pass"
+    assert ids["change.source_range"]["status"] == "pass"
+    assert ids["disclosure.overlay"]["status"] == "unchecked"       # honest: not measured here
+
+
+def test_every_check_has_the_required_fields():
+    for c in C.build_checks(GOOD, EXPECTED, PREFS)["checks"]:
+        assert set(c) >= {"id", "title", "severity", "status", "detail"}
+        assert c["severity"] in {"mandatory", "advisory"} and c["status"] in {"pass", "fail", "warn", "unchecked"}
+
+
+@pytest.mark.parametrize("path,value,check", [
+    (("probe", "width"), 720, "media.format"),
+    (("probe", "acodec"), None, "media.format"),
+    (("gate", "ok"), False, "file.gate"),
+    (("watermark", "ok"), False, "watermark.present"),
+    (("clipsmith_qa", "ok"), False, "engine.qa"),
+])
+def test_mandatory_failures_block_approval(path, value, check):
+    m = {**GOOD, path[0]: {**GOOD[path[0]], path[1]: value}}
+    r = C.build_checks(m, EXPECTED, PREFS)
+    assert by_id(r)[check]["status"] == "fail" and by_id(r)[check]["severity"] == "mandatory"
+    assert r["summary"]["approvable"] is False
+
+
+def test_headline_grounding_failure_is_mandatory():
+    r = C.build_checks({**GOOD, "headline_problems": ["'billion' is not in the cut"]}, EXPECTED, PREFS)
+    assert by_id(r)["headline.grounded"]["status"] == "fail" and r["summary"]["approvable"] is False
+
+
+def test_requested_change_must_be_present_in_the_render():
+    r = C.build_checks({**GOOD, "ass_text": "Some other headline"}, EXPECTED, PREFS)
+    assert by_id(r)["change.headline_in_render"]["status"] == "fail"
+    r = C.build_checks({**GOOD, "first_cue": "And his residency"}, EXPECTED, PREFS)
+    assert by_id(r)["change.first_cue"]["status"] == "fail"
+    r = C.build_checks({**GOOD, "moments": {"start": 2944.43, "end": 2974.33}}, EXPECTED, PREFS)
+    assert by_id(r)["change.source_range"]["status"] == "fail"
+
+
+def test_duration_mismatch_between_file_and_render_report_is_mandatory():
+    r = C.build_checks({**GOOD, "probe": {**GOOD["probe"], "duration_s": 30.0}}, EXPECTED, PREFS)
+    assert by_id(r)["duration.matches"]["status"] == "fail"
+
+
+def test_short_clip_is_an_owner_preference_warning_not_a_campaign_failure():
+    m = {**GOOD, "probe": {**GOOD["probe"], "duration_s": 15.8}}
+    r = C.build_checks(m, {**EXPECTED, "duration_s": 15.8}, PREFS)
+    d = by_id(r)["duration.owner_preference"]
+    assert d["status"] == "warn" and d["severity"] == "advisory"
+    assert r["summary"]["approvable"] is True and r["summary"]["advisory_flags"] >= 1
+    assert "duration.campaign" not in by_id(r) or by_id(r)["duration.campaign"]["status"] != "fail"
+
+
+def test_stated_campaign_duration_rule_is_mandatory():
+    r = C.build_checks(GOOD, EXPECTED, {"owner_duration_s": [30, 45], "campaign_duration_s": [0, 30]})
+    assert by_id(r)["duration.campaign"]["status"] == "fail" and r["summary"]["approvable"] is False
+
+
+def test_visual_layout_problems_are_advisory_flags():
+    r = C.build_checks({**GOOD, "visual": {"problems": [{"check": "caption_on_chin"}], "watermark_in_ui_zone": []}}, EXPECTED, PREFS)
+    assert by_id(r)["text.layout"]["status"] == "warn" and r["summary"]["approvable"] is True
+
+
+def test_loudness_out_of_range_is_advisory():
+    r = C.build_checks({**GOOD, "loudness": {"lufs": -9.0, "true_peak_dbtp": 0.2}}, EXPECTED, PREFS)
+    assert by_id(r)["audio.loudness"]["status"] == "warn" and r["summary"]["approvable"] is True
+
+
+def test_text_defects_from_the_existing_policy_are_mandatory():
+    r = C.build_checks(GOOD, {**EXPECTED, "last_line": "and then we"}, PREFS)
+    assert by_id(r)["text.complete"]["status"] == "fail" and r["summary"]["approvable"] is False
