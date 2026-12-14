@@ -201,3 +201,8 @@ architecture were done by Opus in the main session.
 - New: boundary planner + bounded judge, feedback ledger/preferences, preset higgsfield-v3, fork patches 6-7 (opening hold, held-face hold, timestamp-clean loudnorm). Audio pts jitter: harmless artefact, cause inferred, not reproduced.
 - Regression (6 flagged clips, development examples): 02/19 fixed to one 35.3 s cut; 10/14/17/20 rejected by the judge. Fresh run (same episode, development validation): 30 evaluated, 17 rejected, 5 rendered, all pass technical, 0 clean editorial.
 - Details: [../24-engine-v3-human-feedback-2026-12-13.md](../24-engine-v3-human-feedback-2026-12-13.md). Tests: project 387 passed; fork 457 passed, 1 skipped. Cost $0; nothing uploaded, published, submitted or pushed.
+
+## 2026-12-13 (late) — Engine V3.1: editorial precision (branch `engine-v3-1`)
+- Report: [../25-engine-v31-editorial-precision-2026-12-13.md](../25-engine-v31-editorial-precision-2026-12-13.md). Root cause of V3 padding diagnosed from records; story-first planner + reviewer built; regression 0/8 accepted (controls also rejected); duplicate check 0/5 distinct.
+- No independent authorized episode available; not run. Music deferred (no rights-verified asset). Headline-over-face unresolved.
+- Tests: project 409 passed; fork 457 passed, 1 skipped. Cost $0; nothing uploaded, published, submitted or pushed.

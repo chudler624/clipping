@@ -1,0 +1,31 @@
+{
+  "version": "0.1.0-draft",
+  "status": "DEFERRED: no music or effect asset with verified rights is on disk and the Higgsfield spec says music.allowed = unknown. Nothing here has been rendered or listened to.",
+  "common": {
+    "dialogue_is_never_altered": true,
+    "no_vocals": true,
+    "rights_gate": "clipcore.music.check_rights (spec permission + per-file record: licence, commercial use, cross-platform use, no lyrics, no attribution requirement, source, sha256)",
+    "paired_comparison": "identical footage, captions, headline and framing; only the audio differs; dialogue-only file is the control",
+    "loudness": "final integrated loudness within 1 LU of the dialogue-only version (the mix must not make the clip louder)"
+  },
+  "presets": {
+    "documentary_business": {
+      "intent": "calm authority for founder and revenue stories",
+      "music": {"character": "sparse piano or soft pads, slow, no beat", "bpm_range": [60, 84], "level_db_under_dialogue": -24, "fade_in_s": 1.0, "fade_out_s": 1.5},
+      "ducking": {"threshold": 0.02, "ratio": 8, "attack_ms": 15, "release_ms": 450},
+      "effects": {"allowed": ["soft riser into the headline reveal at most once"], "max_count": 1, "level_db_under_dialogue": -20}
+    },
+    "cinematic_tension": {
+      "intent": "stakes and near-failure stories (for example a seed round nearly lost)",
+      "music": {"character": "low drone with slow pulse, no melody over speech", "bpm_range": [70, 90], "level_db_under_dialogue": -26, "fade_in_s": 1.5, "fade_out_s": 2.0},
+      "ducking": {"threshold": 0.02, "ratio": 10, "attack_ms": 15, "release_ms": 500},
+      "effects": {"allowed": ["short low hit on the payoff number", "silence before the payoff"], "max_count": 2, "level_db_under_dialogue": -18}
+    },
+    "emotional_storytelling": {
+      "intent": "personal and family stories (for example parents' sacrifice)",
+      "music": {"character": "warm strings or acoustic guitar, slow, no vocals", "bpm_range": [58, 76], "level_db_under_dialogue": -23, "fade_in_s": 1.2, "fade_out_s": 2.5},
+      "ducking": {"threshold": 0.02, "ratio": 8, "attack_ms": 20, "release_ms": 600},
+      "effects": {"allowed": [], "max_count": 0, "level_db_under_dialogue": -99}
+    }
+  }
+}
