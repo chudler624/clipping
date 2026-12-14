@@ -1,5 +1,30 @@
 # 06 · Roadmap, backlog, testing, effort, costs, blockers, decisions
 
+## 0. Actual progress (updated 2026-12-14, after Milestone 0)
+
+**Decisions P1-P12 were approved by the owner on 2026-12-14** (kickoff brief; the brief supersedes the recommendations in §8 where they differ):
+P1 development freeze lifted for app work, adapters, narrow engine patches and regression tests (production baseline and frozen benchmarks stay protected);
+P2 stack as recommended; P3 milestone sequence approved; P4 hybrid (Cutting Room as Review Studio, Contact Sheet markup inside Review, Dispatch ideas in Today/Campaigns);
+P5 owner publishes manually; P6 local Ollama only, $0 incremental spend, Anthropic integration stays disabled; P7 caption word overrides, spelling corrections and emphasis
+preservation belong in the Review Studio MVP; P8 preview interpreted operations before rendering; P9 `C:\dev\clipping-biz\app\` on a local branch, not pushed;
+P10 Facebook is a future destination, campaign eligibility and distribution eligibility stay separate; P11 social integrations deferred; P12 free standard dependencies, pinned and project-local.
+
+| Milestone | Scope | Status |
+|---|---|---|
+| **M0** Engine integration proof | Adapter `engine-adapter/1`, worker, version store, real P05 render | **Done** (branch `app-foundation`). Reproduces the production P05 render byte for byte; a headline revision renders in 55 s |
+| **M1** App foundation | Schema + migrations, API, SSE, media with Range, local auth, importer, design tokens | **Minimal version done**; Today, Library and Campaigns pages are read-only listings |
+| **M2** Review Studio | Player, notes, interpreted revisions, versions, compare, checks, approval | **Minimal version done** (see `app/docs/implementation-report.md`). Not done: caption word overrides and emphasis preservation (P7), transcript-markup mode, recurring-feedback UI |
+| M3 Campaign management | Brief import, rule sets, eligibility | Not started |
+| M4 Production orchestration | Source registration, `prepare_episode`, discovery as jobs | Not started |
+| M5 Publishing workspace | Per-platform packages, URL recording, submission checklist | Not started (the owner publishes by hand meanwhile) |
+| M6 Commercial intelligence | Payouts, costs, active time, revenue per active hour | Not started |
+| M7 Secure remote access | | Not started; the app binds 127.0.0.1 only |
+| M8 Social integrations | | Deferred (P11) |
+| M9 Marketplace discovery | | Not started |
+| M10 Performance-driven improvements | | Not started; needs about 30 published clips with metrics |
+
+The sequence in §1 below is the original recommendation, kept for the reasoning.
+
 ## 1. Recommended sequence
 
 The brief proposes six phases in this order: foundation → review → discovery → publication → social → revenue. **I recommend
