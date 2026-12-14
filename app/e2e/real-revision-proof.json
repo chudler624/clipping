@@ -1,0 +1,38 @@
+[
+ {
+  "request": "trim .25 seconds at the end",
+  "from": 1,
+  "to": 2,
+  "base_duration": 39.03,
+  "new_duration": 38.77,
+  "probe_duration": 38.766667,
+  "headline": "Regret what you did, not what you missed",
+  "spec_changed": {
+   "trim_end_s": 0.2667
+  },
+  "plan": {
+   "duration": 38.993,
+   "end": 2974.063,
+   "end_k": 725,
+   "first_line": "My brother-in-law is a surgical oncologist for breast cancer at Memorial Sloan Kettering.",
+   "last_line": "that you went on to build.",
+   "payoff_k": 720,
+   "payoff_line": "I'd rather regret the things I did than the things I never tried.",
+   "speech_clipped": {
+    "end_s": 0.187,
+    "start_s": 0.0
+   },
+   "start": 2935.07,
+   "start_k": 715,
+   "trim_end_s": 0.2667,
+   "trim_start_s": 0.0
+  },
+  "fails": [],
+  "warns": [
+   [
+    "boundary.speech_clipped",
+    "warn"
+   ]
+  ]
+ }
+]

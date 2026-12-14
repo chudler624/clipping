@@ -5,6 +5,7 @@ import { ApiError, post } from "../api";
 import type { Check, ClipDetail, Line, Version } from "../types";
 import { tc } from "../util";
 import { RevisionPanel } from "./Revision";
+import { HeadlineStudio } from "./Headlines";
 
 type Common = { detail: ClipDetail; view: Version; refresh: () => void };
 
@@ -100,7 +101,8 @@ function CampaignTab({ detail }: Common) {
   const c = detail.clip.campaign, p = detail.owner_prefs.owner_duration_s;
   return (
     <div className="tabbody">
-      <div><h3>{c.name}</h3><p className="ink2" style={{ marginTop: 4 }}>{c.marketplace ?? "Marketplace not recorded"}</p></div>
+      <div><h3>{c.name}</h3><p className="ink2" style={{ marginTop: 4 }}>{c.marketplace ?? "Marketplace not recorded"}</p>
+        {c.url ? <p style={{ marginTop: 8 }}><a className="btn sm" href={c.url} target="_blank" rel="noopener noreferrer">Open campaign (new tab)</a></p> : <p className="muted" style={{ marginTop: 8, fontSize: 12.5 }}>No campaign link is recorded. Add it on the Campaigns page.</p>}</div>
       <div className="callout info">Campaign requirements are not imported into this app yet (Milestone 3), so they cannot be checked here except the watermark the render adds. Check the brief itself before posting.</div>
       <div className="card"><h4 style={{ fontSize: 12.5, color: "var(--ink2)" }}>Your preferences <span className="tag human">yours</span></h4><p style={{ marginTop: 6 }}>Length {p ? `${p[0]}–${p[1]} s` : "no preference"}. A clip outside it is flagged, not blocked, and it is not a campaign rule.</p></div>
       <p className="muted" style={{ fontSize: 12.5 }}>Clip note: {detail.clip.note || "none"}</p>
@@ -113,9 +115,10 @@ export default function Inspector(p: Common & { time: number; seek: (t: number, 
     <aside className="inspector" aria-label="Inspector">
       <Tabs.Root value={p.tab} onValueChange={p.setTab} style={{ display: "flex", flexDirection: "column", minHeight: 0, flex: 1 }}>
         <Tabs.List className="tabs" aria-label="Inspector sections">
-          {[["notes", "Notes"], ["transcript", "Transcript"], ["checks", "Checks"], ["campaign", "Campaign"]].map(([v, l]) => <Tabs.Trigger key={v} value={v}>{l}</Tabs.Trigger>)}
+          {[["notes", "Notes"], ["headlines", "Headlines"], ["transcript", "Transcript"], ["checks", "Checks"], ["campaign", "Campaign"]].map(([v, l]) => <Tabs.Trigger key={v} value={v}>{l}</Tabs.Trigger>)}
         </Tabs.List>
         <Tabs.Content value="notes" style={{ display: "flex", flexDirection: "column", minHeight: 0, flex: 1, overflow: "auto" }}><NotesTab {...p} /></Tabs.Content>
+        <Tabs.Content value="headlines" style={{ minHeight: 0, flex: 1, overflow: "auto" }}><HeadlineStudio detail={p.detail} view={p.view} refresh={p.refresh} openRevision={() => p.setTab("notes")} /></Tabs.Content>
         <Tabs.Content value="transcript" style={{ minHeight: 0, flex: 1, overflow: "auto" }}><TranscriptTab {...p} /></Tabs.Content>
         <Tabs.Content value="checks" style={{ minHeight: 0, flex: 1, overflow: "auto" }}><ChecksTab {...p} /></Tabs.Content>
         <Tabs.Content value="campaign" style={{ minHeight: 0, flex: 1, overflow: "auto" }}><CampaignTab {...p} /></Tabs.Content>
