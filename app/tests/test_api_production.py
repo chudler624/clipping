@@ -1,0 +1,55 @@
+"""Production endpoints over HTTP: register, authorise, readiness gating, start, status, cancel."""
+import sys
+from pathlib import Path
+import pytest
+from fastapi.testclient import TestClient
+from backend.main import create_app
+from backend import models, requirements as R
+from backend.security import COOKIE
+from conftest import make_mp4
+
+H = {"x-clipops": "1"}
+FAKE = [sys.executable, str(Path(__file__).parent / "fake_adapter.py")]
+
+
+@pytest.fixture
+def env(settings, tmp_path):
+    settings.adapter_cmd = FAKE
+    a = create_app(settings)
+    a.state.prober = lambda p: {"duration_s": 90.0, "width": 1920, "height": 1080}
+    a.state.installed_models = lambda: ["gpt-oss:20b", "qwen3.5:9b"]
+    with a.state.factory() as s:
+        s.add(models.Campaign(id="cmp_n", key="acme", name="Acme")); s.commit()
+    f = tmp_path / "ep.mp4"; make_mp4(f, b"bytes"); wm = tmp_path / "wm.png"; wm.write_bytes(b"png")
+    c = TestClient(a, base_url="http://127.0.0.1:8765"); c.cookies.set(COOKIE, a.state.token)
+    return c, a, f, wm
+
+
+def test_start_is_refused_until_ready_and_the_reasons_are_listed(env):
+    c, a, f, wm = env
+    r = c.get("/api/campaigns/cmp_n/production-readiness").json()
+    assert r["can_start"] is False and any("No source footage" in m for m in r["missing"])
+    src = c.post("/api/campaigns/cmp_n/sources", headers=H, json={"path": str(f)}); assert src.status_code == 201 and src.json()["authorized"] is False
+    sid = src.json()["id"]
+    bad = c.post("/api/campaigns/cmp_n/productions", headers=H, json={"source_id": sid}); assert bad.status_code == 409 and bad.json()["error"]["code"] == "not_ready"
+    assert c.post(f"/api/sources/{sid}/authorize", headers=H, json={"note": "ok"}).status_code == 400
+    assert c.post(f"/api/sources/{sid}/authorize", headers=H, json={"note": "Owner supplied this file for the campaign"}).json()["authorized"] is True
+    with a.state.factory() as s:
+        R.add_version(s, "cmp_n", {"watermark_files": {"value": {"Instagram": str(wm)}, "state": "owner_confirmed", "source": "owner"}}, actor="owner"); s.commit()
+    assert c.get("/api/campaigns/cmp_n/production-readiness").json()["can_start"] is True
+    run = c.post("/api/campaigns/cmp_n/productions", headers=H, json={"source_id": sid, "target_count": 2, "label": "integration test"}); assert run.status_code == 201, run.text
+    rid = run.json()["id"]
+    assert c.post("/api/campaigns/cmp_n/productions", headers=H, json={"source_id": sid}).status_code == 409                # duplicate prevention
+    assert c.get(f"/api/productions/{rid}").json()["status"] in {"queued", "running"}
+    assert [x["id"] for x in c.get("/api/productions?campaign_id=cmp_n").json()["runs"]] == [rid]
+    assert c.post(f"/api/productions/{rid}/cancel", headers=H).json()["status"] == "cancelled"
+    assert c.post(f"/api/productions/{rid}/cancel", headers=H).status_code == 400
+
+
+def test_bad_inputs_and_missing_header(env):
+    c, a, f, wm = env
+    assert c.post("/api/campaigns/cmp_n/sources", json={"path": str(f)}).status_code in (400, 403)                           # writes need the header
+    assert c.post("/api/campaigns/cmp_n/sources", headers=H, json={"path": "relative.mp4"}).status_code == 400
+    assert c.post("/api/campaigns/nope/sources", headers=H, json={"path": str(f)}).status_code == 404
+    assert c.get("/api/productions/run_0123456789").status_code == 404
+    assert c.post("/api/campaigns/cmp_n/productions", headers=H, json={"source_id": "src_x", "target_count": 99}).status_code in (400, 404)

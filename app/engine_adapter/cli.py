@@ -21,13 +21,15 @@ def emit(obj: dict) -> None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="engine_adapter")
-    ap.add_argument("command", choices=["render-version", "verify-version", "sentences"])
+    ap.add_argument("command", choices=["render-version", "verify-version", "sentences", "produce-stage"])
     ap.add_argument("--request", help="path of the JSON request file")
     ap.add_argument("--storage-root", required=True, help="the application storage root; every write must be inside it")
     ap.add_argument("--profile", default="serhant-v35", help="for 'sentences'")
     ap.add_argument("--out", help="for 'sentences': output JSON file (inside the storage root)")
     a = ap.parse_args(argv)
     root = Path(a.storage_root).resolve()
+    from . import profiles
+    profiles.STORAGE_ROOT = root
     try:
         if a.command == "sentences":
             from .render import sentences_payload
@@ -40,6 +42,15 @@ def main(argv=None) -> int:
             emit({"event": "result", "contract": CONTRACT, "status": "ok", "sentences": len(payload["sentences"]), "out": str(out)})
             return 0
         raw = json.loads(Path(a.request).read_text(encoding="utf-8"))
+        if a.command == "produce-stage":
+            from .produce import run_stage, StageFailure
+            try:
+                result = run_stage(raw, root, emit)
+            except StageFailure as e:
+                emit({"event": "result", "contract": CONTRACT, "status": "failed", "request_id": raw.get("request_id"), "error": {"code": e.code, "message": e.message, "stage": raw.get("stage")}})
+                return 1
+            emit({"event": "result", **result})
+            return 0
         if a.command == "render-version":
             req = validate_render_request(raw, storage_root=root)
             from .render import render_version, AdapterFailure

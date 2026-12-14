@@ -34,6 +34,15 @@ class Source(Base):
     path = Column(String, nullable=False)
     duration_s = Column(Float)
     created_at = Column(DateTime, default=now)
+    title = Column(String)
+    origin = Column(String)                            # local_file | campaign_link (a link listed in the brief; the owner supplies the file)
+    origin_url = Column(String)
+    sha256 = Column(String)
+    width = Column(Integer)
+    height = Column(Integer)
+    authorized = Column(Boolean, default=False)        # the OWNER confirmed this footage is authorised for this campaign. Relevance is not authorization.
+    authorization_note = Column(Text)
+    authorized_at = Column(DateTime)
 
 
 class TranscriptLine(Base):
@@ -233,6 +242,25 @@ class AuditEvent(Base):
     subject_type = Column(String)
     subject_id = Column(String)
     data_json = Column(Text, default="{}")
+
+
+class ProductionRun(Base):
+    """One owner-started production: discover moments in an authorised source, render clips, register them for review. Stages run as separate persisted jobs."""
+    __tablename__ = "production_run"
+    id = Column(String, primary_key=True)              # run_<10 hex>; also the engine profile id
+    campaign_id = Column(String, ForeignKey("campaign.id"), nullable=False, index=True)
+    source_id = Column(String, ForeignKey("source.id"), nullable=False, index=True)
+    status = Column(String, nullable=False, default="queued")   # queued | running | completed | failed | cancelled
+    stage = Column(String)                             # prepare | select | plan | import | render
+    config_json = Column(Text, nullable=False)
+    label = Column(String, default="")                 # e.g. "integration test"
+    prepared_reused = Column(Boolean, default=False)
+    prepared_note = Column(Text)
+    result_json = Column(Text)
+    error_json = Column(Text)
+    created_at = Column(DateTime, default=now)
+    started_at = Column(DateTime)
+    finished_at = Column(DateTime)
 
 
 class RequirementVersion(Base):

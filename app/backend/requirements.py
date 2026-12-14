@@ -14,7 +14,7 @@ STATES = ("public_listing", "extracted", "owner_confirmed", "owner_preference", 
 FIELDS = {
     "pay_rate_per_1k_usd": "Pay per 1,000 valid views (USD)", "max_payout_usd": "Maximum payout per clip (USD)", "min_views": "Minimum qualifying views", "min_payout_usd": "Minimum payout (USD)",
     "min_engagement_pct": "Minimum engagement rate (%)", "engagement_formula": "How engagement is counted", "geo_requirement": "Audience country requirement",
-    "prohibited": "Prohibited", "source_links": "Authorised source links", "watermark_handles": "Watermark handle per platform", "required_hashtags": "Required hashtags",
+    "prohibited": "Prohibited", "source_links": "Authorised source links", "watermark_handles": "Watermark handle per platform", "watermark_files": "Watermark image per platform (PNG paths)", "required_hashtags": "Required hashtags",
     "credit": "Credit line", "platform_ctas": "Platform call to action", "disclosure_policy": "Paid-promotion disclosure", "preserve_paid_promotion_disclosures": "Keep paid-promotion disclosures",
     "platforms": "Platforms", "account_eligibility": "Eligible accounts", "submission_method": "How to submit", "posts_must_stay_public": "Posts must stay public",
     "duration_min_s": "Minimum clip length (s)", "duration_max_s": "Maximum clip length (s)", "submission_window_minutes": "Submission window after posting (min)",

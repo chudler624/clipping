@@ -7,7 +7,7 @@ from __future__ import annotations
 import json, os, shutil, subprocess, sys, threading, time, uuid
 from pathlib import Path
 from sqlalchemy import select
-from . import headlines as HL, models as M, ollama as O, services as S
+from . import headlines as HL, models as M, ollama as O, production as PR, services as S
 from .db import make_engine, make_session_factory, session_scope
 from .settings import Settings, PROJECT_ROOT, APP_DIR
 
@@ -65,11 +65,47 @@ class Worker:
                 self.verify_version(job, payload)
             elif job.kind == "headlines":
                 self.headlines(job, payload)
+            elif job.kind == "produce_stage":
+                self.produce_stage(job, payload)
+            elif job.kind == "produce_import":
+                self.produce_import(job, payload)
             else:
                 raise RuntimeError(f"no handler for job kind {job.kind}")
         except Exception as e:     # an unexpected error is a failed job with the reason, not a dead worker
             with session_scope(self.factory) as s:
                 S.fail_job(s, job.id, {"code": "worker_error", "message": f"{type(e).__name__}: {str(e)[-400:]}", "stage": "worker"})
+        if payload.get("production_id"):
+            with session_scope(self.factory) as s:
+                j = s.get(M.Job, job.id)
+                if j.status == "failed" and job.kind in {"produce_stage", "produce_import"}:
+                    PR.fail_run(s, payload["production_id"], json.loads(j.error_json or "{}"))
+                PR.finish_if_done(s, payload["production_id"])
+
+    def produce_stage(self, job: M.Job, p: dict) -> None:
+        """One stage of the discovery pipeline in the adapter subprocess (prepare | select | plan). Events and heartbeats keep the lease alive and show the real stage."""
+        req = {"contract": "engine-adapter/1", "command": "produce-stage", "request_id": job.id, "profile": p["profile"], "stage": p["stage"], "n": p["n"], "batch": p["batch"], "max_eval": p["max_eval"]}
+        res = self.run_adapter("produce-stage", req, job.id, f"{job.id}-{p['stage']}")
+        if res.get("status") != "stage_done":
+            with session_scope(self.factory) as s:
+                S.fail_job(s, job.id, {**(res.get("error") or {"code": "stage_failed", "message": "the stage failed"}), "adapter_status": res.get("status")})
+            return
+        with session_scope(self.factory) as s:
+            S.succeed_job(s, job.id, {k: v for k, v in res.items() if k != "clips"} | {"clips": len(res.get("clips", []))}, None)
+            PR.stage_done(s, self.settings, p["production_id"], p["stage"], res)
+
+    def produce_import(self, job: M.Job, p: dict) -> None:
+        """Import the source's sentence list (if new), then create clips from the plan and queue their renders."""
+        out = self.settings.work_dir / f"{job.id}-sentences.json"
+        cmd = [*self.settings.adapter_command(), "sentences", "--profile", p["profile"], "--out", str(out), "--storage-root", str(self.settings.data_dir)]
+        r = subprocess.run(cmd, cwd=APP_DIR, capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+        if r.returncode or not out.exists():
+            with session_scope(self.factory) as s:
+                S.fail_job(s, job.id, {"code": "sentences_failed", "message": (r.stdout or r.stderr)[-400:], "stage": "import"})
+            return
+        lines = json.loads(out.read_text(encoding="utf-8"))["sentences"]
+        with session_scope(self.factory) as s:
+            res = PR.register_plan(s, self.settings, p["production_id"], lines)
+            S.succeed_job(s, job.id, {"clips": len(res["made"]), "skipped": len(res["skipped"])}, None)
 
     def _quarantine(self, version_dir: Path, job_id: str) -> None:
         if version_dir.exists():
@@ -103,9 +139,9 @@ class Worker:
                 S.fail_job(s, job.id, {**(vres.get("error") or {"code": "verify_failed", "message": "verification failed"}), "stage": "verify"})
             return
         with session_scope(self.factory) as s:
-            base = s.get(M.ClipVersion, p["base_version_id"])
+            base = s.get(M.ClipVersion, p["base_version_id"]) if p.get("base_version_id") else None
             try:
-                v = S.register_version(s, clip_id=p["clip_id"], version_id=p["version_id"], kind="revision", parent_version_id=p["base_version_id"], spec=p["spec"],
+                v = S.register_version(s, clip_id=p["clip_id"], version_id=p["version_id"], kind=p.get("kind", "revision"), parent_version_id=p.get("base_version_id"), spec=p["spec"],
                                        preset=p["preset"], profile=p["profile"], mp4_path=str(version_dir / res["mp4"]), engine_dir=str(version_dir / res["engine_dir"]),
                                        sha256=res["sha256"], nbytes=res["bytes"], duration_s=res["duration_s"], source_start=plan["start"], source_end=plan["end"],
                                        meta={"plan": plan, "engine": res["engine"], "preset_sha256": res["preset_sha256"], "operations": p.get("operations", []),
@@ -116,6 +152,8 @@ class Worker:
                 return
             S.record_checks(s, v.id, vres["checks"], sha256=res["sha256"])
             S.succeed_job(s, job.id, {"version_id": v.id, "summary": vres["summary"]}, v.id)
+            if p.get("kind") == "production" and p.get("headline_options", True):
+                S.enqueue_headline_job(s, clip_id=p["clip_id"], version_id=v.id)      # three options are waiting when the owner opens the clip; nothing is rendered or approved
 
     def headlines(self, job: M.Job, p: dict) -> None:
         """Headline Intelligence job: the local model proposes, the deterministic checks decide, the options are stored. No video is rendered."""

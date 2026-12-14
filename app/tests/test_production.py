@@ -1,0 +1,131 @@
+"""Production orchestration with the fake adapter and fake model: register an authorised source, start, chain stages, register clips with headline options, never auto-approve."""
+import json, sys
+from pathlib import Path
+import pytest
+from backend import models, production as PR, services as S
+from backend.worker import Worker
+from conftest import make_mp4
+
+FAKE = [sys.executable, str(Path(__file__).parent / "fake_adapter.py")]
+def _opt(text, approach, ev): return {"text": text, "approach": approach, "evidence_lines": list(ev), "why": "because", "claims": []}
+import re
+def ask(system, user, **k):
+    m = re.search(r"Clip covers lines (\d+) to (\d+)", user); a = int(m.group(1))
+    return {**ANSWER, "payoff_line": a, "options": [{**o, "evidence_lines": [a]} for o in ANSWER["options"]]}
+ANSWER = {"payoff_line": 1, "payoff": "the new episode", "options": [_opt("This is the new episode", "story", (1,)), _opt("The sentence that starts the episode", "practical", (1,)),
+                                                                     _opt("Why this new sentence matters", "contrarian", (1,)), _opt("Number of sentences in the episode", "specific_result", (1,))]}
+PROBE = lambda p: {"duration_s": 120.0, "width": 1920, "height": 1080}
+MODELS = ["gpt-oss:20b", "qwen3.5:9b"]
+
+
+@pytest.fixture
+def world(session, settings, tmp_path):
+    settings.adapter_cmd = FAKE
+    camp = models.Campaign(id="cmp_n", key="acme", name="Acme clipping"); session.add(camp); session.commit()
+    src_file = tmp_path / "ep.mp4"; make_mp4(src_file, b"episode bytes")
+    wm = tmp_path / "wm.png"; wm.write_bytes(b"png")
+    return {"campaign": camp, "file": src_file, "wm": wm}
+
+
+def ready_kit(session, world):
+    from backend import requirements as R
+    R.add_version(session, "cmp_n", {"watermark_files": {"value": {"Instagram": str(world["wm"])}, "state": "owner_confirmed", "source": "owner"}}, actor="owner"); session.commit()
+
+
+def test_start_is_blocked_with_exact_reasons_until_everything_it_needs_exists(session, settings, world, monkeypatch):
+    r = PR.readiness(session, settings, "cmp_n", installed_models=MODELS)
+    assert r["can_start"] is False and any("No source footage" in m for m in r["missing"]) and any("watermark" in m for m in r["missing"])
+    src = PR.register_source(session, "cmp_n", str(world["file"]), prober=PROBE); session.commit()
+    assert src.authorized is False and src.sha256 and src.width == 1920
+    r = PR.readiness(session, settings, "cmp_n", installed_models=MODELS)
+    assert any("not confirmed as authorised" in m for m in r["missing"])
+    with pytest.raises(PR.ProductionError) as e: PR.start(session, settings, "cmp_n", src.id, {}, installed_models=MODELS)
+    assert e.value.code == "not_ready"
+    from backend import ollama as O
+    def down(): raise O.ModelUnavailable("down")
+    monkeypatch.setattr(O, "installed_models", down)
+    assert any("Ollama" in m for m in PR.readiness(session, settings, "cmp_n", installed_models=None)["missing"])
+    assert any("gpt-oss" in m for m in PR.readiness(session, settings, "cmp_n", installed_models=["qwen3.5:9b"])["missing"])
+
+
+def test_authorization_needs_a_real_note_and_relevance_is_not_authorization(session, settings, world):
+    src = PR.register_source(session, "cmp_n", str(world["file"]), prober=PROBE); session.commit()
+    with pytest.raises(PR.ProductionError): PR.authorize_source(session, src.id, "ok")
+    PR.authorize_source(session, src.id, "Supplied by the campaign brief, Google Drive link, downloaded by me"); session.commit()
+    assert session.get(models.Source, src.id).authorized is True
+
+
+def test_register_source_rejects_non_video_and_relative_paths(session, world, tmp_path):
+    (tmp_path / "x.txt").write_text("hi")
+    for bad in (str(tmp_path / "x.txt"), "relative/ep.mp4", str(tmp_path / "missing.mp4"), ""):
+        with pytest.raises(PR.ProductionError): PR.register_source(session, "cmp_n", bad, prober=PROBE)
+    assert PR.register_source(session, "cmp_n", str(world["file"]), prober=PROBE).id == PR.register_source(session, "cmp_n", str(world["file"]), prober=PROBE).id    # same file: one record
+
+
+def test_config_is_validated_target_is_a_target(session):
+    ok = PR.clean_config(session, "cmp_n", {"target_count": 2, "direction": "stories about  failure\x00", "label": "integration test"})
+    assert ok["target_count"] == 2 and "\x00" not in ok["direction"] and ok["label"] == "integration test"
+    for bad in ({"target_count": 0}, {"target_count": 11}, {"target_count": "3"}, {"duration_min_s": 60, "duration_max_s": 30}, {"duration_min_s": 2}):
+        with pytest.raises(PR.ProductionError): PR.clean_config(session, "cmp_n", bad)
+
+
+def test_full_production_runs_stage_by_stage_and_lands_clips_in_review_unapproved(session, settings, factory, world):
+    ready_kit(session, world)
+    src = PR.register_source(session, "cmp_n", str(world["file"]), prober=PROBE); PR.authorize_source(session, src.id, "Owner-supplied episode file for this campaign"); session.commit()
+    run = PR.start(session, settings, "cmp_n", src.id, {"target_count": 2}, installed_models=MODELS); session.commit()
+    assert run.stage == "prepare" and run.status == "queued"
+    with pytest.raises(PR.ProductionError) as e: PR.start(session, settings, "cmp_n", src.id, {}, installed_models=MODELS)           # duplicate prevention
+    assert "already running" in e.value.message
+    w = Worker(settings, factory, ask=ask)
+    seen = []
+    while w.tick():
+        session.expire_all(); seen.append(session.get(models.ProductionRun, run.id).stage)
+    run = session.get(models.ProductionRun, run.id)
+    assert run.status == "completed" and seen[:3] == ["select", "plan", "import"]
+    clips = session.query(models.Clip).filter_by(campaign_id="cmp_n").order_by(models.Clip.code).all()
+    assert [c.code for c in clips] == ["G01", "G02"]                                              # target 2: only 2 of the 5 planned are made
+    for c in clips:
+        v = S.current_version(session, c.id)
+        assert v.kind == "production" and S.approval_state(session, v.id)["state"] == "undecided" and S.latest_checks(session, v.id)
+        sets = S.headline_sets(session, c.id)
+        assert len(sets) == 1 and len(sets[0]["options"]) == 3 and all(o["state"] == "proposed" for o in sets[0]["options"])
+    view = PR.run_view(session, run)
+    assert [s["status"] for s in view["stages"]] == ["done", "done", "done", "done", "done"] and len(view["clips"]) == 2 and view["clips"][0]["status"] == "ready_for_review"
+    assert session.query(models.TranscriptLine).filter_by(source_id=src.id).count() == 40
+
+
+def test_a_failed_stage_fails_the_run_with_its_reason_and_creates_no_clips(session, settings, factory, world):
+    ready_kit(session, world)
+    src = PR.register_source(session, "cmp_n", str(world["file"]), prober=PROBE); PR.authorize_source(session, src.id, "Owner-supplied episode file for this campaign"); session.commit()
+    run = PR.start(session, settings, "cmp_n", src.id, {"target_count": 1, "direction": "FAIL_SELECT"}, installed_models=MODELS); session.commit()
+    w = Worker(settings, factory, ask=ask)
+    while w.tick(): pass
+    session.expire_all(); run = session.get(models.ProductionRun, run.id)
+    assert run.status == "failed" and "simulated select failure" in run.error_json and session.query(models.Clip).count() == 0
+    assert PR.run_view(session, run)["stages"][1]["status"] == "failed"
+
+
+def test_revision_and_headline_jobs_run_before_the_next_production_stage(session, settings, factory, world):
+    ready_kit(session, world)
+    src = PR.register_source(session, "cmp_n", str(world["file"]), prober=PROBE); PR.authorize_source(session, src.id, "Owner-supplied episode file for this campaign"); session.commit()
+    run = PR.start(session, settings, "cmp_n", src.id, {"target_count": 1}, installed_models=MODELS); session.commit()
+    w = Worker(settings, factory, ask=ask)
+    assert w.tick()                                                                                    # prepare runs
+    session.add(models.Clip(id="clp_x", campaign_id="cmp_n", source_id=src.id, code="X1")); session.commit()
+    j = S.enqueue_job(session, kind="verify_version", resource="gpu", key="k", subject=("clip", "x"), payload={}, priority=0); session.commit()
+    nxt = S.claim_next_job(session, settings, "w"); session.commit()
+    assert nxt.id == j.id                                                                              # the short job jumps ahead of the queued 'select' stage
+
+
+def test_cancel_while_a_stage_runs_stops_after_that_stage_and_queues_nothing_more(session, settings, factory, world):
+    ready_kit(session, world)
+    src = PR.register_source(session, "cmp_n", str(world["file"]), prober=PROBE); PR.authorize_source(session, src.id, "Owner-supplied episode file for this campaign"); session.commit()
+    run = PR.start(session, settings, "cmp_n", src.id, {"target_count": 1}, installed_models=MODELS); session.commit()
+    job = S.claim_next_job(session, settings, "w"); session.commit()                      # 'prepare' is running
+    PR.cancel(session, run.id); session.commit()
+    assert session.get(models.ProductionRun, run.id).status != "cancelled"               # a running stage cannot be killed; the run says so until it ends
+    PR.stage_done(session, settings, run.id, "prepare", {}); S.succeed_job(session, job.id, {}, None); session.commit()
+    run = session.get(models.ProductionRun, run.id)
+    assert run.status == "cancelled" and run.finished_at is not None
+    w = Worker(settings, factory, ask=ask)
+    assert w.tick() is False and session.query(models.Clip).count() == 0

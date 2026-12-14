@@ -4,7 +4,7 @@ import contextlib, json, re, subprocess, sys, time
 from pathlib import Path
 from . import CONTRACT
 from .checks import build_checks
-from .profiles import PROFILES, PROJECT_ROOT
+from .profiles import PROFILES, PROJECT_ROOT, get_profile
 from .render import load_engine, sha256_file
 
 
@@ -31,7 +31,7 @@ def _first_cue(srt: Path) -> str | None:
 
 def verify_version(req: dict, emit) -> dict:
     t0 = time.perf_counter()
-    prof = PROFILES[req["profile"]]
+    prof = get_profile(req["profile"])
     mp4, ed, exp = req["mp4"], req["engine_dir"], req["expected"]
     out_file = req["out_file"]
     out_file.parent.mkdir(parents=True, exist_ok=True)

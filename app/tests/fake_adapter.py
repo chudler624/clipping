@@ -4,14 +4,27 @@ import argparse, hashlib, json, sys
 from pathlib import Path
 
 ap = argparse.ArgumentParser()
-ap.add_argument("command"); ap.add_argument("--request"); ap.add_argument("--storage-root")
+ap.add_argument("command"); ap.add_argument("--request"); ap.add_argument("--storage-root"); ap.add_argument("--profile"); ap.add_argument("--out")
 a = ap.parse_args()
+if a.command == "sentences":
+    lines = [{"k": k, "start": k * 4.0, "end": k * 4.0 + 3.8, "speaker": "S1", "text": f"This is sentence number {k} of the new episode."} for k in range(40)]
+    Path(a.out).write_text(json.dumps({"profile": a.profile, "campaign_key": "x", "aliases": {}, "sentences": lines})); sys.exit(0)
 req = json.loads(Path(a.request).read_text())
 
 
 def emit(o): print(json.dumps(o), flush=True)
 
 
+if a.command == "produce-stage":
+    emit({"event": "stage", "stage": req["stage"]})
+    prof_file = Path(a.storage_root) / "productions" / req["profile"] / "profile.json" if a.storage_root else None
+    if req["stage"] == "select" and prof_file and prof_file.exists() and "FAIL_SELECT" in prof_file.read_text():
+        emit({"event": "result", "status": "failed", "error": {"code": "engine_error", "message": "simulated select failure", "stage": "select"}}); sys.exit(1)
+    res = {"status": "stage_done", "stage": req["stage"], "wall_s": 0.1}
+    if req["stage"] == "plan":
+        res["evaluated"], res["pool_size"], res["skipped"] = 6, 30, []
+        res["clips"] = [{"candidate_id": 10 + i, "start_k": 5 * i, "end_k": 5 * i + 3, "payoff_k": 5 * i + 3, "headline": f"Clip number {i} headline", "emphasis": [], "votes": 3, "rank_score": 0.9, "reason": "r", "issues": []} for i in range(5)]
+    emit({"event": "result", **res}); sys.exit(0)
 if a.command == "render-version":
     h = req["spec"]["headline"]
     out = Path(req["out_dir"])

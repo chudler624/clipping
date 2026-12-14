@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from . import CONTRACT
-from .profiles import PROFILES, PROJECT_ROOT, PROTECTED_DIRS
+from .profiles import PROFILES, PROJECT_ROOT, PROTECTED_DIRS, get_profile, known
 
 __all__ = ["ContractError", "validate_render_request", "validate_verify_request", "PROJECT_ROOT", "CONTRACT"]
 
@@ -41,7 +41,7 @@ def _common(req: dict, command: str, fields: set) -> None:
         raise ContractError("command", f"expected {command}, got {req.get('command')!r}")
     if not isinstance(req.get("request_id"), str) or not ID_RX.match(req["request_id"]):
         raise ContractError("request_id", "request_id must be 1-64 letters, digits, '_' or '-'")
-    if req.get("profile") not in PROFILES:
+    if not known(req.get("profile")):
         raise ContractError("unknown_profile", f"unknown engine profile {req.get('profile')!r}")
 
 
@@ -63,7 +63,7 @@ def _safe_path(raw, storage_root: Path, what: str, must_not_exist: bool = False)
 
 def validate_render_request(req: dict, storage_root: Path) -> dict:
     _common(req, "render-version", RENDER_FIELDS)
-    prof = PROFILES[req["profile"]]
+    prof = get_profile(req["profile"])
     if req.get("preset") not in prof["presets"]:
         raise ContractError("unknown_preset", f"preset {req.get('preset')!r} is not one of {sorted(prof['presets'])}")
     spec = req.get("spec")

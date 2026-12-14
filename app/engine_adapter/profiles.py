@@ -19,3 +19,34 @@ PROFILES = {
 
 # Paths no output or write target may be inside: production assets, frozen benchmark artifacts, code and configuration.
 PROTECTED_DIRS = [PROJECT_ROOT / d for d in ("runs", "campaigns", "config", "docs", "clipcore", "scripts", "skills", "tests", "tracker", "ops", "assets", "env", "tools")]
+
+
+# ---- production profiles: written by the application for one registered source, inside its own storage root, never supplied by a request ------------------------------------
+import json as _json, re as _re
+RUN_ID = _re.compile(r"^run_[a-f0-9]{10}$")
+STORAGE_ROOT: Path | None = None            # set by the CLI from --storage-root
+
+
+def get_profile(profile_id: str) -> dict:
+    """A fixed profile, or a production profile (run_<id>) the app wrote under <storage>/productions/<id>/profile.json."""
+    if profile_id in PROFILES:
+        return PROFILES[profile_id]
+    if not (isinstance(profile_id, str) and RUN_ID.match(profile_id)) or STORAGE_ROOT is None:
+        raise KeyError(profile_id)
+    f = STORAGE_ROOT / "productions" / profile_id / "profile.json"
+    d = _json.loads(f.read_text(encoding="utf-8"))
+    for k in ("prepared", "campaign_spec", "source_video"):
+        d[k] = Path(d[k])
+    d["presets"] = {k: Path(v) for k, v in d["presets"].items()}
+    d["dynamic"] = True
+    if not (d["prepared"] / "transcript.json").is_file() or not d["source_video"].is_file() or not d["campaign_spec"].is_file():
+        raise KeyError(profile_id + " (its inputs are missing)")
+    return d
+
+
+def known(profile_id) -> bool:
+    try:
+        get_profile(profile_id)
+        return True
+    except (KeyError, OSError, ValueError):
+        return False

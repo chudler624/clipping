@@ -8,7 +8,7 @@ from __future__ import annotations
 import contextlib, hashlib, json, shutil, subprocess, sys, threading, time
 from pathlib import Path
 from . import CONTRACT, cut, style as ST
-from .profiles import PROFILES, PROJECT_ROOT, CLIPSMITH_ROOT
+from .profiles import PROFILES, PROJECT_ROOT, CLIPSMITH_ROOT, get_profile
 
 
 def sha256_file(p: Path) -> str:
@@ -28,9 +28,10 @@ def _git_head(repo: Path) -> str | None:
 
 def load_engine(profile_id: str, runtime_spec_path: Path):
     """Import the engine scripts and bind them to the profile, in memory. Returns (modules, spec, aliases, words, sents, rules3)."""
-    prof = PROFILES[profile_id]
+    prof = get_profile(profile_id)
     sys.path[:0] = [str(PROJECT_ROOT), str(PROJECT_ROOT / "scripts")]
     import serhant_run as SR
+    bind_profile(SR, prof)
     import serhant_prod_render as PR
     import serhant_diag_render as DR
     import engine_run as ER
@@ -43,16 +44,28 @@ def load_engine(profile_id: str, runtime_spec_path: Path):
     return dict(SR=SR, PR=PR, DR=DR, ER=ER, V3=V3, E=E), spec, aliases, words, sents, rules3
 
 
+def bind_profile(SR, prof: dict) -> None:
+    """Point the (frozen, unedited) pipeline module at a production profile, in memory only. The Serhant profile needs nothing: the module's own constants are already its inputs."""
+    if not prof.get("dynamic"):
+        return
+    SR.EP_ID, SR.CAMPAIGN_KEY, SR.SOURCE, SR.SPEC_PATH = prof["episode_id"], prof["campaign_key"], prof["source_video"], prof["campaign_spec"]
+    SR.PREPARED, SR.ASR_VARIANTS = prof["prepared"], prof.get("glossary") or {}
+    SR.PLAN_BOUNDS = tuple(prof.get("plan_bounds") or SR.PLAN_BOUNDS)
+    SR.NOTES, SR.BRIEF = prof.get("notes") or SR.NOTES, prof.get("brief") or SR.BRIEF
+    if prof.get("out_root"):
+        SR.OUT = Path(prof["out_root"])
+
+
 def sentences_payload(profile_id: str, scratch: Path) -> dict:
     mods, spec, aliases, words, sents, rules3 = load_engine(profile_id, scratch / "runtime-spec.json")
-    return {"profile": profile_id, "campaign_key": PROFILES[profile_id]["campaign_key"], "aliases": aliases,
+    return {"profile": profile_id, "campaign_key": get_profile(profile_id)["campaign_key"], "aliases": aliases,
             "sentences": [{"k": k, "start": s["start"], "end": s["end"], "speaker": s["speaker"], "text": s["text"]} for k, s in enumerate(sents)]}
 
 
 def render_version(req: dict, emit) -> dict:
     """``req`` is a validated request (see contract.validate_render_request). ``emit(dict)`` receives progress events."""
     t0 = time.perf_counter()
-    prof = PROFILES[req["profile"]]
+    prof = get_profile(req["profile"])
     out_dir: Path = req["out_dir"]
     out_dir.mkdir(parents=True, exist_ok=False)          # a version folder is written once
     (out_dir / "inputs").mkdir()

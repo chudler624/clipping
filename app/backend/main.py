@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from starlette.concurrency import run_in_threadpool
 
-from . import campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, publications as PB, requirements as RQ, services as S
+from . import campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
 from .db import make_engine, make_session_factory
 from .migrate import upgrade
 from .security import COOKIE, SecurityMiddleware, load_or_create_token
@@ -44,6 +44,26 @@ class HeadlineChoiceIn(BaseModel):
 
 class CampaignUrlIn(BaseModel):
     url: str = Field(max_length=500)
+
+
+class SourceIn(BaseModel):
+    path: str = Field(max_length=500)
+    title: str = Field(default="", max_length=160)
+    origin_url: str | None = Field(default=None, max_length=500)
+
+
+class AuthorizeIn(BaseModel):
+    note: str = Field(max_length=600)
+
+
+class ProductionIn(BaseModel):
+    source_id: str
+    target_count: int = 3
+    duration_min_s: float | None = None
+    duration_max_s: float | None = None
+    direction: str = Field(default="", max_length=300)
+    headline_options: bool = True
+    label: str = Field(default="", max_length=60)
 
 
 class ImportIn(BaseModel):
@@ -148,6 +168,8 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
     app.add_middleware(SecurityMiddleware, settings=settings, token=token, extra_hosts=extra_hosts)
     app.state.settings, app.state.factory, app.state.token = settings, factory, token
     app.state.fetcher = IN.default_fetcher
+    app.state.prober = PR.probe
+    app.state.installed_models = lambda: None          # None: ask Ollama; tests inject a list
 
     def db():
         s = factory()
@@ -168,6 +190,9 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
 
     @app.exception_handler(IN.IntakeError)
     async def _ie(_, e): return JSONResponse({"error": {"code": e.code, "message": e.message}}, status_code=404 if e.code == "not_found" else 400)
+
+    @app.exception_handler(PR.ProductionError)
+    async def _pr(_, e): return JSONResponse({"error": {"code": e.code, "message": e.message, "detail": e.detail}}, status_code=404 if e.code == "not_found" else 409 if e.code in {"not_ready", "already_running", "wrong_state"} else 400)
 
     @app.exception_handler(CA.LinkError)
     async def _le(_, e): return JSONResponse({"error": {"code": "bad_link", "message": str(e)}}, status_code=400)
@@ -296,6 +321,50 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
         except CA.LinkError as e:
             return JSONResponse({"error": {"code": "bad_link", "message": str(e)}}, status_code=400)
         return CA.campaign_dict(s, c)
+
+    # ---------------------------------------------------------------- sources and production
+    def no_campaign(): return JSONResponse({"error": {"code": "not_found", "message": "No such campaign."}}, status_code=404)
+
+    @app.get("/api/campaigns/{campaign_id}/sources")
+    def list_sources(campaign_id: str, s=Depends(db)):
+        if not s.get(M.Campaign, campaign_id): return no_campaign()
+        return {"sources": [PR.source_dict(x) for x in s.execute(select(M.Source).where(M.Source.campaign_id == campaign_id).order_by(M.Source.id)).scalars()]}
+
+    @app.post("/api/campaigns/{campaign_id}/sources", status_code=201)
+    def add_source(campaign_id: str, body: SourceIn, s=Depends(db)):
+        return PR.source_dict(PR.register_source(s, campaign_id, body.path, title=body.title, origin_url=body.origin_url, prober=app.state.prober))
+
+    @app.post("/api/sources/{source_id}/authorize")
+    def authorize(source_id: str, body: AuthorizeIn, s=Depends(db)):
+        return PR.source_dict(PR.authorize_source(s, source_id, body.note))
+
+    @app.get("/api/campaigns/{campaign_id}/production-readiness")
+    def production_readiness(campaign_id: str, source_id: str | None = None, s=Depends(db)):
+        if not s.get(M.Campaign, campaign_id): return no_campaign()
+        return PR.readiness(s, settings, campaign_id, source_id, installed_models=app.state.installed_models())
+
+    @app.post("/api/campaigns/{campaign_id}/productions", status_code=201)
+    def start_production(campaign_id: str, body: ProductionIn, s=Depends(db)):
+        cfg = body.model_dump(exclude={"source_id"}, exclude_none=True)
+        run = PR.start(s, settings, campaign_id, body.source_id, cfg, installed_models=app.state.installed_models())
+        s.flush()
+        return PR.run_view(s, run)
+
+    @app.get("/api/productions")
+    def list_productions(campaign_id: str | None = None, s=Depends(db)):
+        q = select(M.ProductionRun).order_by(M.ProductionRun.created_at.desc())
+        if campaign_id: q = q.where(M.ProductionRun.campaign_id == campaign_id)
+        return {"runs": [PR.run_view(s, r) for r in s.execute(q.limit(50)).scalars()]}
+
+    @app.get("/api/productions/{run_id}")
+    def get_production(run_id: str, s=Depends(db)):
+        r = s.get(M.ProductionRun, run_id)
+        if not r: return JSONResponse({"error": {"code": "not_found", "message": "No such production."}}, status_code=404)
+        return PR.run_view(s, r)
+
+    @app.post("/api/productions/{run_id}/cancel")
+    def cancel_production(run_id: str, s=Depends(db)):
+        return PR.run_view(s, PR.cancel(s, run_id))
 
     # ---------------------------------------------------------------- requirements
     @app.post("/api/campaigns/import", status_code=201)
