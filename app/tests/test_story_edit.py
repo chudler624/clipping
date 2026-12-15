@@ -463,3 +463,11 @@ def test_a_cutaway_render_resolves_the_shot_after_a_fresh_rights_check_and_is_re
         AST.update_asset(s, sid, {"sync_permission": "no"}); s.flush()
         with pytest.raises(AST.AssetError):
             SE.resolve_story_for_render(s, settings, story, "cmp_1")
+
+
+def test_the_operator_may_set_how_far_under_the_voice_the_bed_sits_within_safe_limits(app, client, settings, tmp_path):
+    with app.state.factory() as s:
+        bed, _ = AST.register_asset(s, settings, type="music", title="Calm bed", path=str(tone(tmp_path / "bed.wav", 6)), mood="calm", **good()); s.commit(); bid = bed.id
+    for asked, expect in ((-13.0, -13.0), (-3.0, -9.0), (-60.0, -24.0)):
+        r = client.post("/api/versions/ver_v1/story-plans/manual", headers=H, json={"answer": {"edits": [], "music_asset_id": bid, "music_level_db": asked, "no_edit_reason": "x"}})
+        assert r.status_code == 201 and r.json()["audio"]["music"]["level_db_under_dialogue"] == expect

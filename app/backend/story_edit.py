@@ -514,6 +514,9 @@ def plan_from_answer(session, settings: Settings, version: M.ClipVersion, out: d
     plan["audio"], notes = audio_plan(session, settings, clip.campaign_id, plan["edits"], music_id, sfx_on, str(out.get("music_why") or ""), sfx_at=out.get("sfx_at") or {})
     for n in notes:
         plan["dropped"].append({"technique_id": "audio", "quote": "", "reason": n})
+    lvl = out.get("music_level_db")
+    if plan["audio"]["music"] and isinstance(lvl, (int, float)) and not isinstance(lvl, bool):
+        plan["audio"]["music"]["level_db_under_dialogue"] = float(max(-24.0, min(-9.0, lvl)))      # how far under the voice the bed sits when nobody is speaking over it; ducking still lowers it for speech
     if plan["audio"]["music"] or plan["audio"]["sfx"]:
         plan["absence"] = None
     plan["validation"] = validate_plan(plan, version, cues, catalog, shots=shots)

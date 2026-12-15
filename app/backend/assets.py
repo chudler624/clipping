@@ -419,7 +419,7 @@ def audio_references(session, version_id: str) -> list[dict]:
 # ------------------------------------------------------------------------------------------------------------------- audio handoff (Ready to Post)
 HANDOFF_LABEL = {
     "dialogue_only": "Dialogue only: no music or sound effects were added to this file.",
-    "baked_in": "Audio mixed into this file",
+    "baked_in": "Library media built into this file (music, sound effects or footage)",
     "suggested_manual": "Suggested trending sound: add it yourself in the platform app",
     "reference_only": "Reference only: a style note, not something to add",
     "needs_rights_confirmation": "Rights need your confirmation",
@@ -428,8 +428,15 @@ HANDOFF_LABEL = {
 
 
 def baked_assets(version: M.ClipVersion) -> list[dict]:
-    mu = (version.meta.get("story_edit") or {}).get("music_used") or []
-    return [m for m in mu if isinstance(m, dict) and m.get("asset_id")] if isinstance(mu, list) else []
+    """Every library asset built into the file: music, sound effects AND footage cutaways. One asset used several ways is listed once. (This once read only music, so a footage cutaway or a sound effect slipped past the posting gate.)"""
+    se = version.meta.get("story_edit") or {}
+    out: dict[str, dict] = {}
+    for key in ("music_used", "sfx_used", "rights_log"):
+        rows = se.get(key) or []
+        for m in rows if isinstance(rows, list) else []:
+            if isinstance(m, dict) and m.get("asset_id") and m["asset_id"] not in out:
+                out[m["asset_id"]] = m
+    return list(out.values())
 
 
 def audio_handoff(session, version: M.ClipVersion, campaign_id: str, settings: Settings | None = None) -> dict:
@@ -455,7 +462,7 @@ def audio_handoff(session, version: M.ClipVersion, campaign_id: str, settings: S
         mode, text = ("baked_in" if baked else "suggested_manual"), ""
         parts = []
         if baked:
-            parts.append("Mixed into the file: " + ", ".join(b["title"] for b in baked) + ".")
+            parts.append("Built into the file: " + ", ".join(b["title"] for b in baked) + ".")
         for r in refs:
             t = r["trend"]
             if r["treatment"] == "suggested_manual":

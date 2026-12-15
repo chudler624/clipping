@@ -164,14 +164,14 @@ def test_trend_reference_is_never_an_asset_and_verified_needs_evidence(session, 
 
 
 # --------------------------------------------------------------------------------------------------------------------- audio handoff
-def baked(session, settings, asset, sha=None, vid="ver_baked"):
+def baked(session, settings, asset, sha=None, vid="ver_baked", story=None):
     """Versions are immutable, so a version that used music is a new version carrying the record in its meta."""
     from conftest import make_mp4
     mp4 = settings.versions_dir / vid / "clip.mp4"
     h = make_mp4(mp4, payload=vid.encode())
     v = S.register_version(session, clip_id="clp_1", version_id=vid, kind="story_edit", parent_version_id="ver_v1", spec={"start_k": 0, "end_k": 7, "payoff_k": 5, "headline": "h " + vid}, preset="serhant-v4",
                            profile="serhant-v35", mp4_path=str(mp4), engine_dir=None, sha256=h, nbytes=9, duration_s=30.0, source_start=0.0, source_end=30.0,
-                           meta={"story_edit": {"music_used": [{"asset_id": asset.id, "title": asset.title, "sha256": sha or asset.sha256}]}})
+                           meta={"story_edit": story or {"music_used": [{"asset_id": asset.id, "title": asset.title, "sha256": sha or asset.sha256}]}})
     session.commit()
     return v
 
@@ -192,6 +192,23 @@ def test_baked_asset_without_campaign_clearance_blocks_handoff(session, settings
     assert h["baked"][0]["state"] == "baked_in" and not h["blockers"] and h["needs_confirmation"]
     v2 = baked(session, settings, a, sha="0" * 64, vid="ver_baked2")                 # the library entry is not what was rendered
     assert A.audio_handoff(session, v2, "cmp_1", settings)["baked"][0]["state"] == "not_cleared"
+
+
+def test_footage_cutaway_and_sfx_also_block_posting_until_cleared(session, settings, lib):
+    """Regression: the gate once read only music_used, so a pictures-only version with a footage cutaway, or one with a sound effect, passed it."""
+    foot, _ = A.register_asset(session, settings, type="music", title="Shot", path=str(wav(lib / "shot.wav")), **good())
+    sfx, _ = A.register_asset(session, settings, type="music", title="Whoosh", path=str(wav(lib / "w.wav")), **good())
+    log = [{"asset_id": foot.id, "kind": "cutaway", "title": foot.title, "sha256": foot.sha256, "rights_state": "local_preview_only"}]
+    v = baked(session, settings, foot, vid="ver_cut", story={"music_used": [], "sfx_used": [], "rights_log": log})
+    h = A.audio_handoff(session, v, "cmp_1", settings)
+    assert [b["asset_id"] for b in h["baked"]] == [foot.id] and h["blockers"] and h["mode"] == "baked_in"
+    v2 = baked(session, settings, foot, vid="ver_sfx", story={"music_used": [], "sfx_used": [{"asset_id": sfx.id, "title": sfx.title, "sha256": sfx.sha256, "t": 1.0}], "rights_log": []})
+    h2 = A.audio_handoff(session, v2, "cmp_1", settings)
+    assert [b["asset_id"] for b in h2["baked"]] == [sfx.id] and h2["blockers"]
+    v3 = baked(session, settings, foot, vid="ver_all", story={"music_used": [{"asset_id": foot.id, "title": "Shot", "sha256": foot.sha256}], "sfx_used": [{"asset_id": foot.id, "title": "Shot", "sha256": foot.sha256}], "rights_log": log})
+    assert len(A.audio_handoff(session, v3, "cmp_1", settings)["baked"]) == 1                      # one asset used three ways is listed once
+    A.set_clearance(session, foot.id, "cmp_1", "cleared", "campaign rule 3"); session.commit()
+    assert not A.audio_handoff(session, v, "cmp_1", settings)["blockers"]
 
 
 def test_audio_reference_is_instructions_only(session, settings, lib):
