@@ -13,7 +13,7 @@ from starlette.concurrency import run_in_threadpool
 from . import assets as A
 
 MAX_BYTES = 32 * 1024 * 1024
-FORMATS = {".mp3": "mp3", ".wav": "wav", ".flac": "flac", ".m4a": "mov", ".ogg": "ogg"}
+FORMATS = {".mp3": "mp3", ".wav": "wav", ".flac": "flac", ".m4a": "mov", ".mp4": "mov", ".ogg": "ogg"}
 TERMS = "https://www.facebook.com/sound/collection/terms"
 COLLECTION = "https://www.facebook.com/sound/collection/"
 
@@ -38,7 +38,7 @@ async def stage_upload(request, root: Path):
         raise A.AssetError("invalid", "Confirm this is the official download and that you accepted Meta’s terms.")
     ext = Path(meta.filename).suffix.lower()
     if ext not in FORMATS:
-        raise A.AssetError("bad_format", "Choose an MP3, WAV, FLAC, M4A or OGG file.")
+        raise A.AssetError("bad_format", "Choose an MP3, WAV, FLAC, M4A, OGG or audio-only MP4 file.")
     with TemporaryDirectory(prefix="music-", dir=root) as tmp:
         staged = Path(tmp) / ("track" + ext)
         size = 0
@@ -84,7 +84,11 @@ def register_download(session, settings, staged, duration, source, kind, title, 
 
 def _register(session, settings, staged, duration, official, track_id, kind, title, creator, instrumental, evidence):
     from uuid import uuid4
-    destination = settings.data_dir / "assets" / (uuid4().hex + staged.suffix)
+    # Meta gives its audio-only AAC container an .mp4 extension.
+    # inspect_audio has already rejected files containing any real video stream;
+    # the equivalent .m4a name keeps this in the audio library and preview route.
+    suffix = ".m4a" if staged.suffix.lower() == ".mp4" else staged.suffix
+    destination = settings.data_dir / "assets" / (uuid4().hex + suffix)
     staged.replace(destination)
     keep = False
     try:

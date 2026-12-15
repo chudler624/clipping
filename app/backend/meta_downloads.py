@@ -73,6 +73,15 @@ def tags(path):
     except (OSError, ValueError, subprocess.SubprocessError):
         return {}
 
+def display_metadata(staged: Path, filename_title: str):
+    meta = tags(staged)
+    title = str(meta.get("title") or "").strip()
+    # The audio from the catalog sometimes has only its numeric media ID as a tag.
+    if not title or title.isdecimal():
+        title = filename_title.strip() or "Sound Collection audio"
+    return title[:160], str(meta.get("artist") or "").strip()[:160] or None
+
+
 class DownloadWatch:
     def __init__(self):
         self.lock = Lock()
@@ -126,9 +135,7 @@ class DownloadWatch:
                             continue
                         staged.write_bytes(payload)
                         duration = MI.inspect_audio(staged, staged.suffix)
-                        meta = tags(staged)
-                        name = str(meta.get("title") or path.stem).strip()[:160] or "Sound Collection audio"
-                        creator = str(meta.get("artist") or "").strip()[:160] or None
+                        name, creator = display_metadata(staged, path.stem)
                         asset = MI.register_download(session, settings, staged, duration, source, s["kind"], name, creator)
                         if asset["created"]:
                             added.append({"id": asset["asset"]["id"], "title": name, "type": s["kind"]})

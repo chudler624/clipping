@@ -420,3 +420,28 @@ def test_meta_download_watch_imports_new_marked_files_only(client, settings, tmp
     assert good_file.exists()
     now[0] += MD.WINDOW_SECONDS
     assert not poll()["active"]
+
+
+def test_meta_import_audio_mp4_but_reject_video_mp4(client, settings, tmp_path):
+    import shutil
+    import subprocess
+    from pathlib import Path
+    from urllib.parse import quote
+
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        pytest.skip("FFmpeg needed to build audio MP4 fixture")
+    audio = tmp_path / "track.mp4"
+    video = tmp_path / "video.mp4"
+    subprocess.run([ffmpeg, "-v", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=0.2", "-c:a", "aac", str(audio)], check=True)
+    subprocess.run([ffmpeg, "-v", "error", "-f", "lavfi", "-i", "color=s=32x32:d=0.2", "-f", "lavfi", "-i", "sine=frequency=440:duration=0.2", "-shortest", str(video)], check=True)
+    fields = dict(filename="track.mp4", title="Meta MP4 audio", creator="Test artist",
+                  track_id="3026368990830201", opted_in=True, instrumental=True)
+    headers = {**H, "X-ClipOps-Track": quote(json.dumps(fields)), "Content-Type": "application/octet-stream"}
+    url = "/api/assets/import-meta-track"
+    response = client.post(url, headers=headers, content=audio.read_bytes())
+    assert response.status_code == 201, response.text
+    asset = response.json()["asset"]
+    assert asset["format"] == "m4a" and Path(asset["file_path"]).suffix == ".m4a"
+    assert client.get(asset["media_url"]).content == audio.read_bytes()
+    assert client.post(url, headers=headers, content=video.read_bytes()).status_code == 400
