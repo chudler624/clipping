@@ -42,3 +42,27 @@ def apply_style(preset_text: str, style: dict) -> tuple[str, dict]:
         lines[i] = f"{m.group(1)}{key}: {new}{m.group(3)}{eol}"
         applied[name] = {"from": old if key == "position_y" else int(old), "to": new}
     return "".join(lines), applied
+
+
+def apply_disclosure(preset_text: str, overlay_text: str | None, seconds: float = 3.0) -> str:
+    """The preset's disclosure block for this version: the chosen wording and duration, or switched off when no wording is chosen (the app never invents one). Pure text edit of a copy."""
+    lines = preset_text.splitlines(keepends=True)
+    in_sec, seen = False, set()
+    for i, line in enumerate(lines):
+        if re.match(r"^\S", line) and not line.startswith("#"):
+            in_sec = line.startswith("disclosure:")
+            continue
+        if not in_sec:
+            continue
+        eol = "\r\n" if line.endswith("\r\n") else "\n" if line.endswith("\n") else ""
+        body = line.rstrip("\r\n")
+        if re.match(r"^\s+enabled:", body):
+            lines[i] = re.sub(r"enabled:.*$", f"enabled: {'true' if overlay_text else 'false'}", body) + eol; seen.add("enabled")
+        elif overlay_text and re.match(r"^\s+text:", body):
+            safe = overlay_text.replace("\\", "").replace('"', "'")
+            lines[i] = re.sub(r"text:.*$", f'text: "{safe}"', body) + eol; seen.add("text")
+        elif overlay_text and re.match(r"^\s+seconds:", body):
+            lines[i] = re.sub(r"seconds:.*$", f"seconds: {float(seconds):g}", body) + eol; seen.add("seconds")
+    if "enabled" not in seen or (overlay_text and not {"text", "seconds"} <= seen):
+        raise StyleError("the preset has no disclosure block to set")
+    return "".join(lines)

@@ -54,8 +54,16 @@ def build_checks(m: dict, expected: dict, prefs: dict) -> dict:
         out.append(_c("duration.matches", "File duration matches the render report", "mandatory", "pass" if ok else "fail",
                       f"file {p.get('duration_s'):.2f} s, render reported {exp_d:.2f} s", {"file_s": p.get("duration_s"), "reported_s": exp_d}))
     w = m["watermark"]
-    out.append(_c("watermark.present", "Required campaign watermark present throughout", "mandatory", "pass" if w.get("ok") else "fail",
-                  f"{w.get('present_frames')}/{w.get('frames')} sampled frames", w))
+    if w.get("applicable") is False:
+        # a genuine no-watermark render: there is nothing to detect. The proof is that the export copied the renderer's video stream bit for bit (no overlay step ran).
+        same = bool(w.get("video_md5_final")) and w.get("video_md5_final") == w.get("video_md5_engine_render")
+        out.append(_c("watermark.present", "Watermark treatment of this file", "advisory", "not_applicable" if same else "warn",
+                      "No watermark was added: the export copied the renderer's video stream unchanged (video hash identical before and after export), so no overlay or placeholder image was composited. "
+                      "Branding that is part of the source footage is a separate matter." if same else
+                      "This version was meant to have no watermark, but the export's video hash differs from the renderer's own output, so it cannot be proven that nothing was drawn.", w))
+    else:
+        out.append(_c("watermark.present", "Required campaign watermark present throughout", "mandatory", "pass" if w.get("ok") else "fail",
+                      f"{w.get('present_frames')}/{w.get('frames')} sampled frames", w))
     q = m["clipsmith_qa"]
     out.append(_c("engine.qa", "Engine QA (black frames, frozen video, silence)", "mandatory", "pass" if q.get("ok") else "fail",
                   "passed" if q.get("ok") else "; ".join(map(str, q.get("problems", [])))[:300] or "failed", q))
@@ -104,8 +112,13 @@ def build_checks(m: dict, expected: dict, prefs: dict) -> dict:
     lok = l.get("lufs") is not None and LUFS_OK[0] <= l["lufs"] <= LUFS_OK[1] and (l.get("true_peak_dbtp") is None or l["true_peak_dbtp"] <= -1.0)
     out.append(_c("audio.loudness", "Loudness near -14 LUFS, true peak at or below -1 dBTP", "advisory", "pass" if lok else "warn",
                   f"{l.get('lufs')} LUFS, {l.get('true_peak_dbtp')} dBTP", l))
-    out.append(_c("disclosure.overlay", "Paid-promotion disclosure overlay in the first seconds", "advisory", "unchecked",
-                  "added by the render preset; not measured by this verifier. Check it in the player before posting."))
+    dsc = expected.get("disclosure")
+    if dsc is not None and dsc.get("overlay_text") is None:
+        out.append(_c("disclosure.overlay", "Paid-promotion disclosure overlay in the first seconds", "advisory", "warn",
+                      "No disclosure wording is chosen for this campaign, so none was drawn (the app does not invent one). Choose the wording; a new version is rendered with it.", {"overlay_text": None}))
+    else:
+        out.append(_c("disclosure.overlay", "Paid-promotion disclosure overlay in the first seconds", "advisory", "unchecked",
+                      "added by the render preset; not measured by this verifier. Check it in the player before posting."))
     dur = p.get("duration_s") or exp_d or 0.0
     findings = cut.duration_findings(dur, prefs)
     pref = next((f for f in findings if f["kind"] == "owner_preference"), None)

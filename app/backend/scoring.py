@@ -1,4 +1,4 @@
-"""Explainable editorial quality assessment (rubric ``editorial-v1``, 0-100). A tool for prioritising HUMAN review: it is not a prediction of views,
+"""Explainable editorial quality assessment (rubric ``editorial-v2``, 0-100; v1 had a 3-point "required watermark present" aspect. A watermark is a campaign-compliance question decided by the campaign's rule and the Ready-to-Post checks, so v2 moves those points to framing: no deduction for an absent optional mark, no double deduction for a missing required one, nothing earned for presence). A tool for prioritising HUMAN review: it is not a prediction of views,
 virality, revenue or campaign acceptance, and a high score never overrides a mandatory check (see ``readiness``).
 
 Every criterion is made of small aspects. Each aspect is exactly one of:
@@ -13,7 +13,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-RUBRIC_VERSION = "editorial-v1"
+RUBRIC_VERSION = "editorial-v2"
+HISTORICAL_RUBRICS = ("editorial-v1",)    # assessments already recorded under v1 keep their points; they are never silently recomputed
 
 # criterion key -> (label, [(aspect key, label, max points, method)]); the criterion maxima 20/25/15/15/15/10 sum to 100
 RUBRIC: dict[str, tuple[str, list[tuple[str, str, int, str]]]] = {
@@ -30,7 +31,7 @@ RUBRIC: dict[str, tuple[str, list[tuple[str, str, int, str]]]] = {
         ("grounding", "Headline is supported by the clip's own words", 5, "rules"), ("compelling", "Headline is compelling and relevant", 4, "model"),
         ("fit", "Headline and captions read cleanly", 3, "rules"), ("caption_accuracy", "Caption wording, names and numbers match the speech", 3, "human")]),
     "framing_visual": ("Framing and purposeful visual edits", [
-        ("framing", "Speakers visible; text clear of faces and platform UI", 6, "rules"), ("watermark", "Required watermark present", 3, "rules"),
+        ("framing", "Speakers visible; text clear of faces and platform UI", 9, "rules"),
         ("restraint", "Appropriate restraint", 3, "rules"), ("motivated_visuals", "Every visual edit is motivated and relevant", 3, "rules")]),
     "audio": ("Audio clarity and mix", [
         ("peaks", "No clipping, safe peaks", 3, "rules"), ("loudness", "Consistent, platform-appropriate loudness", 3, "rules"),
@@ -180,14 +181,6 @@ def _framing(inp, mx):
               [f"{n} overlap(s)"] if n else [], "medium", "rule: text.layout measurement (face visibility and headroom are not measured separately)")
 
 
-def _watermark(inp, mx):
-    c = _check(inp, "watermark.present")
-    if not c:
-        return _a("not_assessed", why="the watermark check has not run for this version")
-    ok = c.get("status") == "pass"
-    return _a("assessed", mx if ok else 0, [c.get("detail", "")[:160]], "Watermark present." if ok else "Required watermark missing (mandatory check failed).", [] if ok else ["watermark missing"], "high", "rule: watermark.present check")
-
-
 def _restraint(inp, mx):
     if not inp.edits:
         return _a("assessed", mx, [], "Not applicable: a clean clip has no edits to justify, so restraint is met in full. (Nothing is earned for adding effects.)", [], "high", "rule: not applicable (clean)")
@@ -248,7 +241,7 @@ def _mix(inp, mx):
 
 
 RULES = {"opening_filler": _opening_filler, "clean_ending": _clean_ending, "pauses": _pauses, "density": _density, "duration_fit": _duration_fit,
-         "repetition": _repetition, "grounding": _grounding, "fit": _fit, "framing": _framing, "watermark": _watermark, "restraint": _restraint,
+         "repetition": _repetition, "grounding": _grounding, "fit": _fit, "framing": _framing, "restraint": _restraint,
          "motivated_visuals": _motivated, "peaks": _peaks, "loudness": _loudness, "mix": _mix}
 
 

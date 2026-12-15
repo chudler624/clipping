@@ -6,7 +6,7 @@ from __future__ import annotations
 import hashlib, json, re, secrets, shutil, subprocess
 from pathlib import Path
 from sqlalchemy import select
-from . import models as M, requirements as R
+from . import models as M, requirements as R, watermark as WM
 from .services import audit, canon, enqueue_job, new_id, sha256_file
 from .settings import PROJECT_ROOT, Settings
 
@@ -98,17 +98,26 @@ def find_cached_prepared(session, source: M.Source) -> tuple[Path, str] | None:
 
 
 def kit(session, campaign: M.Campaign) -> dict:
-    """What the renderer needs for this campaign: the platform watermark image(s). Only Serhant's kit is built in; any other campaign needs its watermark images registered."""
+    """What the renderer needs for this campaign. Nothing is demanded here any more: a watermark is applied only when the campaign's rule requires one AND its asset exists
+    (``watermark.render_treatment``); every other case renders a clean draft. Whether the draft may be POSTED is a separate, later question (Ready to Post)."""
     if campaign.key == SERHANT_KEY:
         return {"ok": SERHANT_SPEC.exists(), "spec_path": SERHANT_SPEC, "missing": [] if SERHANT_SPEC.exists() else ["the Serhant campaign spec file"], "built_in": True}
-    wf = R.confirmed(session, campaign.id, "watermark_files")
-    if not isinstance(wf, dict) or not wf:
-        return {"ok": False, "spec_path": None, "built_in": False,
-                "missing": ["a confirmed watermark image for this campaign (the renderer adds the platform watermark; add the PNG file path under 'Watermark image per platform' in the campaign requirements)"]}
-    files = {k: v for k, v in wf.items() if isinstance(v, str) and Path(v).is_file() and v.lower().endswith(".png")}
-    if "Instagram" not in files:
-        return {"ok": False, "spec_path": None, "built_in": False, "missing": ["an Instagram watermark image (PNG with transparency, an existing file) under 'Watermark image per platform'; the renderer's default export is the Instagram file"]}
-    return {"ok": True, "spec_path": None, "files": files, "built_in": False, "missing": []}
+    return {"ok": True, "spec_path": None, "built_in": False, "missing": []}
+
+
+def publication_warnings(session, campaign_id: str) -> list[dict]:
+    """Things that do not stop a local draft from being made but do stop it from being treated as campaign-ready. Each says what to do. Never a render failure."""
+    from . import disclosure as D
+    out = []
+    st = WM.status(session, campaign_id, WM.DEFAULT_PLATFORM)
+    if st["state"] == "required" and not st["asset"]["available"]:
+        out.append({"id": "watermark.needed", "label": WM.LABELS["required_missing"], "text": "The campaign requires a watermark but no watermark image is registered. A clean draft will be rendered; add the image and render the watermarked version before posting."})
+    elif st["state"] in ("unknown", "conflict"):
+        out.append({"id": "watermark.rules", "label": WM.LABELS["unknown"], "text": "The campaign's watermark rule is " + ("contradictory." if st["state"] == "conflict" else "not stated or not confirmed.") +
+                    " A clean draft will be rendered; confirm the rule before treating it as campaign-ready."})
+    if not D.current_choice(session, campaign_id).get("text"):
+        out.append({"id": "disclosure.wording", "label": "Disclosure confirmation needed", "text": "No paid-promotion wording is chosen for this campaign and the brief does not state one, so none is drawn on the draft (the app does not invent one). Choose the wording before posting."})
+    return out
 
 
 def readiness(session, settings: Settings, campaign_id: str, source_id: str | None = None, installed_models=None) -> dict:
@@ -127,13 +136,7 @@ def readiness(session, settings: Settings, campaign_id: str, source_id: str | No
     elif not Path(src.path).is_file():
         missing.append("The registered source file is no longer at its path.")
     k = kit(session, c)
-    if R.stated(session, campaign_id, "logos_allowed") is False:
-        missing.append("The campaign's rules say logos of any kind are not allowed. The renderer always burns a platform watermark into its export, and a watermark is a logo, so nothing is rendered for this campaign until a no-watermark export exists.")
-    else:
-        missing += k["missing"]
-    from . import disclosure as D
-    if not D.current_choice(session, campaign_id).get("text"):
-        missing.append("Choose the paid-promotion wording for this campaign first (Campaign page, Paid-promotion disclosure). It is burned into the opening of every render, and the brief does not state one, so the app will not guess.")
+    missing += k["missing"]
     if not Path(settings.engine_python).exists() and not settings.adapter_cmd:
         missing.append("The rendering engine's Python environment was not found.")
     models = installed_models
@@ -153,7 +156,7 @@ def readiness(session, settings: Settings, campaign_id: str, source_id: str | No
     if active:
         missing.append(f"A production is already running for this campaign ({active.id}).")
     cached = find_cached_prepared(session, src) if src and src.authorized else None
-    return {"can_start": not missing, "missing": missing, "source_id": src.id if src else None, "kit_built_in": k["built_in"],
+    return {"can_start": not missing, "missing": missing, "warnings": publication_warnings(session, campaign_id), "source_id": src.id if src else None, "kit_built_in": k["built_in"],
             "cached_transcript": bool(cached), "cached_note": cached[1] if cached else None,
             "note": "Transcribing a new source takes several minutes; choosing moments and planning takes several more, and only one GPU job runs at a time."}
 
@@ -203,13 +206,16 @@ def write_profile(session, settings: Settings, run_id: str, campaign: M.Campaign
     out_root = d / "engine"
     out_root.mkdir(parents=True, exist_ok=True)
     k = kit(session, campaign)
+    treat = WM.render_treatment(session, campaign.id)
+    block = WM.spec_block(treat)
     if k["spec_path"]:
         spec_path = k["spec_path"]
+        if treat["treatment"] == "mark" and campaign.key == SERHANT_KEY:
+            block = None                       # the historical Serhant path: its own spec already names the watermark files, so the version identity is unchanged
     else:
         tags = R.confirmed(session, campaign.id, "required_hashtags") or []
-        spec = {"campaign_id": campaign.key, "title": campaign.name, "caption_required": tags, "platforms": list(k["files"]),
-                "watermark": {"required": "the correct platform watermark for the full video", "position": "away from corners", "files": {p: {"converted_png": v} for p, v in k["files"].items()}},
-                "engagement": {}, "pay": {}}
+        spec = {"campaign_id": campaign.key, "title": campaign.name, "caption_required": tags, "platforms": [treat["platform"]],
+                "watermark": {"required": treat["label"], "treatment": treat["treatment"], "rule": treat["rule"]}, "engagement": {}, "pay": {}}
         spec_path = d / "campaign-spec.json"
         spec_path.write_text(canon(spec), encoding="utf-8")
     cached = find_cached_prepared(session, src)
@@ -220,16 +226,20 @@ def write_profile(session, settings: Settings, run_id: str, campaign: M.Campaign
     from engine_adapter import style as ST
     ch = D.current_choice(session, campaign.id)
     text = SERHANT_PRESET.read_text(encoding="utf-8")
+    disc_block = None
     if ch.get("text") and not ch.get("legacy"):          # this campaign's chosen wording and duration
         text = D.apply_to_preset(text, ch["overlay_text"], ch["overlay_seconds"])
+    elif not ch.get("text"):                              # no wording chosen: nothing is drawn (the preset's own default wording is not this campaign's choice)
+        text = ST.apply_disclosure(text, None)
+        disc_block = {"overlay_text": None}
     text, _ = ST.apply_style(text, D.DISCLOSURE_SAFE_STYLE)      # the disclosure sits clear of the headline and the platforms' top bars
     preset_path = d / "preset-disclosure.yaml"           # a derived copy: the shared preset file is never edited
     preset_path.write_text(text, encoding="utf-8")
     profile = {"campaign_key": campaign.key, "episode_id": "ep", "prepared": str(prepared), "campaign_spec": str(spec_path), "source_video": src.path, "presets": {"serhant-v4": str(preset_path)},
-               "wm_y_center": 0.72, "out_root": str(out_root), "plan_bounds": [lo, hi], "glossary": SERHANT_GLOSSARY if campaign.key == SERHANT_KEY else {},
+               "wm_y_center": 0.72, "watermark": block, "disclosure": disc_block, "out_root": str(out_root), "plan_bounds": [lo, hi], "glossary": SERHANT_GLOSSARY if campaign.key == SERHANT_KEY else {},
                "brief": brief, "notes": f"Campaign: {campaign.name}. Clips must keep the speaker's words."}
     (d / "profile.json").write_text(json.dumps(profile, indent=1), encoding="utf-8")
-    return {"prepared_reused": bool(cached), "note": cached[1] if cached else None, "prepared": str(prepared),
+    return {"prepared_reused": bool(cached), "note": cached[1] if cached else None, "prepared": str(prepared), "treatment": treat, "watermark_block": block, "disclosure_block": disc_block,
             "brief_sha": hashlib.sha256((brief + "|" + canon(profile["plan_bounds"]) + "|" + campaign.key).encode("utf-8")).hexdigest()}
 
 
@@ -256,7 +266,7 @@ def start(session, settings: Settings, campaign_id: str, source_id: str, config:
     rid = "run_" + secrets.token_hex(5)
     info = write_profile(session, settings, rid, c, src, cfg)
     sel = find_cached_selection(session, src, info["prepared"], info["brief_sha"]) if info["prepared_reused"] else None
-    res0 = {"brief_sha": info["brief_sha"], "prepared": info["prepared"]}
+    res0 = {"brief_sha": info["brief_sha"], "prepared": info["prepared"], "watermark_treatment": info["treatment"], "watermark_block": info["watermark_block"], "disclosure_block": info["disclosure_block"]}
     if sel:
         arm = settings.data_dir / "productions" / rid / "engine" / "ep" / "arm_D"
         arm.mkdir(parents=True, exist_ok=True)
@@ -363,6 +373,11 @@ def register_plan(session, settings: Settings, run_id: str, lines: list[dict]) -
         session.flush()
         vid = new_id("ver")
         spec = {"start_k": ch["start_k"], "end_k": ch["end_k"], "payoff_k": ch.get("payoff_k"), "headline": ch["headline"], "emphasis": ch.get("emphasis") or []}
+        rres = json.loads(run.result_json or "{}")
+        if rres.get("watermark_block"):
+            spec["watermark"] = rres["watermark_block"]           # the treatment this production was started with is part of every version's identity
+        if rres.get("disclosure_block") is not None:
+            spec["disclosure"] = rres["disclosure_block"]
         j = enqueue_job(session, kind="render_revision", resource="gpu", key=f"produce-render:{run.id}:{ch['candidate_id']}", subject=("clip", clip.id), priority=10, max_attempts=1,
                         payload={"production_id": run.id, "clip_id": clip.id, "version_id": vid, "base_version_id": None, "profile": run.id, "preset": "serhant-v4", "spec": spec, "kind": "production",
                                  "operations": [], "headline_options": cfg["headline_options"], **({"discovery": disc} if disc else {})})

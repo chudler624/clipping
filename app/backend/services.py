@@ -34,7 +34,7 @@ def audit(session, action: str, subject_type: str | None = None, subject_id: str
 
 
 # ------------------------------------------------------------------ versions
-OPTIONAL_SPEC = ("trim_start_s", "trim_end_s", "caption_fixes", "style", "story")
+OPTIONAL_SPEC = ("trim_start_s", "trim_end_s", "caption_fixes", "style", "story", "watermark", "disclosure")
 RENDER_SPEC_FIELDS = ("start_k", "end_k", "payoff_k", "headline", "emphasis", *OPTIONAL_SPEC)
 
 

@@ -7,7 +7,7 @@ import json, re
 from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from . import assets as AST, disclosure as D, models as M, requirements as R
+from . import assets as AST, disclosure as D, models as M, requirements as R, watermark as WMK
 from .services import audit, canon, new_id, sha256_file, approval_state, latest_checks
 
 # The platform each engine profile's watermark/export is rendered for. Only these exports exist; a platform that is not here has NO file and is refused.
@@ -39,6 +39,14 @@ RUN_PROFILE = re.compile(r"^run_[0-9a-f]{10}$")
 
 def export_platform(version: M.ClipVersion) -> str | None:
     return platform_for_profile((version.spec or {}).get("profile", ""))
+
+
+def exports_to(version: M.ClipVersion, platform: str) -> bool:
+    """A file with no watermark is not tied to a platform; a file with one is usable only where its own watermark is the right one."""
+    wm = (version.spec or {}).get("watermark")
+    if wm and wm.get("treatment") == "none":
+        return True
+    return export_platform(version) == platform
 
 
 def platform_for_profile(prof: str) -> str | None:
@@ -151,11 +159,13 @@ def _integrity_rows(session, pkg: M.PostingPackage, version: M.ClipVersion) -> l
 def _technical(session, pkg: M.PostingPackage, version: M.ClipVersion) -> list[dict]:
     tags, credit, dmin, dmax = _expected_caption_items(session, pkg.campaign_id)
     out = _integrity_rows(session, pkg, version)
-    out.append({"id": "export.platform_matches", "kind": "technical", "status": "passed" if export_platform(version) == pkg.platform else "failed",
-                "detail": f"The file was rendered for {export_platform(version) or 'an unknown platform'}."})
-    wm = next((c for c in latest_checks(session, version.id) if c.check_id == "watermark.present"), None)
-    out.append({"id": "watermark.present", "kind": "technical", "status": {"pass": "passed", "fail": "failed"}.get(wm.status, "unchecked") if wm else "unchecked",
-                "detail": "Measured on this exact file at verification." if wm else "Not measured on this file."})
+    neutral = ((version.spec or {}).get("watermark") or {}).get("treatment") == "none"
+    out.append({"id": "export.platform_matches", "kind": "technical", "status": "passed" if exports_to(version, pkg.platform) else "failed",
+                "detail": ("This file carries no watermark, so it is not tied to one platform." if neutral else f"The file was rendered for {export_platform(version) or 'an unknown platform'}.")})
+    checks_now = {c.check_id: {"status": c.status} for c in latest_checks(session, version.id)}
+    vs = WMK.version_state(session, version, pkg.platform, checks_now)
+    out.append({"id": "watermark.present", "kind": "technical", "status": "passed" if vs["ok"] else ("failed" if vs["blocks"] else "unknown"),
+                "detail": f"{vs['label']}: {vs['detail']}", "watermark_state": vs["state"], "rule": vs["rule"], "rule_confirmed": vs["rule_confirmed"]})
     cap = pkg.caption or ""
     if tags is None:
         out.append({"id": "caption.required_hashtags", "kind": "technical", "status": "unknown", "detail": "No confirmed hashtag requirement for this campaign."})
@@ -188,7 +198,7 @@ def platform_options(session, version_id: str) -> list[dict]:
     have = export_platform(v) if v else None
     out = []
     for plat in PLATFORMS:
-        if plat == have:
+        if exports_to(v, plat) if v else False:
             out.append({"platform": plat, "available": True, "reason": ""})
         else:
             out.append({"platform": plat, "available": False,
@@ -237,7 +247,7 @@ def create_package(session, settings, *, version_id: str, platform: str, handle:
     if not HANDLE.match(h):
         raise PackageError("bad_handle", "Enter the account handle you will post from, for example @mypage (letters, numbers, dots and underscores).")
     h = "@" + h.lstrip("@")
-    if export_platform(v) != platform:
+    if not exports_to(v, platform):
         raise PackageError("no_export", f"There is no {platform} export of this version: its file was rendered for {export_platform(v) or 'no known platform'} (that watermark). Rendering platform variants is not built, so no {platform} package can be made.")
     p = Path(v.mp4_path)
     if not p.is_file() or sha256_file(p) != v.sha256 or a["sha256"] != v.sha256:

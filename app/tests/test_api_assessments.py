@@ -50,7 +50,7 @@ def test_assess_runs_in_the_worker_and_the_queue_shows_the_persisted_score(app, 
     run_worker(app, settings)
     c = client.get("/api/clips").json()["clips"][0]
     a = c["assessment"]
-    assert a["rubric_version"] == "editorial-v1" and a["status"] == "provisional" and 0 < a["coverage"] < 1 and a["label"] == "Provisional score"
+    assert a["rubric_version"] == "editorial-v2" and a["status"] == "provisional" and 0 < a["coverage"] < 1 and a["label"] == "Provisional score"
     d = client.get("/api/versions/ver_v1/assessment").json()
     assert d["assessment"]["criteria"] and len(d["history"]) == 1 and "does not predict" in d["disclaimer"]
 

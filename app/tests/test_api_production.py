@@ -34,11 +34,13 @@ def test_start_is_refused_until_ready_and_the_reasons_are_listed(env):
     bad = c.post("/api/campaigns/cmp_n/productions", headers=H, json={"source_id": sid}); assert bad.status_code == 409 and bad.json()["error"]["code"] == "not_ready"
     assert c.post(f"/api/sources/{sid}/authorize", headers=H, json={"note": "ok"}).status_code == 400
     assert c.post(f"/api/sources/{sid}/authorize", headers=H, json={"note": "Owner supplied this file for the campaign"}).json()["authorized"] is True
-    assert any("paid-promotion wording" in m for m in c.get("/api/campaigns/cmp_n/production-readiness").json()["missing"])      # no guessed wording
+    rd = c.get("/api/campaigns/cmp_n/production-readiness").json()
+    # unresolved disclosure wording and an unknown watermark rule are publication warnings, never render blockers: a clean draft can be made, and nothing is guessed
+    assert rd["can_start"] is True and not any("paid-promotion" in m or "watermark" in m.lower() for m in rd["missing"])
+    assert {w["id"] for w in rd["warnings"]} == {"watermark.rules", "disclosure.wording"}
+    assert {w["label"] for w in rd["warnings"]} == {"Check watermark rules", "Disclosure confirmation needed"}
     assert c.put("/api/campaigns/cmp_n/disclosure", headers=H, json={"wording": "ad", "overlay_seconds": 5}).status_code == 200
-    with a.state.factory() as s:
-        R.add_version(s, "cmp_n", {"watermark_files": {"value": {"Instagram": str(wm)}, "state": "owner_confirmed", "source": "owner"}}, actor="owner"); s.commit()
-    assert c.get("/api/campaigns/cmp_n/production-readiness").json()["can_start"] is True
+    assert {w["id"] for w in c.get("/api/campaigns/cmp_n/production-readiness").json()["warnings"]} == {"watermark.rules"}
     run = c.post("/api/campaigns/cmp_n/productions", headers=H, json={"source_id": sid, "target_count": 2, "label": "integration test"}); assert run.status_code == 201, run.text
     rid = run.json()["id"]
     assert c.post("/api/campaigns/cmp_n/productions", headers=H, json={"source_id": sid}).status_code == 409                # duplicate prevention

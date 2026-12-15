@@ -10,7 +10,7 @@ __all__ = ["ContractError", "validate_render_request", "validate_verify_request"
 
 ID_RX = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 RENDER_FIELDS = {"contract", "command", "request_id", "profile", "preset", "out_dir", "spec"}
-SPEC_FIELDS = {"start_k", "end_k", "payoff_k", "headline", "emphasis", "headline_layout", "trim_start_s", "trim_end_s", "caption_fixes", "style", "story"}
+SPEC_FIELDS = {"start_k", "end_k", "payoff_k", "headline", "emphasis", "headline_layout", "trim_start_s", "trim_end_s", "caption_fixes", "style", "story", "watermark", "disclosure"}
 STYLE_BOUNDS = {"headline_y": (-3, 1), "caption_y": (-4, 1), "headline_size": (-3, 2), "caption_size": (-3, 2),
                 "disclosure_y": (-4, 0), "disclosure_size": (0, 3)}
 PLAIN = re.compile(r"[^\x00-\x1f\x7f<>]{1,40}")
@@ -63,6 +63,39 @@ def _safe_path(raw, storage_root: Path, what: str, must_not_exist: bool = False)
     return rp
 
 
+def _watermark_block(w) -> dict:
+    """{"treatment": "none"} (no compositing step at all) or {"treatment": "mark", platform, asset_sha256, file} naming an existing PNG whose hash matches."""
+    if not isinstance(w, dict) or w.get("treatment") not in ("none", "mark"):
+        raise ContractError("watermark", "watermark.treatment must be 'none' or 'mark'")
+    if w["treatment"] == "none":
+        if set(w) != {"treatment"}:
+            raise ContractError("watermark", "a no-watermark render takes no other watermark field")
+        return {"treatment": "none"}
+    f = w.get("file")
+    if not isinstance(f, str) or not Path(f).is_absolute() or ".." in Path(f).parts or not Path(f).is_file() or Path(f).suffix.lower() != ".png":
+        raise ContractError("watermark_file", "watermark.file must be the absolute path of an existing PNG")
+    import hashlib
+    if not isinstance(w.get("platform"), str) or not PLAIN.fullmatch(w["platform"]):
+        raise ContractError("watermark", "watermark.platform must be a platform name")
+    sha = hashlib.sha256(Path(f).read_bytes()).hexdigest()
+    if w.get("asset_sha256") and w["asset_sha256"] != sha:
+        raise ContractError("watermark_hash", "the watermark file no longer matches the hash recorded for this version")
+    return {"treatment": "mark", "platform": w["platform"], "asset_sha256": sha, "file": f}
+
+
+def _disclosure_block(d) -> dict:
+    """{"overlay_text": str, "overlay_seconds": n} or {"overlay_text": None} (no wording chosen: nothing is drawn)."""
+    if not isinstance(d, dict) or set(d) - {"overlay_text", "overlay_seconds"} or "overlay_text" not in d:
+        raise ContractError("disclosure", "disclosure takes overlay_text (or null) and overlay_seconds")
+    t = d["overlay_text"]
+    if t is None:
+        return {"overlay_text": None}
+    sec = d.get("overlay_seconds", 3.0)
+    if not isinstance(t, str) or not PLAIN.fullmatch(t) or isinstance(sec, bool) or not isinstance(sec, (int, float)) or not (0.5 <= sec <= 10):
+        raise ContractError("disclosure", "overlay_text must be 1-40 characters of plain text and overlay_seconds between 0.5 and 10")
+    return {"overlay_text": t, "overlay_seconds": float(sec)}
+
+
 def validate_render_request(req: dict, storage_root: Path) -> dict:
     _common(req, "render-version", RENDER_FIELDS)
     prof = get_profile(req["profile"])
@@ -107,6 +140,10 @@ def validate_render_request(req: dict, storage_root: Path) -> dict:
         if not isinstance(st, dict) or any(k not in STYLE_BOUNDS or isinstance(v, bool) or not isinstance(v, int) or not (STYLE_BOUNDS[k][0] <= v <= STYLE_BOUNDS[k][1]) for k, v in st.items()):
             raise ContractError("style", f"style keys must be among {sorted(STYLE_BOUNDS)} with whole-number steps inside the safe range")
         out["spec"]["style"] = dict(st)
+    if spec.get("watermark") is not None:
+        out["spec"]["watermark"] = _watermark_block(spec["watermark"])
+    if spec.get("disclosure") is not None:
+        out["spec"]["disclosure"] = _disclosure_block(spec["disclosure"])
     if spec.get("story") is not None:
         try:
             out["spec"]["story"] = ST.validate_story(spec["story"], Path(storage_root))

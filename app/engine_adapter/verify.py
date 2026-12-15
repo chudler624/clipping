@@ -37,14 +37,21 @@ def verify_version(req: dict, emit) -> dict:
     out_file.parent.mkdir(parents=True, exist_ok=True)
     emit({"event": "stage", "stage": "measure", "percent": 10})
     with contextlib.redirect_stdout(sys.stderr):
-        mods, spec, aliases, words, sents, rules3 = load_engine(req["profile"], out_file.parent / "runtime-spec.json")
+        wmb = exp.get("watermark")
+        mods, spec, aliases, words, sents, rules3 = load_engine(req["profile"], out_file.parent / "runtime-spec.json", wmb)
         from clipcore import campaign as C, deliverable as D
         card = json.loads((ed / "cards.json").read_text(encoding="utf-8"))[0]
         probe = ffprobe(mp4)
         gate = D.check(mp4, expected_s=float(card["duration_render_s"]), spec=D.export_spec({**spec, "duration_s": [0, 1e9]}))
         emit({"event": "stage", "stage": "watermark", "percent": 40})
-        wm = C.watermark_path(spec, "instagram", PROJECT_ROOT)
-        pres = C.watermark_presence(mp4, wm, tuple(card["watermark_box"]))
+        if wmb and wmb.get("treatment") == "none":
+            # a version rendered without a watermark: prove nothing was drawn. The export copied the video stream; its hash must equal the renderer's own output's
+            from .render import video_md5
+            pres = {"ok": None, "applicable": False, "treatment": "none", "present_frames": 0, "frames": 0, "video_md5_final": video_md5(mp4),
+                    "video_md5_engine_render": (card.get("watermark_presence") or {}).get("video_md5_engine_render")}
+        else:
+            wm = C.watermark_path(spec, "instagram", PROJECT_ROOT)
+            pres = C.watermark_presence(mp4, wm, tuple(card["watermark_box"]))
         emit({"event": "stage", "stage": "loudness", "percent": 70})
         loud = mods["ER"].loudness(mp4)
     vis_all = json.loads((ed / "visual.json").read_text(encoding="utf-8")) if (ed / "visual.json").exists() else {}
@@ -57,7 +64,8 @@ def verify_version(req: dict, emit) -> dict:
     text = " ".join(sents[k]["text"] for k in range(exp["start_k"], exp["end_k"] + 1)) if "start_k" in exp else ""
     hp = mods["E"].ground(exp["headline"], text, aliases) if exp.get("headline") and text else []
     m = {"probe": probe, "gate": {"ok": gate["ok"], "problems": gate["problems"]},
-         "watermark": {"ok": pres.get("ok"), "present_frames": pres.get("present_frames"), "frames": pres.get("frames")},
+         "watermark": {"ok": pres.get("ok"), "present_frames": pres.get("present_frames"), "frames": pres.get("frames"), "applicable": pres.get("applicable", True),
+                       "treatment": pres.get("treatment", "mark"), "video_md5_final": pres.get("video_md5_final"), "video_md5_engine_render": pres.get("video_md5_engine_render")},
          "loudness": loud, "visual": vis, "clipsmith_qa": card.get("clipsmith_qa", {"ok": False, "problems": ["missing"]}),
          "headline_problems": hp, "ass_text": ass_text, "srt_text": srt_text, "first_cue": _first_cue(Path(card["srt"])) if card.get("srt") else None,
          "moments": {"start": float(moments["start"]), "end": float(moments["end"])}}

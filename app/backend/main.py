@@ -1,4 +1,5 @@
 from __future__ import annotations
+from datetime import datetime, timezone
 import asyncio, json, re, sys
 from pathlib import Path
 from fastapi import Depends, FastAPI, Request
@@ -7,7 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from starlette.concurrency import run_in_threadpool
 
-from . import activity as ACT, listing as LS, disclosure as DS, sourcing as SRC, assessments as AS, assets as AST, story_catalog as SCAT, story_edit as SE, story_prefs as PF, story_verify as SV, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
+from . import watermark as WMK, activity as ACT, listing as LS, disclosure as DS, sourcing as SRC, assessments as AS, assets as AST, story_catalog as SCAT, story_edit as SE, story_prefs as PF, story_verify as SV, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
 from . import music_import as MI, meta_downloads as MD
 from .db import make_engine, make_session_factory
 from .migrate import upgrade
@@ -317,6 +318,24 @@ class WorkIn(BaseModel):
     note: str = Field(default="", max_length=300)
 
 
+class WatermarkRuleIn(BaseModel):
+    default: str | None = None
+    platforms: dict[str, str] = Field(default_factory=dict)
+    state: str = "owner_confirmed"
+    source: str = Field(default="", max_length=400)
+    excerpt: str = Field(default="", max_length=600)
+
+
+class WatermarkAssetIn(BaseModel):
+    platform: str = Field(max_length=30)
+    path: str = Field(max_length=500)
+
+
+class WatermarkRevisionIn(BaseModel):
+    treatment: str = "follow_rule"
+    platform: str = "Instagram"
+
+
 class DisclosureIn(BaseModel):
     wording: str = Field(max_length=40)
     partner: str = Field(default="", max_length=60)
@@ -399,7 +418,7 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
                 "created_at": v.created_at.isoformat(), "media_url": f"/media/versions/{v.id}", "approval": S.approval_state(s, v.id), "summary": S.check_summary(rows),
                 "operations": meta.get("operations", []), "review_flags": meta.get("review_flags", []), "change_note": meta.get("change_note", ""),
                 "first_line": (meta.get("plan") or {}).get("first_line"), "last_line": (meta.get("plan") or {}).get("last_line"), "revision_id": meta.get("revision_id"),
-                "preset": spec.get("preset"), "story": story_summary(meta, s, v.id)}
+                "preset": spec.get("preset"), "story": story_summary(meta, s, v.id), "watermark": WMK.review_card(s, v)}
 
     def story_summary(meta: dict, s=None, version_id: str | None = None):
         se = meta.get("story_edit")
@@ -767,6 +786,57 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
         except ValueError as e:
             return JSONResponse({"error": {"code": "bad_wording", "message": str(e)}}, status_code=400)
         return disclosure_plan(campaign_id, "", s)
+
+    # ---------------------------------------------------------------- watermark rule, asset, revisions (a watermark is optional unless the campaign requires it)
+    def watermark_view(s, campaign_id: str) -> dict:
+        stat = {p: WMK.status(s, campaign_id, p) for p in PK.PLATFORMS}
+        base = WMK.status(s, campaign_id, None)
+        fld = WMK.rule_field(s, campaign_id)
+        return {"campaign": WMK.status(s, campaign_id, WMK.DEFAULT_PLATFORM), "overall": base, "platforms": stat, "stored_rule": fld, "warnings": PR.publication_warnings(s, campaign_id),
+                "states": list(WMK.RULE_STATES), "labels": WMK.LABELS, "disclosure": {"choice": DS.current_choice(s, campaign_id)}}
+
+    @app.get("/api/campaigns/{campaign_id}/watermark")
+    def watermark_get(campaign_id: str, s=Depends(db)):
+        if not s.get(M.Campaign, campaign_id): return no_campaign()
+        return watermark_view(s, campaign_id)
+
+    @app.put("/api/campaigns/{campaign_id}/watermark-rule")
+    def watermark_set_rule(campaign_id: str, body: WatermarkRuleIn, s=Depends(db)):
+        """The owner states or corrects the rule (provenance owner_confirmed). It is a new requirement version; older versions and approved files are untouched."""
+        if not s.get(M.Campaign, campaign_id): return no_campaign()
+        ev = [{"state": body.default or next(iter(body.platforms.values()), "optional"), "scope": "all", "excerpt": body.excerpt, "source": body.source or "owner", "method": "owner",
+               "observed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "extracted": False}] if body.excerpt else []
+        try:
+            WMK.set_rule(s, campaign_id, {"default": body.default, "platforms": body.platforms, "evidence": ev}, state=body.state, source=body.source or "owner confirmed against the campaign brief")
+        except ValueError as e:
+            return JSONResponse({"error": {"code": "bad_rule", "message": str(e)}}, status_code=400)
+        return watermark_view(s, campaign_id)
+
+    @app.post("/api/campaigns/{campaign_id}/watermark-asset", status_code=201)
+    def watermark_set_asset(campaign_id: str, body: WatermarkAssetIn, s=Depends(db)):
+        if not s.get(M.Campaign, campaign_id): return no_campaign()
+        if body.platform not in PK.PLATFORMS:
+            return JSONResponse({"error": {"code": "bad_platform", "message": f"platform must be one of {list(PK.PLATFORMS)}"}}, status_code=400)
+        try:
+            WMK.associate_asset(s, campaign_id, body.platform, body.path)
+        except ValueError as e:
+            return JSONResponse({"error": {"code": "bad_asset", "message": str(e)}}, status_code=400)
+        return watermark_view(s, campaign_id)
+
+    @app.post("/api/versions/{version_id}/watermark-revision", status_code=202)
+    def watermark_revision(version_id: str, body: WatermarkRevisionIn, s=Depends(db)):
+        """Queue a NEW version with the watermark added, removed or corrected. Nothing is approved or inherited."""
+        try:
+            return WMK.revise(s, version_id, body.treatment, body.platform)
+        except WMK.RevisionRefused as e:
+            return JSONResponse({"error": {"code": e.code, "message": e.message, "detail": e.detail}}, status_code=404 if e.code == "not_found" else 409)
+
+    @app.post("/api/versions/{version_id}/disclosure-revision", status_code=202)
+    def disclosure_revision(version_id: str, s=Depends(db)):
+        try:
+            return WMK.revise_disclosure(s, version_id)
+        except WMK.RevisionRefused as e:
+            return JSONResponse({"error": {"code": e.code, "message": e.message, "detail": e.detail}}, status_code=404 if e.code == "not_found" else 409)
 
     # ---------------------------------------------------------------- publishing: packages, publications, money
     def publish_view(s) -> dict:

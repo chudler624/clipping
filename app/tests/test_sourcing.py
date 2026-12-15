@@ -217,11 +217,14 @@ def test_readiness_for_a_campaign_with_only_channels_says_a_channel_is_not_foota
     assert any("channels, which are places to look and not footage" in m for m in out["missing"])
 
 
-def test_no_logo_campaign_is_not_asked_for_a_watermark_and_is_blocked_with_the_reason(session, settings):
+def test_no_logo_campaign_is_not_asked_for_a_watermark_and_renders_clean(session, settings):
+    from backend import watermark as W
     r = S.intake(session, campaign_url=CP, requirements_url=BP, fetcher=Fake({CP: ok(CAMPAIGN_HTML), BP: ok(BRIEF_HTML)}))
     out = PR.readiness(session, settings, r["campaign_id"], installed_models=["gpt-oss:20b", "qwen3.5:9b"])
     joined = " ".join(out["missing"])
-    assert "logos of any kind are not allowed" in joined and "watermark image" not in joined
+    assert "watermark" not in joined.lower() and "logos" not in joined                      # no blocker about logos or an image
+    st = W.status(session, r["campaign_id"], "Instagram")
+    assert st["state"] == "prohibited" and st["label"] == "No watermark permitted" and W.render_treatment(session, r["campaign_id"])["treatment"] == "none"
 
 
 # ------------------------------------------------------------------------------------------------------------------ the API the Campaigns page calls

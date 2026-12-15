@@ -17,7 +17,7 @@ def no_audio(_):
 
 def test_assess_persists_a_version_specific_row(session, seeded, settings):
     a = A.assess_version(session, settings, "ver_v1", judge=judge_top, measure=no_audio); session.commit()
-    assert a.version_id == "ver_v1" and a.file_sha256 == seeded["v1"].sha256 and a.rubric_version == "editorial-v1" and a.status == "provisional"
+    assert a.version_id == "ver_v1" and a.file_sha256 == seeded["v1"].sha256 and a.rubric_version == "editorial-v2" and a.status == "provisional"
     v = A.view(A.latest(session, "ver_v1"))
     assert v["label"] == "Provisional score" and v["coverage"] == pytest.approx(v["assessed_max"] / 100) and {c["key"] for c in v["criteria"]} == set(SC.RUBRIC)
 

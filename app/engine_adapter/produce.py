@@ -99,6 +99,9 @@ def run_stage(req: dict, root: Path, emit) -> dict:
             import serhant_run as SR
             from .render import bind_profile
             bind_profile(SR, prof)
+            if prof.get("watermark"):
+                from .render import _apply_treatment
+                _apply_treatment(SR, None, prof["watermark"], prof)       # the stages derive their runtime spec without demanding a watermark file when none is used
             SR.RUNTIME_SPEC = out_root / "inputs" / "run-spec.json"
             SR.RUNTIME_SPEC.parent.mkdir(parents=True, exist_ok=True)
             link = out_root / SR.EP_ID / "prepared"

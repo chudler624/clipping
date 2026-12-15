@@ -15,7 +15,8 @@ def own(v, state="owner_confirmed"): return {"value": v, "state": state, "source
 def tjr(session, seeded, settings):
     """A non-Serhant campaign whose brief says nothing about disclosure wording."""
     session.get(models.Campaign, "cmp_1").key = "tjr"; session.commit()
-    R.add_version(session, "cmp_1", {"required_hashtags": own(["#TJR"]), "platforms": own(["TikTok", "Instagram", "YouTube"])}, actor="owner"); session.commit()
+    R.add_version(session, "cmp_1", {"required_hashtags": own(["#TJR"]), "platforms": own(["TikTok", "Instagram", "YouTube"]),
+                                     "watermark_rule": own({"default": "required", "platforms": {}, "evidence": []})}, actor="owner"); session.commit()     # these tests are about the disclosure, so the watermark rule is settled
     return seeded
 
 
@@ -187,9 +188,10 @@ def test_api_plan_and_choice(client):
 def test_production_is_blocked_until_wording_is_chosen_and_the_preset_copy_carries_it(session, settings, seeded, tmp_path):
     from backend import production as PR
     r = PR.readiness(session, settings, "cmp_1", installed_models=["x"])
-    assert any("paid-promotion wording" in m for m in r["missing"])
+    assert not any("paid-promotion" in m for m in r["missing"])                     # unresolved wording is a publication warning, not a render blocker
+    assert [w["label"] for w in r["warnings"] if w["id"] == "disclosure.wording"] == ["Disclosure confirmation needed"]
     choose(session, "advertisement", secs=6)
-    assert not any("paid-promotion wording" in m for m in PR.readiness(session, settings, "cmp_1", installed_models=["x"])["missing"])
+    assert not any(w["id"] == "disclosure.wording" for w in PR.readiness(session, settings, "cmp_1", installed_models=["x"])["warnings"])
     camp = session.get(models.Campaign, "cmp_1"); camp.key = PR.SERHANT_KEY; session.commit()
     src = session.get(models.Source, "src_1")
     before = PR.SERHANT_PRESET.read_bytes()

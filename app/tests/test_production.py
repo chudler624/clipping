@@ -35,7 +35,7 @@ def ready_kit(session, world):
 
 def test_start_is_blocked_with_exact_reasons_until_everything_it_needs_exists(session, settings, world, monkeypatch):
     r = PR.readiness(session, settings, "cmp_n", installed_models=MODELS)
-    assert r["can_start"] is False and any("No source footage" in m for m in r["missing"]) and any("watermark" in m for m in r["missing"])
+    assert r["can_start"] is False and any("No source footage" in m for m in r["missing"]) and not any("watermark" in m.lower() for m in r["missing"])         # a watermark is never a render blocker
     src = PR.register_source(session, "cmp_n", str(world["file"]), prober=PROBE); session.commit()
     assert src.authorized is False and src.sha256 and src.width == 1920
     r = PR.readiness(session, settings, "cmp_n", installed_models=MODELS)
@@ -154,12 +154,16 @@ def test_run_reads_as_running_as_soon_a_stage_is_running(session, settings, worl
     assert PR.run_view(session, run)["status"] == "running"
 
 
-def test_non_serhant_campaigns_need_an_existing_instagram_watermark_png(session, settings, world):
-    from backend import requirements as R
-    R.add_version(session, "cmp_n", {"watermark_files": {"value": {"TikTok": str(world["wm"])}, "state": "owner_confirmed", "source": "owner"}}, actor="owner"); session.commit()
-    assert any("Instagram watermark" in m for m in PR.kit(session, session.get(models.Campaign, "cmp_n"))["missing"])
+def test_a_watermark_image_is_never_demanded_to_start_a_non_serhant_production(session, settings, world):
+    from backend import requirements as R, watermark as W
+    k = PR.kit(session, session.get(models.Campaign, "cmp_n"))
+    assert k["ok"] is True and k["missing"] == []
+    # a required rule without an image: still startable, with a visible warning and a clean treatment
+    W.set_rule(session, "cmp_n", {"default": "required"}, state="owner_confirmed", source="owner"); session.commit()
+    t = W.render_treatment(session, "cmp_n")
+    assert t["treatment"] == "none" and any(w["id"] == "watermark.needed" for w in PR.publication_warnings(session, "cmp_n"))
     ready_kit(session, world)
-    assert PR.kit(session, session.get(models.Campaign, "cmp_n"))["ok"] is True
+    assert W.render_treatment(session, "cmp_n")["treatment"] == "mark"
 
 
 def test_clips_made_by_a_production_can_be_packaged_for_the_platform_the_engine_rendered():

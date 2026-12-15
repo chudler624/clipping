@@ -150,7 +150,7 @@ class Worker:
                    "mp4": str(version_dir / res["mp4"]), "engine_dir": str(version_dir / res["engine_dir"]), "out_file": str(version_dir / "verification.json"),
                    "expected": {"duration_s": res["duration_s"], "headline": res["headline"], "start_k": plan["start_k"], "end_k": plan["end_k"], "first_line": plan["first_line"],
                                 "last_line": plan["last_line"], "plan_start": plan["start"], "plan_end": plan["end"],
-                                "speech_clipped": plan.get("speech_clipped"), "caption_fixes": p["spec"].get("caption_fixes") or [], **({"discovery": p["discovery"]} if p.get("discovery") else {})},
+                                "speech_clipped": plan.get("speech_clipped"), "caption_fixes": p["spec"].get("caption_fixes") or [], **({"watermark": p["spec"]["watermark"]} if p["spec"].get("watermark") else {}), **({"disclosure": p["spec"]["disclosure"]} if p["spec"].get("disclosure") is not None else {}), **({"discovery": p["discovery"]} if p.get("discovery") else {})},
                    "prefs": self.settings.owner_prefs}
         vres = self.run_adapter("verify-version", ver_req, job.id, f"{job.id}-verify")
         if vres.get("status") != "verified":
@@ -172,7 +172,7 @@ class Worker:
                                        sha256=res["sha256"], nbytes=res["bytes"], duration_s=res["duration_s"], source_start=plan["start"], source_end=plan["end"],
                                        meta={"plan": plan, "engine": res["engine"], "preset_sha256": res["preset_sha256"], "operations": p.get("operations", []),
                                              "revision_id": p.get("revision_id"), "base_version_number": base.number if base else None, "render_wall_s": res["wall_s"],
-                                             "artifacts": res["artifacts"],
+                                             "artifacts": res["artifacts"], "watermark": res.get("watermark"), "disclosure_render": res.get("disclosure"), "change_note": p.get("change_note", ""),
                                              **({"story_edit": {**res["story_edit"], "plan_id": p.get("plan_id"), "variant": p.get("variant"), "catalog_version": p.get("catalog_version"),
                                                                 "applied_edits": p.get("applied_edits", []), "rights_log": rights_log, "preference_version": p.get("preference_version")}} if res.get("story_edit") else {})})
             except S.DuplicateVersion as d:

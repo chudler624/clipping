@@ -26,8 +26,72 @@ def _git_head(repo: Path) -> str | None:
         return None
 
 
-def load_engine(profile_id: str, runtime_spec_path: Path):
-    """Import the engine scripts and bind them to the profile, in memory. Returns (modules, spec, aliases, words, sents, rules3)."""
+def video_md5(path) -> str | None:
+    """MD5 of the first video stream's packets (stream copy, nothing decoded or re-encoded): equal values mean the video was not touched between two files."""
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-map", "0:v:0", "-c", "copy", "-f", "md5", "-"], capture_output=True, text=True, timeout=300)
+    m = __import__("re").search(r"MD5=([0-9a-f]{32})", r.stdout or "")
+    return m.group(1) if m else None
+
+
+def _apply_treatment(SR, ER, wm: dict, prof: dict) -> dict:
+    """Bind the watermark treatment for this single-use process, in memory (frozen scripts are never edited).
+
+    mark: the runtime campaign spec is derived from the version's own watermark block (platform + PNG), then the engine's normal overlay runs unchanged.
+    none: the runtime spec carries no watermark file at all and the export step is replaced by one that does NOT composite: the video stream is copied bit for bit
+    (no overlay filter, no PNG, no transparent placeholder) while the audio gets the same short edge fades as the normal export. The result records the video hashes
+    of the renderer's output and of the export so verification can prove nothing was drawn."""
+    C = SR.C
+    state: dict = {"treatment": wm["treatment"]}
+
+    def runtime_spec():
+        spec = C.load_spec(SR.SPEC_PATH)
+        wms = {"width_frac": 0.62, "y_center_frac": 0.69, "min_present_ratio": 0.8, "position": "away from corners"}
+        if wm["treatment"] == "mark":
+            wms.update(default=wm["file"], by_platform={wm["platform"].lower(): wm["file"]}, required="the correct platform watermark for the full video")
+        else:
+            wms.update(treatment="none", required="no watermark is added to this version")
+        spec = {**spec, "duration_s": list(SR.PLAN_BOUNDS), "export": {"width": 1080, "height": 1920, "fps": 30},
+                "glossary": {"_note": "ASR spellings seen in this episode's transcript", **SR.ASR_VARIANTS}, "self_entities": [],
+                "tags": {p: spec.get("caption_required") or [] for p in ("instagram", "youtube", "tiktok")},
+                "disclosure": {"overlay_text": "", "caption_prefix": "", "platform_toggle": "Turn on the platform's paid-promotion label when posting", "note": "chosen per campaign in the app"},
+                "watermark": wms}
+        SR.jdump(SR.RUNTIME_SPEC, spec)
+        return spec
+
+    SR.runtime_spec = runtime_spec
+    if wm["treatment"] == "none":
+        orig_path = C.watermark_path
+
+        def watermark_path(spec, platform, root):
+            return None
+
+        def apply_clean(src, dst, wm_png, spec, crf=16, fades=(0.03, 0.05)):
+            from clipcore.deliverable import CLEAN_OUTPUT_ARGS, stream_end
+            v = C.probe(src)
+            cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(src), "-map", "0:v:0", "-c:v", "copy"]
+            if v["has_audio"]:
+                a_end = stream_end(src, "a:0") or v["duration"]
+                fin, fout = fades
+                chain = ([f"afade=t=in:st=0:d={fin}"] if fin > 0 else []) + ([f"afade=t=out:st={max(0.0, a_end - fout):.3f}:d={fout}"] if fout > 0 else [])
+                cmd += ["-map", "0:a:0", "-af", ",".join(chain) or "anull", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
+            cmd += [*CLEAN_OUTPUT_ARGS, "-movflags", "+faststart", str(dst)]
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            if r.returncode:
+                raise RuntimeError(f"clean export failed: {r.stderr[-400:]}")
+            state["engine_video_md5"] = video_md5(src)
+            return (-1, -1, 0, 0)
+
+        def presence_none(video, wm_png, box, step_s=0.5):
+            return {"ok": None, "applicable": False, "treatment": "none", "present_frames": 0, "frames": 0, "video_md5_final": video_md5(video),
+                    "video_md5_engine_render": state.get("engine_video_md5")}
+
+        C.watermark_path, C.apply_watermark, C.watermark_presence = watermark_path, apply_clean, presence_none
+        state["restore"] = orig_path
+    return state
+
+
+def load_engine(profile_id: str, runtime_spec_path: Path, wm: dict | None = None):
+    """Import the engine scripts and bind them to the profile, in memory. Returns (modules, spec, aliases, words, sents, rules3). ``wm`` is the version's watermark block, if it has one."""
     prof = get_profile(profile_id)
     sys.path[:0] = [str(PROJECT_ROOT), str(PROJECT_ROOT / "scripts")]
     import serhant_run as SR
@@ -39,6 +103,8 @@ def load_engine(profile_id: str, runtime_spec_path: Path):
     from clipcore import editorial as E
     SR.RUNTIME_SPEC = runtime_spec_path               # the production script writes this into runs/v33/serhant; keep it inside the version folder
     SR.bind()
+    if wm:
+        _apply_treatment(SR, ER, wm, prof)                # after bind(): bind() installs the presence check this may replace
     spec, aliases, words, sents, legacy, rules3 = SR.setup()
     spec["watermark"]["y_center_frac"] = prof["wm_y_center"]
     return dict(SR=SR, PR=PR, DR=DR, ER=ER, V3=V3, E=E), spec, aliases, words, sents, rules3
@@ -74,8 +140,8 @@ def render_version(req: dict, emit) -> dict:
     emit({"event": "stage", "stage": "setup", "percent": 0})
     try:
         with contextlib.redirect_stdout(sys.stderr):      # engine code prints; stdout is reserved for JSON events
-            mods, spec, aliases, words, sents, rules3 = load_engine(req["profile"], out_dir / "inputs" / "serhant-run-spec.json")
             s = req["spec"]
+            mods, spec, aliases, words, sents, rules3 = load_engine(req["profile"], out_dir / "inputs" / "serhant-run-spec.json", s.get("watermark"))
             try:
                 plan = cut.plan_from_range(sents, s["start_k"], s["end_k"], s.get("payoff_k"), s.get("trim_start_s", 0.0), s.get("trim_end_s", 0.0))
             except cut.CutError as e:
@@ -97,9 +163,13 @@ def render_version(req: dict, emit) -> dict:
                 dec["story"] = engine_story                   # picked up by scripts/engine_run.render and passed to the fork (patch 11)
             preset_path = prof["presets"][req["preset"]]
             applied_style = {}
-            if s.get("style"):
+            if s.get("style") or s.get("disclosure") is not None:
                 try:
-                    text, applied_style = ST.apply_style(preset_path.read_text(encoding="utf-8"), s["style"])
+                    text = preset_path.read_text(encoding="utf-8")
+                    if s.get("disclosure") is not None:
+                        d = s["disclosure"]
+                        text = ST.apply_disclosure(text, d["overlay_text"], d.get("overlay_seconds", 3.0))
+                    text, applied_style = ST.apply_style(text, s.get("style") or {})
                 except ST.StyleError as e:
                     raise AdapterFailure("style_unavailable", str(e), stage)
                 preset_path = out_dir / "inputs" / "preset.yaml"
@@ -159,6 +229,9 @@ def render_version(req: dict, emit) -> dict:
         "headline": s["headline"], "emphasis": s["emphasis"], "preset": req["preset"], "preset_sha256": sha256_file(preset),
         "engine": {"project_head": _git_head(PROJECT_ROOT), "fork_head": _git_head(CLIPSMITH_ROOT)},
         "engine_dir": "engine/render/v",
+        "watermark": {"treatment": (s.get("watermark") or {}).get("treatment", "mark"), "declared": bool(s.get("watermark")),
+                      "presence": {k: card.get("watermark_presence", {}).get(k) for k in ("ok", "applicable", "present_frames", "frames", "video_md5_final", "video_md5_engine_render")}},
+        "disclosure": s.get("disclosure"),
         "artifacts": {"cards": "engine/render/v/cards.json", "visual": "engine/render/v/visual.json",
                       "moments": "engine/render/v/ep/moments_final.json", "effective_preset": "engine/render/v/clipper.effective.yaml",
                       "srt": _rel(out_dir, card.get("srt")), "ass": _rel(out_dir, card.get("ass"))},
