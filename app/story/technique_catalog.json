@@ -229,7 +229,7 @@
       "id": "source_cutaway",
       "name": "Source-footage cutaway",
       "category": "contextual_visual",
-      "status": "renderer_supported",
+      "status": "render_proven",
       "purpose": "For a moment, replace the speaker's picture with a different, real shot taken from the same authorised episode (for example the host listening or smiling, or the room), while the speaker's voice carries on unbroken and the picture returns to the speaker.",
       "when_to_use": [
         "a beat where the line lands and a reaction or a change of picture gives the viewer a moment to take it in",
@@ -266,7 +266,18 @@
         "location_card",
         "source_cutaway"
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "kind": "render_proof",
+          "version_id": "ver_57019c0a02",
+          "note": "P03 (owner workspace, 2026-12-15): real host close shot (episode 28:37, 1.79 s) laid over the speaker at clip 5.83-7.52 s on the line \"not that many people don't watch Bravo as a network\". Frames before/during/after inspected: speaker, host shot with captions and watermark still on screen, speaker again. Against a clean control re-render: SSIM 0.757 inside the window, 0.996/0.994 outside; audio PCM identical to the control (the speaker's voice runs on under the shot). Honest limit: the host shot is from a different moment of the episode, not a reaction to this line, and not footage of the property."
+        },
+        {
+          "kind": "render_proof",
+          "version_id": "ver_427374991c",
+          "note": "P05 (owner workspace): host shot (episode 47:53) at clip 26.11-27.22 s after an emphasis push-in; SSIM 0.757 inside, 0.9995/0.994 outside; audio identical to the control. Browser pixel diff against the clean version: before 0.3, during 45.7, after 0.4."
+        }
+      ]
     },
     {
       "id": "photo_cutaway",
@@ -452,7 +463,7 @@
       "id": "sfx_accent",
       "name": "Sound accent",
       "category": "audio_emphasis",
-      "status": "renderer_supported",
+      "status": "render_proven",
       "purpose": "A short, quiet sound placed with a graphic or a key moment.",
       "when_to_use": [
         "on a card or chip appearing",
@@ -474,7 +485,13 @@
       },
       "renderer": "adapter mix: the effect is placed at the edit's start time",
       "conflicts_with": [],
-      "evidence": []
+      "evidence": [
+        {
+          "kind": "render_proof",
+          "version_id": "ver_bf3754c678",
+          "note": "P03 pictures + audio: one 'Light whoosh' at clip 5.83 s on the cutaway. Measured: added signal peaks -13.9 dBFS in its window against dialogue at -18.9 dB RMS; loudness 14.5 LUFS vs 14.4 for the clean version, true peak -1.3 dBTP. Measured, not listened to by the assistant: a person must hear it."
+        }
+      ]
     },
     {
       "id": "dialogue_only",

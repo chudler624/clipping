@@ -262,3 +262,10 @@ architecture were done by Opus in the main session.
 - Found by real renders, not unit tests: the real render path dropped the story and the job "succeeded" with the original bytes; chip covered forehead then mouth; location-card text under captions; planner allowed overlapping graphics. All fixed test-first; guards added (renderer-received check, byte-identical refusal).
 - UNKNOWN: why a clean re-render of P03 differs from the original by about 20 ms of audio; whether any edit helps a clip (not measured, not claimed); how the audio sounds (never listened to).
 
+
+## 2026-12-15 (app) - Owner delivery on 8765 (branch `app-story-edit`)
+- VERIFIED (inspection): the owner instance ran old code on a DB at alembic 0004 (no assessment/asset/story tables), which explains the empty library, missing scores and unchanged clips. Stage D proof had been on port 8769 only.
+- VERIFIED (execution): consistent backup + integrity; rehearsal on a copy; migration 0004 to 0007 additive (7 approvals and 11 version hashes identical); real renders of P03/P05 B and C on the owner data; media routes, hashes, SSIM windows, loudness and mix levels; Playwright O1-O7 8/8 on 8765 incl. a restart. Suites: app 516, fork 508+1 skipped.
+- VERIFIED (source inspection): no property/B-roll footage in the Serhant episode (scene detection over 3074 s plus frames); cutaways are host shots from other moments, labelled as not a reaction and not the property.
+- Found by rehearsal: the posting gate (`baked_assets`) read only `music_used`; footage cutaways and SFX bypassed it. Fixed test-first.
+- UNKNOWN: how the audio sounds (never listened to); cause of the ~20 ms P03 re-render drift; whether any edit helps a clip (not measured, not claimed). Gap: motivated-visuals and mix points are unassessed for Story versions (no render-time evidence record).

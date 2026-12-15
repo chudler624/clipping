@@ -17,6 +17,7 @@ Every Story Edit in this app records: the technique, the exact words it is based
 | Figure chip (small box with the number) | The speaker says a number that a distracted viewer would otherwise miss ("20 million people watched it") | The number is vague ("a lot"), appears twice in the same breath, or has several figures: pick one or none |
 | Fact card (cutaway to a plain card) | A striking fact is the whole point and the line is not emotional. The speaker is hidden, so use it rarely | The speaker's face carries the line; the first 2 s or last 2 s of the clip |
 | Location card | A place name is the context a cold viewer needs | The place is obvious or incidental |
+| Source-footage cutaway (a real shot from the same authorised episode, about 1 to 5 s) | A quoted line is made clearer by seeing a real moment from the same conversation, and the shot is honest about what it is. The speaker's voice carries on under it and the picture returns to them | There is no truthful shot to show. The first 2 s or last 2 s of the clip. Never present it as a reaction to the line or as footage of what is being discussed: the library records this restriction and the Story tab prints it |
 | Quiet music bed (ducks under speech) | The subject is neutral or explanatory and the clip would otherwise feel bare | The speaker is emotional, intense or vulnerable; the bed's licence is not cleared for where it will be posted |
 | Sound accent | Very rarely, with a graphic, at low level | Almost always |
 | Dialogue only | The default. Often best | Never "wrong" |
@@ -35,15 +36,18 @@ Not yet buildable (listed in the catalog as `cataloged` or `experimental`, so th
 
 What it does **not** guarantee: that an edit improves a clip, that a viewer will stay longer, or that two versions will perform differently. Versions A, B and C are made for you to compare by eye and ear. Nothing here predicts views or retention.
 
-## Known limits (as of catalog 1.1.0)
+## Known limits (as of catalog 1.2.0)
 
 - The figure chip sits in the "chest zone" (about half way down the frame), chosen for one speaker framed head and shoulders. A different framing can put it somewhere awkward; check the frame, and move or remove it.
 - A push-in rescales the picture area inside the headline band layout; the band above it is a blurred copy of the picture's top edge and can show a faint streak during a zoom.
 - Fact cards and location cards are covered by tests with a real render of a synthetic clip, but have not yet been rendered and inspected on a real episode clip, so they keep the status `renderer_supported`, not `render_proven`.
-- Sound accents are implemented and unit tested, not yet used on a real clip.
+- **No property or B-roll footage exists in the Serhant episode** (checked by scene detection over the whole 51 minutes and by looking at frames: it is one edited stream of Serhant close-ups, host close-ups and, twice, a wide two-shot). The only cutaway shots that exist are short host shots from other moments of the episode. They are real and authorised, but a host shot while the guest speaks is not a reaction to the guest's line. Each carries that restriction. A graphic is not a substitute for a real shot and is never counted as one.
+- A cutaway sits under the headline, captions and watermark, which stay on screen.
+- The music level can be set on a plan (`music_level_db`, between -24 and -9 dB under the dialogue; the default is -17). The demo versions use -13: about 12 dB under speech, clearly there, never competing. It was measured, not listened to by the assistant.
+- Sound accents: one (a light whoosh on the cutaway) is used on a real clip; other effect types are not yet proven.
 - Re-rendering a clip today does not always reproduce the original file exactly (for P03, the audio is offset by about 20 ms and the picture differs slightly everywhere; P05 reproduces exactly). Compare Story Edit versions against each other and against the control re-render, not only against the original.
 - The 18 seeded sound assets are original, synthesised, and have been measured but not listened to by the assistant; all are marked experimental and none is cleared for a campaign.
 
 ## How to ask for changes
 
-In Review, open the **Story** tab for the clean version: plan, read the edits, render pictures only, render pictures and audio, then compare. If you dislike an edit, say what to remove or change in Notes (human Story Edit controls arrive in Stage E); do not approve a version you have not watched with the sound on.
+In Review, open the **Story** tab for the clean version: plan, read the edits, render pictures only, render pictures and audio, then compare. If the planner proposes nothing you want, `POST /api/versions/{id}/story-plans/manual` accepts a plan you write yourself (body `{answer, note}`); it goes through the same validation, rights and render checks. If you dislike an edit, say what to remove or change in Notes (human Story Edit controls arrive in Stage E); do not approve a version you have not watched with the sound on.
