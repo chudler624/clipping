@@ -35,3 +35,49 @@ Also found and fixed while re-running the interpreter gold set (the gold set had
 | Per-campaign render kit for campaigns other than Serhant | **Partially built, NOT VERIFIED WITH THE REAL THING.** The app can register a watermark PNG and builds an engine profile from it, but only the Serhant campaign (Instagram export, preset `serhant-v4`, Serhant glossary) has been rendered. A second campaign will need its own preset review before its first production | `test_production.py::test_non_serhant_campaigns_need_an_existing_instagram_watermark_png` (unit only) |
 | Posting to platforms, submitting to marketplaces, joining campaigns, uploading footage | **Not built, by design** | Nothing in the app can do these |
 | Measuring owner active time (the "90% AI" target) | **Not built.** The 90/10 split is a design target, not a measured claim | - |
+
+## 3. Evidence (what was actually run, 2026-12-14)
+
+Kinds are kept apart: **unit/integration tests** (fake engine, injected fake web page), **real-engine run** (the real Clipsmith adapter and local models), **browser run** (Playwright, real UI, isolated data directory), **owner instance** (the running app on port 8765).
+
+### Automated suites (final)
+| Suite | Result |
+|---|---|
+| App (`app/tests`, `-m "not engine"`) | 401 passed (399 + 2 migration tests added at the end) |
+| Interpreter gold set, rules only (48 cases) | 48/48 (gold updated for the new exact-trim / needs-choice semantics; see section 1). The local-model gold evaluation was **not** re-run this session |
+| Project suite (`tests/`) | 459 passed |
+| Clipsmith fork suite (its own `.venv`) | 469 passed, 1 skipped; fork HEAD `a4e547e` equals the recorded baseline; the 12 baseline files unchanged in every harness run |
+
+### Browser workflows (isolated data directories, real UI, real renders)
+| Workflow | Result | Notes |
+|---|---|---|
+| A1 "trim .25 seconds at the end" | **PASS** | v1 39.03 s -> v2 38.77 s (8 frames = 0.2667 s, shown as such), headline unchanged, no failed checks, original file hash unchanged. Permanent regression test as well |
+| A2 "make a better headline" | **PASS** | Three distinct options, never a refusal; choosing one renders **only** that one (states rendered / proposed / proposed); nothing approved by the request |
+| A3 campaign link | **PASS** | Opens the campaign page in a new tab, `rel="noopener noreferrer"` |
+| A4 Library shows reviewed and approved clips | **PASS** | Versions and statuses visible; test approval labelled; search works |
+| B existing campaign by link | **PASS** | Pasting its own link opens the existing workspace; no duplicate |
+| B manual campaign + pasted brief | **PASS** | Extracted values are unconfirmed until the owner confirms; production blocked with the exact missing items |
+| B refresh from the public page | **PASS** | One owner-triggered request; confirmed values kept ("1 value differs from what you confirmed; your confirmed values were kept") |
+| D prepare package -> posted -> submitted -> accepted -> paid | **PASS** | Cannot be marked posted before the manual checks; test approval excluded from money; empty money fields show "unknown", not 0 |
+| E restart | **PASS** | After a real restart: library, publication, money, requirements persist; the approved file still matches its approval hash |
+| Laptop resolutions 1366x768, 1280x720, 1024x768 | **PASS** | No horizontal scrolling on any workspace |
+| Console errors | **PASS** | None in any phase |
+
+Log: [ops-proof-2026-12-14.log](ops-proof-2026-12-14.log). Screenshots stay local in `app/e2e/shots/` (git-ignored).
+
+### Real production through the UI (Workflow C) - what it did and did not prove
+Integration test, labelled as such, on the existing authorised Serhant footage (`production_proof.py`, isolated data directory, port 8767). The owner-authorisation click was simulated by the harness and says so in its note.
+- UI steps verified: Start production is withheld with the reason; footage registers (same file = same record as the importer's); authorising needs a written note; Start appears only once ready; a second start is refused (409).
+- The real engine ran: **prepare** reused the cached transcript (same path, same 3074.3 s duration; the note says so), **select** 786 s, **plan** 2796 s over 20 of 30 candidates. **Result: 0 clips accepted.** The run finishes as "completed - no clips" and shows the 20 per-candidate reasons (for example "opening unclear to a cold viewer", "no finished ending", "headline does not fit 2 x 22 characters"). An earlier 8-candidate attempt also produced 0.
+- The same strict planner accepted 1 of 30 in the original frozen run (`runs/v33/serhant/plan.json`, candidate 1). **The 10 v35 clips the owner is reviewing came from the later near-miss/diagnostic path (docs 28/29), which is not wired into the app.** So the honest yield of "start production from the app" on this source is currently very low.
+- Continuation proof (`production_render_proof.py`): feeding that one accepted original-plan moment into the app's own register -> render -> verify -> headline path produced clip G01 (17.7 s, render about 40 s) that arrived in Review and Library as awaiting review, with 3 auto-generated headline options, verification summary (0 mandatory failures, 2 advisory flags, 1 unchecked: disclosure overlay), a test approval, an Instagram package, and TikTok refused (409). No console errors.
+- First attempt timing was contaminated by an orphaned worker started by an earlier harness (select 1747 s vs 786 s clean); the harness now kills process trees.
+
+### Bugs found only by running the real thing (all fixed, test first)
+`clipcore` not importable in the worker process (headline jobs failed); production clips had no export platform; a clip with no version yet crashed Today/Review (500); `change.source_range` failed for a clip starting at the episode start; interpreter regressions (publish topic, caption font, trim+move on the same side); **concurrent start-up migrations (API and worker) raced and left the owner database half-migrated at revision 0003** - found when restarting the owner instance; fixed with an OS file lock and an idempotent migration (`tests/test_migrations.py`). The owner database was backed up first (`app/data/backup-2026-12-14/`) and migrated cleanly to 0004 with the owner's approvals intact.
+
+### Not demonstrated
+- A real render for any campaign other than Serhant.
+- Production yield sufficient for a pilot (see above).
+- Public-page parsing against more than one live page (one request exercised).
+- Owner active time (the 90/10 target is not instrumented).
