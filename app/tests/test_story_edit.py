@@ -1,0 +1,308 @@
+"""Story Edit planning: quote placement on the clip's own caption timing, figure grounding, restraint, conflicts, plan validation, rights at render time, and the API job flow."""
+import json, math, struct, wave
+from pathlib import Path
+import pytest
+from fastapi.testclient import TestClient
+from backend import assets as AST, models as M, services as S, story_catalog as CAT, story_edit as SE
+from backend.main import create_app
+from backend.security import COOKIE
+from backend.worker import Worker
+from conftest import seed_data, good_checks, make_mp4
+
+H = {"x-clipops": "1"}
+SRT = """1
+00:00:00,120 --> 00:00:04,580
+You know, we did a property tour in
+LA and 20 million people watched it.
+
+2
+00:00:04,580 --> 00:00:10,390
+And it's like, not that many people
+don't watch Bravo as a network.
+
+3
+00:00:10,907 --> 00:00:15,767
+So the network has shifted and then COVID
+hits and we're starting the company and
+
+4
+00:00:15,767 --> 00:00:19,557
+every seller we had and every developer
+we had said, everything's got to be video.
+
+5
+00:00:19,647 --> 00:00:23,327
+Every agent starts scrambling and I'm
+sitting there with a production company
+
+6
+00:00:23,327 --> 00:00:30,000
+saying, thank you. That is how we survived,
+and honestly the best decision we ever made.
+"""
+CAT_ = CAT.load()
+
+
+class V:                                          # the few fields of a version the planner reads
+    id, sha256, duration_s, headline = "ver_x", "ab" * 32, 30.0, "20M watched our LA property tour"
+
+
+CUES = SE.cues_from_srt(SRT)
+
+
+def test_cues_come_from_the_versions_own_captions_on_the_clip_timeline():
+    assert len(CUES) == 6 and CUES[0]["start"] == pytest.approx(0.12) and CUES[0]["end"] == pytest.approx(4.58)
+    assert "20 million people watched it" in CUES[0]["text"]
+
+
+def test_quote_is_placed_inside_its_caption_cue_and_unknown_quotes_are_refused():
+    loc = SE.locate(CUES, "20 million people watched it")
+    assert loc and 0.12 < loc["start"] < 4.58 and loc["end"] == pytest.approx(4.58, abs=0.1) and "estimated" in loc["timing"]
+    assert SE.locate(CUES, "twenty five million people watched it") is None
+    assert SE.locate(CUES, "tiny") is None
+
+
+def test_quote_may_span_two_cues_and_ignores_punctuation_and_case():
+    loc = SE.locate(CUES, "Watched it and it's like not that many people")
+    assert loc and loc["cue_index"] == 0 and loc["cue_end_index"] == 1
+
+
+@pytest.mark.parametrize("fig,ev,ok", [("$20M", "and 20 million people watched it", True), ("20M", "twenty million people", True), ("20 million", "20 million people", True), ("$25M", "20 million people watched it", False),
+                                       ("20", "20 million people", False), ("20%", "20 million people", False), ("Bravo", "don't watch Bravo as a network", True), ("Netflix", "don't watch Bravo as a network", False),
+                                       ("2M", "2 million viewers watched live weekly", True), ("2M", "two million viewers", True), ("1.5B", "one point five billion", False)])
+def test_figures_on_screen_must_be_exactly_what_was_said(fig, ev, ok):
+    assert (SE.figure_problems(fig, ev) == []) is ok
+
+
+def sug(tid, quote, **kw):
+    return {"technique_id": tid, "quote": quote, "beat": "payoff", "rationale": "the number is the point", "confidence": "high", **kw}
+
+
+def build(*s, version=V):
+    return SE.build_plan(version=version, cues=CUES, suggestions=list(s), catalog=CAT_, planner={"kind": "test"})
+
+
+def test_grounded_chip_is_placed_from_the_quote_with_evidence_and_a_clear_status():
+    p = build(sug("stat_chip", "20 million people watched it", figure="$20M", label="watched the property tour"))
+    e = p["edits"][0]
+    assert e["technique_id"] == "stat_chip" and 0.6 <= e["start_s"] < 4.6 and e["end_s"] - e["start_s"] == pytest.approx(2.6, abs=0.01)
+    assert e["evidence"]["quote"] == "20 million people watched it" and e["verification"] == {"status": "unverified"} and p["absence"] is None
+    assert SE.validate_plan(p, V, CUES, CAT_)["ok"]
+
+
+def test_a_figure_that_was_not_said_is_dropped_with_the_reason():
+    p = build(sug("stat_chip", "20 million people watched it", figure="$25M"))
+    assert p["edits"] == [] and "not what was said" in p["dropped"][0]["reason"] and p["absence"]["reason"]
+
+
+def test_unbuilt_unknown_and_unlocatable_suggestions_are_dropped_not_guessed():
+    p = build(sug("photo_cutaway", "20 million people watched it"), sug("hologram", "20 million people watched it"), sug("stat_chip", "words that were never said at all", figure="$1M"))
+    assert p["edits"] == [] and [d["reason"] for d in p["dropped"]][0].startswith("photo_cutaway is 'cataloged'")
+    assert "unknown technique" in p["dropped"][1]["reason"] and "not in the clip's captions" in p["dropped"][2]["reason"]
+
+
+def test_restraint_rules_keep_cutaways_off_the_opening_and_ending_and_zooms_off_the_first_second():
+    p = build(sug("fact_card_cutaway", "20 million people watched it", figure="20M", heading="Property tour"))
+    assert p["edits"] and p["edits"][0]["start_s"] >= 2.0                 # pushed past the opening, or refused
+    late = build(sug("fact_card_cutaway", "honestly the best decision we ever made", heading="x", figure="", body=""))
+    assert all(e["end_s"] <= 28.0 for e in late["edits"])                 # never inside the last 2 s
+    z = build(sug("emphasis_push_in", "You know, we did a property tour in"))
+    assert z["edits"][0]["start_s"] >= 1.2
+
+
+def test_conflicting_edits_resolve_by_priority_and_the_loser_is_recorded():
+    p = build(sug("emphasis_push_in", "20 million people watched it"), sug("fact_card_cutaway", "20 million people watched it", figure="20M", heading="Tour"))
+    kinds = [e["technique_id"] for e in p["edits"]]
+    assert kinds == ["fact_card_cutaway"] and "conflicts with fact_card_cutaway" in p["dropped"][0]["reason"]
+
+
+def test_too_many_edits_for_the_length_are_cut_not_kept():
+    quotes = ["20 million people watched it", "don't watch Bravo as a network", "the network has shifted and then COVID", "every seller we had and every developer", "Every agent starts scrambling and I'm", "That is how we survived"]
+    p = build(*[sug("emphasis_push_in", q) for q in quotes])
+    assert len(p["edits"]) <= SE.max_edits(30.0) == 3 and any("too many" in d["reason"] or "conflicts" in d["reason"] for d in p["dropped"])
+
+
+def test_empty_plan_is_valid_and_says_why():
+    p = SE.build_plan(version=V, cues=CUES, suggestions=[], catalog=CAT_, planner={"kind": "test"}, absence_reason="the speech is already clear and intimate")
+    assert p["edits"] == [] and p["absence"]["reason"].startswith("the speech") and SE.validate_plan(p, V, CUES, CAT_)["ok"]
+    assert SE.plan_to_story(p) == {}
+
+
+def test_validation_catches_a_tampered_or_stale_plan():
+    p = build(sug("stat_chip", "20 million people watched it", figure="$20M"))
+    t = json.loads(json.dumps(p)); t["edits"][0]["params"]["figure"] = "$200M"
+    assert any("not what was said" in x for x in SE.validate_plan(t, V, CUES, CAT_)["problems"])
+    t = json.loads(json.dumps(p)); t["edits"][0]["evidence"]["quote"] = "never said anywhere"
+    assert any("not in the clip" in x for x in SE.validate_plan(t, V, CUES, CAT_)["problems"])
+    t = json.loads(json.dumps(p)); t["target_sha256"] = "00" * 32
+    assert any("different version" in x for x in SE.validate_plan(t, V, CUES, CAT_)["problems"])
+    t = json.loads(json.dumps(p)); t["edits"][0]["end_s"] = 99
+    assert any("outside" in x for x in SE.validate_plan(t, V, CUES, CAT_)["problems"])
+    t = json.loads(json.dumps(p)); t["edits"].append({**t["edits"][0], "edit_id": "e9", "technique_id": "fact_card_cutaway"})
+    assert not SE.validate_plan(t, V, CUES, CAT_)["ok"]
+
+
+def test_story_payload_has_ids_and_hashes_never_paths_and_variants_differ():
+    p = build(sug("emphasis_push_in", "That is how we survived"), sug("stat_chip", "20 million people watched it", figure="$20M"))
+    p["audio"] = {"music": {"asset_id": "ast_1", "sha256": "cd" * 32, "start_s": 0.0, "level_db_under_dialogue": -17.0, "fade_in_s": 1.0, "fade_out_s": 1.5, "title": "x", "rights_state": "local_preview_only"},
+                  "sfx": [{"asset_id": "ast_2", "sha256": "ef" * 32, "t": 1.0, "db": -10.0, "edit_id": "e2", "title": "t"}], "dialogue_only": False, "why": "calm"}
+    full = SE.plan_to_story(p)
+    assert full["zooms"] and full["graphics"] and full["audio"]["music"]["asset_id"] == "ast_1" and "path" not in json.dumps(full) and "title" not in json.dumps(full["audio"])
+    vis = SE.plan_to_story(p, {"visuals"})
+    assert "audio" not in vis and vis["zooms"] == full["zooms"]
+    assert len(SE.applied_edits(p, {"visuals"})) == 2 and SE.applied_edits(p, {"audio"}) == []
+
+
+# --------------------------------------------------------------------------------------------------------------------- with a database
+def tone(path, seconds=2.0):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000)
+        w.writeframes(b"".join(struct.pack("<h", int(8000 * math.sin(i / 7))) for i in range(int(8000 * seconds))))
+    return path
+
+
+def good(**o):
+    d = dict(creator="Me", license_name="Original work", origin="original", creation_method="synthesised", commercial_use="yes", sync_permission="yes", modification_permission="yes",
+             attribution_required="no", has_lyrics="no", owner_confirmed=True, use_scope="experiment")
+    d.update(o)
+    return d
+
+
+@pytest.fixture
+def app(settings):
+    a = create_app(settings)
+    with a.state.factory() as s:
+        seed = seed_data(s, settings)
+        v = s.get(M.ClipVersion, "ver_v1")
+        eng = settings.versions_dir / "ver_v1" / "engine"
+        (eng / "ep" / "clips").mkdir(parents=True)
+        (eng / "ep" / "clips" / "01_x.srt").write_text(SRT, encoding="utf-8")
+        s.execute(M.ClipVersion.__table__.update().where(M.ClipVersion.id == "ver_v1").values(engine_dir=str(eng), duration_s=30.0))
+        S.record_checks(s, "ver_v1", good_checks(), sha256=v.sha256)
+        s.commit()
+    return a
+
+
+@pytest.fixture
+def client(app):
+    c = TestClient(app, base_url="http://127.0.0.1:8765")
+    c.cookies.set(COOKIE, app.state.token)
+    return c
+
+
+MODEL_ANSWER = {"edits": [{"technique_id": "stat_chip", "quote": "20 million people watched it", "beat": "hook", "rationale": "The number is the point of the hook.", "figure": "$20M", "label": "watched the tour", "confidence": "high"},
+                          {"technique_id": "emphasis_push_in", "quote": "That is how we survived", "beat": "payoff", "rationale": "The payoff line.", "confidence": "medium"},
+                          {"technique_id": "stat_chip", "quote": "don't watch Bravo as a network", "beat": "setup", "rationale": "invented", "figure": "$9B", "confidence": "low"}],
+                "music_asset_id": "", "music_why": "", "sfx_on_edits": [0], "no_edit_reason": ""}
+
+
+def fake_chat(answer):
+    def chat(model, system, user, schema, **kw):
+        fake_chat.last = {"model": model, "system": system, "user": user}
+        return answer
+    return chat
+
+
+def run_worker(app, settings, chat):
+    w = Worker(settings, app.state.factory, ask=chat)
+    while w.tick():
+        pass
+
+
+def test_propose_job_stores_a_validated_plan_drops_the_invented_figure_and_lists_it(app, client, settings):
+    r = client.post("/api/versions/ver_v1/story-plans", headers=H)
+    assert r.status_code == 202
+    run_worker(app, settings, fake_chat(MODEL_ANSWER))
+    d = client.get("/api/clips/clp_1/story-plans").json()
+    assert len(d["plans"]) == 1 and d["job"] is None
+    p = d["plans"][0]
+    assert [e["technique_id"] for e in p["edits"]] == ["stat_chip", "emphasis_push_in"] and p["validation"]["ok"] and p["planner"]["model"] == settings.story_model
+    assert any("not what was said" in x["reason"] for x in p["dropped"])
+    assert "20 million people watched it" in fake_chat.last["user"] and "(no music is available)" in fake_chat.last["user"]
+    assert client.get("/api/story/catalog").json()["catalog_version"] == CAT_["catalog_version"]
+    with app.state.factory() as s:
+        row = s.query(M.StoryPlan).one()
+        row.plan_json = "{}"
+        with pytest.raises(Exception):
+            s.commit()                                                  # plans are insert-only
+
+
+def test_empty_model_answer_gives_a_valid_plan_that_cannot_be_rendered(app, client, settings):
+    client.post("/api/versions/ver_v1/story-plans", headers=H)
+    run_worker(app, settings, fake_chat({"edits": [], "no_edit_reason": "The speaker is clear and the picture needs nothing."}))
+    p = client.get("/api/clips/clp_1/story-plans").json()["plans"][0]
+    assert p["edits"] == [] and p["absence"]["reason"].startswith("The speaker is clear")
+    r = client.post(f"/api/story-plans/{p['plan_id']}/render", headers=H, json={"variant": "visuals"})
+    assert r.status_code == 409 and r.json()["error"]["code"] == "nothing_to_render"
+
+
+def test_missing_caption_timing_fails_the_job_honestly(app, client, settings):
+    with app.state.factory() as s:
+        s.execute(M.ClipVersion.__table__.update().where(M.ClipVersion.id == "ver_v1").values(engine_dir=None)); s.commit()
+    client.post("/api/versions/ver_v1/story-plans", headers=H)
+    run_worker(app, settings, fake_chat(MODEL_ANSWER))
+    with app.state.factory() as s:
+        j = s.query(M.Job).filter_by(kind="story_plan").one()
+        assert j.status == "failed" and json.loads(j.error_json)["code"] == "no_cues"
+
+
+def test_render_queues_a_new_version_job_with_the_story_in_its_spec_and_refuses_duplicates(app, client, settings):
+    client.post("/api/versions/ver_v1/story-plans", headers=H)
+    run_worker(app, settings, fake_chat(MODEL_ANSWER))
+    pid = client.get("/api/clips/clp_1/story-plans").json()["plans"][0]["plan_id"]
+    r = client.post(f"/api/story-plans/{pid}/render", headers=H, json={"variant": "visuals"})
+    assert r.status_code == 202
+    with app.state.factory() as s:
+        j = s.query(M.Job).filter_by(kind="render_revision").one()
+        pl = json.loads(j.input_json)
+        assert pl["kind"] == "story_edit" and pl["base_version_id"] == "ver_v1" and pl["variant"] == "visuals" and pl["spec"]["story"]["graphics"][0]["figure"] == "$20M"
+        assert pl["spec"]["story"]["zooms"] and "audio" not in pl["spec"]["story"] and [e["technique_id"] for e in pl["applied_edits"]] == ["stat_chip", "emphasis_push_in"]
+        assert S.spec_hash("serhant-v35", "serhant-v4", {**S.normalized_spec(pl["spec"])}) != s.get(M.ClipVersion, "ver_v1").spec_hash       # a story is part of a version's identity
+    assert client.post(f"/api/story-plans/{pid}/render", headers=H, json={"variant": "bogus"}).status_code == 422
+    assert client.post("/api/story-plans/nope/render", headers=H, json={"variant": "visuals"}).status_code == 404
+
+
+def test_a_plan_for_a_changed_file_does_not_validate_at_render_time(app, client, settings):
+    client.post("/api/versions/ver_v1/story-plans", headers=H)
+    run_worker(app, settings, fake_chat(MODEL_ANSWER))
+    pid = client.get("/api/clips/clp_1/story-plans").json()["plans"][0]["plan_id"]
+    with app.state.factory() as s:
+        row = s.get(M.StoryPlan, pid)
+        d = json.loads(row.plan_json); d["edits"][0]["params"]["figure"] = "$99M"
+        s.expunge(row)
+        s.add(M.StoryPlan(id="stp_tampered", clip_id="clp_1", base_version_id="ver_v1", catalog_version=d["catalog_version"], planner="owner", model="", plan_json=json.dumps(d))); s.commit()
+    r = client.post("/api/story-plans/stp_tampered/render", headers=H, json={"variant": "visuals"})
+    assert r.status_code == 409 and r.json()["error"]["code"] == "plan_invalid"
+
+
+def test_audio_is_chosen_only_from_cleared_instrumental_assets_and_rights_are_rechecked_at_render(app, client, settings, tmp_path):
+    with app.state.factory() as s:
+        bed, _ = AST.register_asset(s, settings, type="music", title="Calm bed", path=str(tone(tmp_path / "bed.wav", 6)), mood="calm", **good())
+        lyr, _ = AST.register_asset(s, settings, type="music", title="Song with words", path=str(tone(tmp_path / "song.wav", 5)), **good(has_lyrics="unknown"))
+        unk, _ = AST.register_asset(s, settings, type="music", title="No licence", path=str(tone(tmp_path / "unk.wav", 4)))
+        hit, _ = AST.register_asset(s, settings, type="sfx", title="Soft hit", path=str(tone(tmp_path / "hit.wav", 1)), purposes=["reveal accent for a figure"], **good())
+        s.commit(); ids = (bed.id, lyr.id, unk.id, hit.id)
+        lib = SE.library_for_planner(s, settings, "cmp_1")
+    assert [m["title"] for m in lib["music"]] == ["Calm bed"] and [m["title"] for m in lib["sfx"]] == ["Soft hit"]
+    ans = {**MODEL_ANSWER, "music_asset_id": ids[0], "music_why": "calm business explanation", "sfx_on_edits": [0]}
+    client.post("/api/versions/ver_v1/story-plans", headers=H)
+    run_worker(app, settings, fake_chat(ans))
+    p = client.get("/api/clips/clp_1/story-plans").json()["plans"][0]
+    assert p["audio"]["music"]["asset_id"] == ids[0] and p["audio"]["music"]["rights_state"] == "local_preview_only" and p["audio"]["sfx"][0]["asset_id"] == ids[3] and p["audio"]["sfx"][0]["db"] < 0
+    ask_music = fake_chat.last["user"]
+    assert "Calm bed" in ask_music and "Song with words" not in ask_music and "No licence" not in ask_music        # the model is only offered usable beds
+    bad = {**MODEL_ANSWER, "music_asset_id": ids[1]}
+    client.post("/api/versions/ver_v1/story-plans", headers=H); run_worker(app, settings, fake_chat(bad))
+    p2 = client.get("/api/clips/clp_1/story-plans").json()["plans"][0]
+    assert p2["audio"]["music"] is None and any("not an available music bed" in d["reason"] for d in p2["dropped"])
+    # revoke the licence after planning: the render is refused before the engine runs
+    r = client.post(f"/api/story-plans/{p['plan_id']}/render", headers=H, json={"variant": "visuals_audio"})
+    assert r.status_code == 202
+    with app.state.factory() as s:
+        AST.update_asset(s, ids[0], {"sync_permission": "no"}); s.commit()
+    w = Worker(settings, app.state.factory)
+    w.tick()
+    with app.state.factory() as s:
+        j = s.query(M.Job).filter_by(kind="render_revision").one()
+        assert j.status == "failed" and json.loads(j.error_json)["code"] == "asset_blocked" and s.query(M.ClipVersion).count() == 1

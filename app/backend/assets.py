@@ -168,7 +168,7 @@ def register_asset(session, settings: Settings, *, type: str, title: str, path: 
                 creation_method=f.get("creation_method"), license_name=f.get("license_name"), license_source=f.get("license_source"), license_evidence=f.get("license_evidence"),
                 commercial_use=_yn(f.get("commercial_use"), "commercial_use"), sync_permission=_yn(f.get("sync_permission"), "sync_permission"),
                 modification_permission=_yn(f.get("modification_permission"), "modification_permission"), attribution_required=_yn(f.get("attribution_required"), "attribution_required"),
-                attribution_text=f.get("attribution_text"), platform_scope=f.get("platform_scope"), geo_restrictions=f.get("geo_restrictions"), campaign_restrictions=f.get("campaign_restrictions"),
+                attribution_text=f.get("attribution_text"), has_lyrics=_yn(f.get("has_lyrics"), "has_lyrics"), platform_scope=f.get("platform_scope"), geo_restrictions=f.get("geo_restrictions"), campaign_restrictions=f.get("campaign_restrictions"),
                 content_id_info=f.get("content_id_info"), expires_at=f.get("expires_at"), owner_confirmed=bool(f.get("owner_confirmed", False)), use_scope=f.get("use_scope", "experiment"),
                 mood=f.get("mood"), purposes_json=json.dumps(f.get("purposes") or []), notes=f.get("notes") or "", last_verified_at=None)
     session.add(a)
@@ -205,11 +205,11 @@ def update_asset(session, asset_id: str, patch: dict) -> M.Asset:
     a = session.get(M.Asset, asset_id)
     if not a:
         raise AssetError("not_found", "No such asset.")
-    ok = {"title", "creator", "license_name", "license_source", "license_evidence", "commercial_use", "sync_permission", "modification_permission", "attribution_required", "attribution_text", "platform_scope",
+    ok = {"title", "creator", "license_name", "license_source", "license_evidence", "commercial_use", "sync_permission", "modification_permission", "attribution_required", "attribution_text", "has_lyrics", "platform_scope",
           "geo_restrictions", "campaign_restrictions", "content_id_info", "expires_at", "owner_confirmed", "use_scope", "mood", "notes"}
     for k, v in patch.items():
         if k in ok:
-            if k in ("commercial_use", "sync_permission", "modification_permission", "attribution_required"):
+            if k in ("commercial_use", "sync_permission", "modification_permission", "attribution_required", "has_lyrics"):
                 v = _yn(v, k)
             if k == "use_scope" and v not in ("experiment", "publication"):
                 raise AssetError("invalid", "use_scope must be experiment or publication")
@@ -231,7 +231,7 @@ def asset_dict(session, settings: Settings, a: M.Asset, campaign_id: str | None 
     if detail:
         d.update(source_url=a.source_url, source_ref=a.source_ref, acquired_at=a.acquired_at, file_path=a.file_path, bytes=a.bytes, creation_method=a.creation_method, license_source=a.license_source,
                  license_evidence=a.license_evidence, commercial_use=a.commercial_use, sync_permission=a.sync_permission, modification_permission=a.modification_permission,
-                 attribution_required=a.attribution_required, attribution_text=a.attribution_text, platform_scope=a.platform_scope, geo_restrictions=a.geo_restrictions,
+                 attribution_required=a.attribution_required, attribution_text=a.attribution_text, has_lyrics=a.has_lyrics, platform_scope=a.platform_scope, geo_restrictions=a.geo_restrictions,
                  campaign_restrictions=a.campaign_restrictions, content_id_info=a.content_id_info, expires_at=a.expires_at, last_verified_at=a.last_verified_at.isoformat() if a.last_verified_at else None, notes=a.notes,
                  clearances=[{"campaign_id": c.campaign_id, "status": c.status, "evidence": c.evidence, "at": c.created_at.isoformat()} for c in session.execute(
                      select(M.AssetClearance).where(M.AssetClearance.asset_id == a.id).order_by(M.AssetClearance.created_at, M.AssetClearance.id)).scalars()])
@@ -281,7 +281,7 @@ def seed_existing(session, settings: Settings, rights_dir: Path | None = None) -
                     acquired_at=rec.get("acquired"), origin="original" if orig else "third_party", creation_method=(fr.get("description") or "FFmpeg lavfi synthesis") if orig else None,
                     license_name=("Original work of this project (no third-party material)" if orig else (rec.get("license") or "").split(" (")[0]), license_source=rec.get("source_url"), license_evidence=ev,
                     commercial_use=rec.get("commercial_use"), sync_permission=rec.get("synchronization_allowed"), modification_permission=rec.get("modification_allowed", rec.get("synchronization_allowed")),
-                    attribution_required=rec.get("attribution_required"), content_id_info=rec.get("content_id_risk"), mood=((fr.get("mood") or rec.get("mood") or "").split(" (")[0].strip() or None), purposes=fr.get("purposes") or [],
+                    attribution_required=rec.get("attribution_required"), has_lyrics=rec.get("has_lyrics"), content_id_info=rec.get("content_id_risk"), mood=((fr.get("mood") or rec.get("mood") or "").split(" (")[0].strip() or None), purposes=fr.get("purposes") or [],
                     notes=" ".join(x for x in [fr.get("description"), (rec.get("mood") if "(" in (rec.get("mood") or "") else None), rec.get("listening_note")] if x), use_scope="experiment")
             except AssetError as e:
                 problems.append(f"{jf.name}:{name}: {e.message}")

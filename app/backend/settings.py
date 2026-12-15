@@ -18,6 +18,7 @@ class Settings:
     interpreter_model: str = os.environ.get("CLIPOPS_INTERPRETER_MODEL", "qwen3.5:9b")   # reads what the precise rules cannot; empty = rules only (local, $0)
     headline_model: str = os.environ.get("CLIPOPS_HEADLINE_MODEL", "gpt-oss:20b")       # Headline Intelligence; empty = headlines unavailable (nothing is invented)
     assessment_model: str = os.environ.get("CLIPOPS_ASSESSMENT_MODEL", "qwen3.5:9b")      # judges hook / payoff / headline aspects of the editorial score; empty = those aspects stay unassessed
+    story_model: str = os.environ.get("CLIPOPS_STORY_MODEL", "qwen3.5:9b")                 # proposes Story Edit plans (which moment, which technique, why); empty = no plan is proposed
     headline_fallback_model: str = os.environ.get("CLIPOPS_HEADLINE_FALLBACK_MODEL", "qwen3.5:9b")   # used only when the primary model cannot be reached
     owner_prefs: dict = field(default_factory=lambda: {"owner_duration_s": [30, 45], "campaign_duration_s": None})
     lease_seconds: int = 90

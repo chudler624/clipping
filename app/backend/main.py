@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from starlette.concurrency import run_in_threadpool
 
-from . import assessments as AS, assets as AST, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
+from . import assessments as AS, assets as AST, story_catalog as SCAT, story_edit as SE, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
 from .db import make_engine, make_session_factory
 from .migrate import upgrade
 from .security import COOKIE, SecurityMiddleware, load_or_create_token
@@ -33,11 +33,16 @@ class AssetIn(BaseModel):
     modification_permission: str | None = None
     attribution_required: str | None = None
     attribution_text: str | None = None
+    has_lyrics: str | None = None
     platform_scope: str | None = None
     expires_at: str | None = None
     mood: str | None = None
     purposes: list[str] = []
     notes: str = ""
+
+
+class StoryRenderIn(BaseModel):
+    variant: str = Field(pattern="^(visuals|visuals_audio)$")
 
 
 class AssetPatchIn(BaseModel):
@@ -290,7 +295,14 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
                 "created_at": v.created_at.isoformat(), "media_url": f"/media/versions/{v.id}", "approval": S.approval_state(s, v.id), "summary": S.check_summary(rows),
                 "operations": meta.get("operations", []), "review_flags": meta.get("review_flags", []), "change_note": meta.get("change_note", ""),
                 "first_line": (meta.get("plan") or {}).get("first_line"), "last_line": (meta.get("plan") or {}).get("last_line"), "revision_id": meta.get("revision_id"),
-                "preset": spec.get("preset")}
+                "preset": spec.get("preset"), "story": story_summary(meta)}
+
+    def story_summary(meta: dict):
+        se = meta.get("story_edit")
+        if not se:
+            return None
+        return {"plan_id": se.get("plan_id"), "variant": se.get("variant"), "catalog_version": se.get("catalog_version"), "applied_edits": se.get("applied_edits", []), "music_used": se.get("music_used", []),
+                "sfx_used": se.get("sfx_used", []), "audio_measurement": se.get("audio_measurement"), "rights_log": se.get("rights_log", []), "verification": se.get("verification")}
 
     def check_dict(r: M.CheckResult) -> dict:
         return {"id": r.check_id, "title": r.title, "severity": r.severity, "status": r.status, "detail": r.detail, "evidence": json.loads(r.evidence_json or "{}")}
@@ -773,6 +785,31 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
             return JSONResponse({"error": {"code": "not_found", "message": "That file is not available."}}, status_code=404)
         return FileResponse(p, media_type="video/mp4", headers={"Cache-Control": "private, max-age=3600", "Content-Disposition": f'inline; filename="{v.id}.mp4"'})
 
+
+
+    # ---------------------------------------------------------------- story edit
+    @app.get("/api/story/catalog")
+    def story_catalog():
+        return SCAT.load()
+
+    @app.post("/api/versions/{version_id}/story-plans", status_code=202)
+    def propose_story_plan(version_id: str, s=Depends(db)):
+        if not s.get(M.ClipVersion, version_id):
+            return JSONResponse({"error": {"code": "not_found", "message": "No such version."}}, status_code=404)
+        return job_dict(s, S.enqueue_story_plan_job(s, version_id=version_id))
+
+    @app.get("/api/clips/{clip_id}/story-plans")
+    def list_story_plans(clip_id: str, s=Depends(db)):
+        rows = s.execute(select(M.StoryPlan).where(M.StoryPlan.clip_id == clip_id).order_by(M.StoryPlan.created_at.desc(), M.StoryPlan.id.desc())).scalars().all()
+        job = next((job_dict(s, j) for j in s.execute(select(M.Job).where(M.Job.kind == "story_plan", M.Job.subject_id == clip_id, M.Job.status.in_(["queued", "running"]))).scalars()), None)
+        return {"plans": [SE.plan_view(r) for r in rows], "job": job}
+
+    @app.post("/api/story-plans/{plan_id}/render", status_code=202)
+    def render_story_plan(plan_id: str, body: StoryRenderIn, s=Depends(db)):
+        try:
+            return job_dict(s, SE.render_from_plan(s, settings, plan_id, body.variant))
+        except SE.PlanError as e:
+            return JSONResponse({"error": {"code": e.code, "message": e.message, "detail": e.detail}}, status_code=404 if e.code == "not_found" else 409)
 
     # ---------------------------------------------------------------- asset library and trend references
     @app.get("/api/assets")

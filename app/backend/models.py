@@ -423,6 +423,7 @@ class Asset(Base):
     modification_permission = Column(String, default="unknown")
     attribution_required = Column(String, default="unknown")
     attribution_text = Column(Text)
+    has_lyrics = Column(String, default="unknown")           # yes | no | unknown (a dialogue-first mix needs an instrumental bed)
     platform_scope = Column(String)
     geo_restrictions = Column(String)
     campaign_restrictions = Column(Text)
@@ -471,6 +472,19 @@ class TrendReference(Base):
     updated_at = Column(DateTime, default=now)
 
 
+class StoryPlan(Base):
+    """A proposed Story Edit plan for one exact version. Insert-only: what was PROPOSED. What was APPLIED is recorded on the version a render produces."""
+    __tablename__ = "story_plan"
+    id = Column(String, primary_key=True)
+    clip_id = Column(String, ForeignKey("clip.id"), nullable=False, index=True)
+    base_version_id = Column(String, ForeignKey("clip_version.id"), nullable=False, index=True)
+    catalog_version = Column(String, nullable=False)
+    planner = Column(String)                                # model | rules | owner
+    model = Column(String)
+    plan_json = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=now)
+
+
 class ClipAudioReference(Base):
     """A trend reference attached to an exact version for the manual in-app audio handoff. Audio is NOT in the file; the owner adds it in the platform app if the account and campaign allow."""
     __tablename__ = "clip_audio_reference"
@@ -492,7 +506,7 @@ def _forbid(kind):
     return f
 
 
-for _cls in (ClipVersion, Approval, AuditEvent, CheckResult, RequirementVersion, PackageCheck, PublicationEvent, Assessment, AssetClearance, ClipAudioReference):
+for _cls in (ClipVersion, Approval, AuditEvent, CheckResult, RequirementVersion, PackageCheck, PublicationEvent, Assessment, AssetClearance, ClipAudioReference, StoryPlan):
     event.listen(_cls, "before_update", _forbid("update"))
     event.listen(_cls, "before_delete", _forbid("delete"))
 

@@ -34,7 +34,7 @@ def audit(session, action: str, subject_type: str | None = None, subject_id: str
 
 
 # ------------------------------------------------------------------ versions
-OPTIONAL_SPEC = ("trim_start_s", "trim_end_s", "caption_fixes", "style")
+OPTIONAL_SPEC = ("trim_start_s", "trim_end_s", "caption_fixes", "style", "story")
 RENDER_SPEC_FIELDS = ("start_k", "end_k", "payoff_k", "headline", "emphasis", *OPTIONAL_SPEC)
 
 
@@ -307,6 +307,11 @@ def enqueue_headline_job(session, *, clip_id: str, direction: str = "", revision
 def enqueue_assessment_job(session, *, version_id: str) -> M.Job:
     v = session.get(M.ClipVersion, version_id)
     return enqueue_job(session, kind="assess", resource="gpu", key=f"assess:{version_id}:{new_id('a')}", subject=("clip", v.clip_id), max_attempts=1, priority=0, payload={"version_id": version_id})
+
+
+def enqueue_story_plan_job(session, *, version_id: str) -> M.Job:
+    v = session.get(M.ClipVersion, version_id)
+    return enqueue_job(session, kind="story_plan", resource="gpu", key=f"story_plan:{version_id}:{new_id('p')}", subject=("clip", v.clip_id), max_attempts=1, priority=1, payload={"version_id": version_id})
 
 
 def store_headline_set(session, *, clip_id: str, version_id: str, direction: str, result: dict, job_id: str | None, revision_id: str | None) -> M.HeadlineSet:

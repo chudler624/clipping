@@ -7,7 +7,7 @@ from __future__ import annotations
 import json, os, shutil, subprocess, sys, threading, time, uuid
 from pathlib import Path
 from sqlalchemy import select
-from . import assessments as AS, scoring as SC, headlines as HL, models as M, ollama as O, production as PR, services as S
+from . import assessments as AS, assets as AST, scoring as SC, story_edit as SE, headlines as HL, models as M, ollama as O, production as PR, services as S
 from .db import make_engine, make_session_factory, session_scope
 from .settings import Settings, PROJECT_ROOT, APP_DIR
 
@@ -67,6 +67,8 @@ class Worker:
                 self.headlines(job, payload)
             elif job.kind == "assess":
                 self.assess(job, payload)
+            elif job.kind == "story_plan":
+                self.story_plan(job, payload)
             elif job.kind == "produce_stage":
                 self.produce_stage(job, payload)
             elif job.kind == "produce_import":
@@ -117,8 +119,19 @@ class Worker:
     def render_revision(self, job: M.Job, p: dict) -> None:
         version_dir = self.settings.versions_dir / p["version_id"]
         self._quarantine(version_dir, job.id)                      # a retry never reuses a partial folder
+        spec_req = {k: p["spec"][k] for k in S.RENDER_SPEC_FIELDS if k in p["spec"]}
+        rights_log: list[dict] = []
+        if spec_req.get("story"):
+            # rights are decided HERE, now (not when the plan was made): a revoked clearance or a changed file stops the render before it starts
+            with session_scope(self.factory) as s:
+                camp = s.get(M.Clip, p["clip_id"]).campaign_id
+                try:
+                    spec_req["story"], rights_log = SE.resolve_story_for_render(s, self.settings, spec_req["story"], camp)
+                except AST.AssetError as e:
+                    S.fail_job(s, job.id, {"code": e.code, "message": e.message, "stage": "rights"})
+                    return
         req = {"contract": "engine-adapter/1", "command": "render-version", "request_id": job.id, "profile": p["profile"], "preset": p["preset"],
-               "out_dir": str(version_dir), "spec": {k: p["spec"][k] for k in S.RENDER_SPEC_FIELDS if k in p["spec"]}}
+               "out_dir": str(version_dir), "spec": spec_req}
         res = self.run_adapter("render-version", req, job.id, f"{job.id}-render")
         if res.get("status") != "rendered":
             self._quarantine(version_dir, job.id)
@@ -148,7 +161,9 @@ class Worker:
                                        sha256=res["sha256"], nbytes=res["bytes"], duration_s=res["duration_s"], source_start=plan["start"], source_end=plan["end"],
                                        meta={"plan": plan, "engine": res["engine"], "preset_sha256": res["preset_sha256"], "operations": p.get("operations", []),
                                              "revision_id": p.get("revision_id"), "base_version_number": base.number if base else None, "render_wall_s": res["wall_s"],
-                                             "artifacts": res["artifacts"]})
+                                             "artifacts": res["artifacts"],
+                                             **({"story_edit": {**res["story_edit"], "plan_id": p.get("plan_id"), "variant": p.get("variant"), "catalog_version": p.get("catalog_version"),
+                                                                "applied_edits": p.get("applied_edits", []), "rights_log": rights_log, "preference_version": p.get("preference_version")}} if res.get("story_edit") else {})})
             except S.DuplicateVersion as d:
                 S.fail_job(s, job.id, {"code": "duplicate_version", "message": f"already exists as {d.existing_id}", "stage": "register"})
                 return
@@ -183,6 +198,27 @@ class Worker:
         with session_scope(self.factory) as s:
             hs = S.store_headline_set(s, clip_id=p["clip_id"], version_id=p["version_id"], direction=p.get("direction", ""), result=result, job_id=job.id, revision_id=p.get("revision_id"))
             S.succeed_job(s, job.id, {"set_id": hs.id, "status": result["status"], "options": len(result["options"])}, None)
+
+    def story_plan(self, job: M.Job, p: dict) -> None:
+        """Story Edit planner job: the local model suggests which moments deserve which technique; code places, grounds and validates every suggestion. No video is rendered."""
+        model = self.settings.story_model
+        with session_scope(self.factory) as s:
+            S.add_job_event(s, job.id, "stage", {"stage": "planning edits"})
+            v = s.get(M.ClipVersion, p["version_id"])
+            if not model:
+                S.fail_job(s, job.id, {"code": "no_model", "message": "No planning model is configured."})
+                return
+            chat = self.ask or (lambda m, system, user, schema, **k: O.chat_json(m, system, user, schema, **k))
+            try:
+                plan = SE.propose(s, self.settings, v, chat, model)
+            except SE.PlanError as e:
+                S.fail_job(s, job.id, {"code": e.code, "message": e.message})
+                return
+            except (O.ModelUnavailable, O.BadModelOutput) as e:
+                S.fail_job(s, job.id, {"code": "model_failed", "message": f"The planning model did not give a usable answer: {e}"})
+                return
+            row = SE.store_plan(s, v.clip_id, plan)
+            S.succeed_job(s, job.id, {"plan_id": row.id, "edits": len(plan["edits"]), "problems": len(plan["validation"]["problems"])}, None)
 
     def assess(self, job: M.Job, p: dict) -> None:
         """Editorial assessment of one exact version: rules measure what they can, the local model judges the rest (quotes verified), results are stored as a new row."""

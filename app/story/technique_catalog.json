@@ -1,0 +1,145 @@
+{
+  "catalog_version": "1.0.0",
+  "updated": "2026-12-14",
+  "purpose": "Editing techniques the platform knows about, what each is for, when NOT to use it, and how far the software can actually carry it out. A technique is only 'render_proven' when a rendered file was checked and the evidence is listed. Absence of an edit is always a valid choice.",
+  "status_levels": {
+    "cataloged": "Described only. The planner may not propose it and the renderer cannot do it.",
+    "planner_supported": "The planner may propose it and the validator understands it, but the renderer cannot produce it yet.",
+    "renderer_supported": "The planner may propose it and the renderer can produce it. Not yet checked on a real rendered file.",
+    "render_proven": "Rendered on a real clip and the output was verified (frames, audio, hashes). Evidence is listed and the version ids are real.",
+    "experimental": "Produced but unreliable or not yet judged good; the planner may not choose it without the owner asking.",
+    "unsupported": "Cannot be done with the current renderer or without material we do not have the right to use."
+  },
+  "principles": [
+    "Every edit needs a reason in the speaker's words: a quote from the clip that the edit serves.",
+    "A graphic may only state what the speaker said. Numbers, names and claims are checked against the transcript.",
+    "Fewer, better edits. Count is never a goal, and no edit is placed on a fixed interval.",
+    "Dialogue comes first: the voice is never covered or altered, music sits under it and ducks for it.",
+    "Anything that needs third-party media needs a licence record first; without one, it is not used."
+  ],
+  "techniques": [
+    {
+      "id": "emphasis_push_in", "name": "Emphasis push-in", "category": "camera_framing", "status": "renderer_supported",
+      "purpose": "A short, smooth zoom toward the speaker while they land the key statement, so the viewer feels the beat without a cut.",
+      "when_to_use": ["the payoff sentence or a stated consequence", "a figure or claim the speaker stresses", "a turn in the story ('and then...')"],
+      "when_not_to_use": ["during the first 1.2 seconds (let the hook be seen as shot)", "on filler, setup or throwaway lines", "under a card cutaway, where it would not be seen", "more than about once per 9 seconds"],
+      "risks": ["over-use reads as a cheap effect", "the zoomed crop can clip the speaker's head if the framing was already tight"],
+      "parameters": {"zoom": {"min": 1.04, "max": 1.16, "default": 1.09}, "duration_s": {"min": 1.2, "max": 3.4}, "ramp_s": {"min": 0.25, "max": 0.6, "default": 0.4}},
+      "renderer": "fork patch 11: per-moment zoompan envelope in the single FFmpeg pass, before captions and watermark",
+      "conflicts_with": ["gradual_push_in", "fact_card_cutaway", "location_card"], "evidence": []
+    },
+    {
+      "id": "gradual_push_in", "name": "Gradual push-in", "category": "camera_framing", "status": "renderer_supported",
+      "purpose": "A slow, barely noticeable push over a longer passage to build tension or intimacy during a story told in one breath.",
+      "when_to_use": ["an uninterrupted stretch where the speaker builds to a point", "a confession or high-stakes moment"],
+      "when_not_to_use": ["short clips under 20 seconds", "back-to-back with an emphasis push-in"],
+      "risks": ["slow zoom can feel like drifting if the passage has no build"],
+      "parameters": {"zoom": {"min": 1.03, "max": 1.08, "default": 1.05}, "duration_s": {"min": 4.0, "max": 12.0}},
+      "renderer": "fork patch 11: the same zoom envelope with a long ramp",
+      "conflicts_with": ["emphasis_push_in", "fact_card_cutaway", "location_card"], "evidence": []
+    },
+    {
+      "id": "focal_reframe", "name": "Reframe toward a focal point", "category": "camera_framing", "status": "experimental",
+      "purpose": "Zoom toward something other than the centre (a second person, an object in frame).",
+      "when_to_use": ["only when the owner asks, with a known target"],
+      "when_not_to_use": ["by default: the planner has no reliable way to find where the target is in the frame"],
+      "risks": ["can aim at an empty part of the picture"],
+      "parameters": {"fx": {"min": 0.0, "max": 1.0}, "fy": {"min": 0.0, "max": 1.0}},
+      "renderer": "fork patch 11 supports a focal point, but nothing here verifies the target",
+      "conflicts_with": [], "evidence": []
+    },
+    {
+      "id": "fact_card_cutaway", "name": "Fact card cutaway", "category": "contextual_visual", "status": "renderer_supported",
+      "purpose": "Briefly replace the picture with a clean card that states one fact the speaker just said (a figure, a place, a name), while their voice continues.",
+      "when_to_use": ["a striking number that the viewer would miss while looking at a face", "a claim that is clearer as a single big figure", "a payoff that is a number"],
+      "when_not_to_use": ["during the first 2 seconds or last 2 seconds", "when the figure is not exactly what the speaker said", "on emotional or personal lines where the face matters", "more than once per clip unless the clip is long"],
+      "risks": ["hides the speaker; do not use on lines where their reaction is the point", "a wrong or paraphrased number is a factual error on screen"],
+      "parameters": {"duration_s": {"min": 1.8, "max": 3.6, "default": 2.6}, "figure_max_chars": 16, "heading_max_chars": 40, "body_max_chars": 110, "palette": ["slate", "ink", "paper"]},
+      "renderer": "fork patch 11: libass panel and text drawn under captions, headline and watermark; the dialogue audio is untouched",
+      "conflicts_with": ["emphasis_push_in", "gradual_push_in", "stat_chip", "location_card"], "evidence": []
+    },
+    {
+      "id": "location_card", "name": "Location card", "category": "contextual_visual", "status": "renderer_supported",
+      "purpose": "A card naming a place the speaker mentions, when the place is the context a cold viewer needs.",
+      "when_to_use": ["a named city, property or venue that sets the scene"],
+      "when_not_to_use": ["when the place is incidental", "when the transcript spells the place ambiguously"],
+      "risks": ["no map or photograph is shown, only the name; do not imply a visual of the place"],
+      "parameters": {"duration_s": {"min": 1.8, "max": 3.0, "default": 2.2}},
+      "renderer": "fork patch 11: a card with a heading and the place name",
+      "conflicts_with": ["fact_card_cutaway", "emphasis_push_in", "gradual_push_in"], "evidence": []
+    },
+    {
+      "id": "photo_cutaway", "name": "Photograph cutaway", "category": "contextual_visual", "status": "cataloged",
+      "purpose": "Cut to a licensed photograph of the thing being discussed.",
+      "when_to_use": ["a concrete object, place or person with a photograph we have the right to use"],
+      "when_not_to_use": ["no licence record for the image (then it is not used)", "the image only resembles what was said"],
+      "risks": ["wrong or unlicensed imagery", "renderer has no image insert yet"],
+      "parameters": {}, "renderer": "not built: no image overlay in the renderer; a licensed image asset would also be needed",
+      "conflicts_with": [], "evidence": []
+    },
+    {
+      "id": "stat_chip", "name": "Figure chip", "category": "informational_graphic", "status": "renderer_supported",
+      "purpose": "A small on-screen chip with the figure the speaker just said, shown over the picture so the speaker stays visible.",
+      "when_to_use": ["a number the viewer should retain", "a figure that appears in the headline"],
+      "when_not_to_use": ["when the figure is not stated in the clip", "a vague figure ('a lot'), or several figures at once"],
+      "risks": ["a wrong number on screen; abbreviation that changes meaning"],
+      "parameters": {"duration_s": {"min": 1.8, "max": 3.6, "default": 2.6}, "figure_max_chars": 16, "label_max_chars": 56},
+      "renderer": "fork patch 11: libass chip under captions, headline and watermark",
+      "conflicts_with": ["fact_card_cutaway"], "evidence": []
+    },
+    {
+      "id": "name_title", "name": "Name and title", "category": "informational_graphic", "status": "cataloged",
+      "purpose": "A lower-third naming the speaker.",
+      "when_to_use": ["when the speaker's name and role are confirmed by the campaign brief or the source metadata"],
+      "when_not_to_use": ["when the name would have to be guessed"],
+      "risks": ["misnaming a person"], "parameters": {}, "renderer": "not built; needs a verified identity source",
+      "conflicts_with": [], "evidence": []
+    },
+    {
+      "id": "tighten_dead_air", "name": "Tighten dead air", "category": "pacing_continuity", "status": "render_proven",
+      "purpose": "Trim lead-in or trailing silence, or a fraction of a second, so the clip starts and ends on speech.",
+      "when_to_use": ["a pause before the first word or after the last", "an owner request such as 'trim 0.3 seconds from the end'"],
+      "when_not_to_use": ["when the trim would cut a word", "when the pause is the beat"],
+      "risks": ["clipping speech"],
+      "parameters": {"trim_start_s": {"min": -30, "max": 300}, "trim_end_s": {"min": -30, "max": 300}},
+      "renderer": "existing engine trims (the revision flow), verified by the speech-clipped check",
+      "conflicts_with": [], "evidence": [{"kind": "render_proof", "version_id": "ver_ec084fcf4d", "note": "P04 v2: owner-requested 0.3 s end trim, rendered and verified by the existing check suite (2026-12-14)"}]
+    },
+    {
+      "id": "cold_open_hook", "name": "Cold-open hook", "category": "pacing_continuity", "status": "cataloged",
+      "purpose": "Start with the strongest line, then return to the setup.",
+      "when_to_use": ["the payoff is stronger than the opening"],
+      "when_not_to_use": ["when the payoff needs its setup to make sense"],
+      "risks": ["confusing order, repeated line"], "parameters": {}, "renderer": "the engine supports cold opens but the app does not expose them",
+      "conflicts_with": [], "evidence": []
+    },
+    {
+      "id": "music_bed_ducked", "name": "Ducked music bed", "category": "audio_emphasis", "status": "renderer_supported",
+      "purpose": "A quiet instrumental bed that gives the clip a mood and ducks whenever the speaker talks.",
+      "when_to_use": ["the campaign does not prohibit music and the owner has not asked for dialogue only", "a mood the clip's content supports"],
+      "when_not_to_use": ["no asset with a licence that permits use with video", "a bed with lyrics", "when the owner wants the speaker alone"],
+      "risks": ["competes with the voice if too loud", "campaign music permission is separate from the licence"],
+      "parameters": {"level_db_under_dialogue": {"min": -30, "max": -12, "default": -17}, "fade_in_s": {"max": 3.0}, "fade_out_s": {"max": 3.0}},
+      "renderer": "adapter mix: sidechain ducking from the dialogue, loudness matched to the dialogue-only control, video stream copied",
+      "conflicts_with": [], "evidence": []
+    },
+    {
+      "id": "sfx_accent", "name": "Sound accent", "category": "audio_emphasis", "status": "renderer_supported",
+      "purpose": "A short, quiet sound placed with a graphic or a key moment.",
+      "when_to_use": ["on a card or chip appearing", "at most once or twice a clip"],
+      "when_not_to_use": ["on every edit", "over a word"],
+      "risks": ["gimmicky, can mask words"],
+      "parameters": {"db": {"min": -24, "max": -6, "default": -14}},
+      "renderer": "adapter mix: the effect is placed at the edit's start time",
+      "conflicts_with": [], "evidence": []
+    },
+    {
+      "id": "dialogue_only", "name": "Dialogue only", "category": "audio_emphasis", "status": "renderer_supported",
+      "purpose": "Keep the original audio with no music or effects. Often the best choice.",
+      "when_to_use": ["serious, emotional or fast-paced speech", "campaigns without confirmed music permission", "whenever nothing would clearly help"],
+      "when_not_to_use": [],
+      "risks": [], "parameters": {}, "renderer": "no audio step",
+      "conflicts_with": [], "evidence": []
+    }
+  ]
+}

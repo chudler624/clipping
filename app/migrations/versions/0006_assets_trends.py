@@ -22,7 +22,7 @@ def upgrade() -> None:
             sa.Column('duration_s', sa.Float()), sa.Column('format', sa.String()), sa.Column('origin', sa.String()), sa.Column('creation_method', sa.Text()),
             sa.Column('license_name', sa.String()), sa.Column('license_source', sa.String()), sa.Column('license_evidence', sa.Text()),
             sa.Column('commercial_use', sa.String()), sa.Column('sync_permission', sa.String()), sa.Column('modification_permission', sa.String()),
-            sa.Column('attribution_required', sa.String()), sa.Column('attribution_text', sa.Text()), sa.Column('platform_scope', sa.String()),
+            sa.Column('attribution_required', sa.String()), sa.Column('attribution_text', sa.Text()), sa.Column('has_lyrics', sa.String()), sa.Column('platform_scope', sa.String()),
             sa.Column('geo_restrictions', sa.String()), sa.Column('campaign_restrictions', sa.Text()), sa.Column('content_id_info', sa.Text()),
             sa.Column('expires_at', sa.String()), sa.Column('last_verified_at', sa.DateTime()), sa.Column('owner_confirmed', sa.Boolean()),
             sa.Column('use_scope', sa.String()), sa.Column('mood', sa.String()), sa.Column('purposes_json', sa.Text()), sa.Column('notes', sa.Text()),

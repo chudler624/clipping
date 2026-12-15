@@ -7,7 +7,6 @@ control, and reports measurements of the file it actually produced. The video st
 from __future__ import annotations
 import hashlib, re, subprocess
 from pathlib import Path
-from clipcore import audio_mix as AM
 from .profiles import PROJECT_ROOT
 
 ZOOM_KEYS = {"start", "end", "zoom", "ramp", "fx", "fy"}
@@ -19,6 +18,15 @@ SFX_KEYS = {"asset_id", "title", "path", "sha256", "t", "db", "why"}
 DUCK_KEYS = {"threshold", "ratio", "attack_ms", "release_ms"}
 DEFAULT_DUCK = {"threshold": 0.12, "ratio": 2.5, "attack_ms": 40, "release_ms": 700}
 LUFS_TOL = 0.25
+
+
+def _am():
+    """clipcore.audio_mix (project code), imported when first needed so request validation does not depend on the project root being importable."""
+    import sys
+    if str(PROJECT_ROOT) not in sys.path:
+        sys.path.insert(0, str(PROJECT_ROOT))
+    from clipcore import audio_mix
+    return audio_mix
 
 
 class StoryError(ValueError):
@@ -166,7 +174,7 @@ def build_graph(duration: float, audio: dict, music_gain_db: float | None, trim_
         g.append(f"[{idx + i}:a]{FMT},volume={e['db']}dB,adelay={ms}|{ms},atrim=duration={duration:.3f}[s{i}]")
         labels.append(f"[s{i}]")
     g.append(f"{''.join(labels)}amix=inputs={len(labels)}:duration=first:normalize=0:dropout_transition=0,volume={trim_db:.3f}dB,"
-             f"alimiter=limit={AM.LIMIT}:level=disabled,aresample=48000,asetpts=N/SR/TB[a]")
+             f"alimiter=limit={_am().LIMIT}:level=disabled,aresample=48000,asetpts=N/SR/TB[a]")
     return ";".join(g)
 
 
@@ -176,14 +184,14 @@ def mix(video: Path, out: Path, audio: dict, duration: float) -> dict:
     if probs:
         raise StoryError("story_audio_files", "; ".join(probs))
     m, sfx = audio.get("music"), audio.get("sfx") or []
-    control = AM.loudness(video)
+    control = _am().loudness(video)
     if control["I"] is None:
         raise StoryError("story_audio", "could not measure the dialogue-only loudness")
     target = control["I"]
     mg = None
     track = None
     if m:
-        track = AM.loudness(Path(m["path"]))["I"]
+        track = _am().loudness(Path(m["path"]))["I"]
         if track is None:
             raise StoryError("story_audio", "could not measure the music loudness")
         mg = target + m["level_db_under_dialogue"] - track            # the track sits level_db_under_dialogue LU below the dialogue, before ducking
@@ -199,14 +207,14 @@ def mix(video: Path, out: Path, audio: dict, duration: float) -> dict:
 
     trim = 0.0
     render(trim)
-    meas = AM.loudness(out)
+    meas = _am().loudness(out)
     for _ in range(3):
         if meas["I"] is None or abs(meas["I"] - target) <= LUFS_TOL:
             break
         trim += target - meas["I"]
         render(trim)
-        meas = AM.loudness(out)
+        meas = _am().loudness(out)
     return {"dialogue_only_lufs": target, "final_lufs": meas["I"], "final_true_peak_dbtp": meas["TP"], "lufs_delta": None if meas["I"] is None else round(meas["I"] - target, 2),
             "gain_trim_db": round(trim, 2), "music_gain_db": None if mg is None else round(mg, 2), "music_track_lufs": track,
             "ducking": audio["ducking"] if m else None, "sfx_placed": [{"t": e["t"], "db": e["db"], "asset_id": e["asset_id"]} for e in sfx],
-            "video_md5_before": AM.video_md5(video), "video_md5_after": AM.video_md5(out), "audio_packets": AM.audio_packet_check(out)}
+            "video_md5_before": _am().video_md5(video), "video_md5_after": _am().video_md5(out), "audio_packets": _am().audio_packet_check(out)}
