@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from starlette.concurrency import run_in_threadpool
 
-from . import sourcing as SRC, assessments as AS, assets as AST, story_catalog as SCAT, story_edit as SE, story_prefs as PF, story_verify as SV, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
+from . import disclosure as DS, sourcing as SRC, assessments as AS, assets as AST, story_catalog as SCAT, story_edit as SE, story_prefs as PF, story_verify as SV, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
 from .db import make_engine, make_session_factory
 from .migrate import upgrade
 from .security import COOKIE, SecurityMiddleware, load_or_create_token
@@ -269,6 +269,12 @@ class WorkIn(BaseModel):
     activity: str = Field(max_length=60)
     minutes: float
     note: str = Field(default="", max_length=300)
+
+
+class DisclosureIn(BaseModel):
+    wording: str = Field(max_length=40)
+    partner: str = Field(default="", max_length=60)
+    overlay_seconds: float = 5.0
 
 
 class RequirementIn(BaseModel):
@@ -674,6 +680,28 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
         except ValueError as e:
             return JSONResponse({"error": {"code": "bad_field", "message": str(e)}}, status_code=400)
         return RQ.summary(s, campaign_id)
+
+    @app.get("/api/campaigns/{campaign_id}/disclosure")
+    def disclosure_plan(campaign_id: str, platform: str = "", s=Depends(db)):
+        """What this campaign needs on each platform, kept apart: overlay, caption, native setting, conditional spoken and thumbnail. Reading only."""
+        if not s.get(M.Campaign, campaign_id):
+            return JSONResponse({"error": {"code": "not_found", "message": "No such campaign."}}, status_code=404)
+        plats = [platform] if platform else list(PK.PLATFORMS)
+        return {"choice": DS.current_choice(s, campaign_id), "wordings": {k: {"label": v["label"], "needs_partner": v["needs_partner"], "guide": v["guide"]} for k, v in DS.WORDINGS.items()},
+                "not_accepted": DS.NOT_ACCEPTED, "guide_url": DS.GUIDE_URL, "source": DS.GUIDE_NOTE, "overlay_seconds": {"min": DS.MIN_OVERLAY_S, "max": DS.MAX_OVERLAY_S, "default": DS.DEFAULT_OVERLAY_S},
+                "plans": {p: DS.plan(s, campaign_id, p) for p in plats}}
+
+    @app.put("/api/campaigns/{campaign_id}/disclosure")
+    def set_disclosure(campaign_id: str, body: DisclosureIn, s=Depends(db)):
+        """Record the owner's wording choice as a new requirement version. Only the guide's accepted wordings are saved; the app never guesses a partner name."""
+        if not s.get(M.Campaign, campaign_id):
+            return JSONResponse({"error": {"code": "not_found", "message": "No such campaign."}}, status_code=404)
+        try:
+            RQ.add_version(s, campaign_id, {"disclosure_wording": {"value": {"wording": body.wording, "partner": body.partner, "overlay_seconds": body.overlay_seconds}, "state": "owner_confirmed", "source": "owner choice (Content Rewards guide, section 6.1)"}},
+                           actor="owner", reason="owner chose the paid-promotion wording")
+        except ValueError as e:
+            return JSONResponse({"error": {"code": "bad_wording", "message": str(e)}}, status_code=400)
+        return disclosure_plan(campaign_id, "", s)
 
     # ---------------------------------------------------------------- publishing: packages, publications, money
     def publish_view(s) -> dict:

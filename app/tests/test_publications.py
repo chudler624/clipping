@@ -16,7 +16,7 @@ def pkg(session, seeded, settings):
     S.decide(session, settings, "ver_v1", "approve", is_test=False); session.commit()
     p = P.create_package(session, settings, version_id="ver_v1", platform="Instagram", handle="@mypage")
     pub = PB.open_for_package(session, p.id); session.commit()
-    for c in P.MANUAL:
+    for c in [*P.MANUAL, *P.DISCLOSURE_MANUAL[:2]]:
         P.confirm_manual(session, p.id, c)
     session.commit()
     return pub

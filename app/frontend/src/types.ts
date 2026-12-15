@@ -49,7 +49,7 @@ export type Pkg = {
   id: string; clip_id: string; clip_code: string; version_id: string; version_number: number; headline: string; duration_s: number; platform: string; handle: string; caption: string; hashtags: string[];
   credit: string; cta: string; file_sha256: string; status: string; needs_revalidation: boolean; requirement_version_id: string | null; approval_is_test: boolean; media_url: string; campaign_id: string;
   checks: PkgCheck[]; readiness: { ready: boolean; blockers: string[]; to_confirm: string[]; unknown: string[] };
-  audio?: AudioHandoff;
+  audio?: AudioHandoff; disclosure_plan?: DisclosurePlanT;
 };
 export type AudioHandoff = {
   mode: string; label: string; instructions: string; blockers: string[]; needs_confirmation: boolean; nothing_published: string;
@@ -125,4 +125,16 @@ export type IntakeReport = {
   campaign: { id: string; name: string; url: string | null }; pages: Record<string, { url: string; state: string; detail: string } | null>; requested: Record<string, boolean>; suggest_requirements_url: string | null;
   rules: { field: string; label: string; value: unknown; state: string; source: string }[]; requirement_version: number | null; leads: SourceLeadRow[]; sources: { id: string; title: string; authorized: boolean }[];
   third_party_clips_seen: number; reference_materials: { count: number; visible: boolean } | null; conflicts: unknown[]; problems: { url: string; message: string }[]; next: { code: string; text: string }; notes: string[]; has_intake?: boolean; at?: string | null;
+};
+
+export type DisclosureComponent = {
+  id: "overlay" | "caption" | "native" | "spoken" | "thumbnail"; label: string; requirement: string; who: string; guide: string; status: string; text?: string | null; seconds?: number; where?: string; how?: string[]; ui_note?: string; note?: string; condition?: string;
+};
+export type DisclosurePlanT = {
+  platform: string; wording: { text: string | null; overlay_text?: string; overlay_seconds?: number; why?: string; legacy?: boolean; state: string; source?: string };
+  components: DisclosureComponent[]; blockers: string[]; overlay_in_file: { text: string; start_s: number; end_s: number } | null; overlay_problems: string[]; caption_problem: string | null; source: string; guide_url: string; ready_to_plan: boolean;
+};
+export type DisclosureView = {
+  choice: DisclosurePlanT["wording"]; wordings: Record<string, { label: string; needs_partner: boolean; guide: string }>; not_accepted: string[]; guide_url: string; source: string;
+  overlay_seconds: { min: number; max: number; default: number }; plans: Record<string, DisclosurePlanT>;
 };

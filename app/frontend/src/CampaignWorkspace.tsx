@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 import { ApiError, get, post, put } from "./api";
 import { CampaignLink } from "./Campaigns";
+import { DisclosureCard } from "./Disclosure";
 import { useLive, useNow } from "./hooks";
 import type { CampaignRow, IntakeReport, ProductionRunView, Readiness, Requirements, SourceLeadRow, SourceRow } from "./types";
 import { elapsed } from "./util";
@@ -280,6 +281,7 @@ export function CampaignWorkspace({ id, go }: { id: string; go: (h: string) => v
       <ProductionCard id={id} sources={sources} go={go} />
       <IntakeCard id={id} reload={load} />
       <SourcesCard id={id} sources={sources} reload={load} />
+      <DisclosureCard id={id} />
       <RequirementsCard id={id} />
     </div>
   );

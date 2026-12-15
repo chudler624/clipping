@@ -26,13 +26,13 @@ def test_full_manual_flow_over_http(client):
     assert client.post("/api/versions/ver_v1/decision", headers=H, json={"decision": "approve", "is_test": True}).status_code == 201
     r = client.post("/api/versions/ver_v1/packages", headers=H, json={"platform": "Instagram", "handle": "@me"}); assert r.status_code == 201, r.text
     pkg = r.json()
-    assert pkg["approval_is_test"] is True and pkg["readiness"]["ready"] is True and len(pkg["readiness"]["to_confirm"]) == 4
+    assert pkg["approval_is_test"] is True and pkg["readiness"]["ready"] is True and len(pkg["readiness"]["to_confirm"]) == 6
     assert client.post("/api/versions/ver_v1/packages", headers=H, json={"platform": "Instagram", "handle": "@me"}).json()["error"]["code"] == "duplicate"
     assert client.post("/api/versions/ver_v1/packages", headers=H, json={"platform": "TikTok", "handle": "@me"}).json()["error"]["code"] == "no_export"
     pub = client.get("/api/publish").json()["publications"][0]
     assert pub["state"] == "ready" and pub["countdown"]["state"] == "not_started"
     assert client.post(f"/api/publications/{pub['id']}/posted", headers=H, json={"post_url": POST}).json()["error"]["code"] == "manual_checks_pending"
-    for c in ("manual.source_authorized", "manual.account_eligible", "manual.watermark_correct", "manual.caption_reviewed"):
+    for c in ("manual.source_authorized", "manual.account_eligible", "manual.watermark_correct", "manual.caption_reviewed", "manual.disclosure_native", "manual.disclosure_spoken"):
         assert client.post(f"/api/packages/{pkg['id']}/checks/{c}/confirm", headers=H, json={}).status_code == 200
     assert client.post(f"/api/packages/{pkg['id']}/checks/file.hash_matches/confirm", headers=H, json={}).status_code == 409                       # measured checks cannot be hand-confirmed
     assert client.get(f"/media/packages/{pkg['id']}").status_code == 200

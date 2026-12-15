@@ -7,7 +7,7 @@ import json, re
 from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from . import assets as AST, models as M, requirements as R
+from . import assets as AST, disclosure as D, models as M, requirements as R
 from .services import audit, canon, new_id, sha256_file, approval_state, latest_checks
 
 # The platform each engine profile's watermark/export is rendered for. Only these exports exist; a platform that is not here has NO file and is refused.
@@ -20,6 +20,7 @@ MANUAL = {
     "manual.watermark_correct": "The watermark shows the correct platform and handle for where I am posting",
     "manual.caption_reviewed": "I read the caption and it says what I want to post",
 }
+DISCLOSURE_MANUAL = ("manual.disclosure_native", "manual.disclosure_spoken", "manual.disclosure_thumbnail")
 AUDIO_MANUAL = "manual.audio_choice"
 AUDIO_MANUAL_LABEL = "I reviewed the audio handoff and will add or skip any in-app sound myself"
 BLOCKING_STATUS = {"failed"}
@@ -51,7 +52,8 @@ def default_caption(session, clip: M.Clip, version: M.ClipVersion, platform: str
     val = lambda k: (f.get(k) or {}).get("value")
     tags = val("required_hashtags") or []
     cta = (val("platform_ctas") or {}).get(platform, "")
-    parts = [f"#ad {version.headline}".strip()]
+    ch = D.current_choice(session, clip.campaign_id)
+    parts = [f"{ch['text']} {version.headline}".strip() if ch.get("text") else version.headline.strip()]
     side = []
     if val("credit"):
         side.append(f"Credit: {val('credit')}")
@@ -75,6 +77,36 @@ def _record(session, pkg_id: str, rows: list[dict], rv_id: str | None):
         session.add(M.PackageCheck(package_id=pkg_id, check_id=r["id"], kind=r["kind"], status=r["status"], detail=r["detail"], requirement_version_id=rv_id))
 
 
+def _disclosure_checks(session, pkg: M.PostingPackage, version: M.ClipVersion) -> list[dict]:
+    """The disclosure plan applied to this exact file and caption. Measured (from the file's own subtitle record and the caption text) and chosen are kept separate from what only you can do by hand."""
+    pl = D.plan(session, pkg.campaign_id, pkg.platform, version_path=version.mp4_path, caption=pkg.caption)
+    ch = pl["wording"]
+    out = []
+    if ch.get("text"):
+        note = (" (this campaign's earlier project default; choose a wording on the campaign page to replace it)" if ch.get("legacy") else "")
+        out.append({"id": "disclosure.wording", "kind": "technical", "status": "passed", "detail": f"Chosen wording: “{ch['text']}”{note}. Accepted by the Content Rewards guide."})
+    else:
+        out.append({"id": "disclosure.wording", "kind": "technical", "status": "failed", "detail": ch.get("why") or "No disclosure wording is chosen."})
+    plat = [b for b in pl["blockers"] if "rules list" in b or "no disclosure instructions" in b]
+    out.append({"id": "disclosure.platform_allowed", "kind": "technical", "status": "failed" if plat else "passed", "detail": plat[0] if plat else f"{pkg.platform} is allowed by the campaign's rules, or the rules name no platform."})
+    cap = pl["caption_problem"]
+    out.append({"id": "caption.disclosure_prefix", "kind": "technical", "status": "failed" if cap else "passed",
+                "detail": ("The disclosure must be at the very top of the caption: " + cap + ".") if cap else f"The caption starts with “{ch['text']}”, before the headline and the hashtags."})
+    baked = pl["overlay_in_file"]
+    if baked is None:
+        ov = next((c for c in latest_checks(session, version.id) if c.check_id == "disclosure.overlay"), None)
+        out.append({"id": "video.disclosure_overlay", "kind": "technical", "status": {"pass": "passed", "fail": "failed", "warn": "requires_attention"}.get(ov.status, "unchecked") if ov else "unchecked",
+                    "detail": (ov.detail if ov and ov.detail else "The on-screen disclosure was not measured; check it by eye in the exact file.")})
+    else:
+        probs = list(pl["overlay_problems"])
+        if ch.get("text") and baked["text"] and ch["text"].lower() not in baked["text"].lower() and not any("shows" in x for x in probs):
+            probs.append(f"The file shows “{baked['text']}”, not the chosen wording “{ch['text']}”.")
+        probs = [x for x in probs if not (x.startswith("The file shows") and ch.get("text") and baked["text"] and ch["text"].lower() in baked["text"].lower())]
+        out.append({"id": "video.disclosure_overlay", "kind": "technical", "status": "failed" if probs else "passed",
+                    "detail": " ".join(probs) if probs else f"The render's own subtitle record shows “{baked['text']}” from {baked['start_s']:.1f} s to {baked['end_s']:.1f} s. Read from that record, not measured from pixels."})
+    return out
+
+
 def _technical(session, pkg: M.PostingPackage, version: M.ClipVersion) -> list[dict]:
     tags, credit, dmin, dmax = _expected_caption_items(session, pkg.campaign_id)
     out = []
@@ -90,9 +122,6 @@ def _technical(session, pkg: M.PostingPackage, version: M.ClipVersion) -> list[d
     wm = next((c for c in latest_checks(session, version.id) if c.check_id == "watermark.present"), None)
     out.append({"id": "watermark.present", "kind": "technical", "status": {"pass": "passed", "fail": "failed"}.get(wm.status, "unchecked") if wm else "unchecked",
                 "detail": "Measured on this exact file at verification." if wm else "Not measured on this file."})
-    ov = next((c for c in latest_checks(session, version.id) if c.check_id == "disclosure.overlay"), None)
-    out.append({"id": "video.disclosure_overlay", "kind": "technical", "status": {"pass": "passed", "fail": "failed", "warn": "requires_attention"}.get(ov.status, "unchecked") if ov else "unchecked",
-                "detail": (ov.detail if ov and ov.detail else "The on-screen disclosure was not measured; check it by eye in the exact file.")})
     ah = AST.audio_handoff(session, version, pkg.campaign_id)
     out.append({"id": "audio.assets_cleared", "kind": "technical", "status": "failed" if ah["blockers"] else "passed",
                 "detail": ("Library media not cleared for posting: " + " | ".join(ah["blockers"])) if ah["blockers"] else ("No library music, effects or footage built into this file." if ah["mode"] == "dialogue_only" or not ah["baked"] else "Every library asset built into this file is cleared for this campaign and matches its recorded hash.")})
@@ -107,8 +136,7 @@ def _technical(session, pkg: M.PostingPackage, version: M.ClipVersion) -> list[d
     else:
         has = credit.lower() in cap.lower()
         out.append({"id": "caption.credit", "kind": "technical", "status": "passed" if has else "failed", "detail": "Credit present." if has else f"The caption does not credit {credit}."})
-    out.append({"id": "caption.disclosure_prefix", "kind": "technical", "status": "passed" if cap.lstrip().lower().startswith("#ad") else "requires_attention",
-                "detail": "Starts with #ad (project policy, not a campaign rule)." if cap.lstrip().lower().startswith("#ad") else "The caption does not start with #ad, which is this project's default disclosure."})
+    out += _disclosure_checks(session, pkg, version)
     if dmin is None and dmax is None:
         out.append({"id": "campaign.duration", "kind": "technical", "status": "unknown", "detail": "The campaign states no length rule. Your own length preference is not a campaign rule."})
     else:
@@ -116,6 +144,11 @@ def _technical(session, pkg: M.PostingPackage, version: M.ClipVersion) -> list[d
         bad = (dmin is not None and d < dmin) or (dmax is not None and d > dmax)
         out.append({"id": "campaign.duration", "kind": "technical", "status": "failed" if bad else "passed", "detail": f"{d:.1f} s against the confirmed range {dmin or 0}–{dmax or '∞'} s."})
     return out
+
+
+def _disclosure_summary(session, campaign_id: str, platform: str) -> dict:
+    ch = D.current_choice(session, campaign_id)
+    return {"wording": ch.get("text"), "overlay": f"{ch.get('overlay_text')} (first {ch.get('overlay_seconds'):g} s)" if ch.get("text") else None, "caption_prefix": ch.get("text"), "guide": D.GUIDE_URL, "platform": platform}
 
 
 def create_package(session, settings, *, version_id: str, platform: str, handle: str, caption: str | None = None) -> M.PostingPackage:
@@ -150,7 +183,7 @@ def create_package(session, settings, *, version_id: str, platform: str, handle:
     pkg = M.PostingPackage(id=new_id("pkg"), clip_id=clip.id, version_id=v.id, approval_id=ap.id, campaign_id=clip.campaign_id, requirement_version_id=rv.id if rv else None, platform=platform, handle=h,
                            file_path=str(p), file_sha256=v.sha256, caption=text, hashtags_json=json.dumps((f.get("required_hashtags") or {}).get("value") or []),
                            credit=(f.get("credit") or {}).get("value") or "", cta=((f.get("platform_ctas") or {}).get("value") or {}).get(platform, ""),
-                           disclosure_json=json.dumps({"overlay": "#ad · paid promotion (first 3 s)", "caption_prefix": "#ad"}))
+                           disclosure_json=json.dumps(_disclosure_summary(session, clip.campaign_id, platform)))
     session.add(pkg)
     try:
         session.flush()
@@ -176,6 +209,9 @@ def checks(session, package_id: str) -> list[dict]:
     ah = AST.audio_handoff(session, session.get(M.ClipVersion, pkg.version_id), pkg.campaign_id)
     if ah["needs_confirmation"] and AUDIO_MANUAL not in seen:
         rows.append({"id": AUDIO_MANUAL, "kind": "manual", "status": "unchecked", "detail": AUDIO_MANUAL_LABEL, "at": None})
+    for cid, label in D.manual_labels(pkg.platform).items():
+        if cid not in seen:
+            rows.append({"id": cid, "kind": "manual", "status": "unchecked", "detail": label, "at": None})
     rows.append({"id": "campaign.requirements_current", "kind": "technical", "status": "requires_attention" if pkg.needs_revalidation else "passed",
                  "detail": "The campaign's requirements changed after this package was made. Review them and revalidate." if pkg.needs_revalidation else "Made under the campaign's current requirements.", "at": None})
     return rows
@@ -210,10 +246,10 @@ def revalidate(session, package_id: str) -> M.PostingPackage:
 
 
 def confirm_manual(session, package_id: str, check_id: str, note: str = "") -> None:
-    if check_id not in MANUAL and check_id != AUDIO_MANUAL:
+    if check_id not in MANUAL and check_id != AUDIO_MANUAL and check_id not in DISCLOSURE_MANUAL:
         raise PackageError("not_manual", "Only the owner's manual checks can be confirmed by hand; measured checks come from the file.")
     pkg = session.get(M.PostingPackage, package_id)
-    _record(session, pkg.id, [{"id": check_id, "kind": "manual", "status": "owner_confirmed", "detail": (note or MANUAL.get(check_id) or AUDIO_MANUAL_LABEL)[:300]}], pkg.requirement_version_id)
+    _record(session, pkg.id, [{"id": check_id, "kind": "manual", "status": "owner_confirmed", "detail": (note or MANUAL.get(check_id) or D.manual_labels(pkg.platform).get(check_id) or AUDIO_MANUAL_LABEL)[:300]}], pkg.requirement_version_id)
     audit(session, "package.manual_confirmed", "package", pkg.id, {"check": check_id, "note": note[:300]})
     session.flush()
 
@@ -237,4 +273,5 @@ def package_dict(session, pkg: M.PostingPackage) -> dict:
             "disclosure": json.loads(pkg.disclosure_json or "{}"), "file_sha256": pkg.file_sha256, "status": pkg.status, "needs_revalidation": bool(pkg.needs_revalidation),
             "requirement_version_id": pkg.requirement_version_id, "approval_is_test": ap["is_test"], "media_url": f"/media/packages/{pkg.id}", "created_at": pkg.created_at.isoformat(),
             "checks": checks(session, pkg.id), "readiness": readiness(session, pkg.id), "campaign_id": pkg.campaign_id,
-            "audio": AST.audio_handoff(session, v, pkg.campaign_id)}
+            "audio": AST.audio_handoff(session, v, pkg.campaign_id),
+            "disclosure_plan": D.plan(session, pkg.campaign_id, pkg.platform, version_path=v.mp4_path, caption=pkg.caption)}

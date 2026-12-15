@@ -22,6 +22,7 @@ FIELDS = {
     "budget_total_usd": "Campaign budget (USD)", "budget_left_usd": "Budget left (USD, as last seen)",
     "source_scope": "What may be clipped", "must_feature": "Videos must feature", "logos_allowed": "Logos allowed on the video", "ai_generated_allowed": "AI-generated content allowed",
     "audience_rule": "Audience rule", "thumbnail_rules": "Thumbnail rules",
+    "disclosure_wording": "Paid-promotion wording (your choice)",
 }
 IMPORTANT_UNKNOWNS = ("duration_min_s", "duration_max_s", "submission_window_minutes", "headline_required", "music_allowed")
 
@@ -61,6 +62,9 @@ def add_version(session, campaign_id: str, changes: dict, *, actor: str, brief_t
             raise ValueError(f"unknown requirement field: {k}")
         if v.get("state") not in STATES:
             raise ValueError(f"unknown provenance state for {k}: {v.get('state')}")
+        if k == "disclosure_wording" and v["state"] != "unknown":
+            from . import disclosure as _D
+            v["value"] = _D.validate_choice(v.get("value"))
     prev = current(session, campaign_id)
     merged = dict(fields_of(prev))
     conflicts, changed = [], False

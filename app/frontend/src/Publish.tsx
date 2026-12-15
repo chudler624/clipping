@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, CircleDashed, CircleHelp, Copy, ExternalLink, XCircle } from "lucide-react";
 import { ApiError, get, post } from "./api";
 import { useLive, useNow } from "./hooks";
+import { PlanList } from "./Disclosure";
 import type { Countdown, Pkg, PkgCheck, Publication, PublishView } from "./types";
 
 const STATE_LABEL: Record<string, string> = { ready: "Ready to post", posted: "Posted", submitted: "Submitted", accepted: "Accepted", rejected: "Rejected by campaign", paid: "Paid" };
@@ -13,7 +14,8 @@ const CHECK_ICON: Record<string, React.ReactElement> = {
 const STATUS_WORD: Record<string, string> = { passed: "Passed", owner_confirmed: "Confirmed by you", failed: "Failed", requires_attention: "Needs attention", unchecked: "Not checked", unknown: "Unknown", not_applicable: "Not applicable" };
 const CHECK_TITLE: Record<string, string> = {
   "file.hash_matches": "File is exactly the approved file", "approval.exact_version": "This exact version is approved", "export.platform_matches": "File was rendered for this platform", "watermark.present": "Watermark present (measured)",
-  "video.disclosure_overlay": "On-screen disclosure (measured)", "caption.required_hashtags": "Required hashtags in the caption", "caption.credit": "Credit in the caption", "caption.disclosure_prefix": "Caption starts with #ad",
+  "video.disclosure_overlay": "On-screen disclosure (measured)", "caption.required_hashtags": "Required hashtags in the caption", "caption.credit": "Credit in the caption", "caption.disclosure_prefix": "Caption starts with the chosen disclosure", "disclosure.wording": "Disclosure wording chosen (accepted by the guide)", "disclosure.platform_allowed": "Platform allowed by the campaign",
+  "manual.disclosure_native": "Platform paid-partnership setting (set by you, in the app)", "manual.disclosure_spoken": "Spoken disclosure, if you appear or speak", "manual.disclosure_thumbnail": "Thumbnail disclosure (YouTube)",
   "campaign.duration": "Length rule", "campaign.requirements_current": "Campaign requirements unchanged since this package was made",
   "manual.source_authorized": "The source footage is authorised for this campaign", "manual.account_eligible": "This account is eligible under the campaign's rules", "manual.watermark_correct": "The watermark shows the right platform and handle",
   "manual.caption_reviewed": "I read the caption and it says what I want",
@@ -75,6 +77,7 @@ function Card({ pub, pkg, reload }: { pub: Publication; pkg: Pkg | undefined; re
               <p className="muted" style={{ fontSize: 12, margin: 0 }}>{pkg.audio.nothing_published}</p>
             </div>
           )}
+          {pkg.disclosure_plan && <details className="card" open data-testid="pkg-disclosure"><summary><b style={{ fontSize: 12.5 }}>Paid-promotion disclosure: how to post it on {pkg.platform}</b></summary><PlanList plan={pkg.disclosure_plan} /></details>}
           <Checks rows={pkg.checks} busy={busy} onConfirm={(id) => run(() => post(`/api/packages/${pkg.id}/checks/${id}/confirm`))} />
           {pkg.readiness.blockers.length > 0 && <div className="callout block" role="alert">{pkg.readiness.blockers.map((b, i) => <div key={i}>{b}</div>)}</div>}
           <div style={{ display: "grid", gap: 6 }}>

@@ -61,7 +61,7 @@ def test_library_status_follows_the_furthest_publication_but_versions_keep_their
     pkg = P.create_package(session, settings, version_id="ver_v1", platform="Instagram", handle="@mypage"); pub = PB.open_for_package(session, pkg.id); session.commit()
     it = L.library(session)["items"][0]
     assert it["status"] == "ready_to_post" and it["versions"][0]["publications"][0]["state"] == "ready"
-    for c in P.MANUAL: P.confirm_manual(session, pkg.id, c)
+    for c in [*P.MANUAL, *P.DISCLOSURE_MANUAL[:2]]: P.confirm_manual(session, pkg.id, c)
     PB.mark_posted(session, pub.id, post_url="https://www.instagram.com/reel/A/"); PB.mark_submitted(session, pub.id); PB.decide(session, pub.id, "accepted"); PB.mark_paid(session, pub.id, 500); session.commit()
     assert L.library(session, status="paid")["items"][0]["status_label"] == "Paid"
     add_v2(session, settings); session.expire_all()
