@@ -244,3 +244,21 @@ def test_posting_instructions_state_a_confirmed_window_with_its_source(session, 
     p, _ = make(session, settings)
     t = P.posting_instructions(session, p.id)
     assert "within 30 minutes of posting" in t and "Content Rewards policy" in t
+
+
+# ------------------------------------------------------------------------------------------------------------- preview before creating
+def test_the_preview_shows_the_caption_requirements_and_unknowns_before_a_package_exists(session, ready, settings):
+    pv = P.preview(session, "ver_v1", "Instagram")
+    assert pv["available"] is True and pv["caption"].startswith("#ad") and "#TheInsideDeal" in pv["caption"]
+    by = {r["id"]: r for r in pv["requirements"]}
+    assert by["required_hashtags"]["state"] == "owner_confirmed" and by["credit"]["value"] == "The Inside Deal"
+    assert by["submission_window_minutes"]["state"] == "unknown" and by["submission_window_minutes"]["value"] is None          # not invented
+    assert "Submission window after posting (min)" in pv["unconfirmed"]
+    p, _ = make(session, settings)
+    assert p.caption == pv["caption"]                                                                                          # the preview is exactly the suggestion the package gets
+    assert session.query(models.PostingPackage).count() == 1                                                                   # previewing created nothing
+
+
+def test_the_preview_for_an_unavailable_platform_says_why_and_offers_no_caption_as_a_deliverable(session, ready, settings):
+    pv = P.preview(session, "ver_v1", "TikTok")
+    assert pv["available"] is False and "no TikTok export" in pv["reason"]

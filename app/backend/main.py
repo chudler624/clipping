@@ -815,6 +815,9 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
             return JSONResponse({"error": {"code": "not_found", "message": "No such version."}}, status_code=404)
         return {"platforms": PK.platform_options(s, version_id)}
 
+    @app.get("/api/versions/{version_id}/package-preview")
+    def package_preview(version_id: str, platform: str = "Instagram", s=Depends(db)): return PK.preview(s, version_id, platform)
+
     @app.post("/api/packages/{package_id}/revalidate")
     def revalidate(package_id: str, s=Depends(db)):
         if not s.get(M.PostingPackage, package_id):

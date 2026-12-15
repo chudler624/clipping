@@ -143,7 +143,7 @@ export default function Review({ clipId, go }: { clipId?: string; go: (h: string
 
       {detail && view ? (
         <Inspector detail={detail} view={view} refresh={refresh} time={time} seek={seek} focusNote={noteRef} focusRev={revRef} tab={tab} setTab={setTab}
-          openVersion={(id) => setViewId(id)} compare={(a, b) => { setViewId(a); setCompareId(b); setMode("openings"); }} ask={ask} footer={<Decision detail={detail} view={view} refresh={refresh} requestRevision={requestRevision} />} />
+          openVersion={(id) => setViewId(id)} compare={(a, b) => { setViewId(a); setCompareId(b); setMode("openings"); }} ask={ask} footer={<Decision detail={detail} view={view} refresh={refresh} requestRevision={requestRevision} go={go} />} />
       ) : <aside className="inspector" />}
     </div>
   );

@@ -14,17 +14,30 @@ export function MoneyPage() {
   const run = async (fn: () => Promise<unknown>) => { setErr(null); try { await fn(); load(); } catch (e) { setErr(e instanceof ApiError ? e.message : String(e)); } };
   if (!m) return <div className="page"><h1>Money</h1><p className="muted">Loading…</p></div>;
   const T = m.totals;
+  const hrs = (min: number | null) => (min == null ? "not recorded" : `${min} min (${(min / 60).toFixed(1)} h)`);
   return (
     <div className="page">
-      <div><h1>Money</h1><p className="ink2" style={{ marginTop: 6, maxWidth: 720 }}>{m.note} Test approvals are never counted.</p></div>
-      <section className="card"><table className="table"><tbody>
-        <tr><td>Clips posted or beyond</td><td className="num">{m.publication_count}</td><td>By state</td><td className="num">{Object.entries(m.by_state).filter(([, c]) => c).map(([s, c]) => `${s} ${c}`).join(" · ") || "none"}</td></tr>
-        <tr><td>Public views</td><td className="num">{n(T.public_views)}</td><td>Eligible views</td><td className="num">{n(T.eligible_views)}</td></tr>
-        <tr><td>Estimated</td><td className="num">{usd(T.estimated_cents)}</td><td>Approved by campaign</td><td className="num">{usd(T.approved_cents)}</td></tr>
-        <tr><td><b>Received (realized revenue)</b></td><td className="num"><b>{usd(m.realized_revenue_cents)}</b></td><td>Costs you recorded</td><td className="num">{usd(m.costs_cents)}</td></tr>
-        <tr><td><b>Profit</b></td><td className="num"><b>{usd(m.profit_cents)}</b></td><td>Your hands-on time</td><td className="num">{m.active_minutes == null ? "not logged" : `${m.active_minutes} min`}</td></tr>
-        <tr><td>Profit per hands-on hour</td><td className="num" colSpan={3}>{m.profit_per_active_hour_cents == null ? "unknown until you log your time" : usd(m.profit_per_active_hour_cents)}</td></tr>
-      </tbody></table></section>
+      <div><h1>Money</h1><p className="ink2" style={{ marginTop: 6, maxWidth: 760 }}>{m.note} Test approvals and withdrawn clips are never counted.</p></div>
+      <section className="card" aria-labelledby="fun-h"><h3 id="fun-h">Where the clips stand</h3>
+        <table className="table" data-testid="funnel"><tbody>
+          <tr><td>Posted</td><td className="num">{m.posted_count}</td><td>Submitted</td><td className="num">{m.submitted_count}</td></tr>
+          <tr><td>Accepted (including paid)</td><td className="num">{m.accepted_count}</td><td>Rejected</td><td className="num">{m.rejected_count}</td></tr>
+          <tr><td>Paid</td><td className="num">{m.paid_count}</td><td>Acceptance rate</td><td className="num" data-testid="acceptance-rate">{m.acceptance_rate == null ? "unknown until a decision is recorded" : `${Math.round(m.acceptance_rate * 100)}% of ${m.accepted_count + m.rejected_count} decided`}</td></tr>
+        </tbody></table><p className="muted" style={{ fontSize: 12, marginTop: 6 }}>{m.funnel_scope}</p></section>
+      <section className="card" aria-labelledby="mon-h"><h3 id="mon-h">Money, kept apart</h3>
+        <table className="table" data-testid="money-table"><tbody>
+          <tr><td>Public views</td><td className="num">{n(T.public_views)}</td><td>Verified eligible views</td><td className="num">{n(T.eligible_views)}</td></tr>
+          <tr><td>Estimated (not money)</td><td className="num">{usd(T.estimated_cents)}</td><td>Approved by the campaign (not yet received)</td><td className="num">{usd(T.approved_cents)}</td></tr>
+          <tr><td><b>Received (realized revenue)</b></td><td className="num"><b data-testid="realized">{usd(m.realized_revenue_cents)}</b></td><td>Costs you recorded</td><td className="num">{usd(m.costs_cents)}</td></tr>
+          <tr><td>Received minus recorded costs</td><td className="num" data-testid="profit">{usd(m.profit_cents)}</td><td>Accepted, waiting to be paid</td><td className="num">{m.outstanding_accepted_count ? `${m.outstanding_accepted_count} clip${m.outstanding_accepted_count === 1 ? "" : "s"} · ${usd(m.outstanding_accepted_cents)}` : "none"}</td></tr>
+        </tbody></table>
+        {m.other_currencies.length > 0 && <div className="callout" role="note" style={{ marginTop: 8 }}>Received in another currency, not added to the dollar figures: {m.other_currencies.map((o) => `${o.currency} ${(o.settled_cents / 100).toFixed(2)} (${o.publications})`).join("; ")}.</div>}
+      </section>
+      <section className="card" aria-labelledby="hrs-h"><h3 id="hrs-h">Your hands-on time</h3>
+        <table className="table" data-testid="hours-table"><tbody>
+          <tr><td>Minutes recorded on clips</td><td className="num">{hrs(m.recorded_minutes_publications)}</td><td>Other time you logged</td><td className="num">{hrs(m.recorded_minutes_other)}</td></tr>
+          <tr><td><b>Total recorded</b></td><td className="num"><b>{hrs(m.recorded_minutes_total)}</b></td><td><b>Received revenue per recorded hour</b></td><td className="num"><b data-testid="rev-per-hour">{m.revenue_per_recorded_hour_cents == null ? "unknown until you record hands-on time" : usd(m.revenue_per_recorded_hour_cents)}</b></td></tr>
+        </tbody></table><p className="muted" style={{ fontSize: 12, marginTop: 6 }}>{m.revenue_per_hour_note}</p></section>
       {err && <div className="callout block" role="alert">{err}</div>}
       <section className="card" style={{ display: "grid", gap: 8 }}><h3>Record a cost</h3>
         <div className="row2"><input className="field" style={{ width: 160 }} aria-label="What the cost was for" placeholder="What for" value={cost.kind} onChange={(e) => setCost({ ...cost, kind: e.target.value })} /><input className="field" style={{ width: 120 }} aria-label="Amount in dollars" placeholder="Amount, $" value={cost.amount} onChange={(e) => setCost({ ...cost, amount: e.target.value })} />

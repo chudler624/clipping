@@ -166,3 +166,5 @@ a.link { color: var(--tally); }
 .sbadge.blocked b { color: #1b0c0a; font-size: 13px; }
 .sbadge.big b { font-size: 20px; }
 .vsc { margin-left: 6px; opacity: .8; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1100px) { .pubgrid { grid-template-columns: minmax(0, 1fr) !important; } }

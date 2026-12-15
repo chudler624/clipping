@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { ApiError, post } from "../api";
+import { PrepareForPosting } from "../Prepare";
 import type { Check, ClipDetail, Version } from "../types";
 
-export default function Decision({ detail, view, refresh, requestRevision }: { detail: ClipDetail; view: Version; refresh: () => void; requestRevision: () => void }) {
-  const [open, setOpen] = useState(false), [ack, setAck] = useState<string[]>([]), [note, setNote] = useState(""), [test, setTest] = useState(false);
+export default function Decision({ detail, view, refresh, requestRevision, go }: { detail: ClipDetail; view: Version; refresh: () => void; requestRevision: () => void; go: (h: string) => void }) {
+  const [prep, setPrep] = useState(false), [open, setOpen] = useState(false), [ack, setAck] = useState<string[]>([]), [note, setNote] = useState(""), [test, setTest] = useState(false);
   const [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null);
   const rows: Check[] = detail.checks[view.id] ?? [];
   const failed = rows.filter((r) => r.severity === "mandatory" && r.status === "fail");
@@ -51,6 +52,11 @@ export default function Decision({ detail, view, refresh, requestRevision }: { d
         </div>
       )}
       {!open && err && <div className="callout block" role="alert">{err}</div>}
+      {ap.state === "approved" && (
+        <div style={{ borderTop: "1px solid var(--line)", paddingTop: 8, display: "grid", gap: 8 }}>
+          {!prep ? <div className="row2"><button className="btn" onClick={() => setPrep(true)} data-testid="prepare-for-posting">Prepare for posting</button><span className="muted" style={{ fontSize: 12.5 }}>Approval does not post anything. Preparing a package does not either.</span></div>
+            : <PrepareForPosting versionId={view.id} go={go} onCancel={() => setPrep(false)} />}
+        </div>)}
     </div>
   );
 }

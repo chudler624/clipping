@@ -222,6 +222,7 @@ app/data/
 app/.venv/
 app/frontend/node_modules/
 app/frontend/dist/
+app/frontend/dist-*/
 app/**/__pycache__/
 app/data-e2e/
 app/e2e/*.log

@@ -55,14 +55,18 @@ export function TodayPage({ today, go }: { today: Today | null; go: (h: string) 
           <div className="stat" key={k}><b>{c[k] ?? 0}</b><span className="ink2">{l}</span></div>
         ))}
       </div>
-      {today.pipeline && (
-        <section className="card" aria-labelledby="pipe-h">
-          <h3 id="pipe-h">After approval</h3>
+      {today.publish && (
+        <section className="card" aria-labelledby="pipe-h" data-testid="today-publish">
+          <h3 id="pipe-h">Posting and submissions</h3>
           <div className="grid3" style={{ marginTop: 8 }}>
-            {[["ready", "Ready to post"], ["posted", "Posted, not submitted"], ["submitted", "Submitted, awaiting decision"], ["accepted", "Accepted"], ["rejected", "Rejected"], ["paid", "Paid"]].map(([k, l]) => (
-              <div className="stat" key={k}><b>{today.pipeline![k] ?? 0}</b><span className="ink2">{l}</span></div>))}
+            {([["to_prepare", "Approved, to prepare"], ["ready", "Ready to post"], ["due_soon", "Submissions due soon"], ["overdue", "Submissions overdue"], ["accepted", "Accepted, not yet paid"], ["paid", "Paid"]] as [keyof NonNullable<Today["publish"]>, string][]).map(([k, l]) => (
+              <div className="stat" key={k}><b data-testid={`today-${k}`}>{today.publish![k] as number}</b><span className="ink2">{l}</span></div>))}
           </div>
-          {(today.pipeline.overdue ?? 0) > 0 && <div className="callout block" role="alert" style={{ marginTop: 8 }}>{today.pipeline.overdue} submission deadline{today.pipeline.overdue === 1 ? " has" : "s have"} passed. Open Publish.</div>}
+          {today.publish.overdue > 0 && <div className="callout block" role="alert" style={{ marginTop: 8 }}>{today.publish.overdue} submission deadline{today.publish.overdue === 1 ? " has" : "s have"} passed. Open Publish.</div>}
+          {today.publish.window_unknown > 0 && <div className="callout info" role="note" style={{ marginTop: 8 }}>{today.publish.window_unknown} posted clip{today.publish.window_unknown === 1 ? " has" : "s have"} no confirmed submission window. Confirm it in the campaign's requirements.</div>}
+          {today.publish.campaigns_to_confirm.length > 0 && (
+            <div className="callout" role="note" style={{ marginTop: 8 }} data-testid="today-confirm"><b>Campaigns needing your confirmation</b>
+              <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>{today.publish.campaigns_to_confirm.map((c) => <li key={c.id}><a href={`#/campaigns/${c.id}`}>{c.name}</a>: {c.no_requirements ? "no requirements recorded yet" : `${c.unconfirmed} value${c.unconfirmed === 1 ? "" : "s"} read but not confirmed${c.missing.length ? `; unknown: ${c.missing.join(", ")}` : ""}`}</li>)}</ul></div>)}
           <div className="row2" style={{ marginTop: 8 }}><button className="btn sm" onClick={() => go("/publish")}>Open Publish</button><button className="btn sm" onClick={() => go("/money")}>Open Money</button></div>
         </section>
       )}

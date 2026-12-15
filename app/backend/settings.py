@@ -25,7 +25,7 @@ class Settings:
     owner_prefs: dict = field(default_factory=lambda: {"owner_duration_s": [30, 45], "campaign_duration_s": None})
     lease_seconds: int = 90
     max_attempts: int = 2
-    frontend_dir: Path = APP_DIR / "frontend" / "dist"
+    frontend_dir: Path = field(default_factory=lambda: Path(os.environ.get("CLIPOPS_FRONTEND_DIR", APP_DIR / "frontend" / "dist")))   # an isolated test instance can serve its own build without touching the owner's dist
     external_ai_enabled: bool = False                          # P6: the optional Anthropic API integration stays off until separately authorised
 
     def __post_init__(self):

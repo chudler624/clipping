@@ -49,7 +49,7 @@ export default function App() {
         {route === "review" && <Review clipId={hash.split("/")[2]} go={go} />}
         {route === "library" && <LibraryPage go={go} />}
         {route === "assets" && <AssetsPage />}
-        {route === "publish" && <PublishPage go={go} />}
+        {route === "publish" && <PublishPage go={go} sel={hash.split("/")[2]} />}
         {route === "money" && <MoneyPage />}
       </main>
       <footer className="status" aria-live="polite">

@@ -196,6 +196,34 @@ def platform_options(session, version_id: str) -> list[dict]:
     return out
 
 
+PREVIEW_FIELDS = ("required_hashtags", "credit", "platform_ctas", "disclosure_wording", "watermark_handles", "submission_window_minutes", "submission_method", "draft_preapproval_required",
+                  "duration_min_s", "duration_max_s", "music_allowed", "account_eligibility", "pay_by_country")
+
+
+def preview(session, version_id: str, platform: str) -> dict:
+    """What preparing this version for one platform would use: whether a file exists for it, the suggested caption, and each campaign requirement with where it stands (confirmed, read but
+    unconfirmed, or unknown). Creates nothing."""
+    v = session.get(M.ClipVersion, version_id)
+    if not v:
+        raise PackageError("not_found", "No such version.")
+    opt = next((o for o in platform_options(session, version_id) if o["platform"] == platform), None)
+    if not opt:
+        raise PackageError("unknown_platform", f"{platform!r} is not a platform this app prepares packages for.")
+    clip = session.get(M.Clip, v.clip_id)
+    camp = session.get(M.Campaign, clip.campaign_id)
+    f = R.fields_of(R.current(session, clip.campaign_id))
+    rows = []
+    for k in PREVIEW_FIELDS:
+        e = f.get(k) or {"value": None, "state": "unknown", "source": ""}
+        val = e["value"]
+        if isinstance(val, dict) and platform in val:
+            val = val[platform]
+        rows.append({"id": k, "label": R.FIELDS[k], "value": val, "state": e["state"], "source": e.get("source", "")})
+    unconfirmed = [R.FIELDS[k] for k in R.IMPORTANT_UNKNOWNS if not (k in f and f[k].get("state") == "owner_confirmed" and f[k].get("value") is not None)]
+    return {"version_id": version_id, "platform": platform, "available": opt["available"], "reason": opt["reason"], "caption": default_caption(session, clip, v, platform) if opt["available"] else None,
+            "requirements": rows, "unconfirmed": unconfirmed, "campaign": {"id": camp.id, "name": camp.name, "url": camp.url}, "duration_s": v.duration_s}
+
+
 def create_package(session, settings, *, version_id: str, platform: str, handle: str, caption: str | None = None, additional: bool = False, additional_reason: str = "") -> M.PostingPackage:
     v = session.get(M.ClipVersion, version_id)
     if not v:
