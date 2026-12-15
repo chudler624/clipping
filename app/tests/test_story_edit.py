@@ -468,6 +468,72 @@ def test_a_cutaway_render_resolves_the_shot_after_a_fresh_rights_check_and_is_re
 def test_the_operator_may_set_how_far_under_the_voice_the_bed_sits_within_safe_limits(app, client, settings, tmp_path):
     with app.state.factory() as s:
         bed, _ = AST.register_asset(s, settings, type="music", title="Calm bed", path=str(tone(tmp_path / "bed.wav", 6)), mood="calm", **good()); s.commit(); bid = bed.id
-    for asked, expect in ((-13.0, -13.0), (-3.0, -9.0), (-60.0, -24.0)):
+    for asked, expect in ((-13.0, -13.0), (-3.0, -6.0), (-60.0, -24.0)):
         r = client.post("/api/versions/ver_v1/story-plans/manual", headers=H, json={"answer": {"edits": [], "music_asset_id": bid, "music_level_db": asked, "no_edit_reason": "x"}})
         assert r.status_code == 201 and r.json()["audio"]["music"]["level_db_under_dialogue"] == expect
+
+
+
+# ------------------------------------------------------------------------------------------------------- owner review of live versions (2026-12-15)
+ZONE = {"position_x": 0.88, "position_y": 0.40, "scale": 0.6, "label_kept": False, "clear_of_face": True, "frames_checked": 5, "frames_with_face": 5, "rect": {}, "method": "test"}
+
+
+def build_placed(placer, *s):
+    return SE.build_plan(version=V, cues=CUES, suggestions=list(s), catalog=CAT_, planner={"kind": "test"}, placer=placer)
+
+
+def test_a_chip_is_placed_where_the_placer_measured_it_clear_of_the_face_and_loses_its_label_when_it_must():
+    p = build_placed(lambda e: (ZONE, None), sug("stat_chip", "20 million people watched it", figure="20M", label="watched the property tour"))
+    e = p["edits"][0]
+    assert e["params"]["position_x"] == 0.88 and e["params"]["position_y"] == 0.40 and e["params"]["scale"] == 0.6 and "label" not in e["params"]
+    assert e["placement"]["clear_of_face"] is True and e["placement"]["frames_checked"] == 5
+    g = SE.plan_to_story(p)["graphics"][0]
+    assert g["position_x"] == 0.88 and g["scale"] == 0.6 and "label" not in g and g["figure"] == "20M"
+
+
+def test_a_chip_with_no_clear_position_is_left_out_and_the_reason_is_on_the_plan():
+    p = build_placed(lambda e: (None, "no position for the chip is clear of the speaker's head"), sug("stat_chip", "20 million people watched it", figure="20M"))
+    assert p["edits"] == [] and "clear of the speaker" in p["dropped"][0]["reason"]
+
+
+def test_a_wide_view_is_the_same_shot_at_the_same_moment_with_nothing_borrowed():
+    p = build(sug("wide_view", "And it's like, not that many people", rationale="a visual reset on the turn of the story"))
+    e = p["edits"][0]
+    assert e["technique_id"] == "wide_view" and e["asset_id"] is None and e["clearance"] == "not_applicable"
+    assert e["start_s"] >= 2.0 and e["end_s"] <= V.duration_s - 2.0 and 0.8 <= e["end_s"] - e["start_s"] <= 3.0
+    assert "same shot" in e["params"]["disclosure"] and SE.validate_plan(p, V, CUES, CAT_)["ok"]
+    assert SE.plan_to_story(p)["cutaways"] == [{"kind": "wide", "start": e["start_s"], "end": e["end_s"]}]
+    assert "cutaways" not in SE.plan_to_story(p, {"audio"})
+    early = {**e, "start_s": 0.5, "end_s": 1.5}
+    assert any("first 2 s" in x for x in SE.validate_plan({**p, "edits": [early]}, V, CUES, CAT_)["problems"])
+
+
+def test_a_person_from_another_moment_is_never_offered_as_a_cutaway(app, settings, tmp_path):
+    """Owner review: a host visibly speaking (or laughing) under the guest's voice misleads, and a disclosure in the plan does not cure a misleading picture."""
+    f = make_shot(tmp_path / "shot.mp4")
+    with app.state.factory() as s:
+        d = good(origin="third_party", license_name="Campaign-provided episode footage", license_evidence="owner statement", attribution_required="yes"); d.pop("creation_method", None)
+        a = AST.register_asset(s, settings, type="broll", title="Host laughing", path=str(f), purposes=["laughing", "reaction", "host", "focus_x:0.5", "subject:Sam Schneider (host)"], **d)[0]
+        s.commit()
+        lib = SE.library_for_planner(s, settings, "cmp_1")
+    assert lib["shots"] == [] and lib["withheld_shots"][0]["asset_id"] == a.id and "reaction" in lib["withheld_shots"][0]["reason"]
+
+
+def test_the_music_bed_controls_reach_the_render(app, client, settings, tmp_path):
+    with app.state.factory() as s:
+        bed, _ = AST.register_asset(s, settings, type="music", title="Calm bed", path=str(tone(tmp_path / "bed.wav", 6)), mood="calm", **good()); s.commit(); bid = bed.id
+    r = client.post("/api/versions/ver_v1/story-plans/manual", headers=H, json={"answer": {"edits": [], "music_asset_id": bid, "music_level_db": -8, "music_lowpass_hz": 5000, "no_edit_reason": "x"}})
+    plan = r.json()
+    assert plan["audio"]["music"]["lowpass_hz"] == 5000
+    st = SE.plan_to_story(plan)
+    assert st["audio"]["music"]["lowpass_hz"] == 5000 and st["audio"]["music"]["level_db_under_dialogue"] == -8
+
+
+def test_the_audio_only_variant_carries_no_pictures_and_the_variants_are_validated(client):
+    plan = {"edits": [{"edit_id": "e1", "technique_id": "stat_chip", "start_s": 3.0, "end_s": 5.0, "params": {"figure": "20M", "label": ""}}],
+            "audio": {"music": {"asset_id": "a", "path": "m.wav", "sha256": "x" * 64, "title": "Bed", "rights_state": "local_preview_only", "level_db_under_dialogue": -7.0, "fade_in_s": 0.5, "fade_out_s": 1.0, "start_s": 0.0},
+                      "sfx": [], "dialogue_only": False}}
+    st = SE.plan_to_story(plan, {"audio"})
+    assert st.get("audio") and not st.get("graphics") and not st.get("cutaways") and not st.get("zooms")
+    r = client.post("/api/story-plans/nope/render", headers=H, json={"variant": "audio"})
+    assert r.status_code == 404                                         # a known variant, an unknown plan

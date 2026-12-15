@@ -13,6 +13,7 @@ class Settings:
     host: str = "127.0.0.1"
     port: int = int(os.environ.get("CLIPOPS_PORT", "8765"))
     engine_python: Path = PROJECT_ROOT / ".venv" / "Scripts" / "python.exe"
+    chip_safezone: bool = True                                # place figure chips against measured face boxes (off only in unit tests with synthetic video)
     adapter_cmd: list[str] | None = None                      # tests substitute a fake adapter
     ollama_url: str = os.environ.get("CLIPOPS_OLLAMA_URL", "http://127.0.0.1:11434")
     interpreter_model: str = os.environ.get("CLIPOPS_INTERPRETER_MODEL", "qwen3.5:9b")   # reads what the precise rules cannot; empty = rules only (local, $0)

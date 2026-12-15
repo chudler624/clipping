@@ -241,7 +241,9 @@ def _mix(inp, mx):
     m = (inp.audio or {}).get("mix")
     if not m:
         return _a("not_assessed", why="music or effects are present but the mix has not been measured (ducking, levels)")
-    ok = m.get("ducking_db", 0) >= 6 and m.get("music_below_dialogue_db", 0) >= 12
+    if m.get("ducking_db") is None or m.get("music_below_dialogue_db") is None:
+        return _a("not_assessed", why="the music's level could not be measured against the dialogue in this version")
+    ok = m["ducking_db"] >= 6 and m["music_below_dialogue_db"] >= 12
     return _a("assessed", mx if ok else 0, [str(m)], "Music sits well below the dialogue and ducks under it." if ok else "Music is not clearly below the dialogue.", [] if ok else ["weak ducking"], "medium", "measurement: ducking and level difference (not a listening test)")
 
 

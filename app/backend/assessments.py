@@ -6,7 +6,7 @@ from __future__ import annotations
 import json, re, subprocess
 from pathlib import Path
 from sqlalchemy import select
-from . import models as M, scoring as SC, services as S
+from . import models as M, scoring as SC, services as S, story_verify as SV
 from .settings import Settings
 
 
@@ -46,12 +46,19 @@ def latest_human(session, version_id: str) -> dict | None:
     return flags.get("human")
 
 
-def build_inputs(session, settings: Settings, v: M.ClipVersion, audio: dict | None, human: dict | None) -> SC.ScoreInputs:
+def parent_mp4(session, v: M.ClipVersion) -> Path | None:
+    p = session.get(M.ClipVersion, v.parent_version_id) if v.parent_version_id else None
+    return Path(p.mp4_path) if p and p.mp4_path and Path(p.mp4_path).exists() else None
+
+
+def build_inputs(session, settings: Settings, v: M.ClipVersion, audio: dict | None, human: dict | None, verification: dict | None = None) -> SC.ScoreInputs:
     checks = [{"id": r.check_id, "title": r.title, "severity": r.severity, "status": r.status, "detail": r.detail, "evidence": json.loads(r.evidence_json or "{}")} for r in S.latest_checks(session, v.id)]
     meta = v.meta
     se = meta.get("story_edit") or {}
+    mix = (se.get("audio_measurement") or {}).get("mix")                    # measured when the version was rendered: the music's own stem against the dialogue
+    audio = {**(audio or {}), "mix": mix} if mix else audio
     return SC.ScoreInputs(lines=clip_lines(session, v), headline=v.headline, duration_s=v.duration_s, checks=checks, prefs=settings.owner_prefs, audio=audio,
-                          edits=se.get("applied_edits", []), music_used=bool(se.get("music_used")), human=human)
+                          edits=SV.annotate(se.get("applied_edits", []), verification), music_used=bool(se.get("music_used")), human=human)
 
 
 def _store(session, v: M.ClipVersion, res: dict, source: str, method: str, flags: dict, supersedes: str | None) -> M.Assessment:
@@ -64,12 +71,17 @@ def _store(session, v: M.ClipVersion, res: dict, source: str, method: str, flags
     return a
 
 
-def assess_version(session, settings: Settings, version_id: str, judge=None, measure=audio_measure) -> M.Assessment:
+def assess_version(session, settings: Settings, version_id: str, judge=None, measure=audio_measure, verify=SV.verify_edits) -> M.Assessment:
     """Assess the exact file registered for ``version_id``. ``judge(inputs) -> aspect dict | None`` is the local model; without it the model aspects stay unassessed."""
     v = session.get(M.ClipVersion, version_id)
     audio = measure(v.mp4_path) if (measure and Path(v.mp4_path).exists()) else None
     human = latest_human(session, version_id)
-    inp = build_inputs(session, settings, v, audio, human)
+    verification = None
+    edits = ((v.meta.get("story_edit") or {}).get("applied_edits")) or []
+    pm = parent_mp4(session, v)
+    if verify and edits and pm and Path(v.mp4_path).exists():
+        verification = verify(pm, Path(v.mp4_path), edits, v.duration_s)           # this version's own frames against its own clean parent
+    inp = build_inputs(session, settings, v, audio, human, verification)
     judged, note = None, "no local model available"
     if judge:
         try:
@@ -79,7 +91,7 @@ def assess_version(session, settings: Settings, version_id: str, judge=None, mea
             note = f"local model unavailable ({type(e).__name__}); its aspects are not assessed"
     res = SC.score(inp, judged)
     prev = session.execute(select(M.Assessment).where(M.Assessment.version_id == version_id).order_by(M.Assessment.created_at.desc(), M.Assessment.id.desc())).scalars().first()
-    flags = {"audio": audio, "human": human, "model_note": note, "advisory_flags": [c["id"] for c in inp.checks if c["severity"] == "advisory" and c["status"] == "warn"],
+    flags = {"audio": audio, "human": human, "edit_verification": verification, "model_note": note, "advisory_flags": [c["id"] for c in inp.checks if c["severity"] == "advisory" and c["status"] == "warn"],
              "mandatory_failed": [c["id"] for c in inp.checks if c["severity"] == "mandatory" and c["status"] == "fail"]}
     return _store(session, v, res, "auto", f"rules + {note}", flags, prev.id if prev else None)
 
@@ -100,11 +112,12 @@ def record_owner_check(session, settings: Settings, version_id: str, caption_acc
             if a["key"] in SC.MODEL_ASPECTS and a["status"] == "assessed":
                 judged[a["key"]] = {"score": round(a["awarded"] / a["max"] * 4), "quote": (a["evidence"] or [""])[0], "why": a["explanation"], "confidence": a["confidence"], "model": a["method"]}
     audio = json.loads(prev.flags_json or "{}").get("audio")
+    verification = json.loads(prev.flags_json or "{}").get("edit_verification")
     human = {"caption_accuracy": caption_accuracy, "intelligibility": intelligibility}
-    inp = build_inputs(session, settings, v, audio, human)
+    inp = build_inputs(session, settings, v, audio, human, verification)
     res = SC.score(inp, judged or None)
     # model aspects are carried over exactly as first assessed (their quotes were verified then); they are not re-judged here
-    flags = {"audio": audio, "human": human, "model_note": "owner check on top of the previous assessment", "advisory_flags": json.loads(prev.flags_json or "{}").get("advisory_flags", []),
+    flags = {"audio": audio, "human": human, "edit_verification": verification, "model_note": "owner check on top of the previous assessment", "advisory_flags": json.loads(prev.flags_json or "{}").get("advisory_flags", []),
              "mandatory_failed": json.loads(prev.flags_json or "{}").get("mandatory_failed", [])}
     return _store(session, v, res, "owner_check", "rules + carried-over model judgement + owner check", flags, prev.id)
 

@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from starlette.concurrency import run_in_threadpool
 
-from . import assessments as AS, assets as AST, story_catalog as SCAT, story_edit as SE, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
+from . import assessments as AS, assets as AST, story_catalog as SCAT, story_edit as SE, story_verify as SV, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
 from .db import make_engine, make_session_factory
 from .migrate import upgrade
 from .security import COOKIE, SecurityMiddleware, load_or_create_token
@@ -47,7 +47,7 @@ class StoryManualIn(BaseModel):
 
 
 class StoryRenderIn(BaseModel):
-    variant: str = Field(pattern="^(visuals|visuals_audio)$")
+    variant: str = Field(pattern="^(visuals|audio|visuals_audio)$")
 
 
 class AssetPatchIn(BaseModel):
@@ -300,12 +300,17 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
                 "created_at": v.created_at.isoformat(), "media_url": f"/media/versions/{v.id}", "approval": S.approval_state(s, v.id), "summary": S.check_summary(rows),
                 "operations": meta.get("operations", []), "review_flags": meta.get("review_flags", []), "change_note": meta.get("change_note", ""),
                 "first_line": (meta.get("plan") or {}).get("first_line"), "last_line": (meta.get("plan") or {}).get("last_line"), "revision_id": meta.get("revision_id"),
-                "preset": spec.get("preset"), "story": story_summary(meta)}
+                "preset": spec.get("preset"), "story": story_summary(meta, s, v.id)}
 
-    def story_summary(meta: dict):
+    def story_summary(meta: dict, s=None, version_id: str | None = None):
         se = meta.get("story_edit")
         if not se:
             return None
+        ver = se.get("verification")
+        if ver is None and s is not None and version_id:                     # the frame check is recorded with the version's own assessment, never copied from another version
+            a = AS.latest(s, version_id)
+            ver = json.loads(a.flags_json or "{}").get("edit_verification") if a else None
+        se = {**se, "verification": ver, "applied_edits": SV.annotate(se.get("applied_edits", []), ver)}
         return {"plan_id": se.get("plan_id"), "variant": se.get("variant"), "catalog_version": se.get("catalog_version"), "applied_edits": se.get("applied_edits", []), "music_used": se.get("music_used", []),
                 "sfx_used": se.get("sfx_used", []), "audio_measurement": se.get("audio_measurement"), "rights_log": se.get("rights_log", []), "verification": se.get("verification")}
 

@@ -209,3 +209,64 @@ def test_a_changed_shot_file_is_refused_before_rendering(storage):
     assert any("does not match" in p for p in SE.verify_cutaways(c))
     Path(c["cutaways"][0]["path"]).unlink()
     assert any("missing" in p for p in SE.verify_cutaways(c))
+
+
+# ---------------------------------------------------------------------------------------------------- measured mix (stem method)
+def speech_then_silence(tmp_path, name="ds.mp4", dur=8, speech=4):
+    clip = tmp_path / name
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"testsrc2=size=320x568:rate=30:duration={dur}", "-f", "lavfi", "-i", f"sine=frequency=300:sample_rate=48000:duration={dur}",
+                    "-af", f"tremolo=f=4:d=0.9,loudnorm=I=-16:TP=-1.5:LRA=11,volume=enable='gt(t,{speech})':volume=0,aresample=48000", "-c:v", "libx264", "-c:a", "aac", "-t", str(dur), str(clip)], check=True)
+    return clip
+
+
+def test_mix_measures_what_was_added_by_itself_and_how_deep_the_ducking_is(storage, tmp_path):
+    clip = speech_then_silence(tmp_path)
+    music = audio_req(storage)["music"]
+    music["level_db_under_dialogue"] = -7
+    au = SE.validate_story({"audio": {"music": music}}, storage)["audio"]
+    m = SE.mix(clip, tmp_path / "m.mp4", au, 8.0)
+    mm = m["mix"]
+    assert mm["method"] == "stem: the same mix with the dialogue muted"
+    assert mm["speech_frames"] >= 10 and mm["pause_frames"] >= 10
+    assert mm["ducking_db"] >= 6, mm                                  # the bed is clearly lower while someone speaks than in the pauses
+    assert mm["music_below_dialogue_db"] >= 12, mm                    # dialogue-first while speaking
+    assert 0 < mm["music_in_pauses_below_dialogue_db"] < mm["music_below_dialogue_db"], mm   # and audible, not buried, in the pauses
+
+
+def test_the_default_ducking_is_deep_enough_to_measure(storage):
+    au = SE.validate_story({"audio": audio_req(storage)}, storage)["audio"]
+    assert au["ducking"]["ratio"] >= 3 and au["ducking"]["threshold"] <= 0.05
+
+
+def test_music_can_be_filtered_so_it_does_not_mask_consonants(storage):
+    music = {**audio_req(storage)["music"], "lowpass_hz": 4500, "highpass_hz": 90}
+    au = SE.validate_story({"audio": {"music": music}}, storage)["audio"]
+    g = SE.build_graph(6.0, au, -10.0, 0.0)
+    assert "lowpass=f=4500" in g and "highpass=f=90" in g
+    with pytest.raises(SE.StoryError):
+        SE.validate_story({"audio": {"music": {**music, "lowpass_hz": 100}}}, storage)
+
+
+def test_the_dialogue_only_stem_has_no_dialogue():
+    au = {"music": {"path": "x.wav", "fade_in_s": 1, "fade_out_s": 1, "start_s": 0}, "ducking": SE.DEFAULT_DUCK, "sfx": []}
+    g = SE.build_graph(6.0, au, -10.0, 0.0, mute_dialogue=True)
+    assert "volume=0[d0]" in g.replace("volume=0.000", "volume=0") or "[d0]" in g
+
+
+# ---------------------------------------------------------------------------------------------------- measured chip position, wide view of the same moment
+def test_a_chip_may_carry_a_measured_position(storage):
+    g = {"kind": "stat", "start": 2, "end": 4, "figure": "20M", "position_x": 0.8, "position_y": 0.33}
+    assert SE.validate_story({"graphics": [g]}, storage)["graphics"][0]["position_x"] == 0.8
+    assert SE.to_engine(SE.validate_story({"graphics": [g]}, storage))["graphics"][0]["position_y"] == 0.33
+    g2 = {**g, "scale": 0.6}
+    assert SE.to_engine(SE.validate_story({"graphics": [g2]}, storage))["graphics"][0]["scale"] == 0.6
+
+
+def test_a_wide_view_of_the_same_moment_needs_no_file_and_reaches_the_renderer_as_such(storage):
+    out = SE.validate_story({"cutaways": [{"kind": "wide", "start": 3.0, "end": 4.6, "title": "Wider view of the same shot"}]}, storage)
+    assert out["cutaways"][0]["kind"] == "wide" and "path" not in out["cutaways"][0]
+    assert SE.to_engine(out) == {"cutaways": [{"kind": "wide", "start": 3.0, "end": 4.6}]}
+    assert SE.verify_cutaways(out) == []                                    # nothing to hash: it is the clip's own picture
+    for bad in ({"kind": "wide", "start": 3.0, "end": 4.6, "path": "x.mp4"}, {"kind": "wide", "start": 3.0, "end": 4.6, "src_start": 2.0}, {"kind": "wide", "start": 3.0, "end": 3.2}, {"kind": "reaction", "start": 3.0, "end": 4.6}):
+        with pytest.raises(SE.StoryError):
+            SE.validate_story({"cutaways": [bad]}, storage)

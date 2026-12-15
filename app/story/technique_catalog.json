@@ -1,5 +1,5 @@
 {
-  "catalog_version": "1.2.0",
+  "catalog_version": "1.3.0",
   "updated": "2026-12-15",
   "purpose": "Editing techniques the platform knows about, what each is for, when NOT to use it, and how far the software can actually carry it out. A technique is only 'render_proven' when a rendered file was checked and the evidence is listed. Absence of an edit is always a valid choice.",
   "status_levels": {
@@ -60,7 +60,8 @@
         "gradual_push_in",
         "fact_card_cutaway",
         "location_card",
-        "source_cutaway"
+        "source_cutaway",
+        "wide_view"
       ],
       "evidence": [
         {
@@ -103,7 +104,8 @@
         "emphasis_push_in",
         "fact_card_cutaway",
         "location_card",
-        "source_cutaway"
+        "source_cutaway",
+        "wide_view"
       ],
       "evidence": [
         {
@@ -184,7 +186,8 @@
         "gradual_push_in",
         "stat_chip",
         "location_card",
-        "source_cutaway"
+        "source_cutaway",
+        "wide_view"
       ],
       "evidence": []
     },
@@ -216,7 +219,8 @@
         "fact_card_cutaway",
         "emphasis_push_in",
         "gradual_push_in",
-        "source_cutaway"
+        "source_cutaway",
+        "wide_view"
       ],
       "evidence": [
         {
@@ -229,8 +233,8 @@
       "id": "source_cutaway",
       "name": "Source-footage cutaway",
       "category": "contextual_visual",
-      "status": "render_proven",
-      "purpose": "For a moment, replace the speaker's picture with a different, real shot taken from the same authorised episode (for example the host listening or smiling, or the room), while the speaker's voice carries on unbroken and the picture returns to the speaker.",
+      "status": "renderer_supported",
+      "purpose": "For a moment, show a different real shot from the same authorised episode of a subject that is genuinely relevant to the line (a place, an object, a person who is the subject of the line), while the speaker's voice carries on unbroken and the picture returns to the speaker. The shot must be contemporaneous with the line or a neutral detail: it must not imply something that did not happen.",
       "when_to_use": [
         "a beat where the line lands and a reaction or a change of picture gives the viewer a moment to take it in",
         "a long single shot of one speaker where a second real shot breaks the sameness",
@@ -239,14 +243,15 @@
       "when_not_to_use": [
         "during the first 2 seconds or last 2 seconds",
         "on top of a graphic, a zoom or another cutaway",
-        "when the shot would imply something the footage does not show: it must never stand in for the thing being discussed (for example a property or a product) or pass as a reaction to a line it did not react to",
         "on an emotional personal admission where the speaker's face is the point",
-        "when no shot has a licence record and a hash"
+        "when no shot has a licence record and a hash",
+        "the shot is a person from a DIFFERENT moment of the episode: a mouth moving under another speaker's voice confuses the viewer, and a laugh or smile borrowed from elsewhere reads as a reaction to the line. Never use it, however it is disclosed",
+        "the shot only resembles the subject (never a random property, product or person standing in for the real one)"
       ],
       "risks": [
-        "a shot from elsewhere in the episode can be read as a live reaction; the plan records that it is a different moment and says so",
-        "mouth movement in a wide shot will not match the voice, so close shots with the mouth closed are preferred",
-        "real footage only: nothing generated, nothing from another creator"
+        "a shot from elsewhere in the episode is read as a live reaction: so people shots from other moments are withheld from the planner (assets tagged 'reaction' are never offered)",
+        "real footage only: nothing generated, nothing from another creator, nothing borrowed to look relevant",
+        "the Serhant episode contains no property or B-roll footage, so today no shot qualifies: use wide_view, an accurate graphic, or leave the clip clean"
       ],
       "parameters": {
         "duration_s": {
@@ -264,20 +269,23 @@
         "stat_chip",
         "fact_card_cutaway",
         "location_card",
-        "source_cutaway"
+        "source_cutaway",
+        "wide_view"
       ],
-      "evidence": [
+      "evidence": [],
+      "withdrawn_evidence": [
         {
-          "kind": "render_proof",
+          "kind": "withdrawn_render_proof",
           "version_id": "ver_57019c0a02",
-          "note": "P03 (owner workspace, 2026-12-15): real host close shot (episode 28:37, 1.79 s) laid over the speaker at clip 5.83-7.52 s on the line \"not that many people don't watch Bravo as a network\". Frames before/during/after inspected: speaker, host shot with captions and watermark still on screen, speaker again. Against a clean control re-render: SSIM 0.757 inside the window, 0.996/0.994 outside; audio PCM identical to the control (the speaker's voice runs on under the shot). Honest limit: the host shot is from a different moment of the episode, not a reaction to this line, and not footage of the property."
+          "note": "WITHDRAWN 2026-12-15 on the owner's review: these versions showed the host visibly speaking, or laughing, under a different speaker's voice. A disclosure on the plan does not cure a misleading picture. The renders worked; the editorial choice was wrong. P03 (owner workspace, 2026-12-15): real host close shot (episode 28:37, 1.79 s) laid over the speaker at clip 5.83-7.52 s on the line \"not that many people don't watch Bravo as a network\". Frames before/during/after inspected: speaker, host shot with captions and watermark still on screen, speaker again. Against a clean control re-render: SSIM 0.757 inside the window, 0.996/0.994 outside; audio PCM identical to the control (the speaker's voice runs on under the shot). Honest limit: the host shot is from a different moment of the episode, not a reaction to this line, and not footage of the property."
         },
         {
-          "kind": "render_proof",
+          "kind": "withdrawn_render_proof",
           "version_id": "ver_427374991c",
-          "note": "P05 (owner workspace): host shot (episode 47:53) at clip 26.11-27.22 s after an emphasis push-in; SSIM 0.757 inside, 0.9995/0.994 outside; audio identical to the control. Browser pixel diff against the clean version: before 0.3, during 45.7, after 0.4."
+          "note": "WITHDRAWN 2026-12-15 on the owner's review: these versions showed the host visibly speaking, or laughing, under a different speaker's voice. A disclosure on the plan does not cure a misleading picture. The renders worked; the editorial choice was wrong. P05 (owner workspace): host shot (episode 47:53) at clip 26.11-27.22 s after an emphasis push-in; SSIM 0.757 inside, 0.9995/0.994 outside; audio identical to the control. Browser pixel diff against the clean version: before 0.3, during 45.7, after 0.4."
         }
-      ]
+      ],
+      "known_limitations": "No eligible shot exists in the library for the Serhant episode (checked by scene detection over the whole episode). The three host shots made earlier stay in the library, tagged 'reaction', and are withheld from planning."
     },
     {
       "id": "photo_cutaway",
@@ -330,7 +338,8 @@
       "renderer": "fork patch 11: libass chip under captions, headline and watermark",
       "conflicts_with": [
         "fact_card_cutaway",
-        "source_cutaway"
+        "source_cutaway",
+        "wide_view"
       ],
       "evidence": [
         {
@@ -508,6 +517,67 @@
       "risks": [],
       "parameters": {},
       "renderer": "no audio step",
+      "conflicts_with": [],
+      "evidence": []
+    },
+    {
+      "id": "wide_view",
+      "name": "Wider view of the same shot",
+      "category": "camera_framing",
+      "status": "renderer_supported",
+      "purpose": "For a moment, show the whole 16:9 frame of the SAME shot at the SAME moment (letterboxed over a blurred fill of itself) instead of the tight vertical crop, while the speaker's voice and the captions carry on. It is a genuine alternate framing of what really happened: nothing is added, borrowed or implied.",
+      "when_to_use": [
+        "a turn in the story where a visual reset helps and the room or the way the speaker sits adds context",
+        "a long tight shot where a wider framing gives the viewer a breath",
+        "the speaker's face is not the whole point of this moment"
+      ],
+      "when_not_to_use": [
+        "during the first 2 seconds or last 2 seconds",
+        "on top of a graphic, a zoom or another cutaway",
+        "an emotional admission or a quiet confession, where the close face is the point",
+        "on a clip with jump cuts (the wider frame would not line up)",
+        "when the speaker's face would become too small to read for the line that matters"
+      ],
+      "risks": [
+        "the speaker's face is much smaller for the window (about a third of the width)",
+        "a wide frame can show other things in the room: check the frames"
+      ],
+      "parameters": {
+        "duration_s": {
+          "min": 0.8,
+          "max": 3.0,
+          "default": 2.0
+        }
+      },
+      "renderer": "fork patch 13: a second input of the clip's own footage, seeked to the same moment, is scaled to the canvas width and laid over a blurred cover of itself for the window, under the headline, captions and watermark; audio is never touched",
+      "conflicts_with": [
+        "emphasis_push_in",
+        "gradual_push_in",
+        "stat_chip",
+        "fact_card_cutaway",
+        "location_card",
+        "source_cutaway",
+        "wide_view"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "reaction_shot",
+      "name": "Genuine reaction shot",
+      "category": "camera_framing",
+      "status": "cataloged",
+      "purpose": "Cut to the listener's real reaction at the moment it happened.",
+      "when_to_use": [
+        "the original shot already contains a genuine reaction at the same time as the line"
+      ],
+      "when_not_to_use": [
+        "the reaction comes from another moment of the episode (never borrowed or moved against different dialogue)"
+      ],
+      "risks": [
+        "fabricated reactions mislead the viewer"
+      ],
+      "parameters": {},
+      "renderer": "not built: the Serhant episode is one edited stream, so a genuine contemporaneous reaction is already inside the clip when it exists; there is nothing to cut to",
       "conflicts_with": [],
       "evidence": []
     }

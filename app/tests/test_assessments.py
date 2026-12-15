@@ -89,3 +89,22 @@ def test_audio_measure_reads_a_real_file(tmp_path):
     loud = tmp_path / "l.wav"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=3:sample_rate=48000", "-af", "volume=30dB", "-c:a", "pcm_s16le", str(loud)], check=True)
     assert A.audio_measure(loud)["clipped_samples"] > 0
+
+
+def test_a_story_version_is_verified_against_its_own_parent_frames_and_the_result_is_stored_with_that_assessment(session, seeded, settings):
+    child = settings.versions_dir / "ver_s2" / "clip.mp4"
+    sha = make_mp4(child)
+    meta = {"story_edit": {"applied_edits": [{"edit_id": "e1", "technique_id": "stat_chip", "start_s": 2, "end_s": 4, "rationale": "r", "evidence": "q", "clearance": "ok", "verified": None}],
+                           "audio_measurement": {"mix": {"ducking_db": 9.8, "music_below_dialogue_db": 17.9}}, "music_used": [{"asset_id": "a"}]}}
+    S.register_version(session, clip_id="clp_1", version_id="ver_s2", kind="story_edit", parent_version_id="ver_v1", spec={**seeded["spec"], "story": {"x": 1}}, preset="serhant-v4",
+                       profile="serhant-v35", mp4_path=str(child), engine_dir=None, sha256=sha, nbytes=9, duration_s=33.0, source_start=0.0, source_end=33.35, meta=meta)
+    session.commit()
+    seen = {}
+    def verify(pm, cm, edits, dur):
+        seen["args"] = (pm.name, cm.name)
+        return {"method": "m", "edits": [{"edit_id": "e1", "technique_id": "stat_chip", "verified": True, "reason": "ok"}], "all_verified": True}
+    a = A.assess_version(session, settings, "ver_s2", judge=None, measure=no_audio, verify=verify); session.commit()
+    assert seen["args"] == ("clip.mp4", "clip.mp4")
+    assert json.loads(a.flags_json)["edit_verification"]["all_verified"] is True
+    crit = {x["key"]: x for c in json.loads(a.criteria_json) for x in c["aspects"]}
+    assert crit["motivated_visuals"]["status"] == "assessed" and crit["mix"]["status"] == "assessed"
