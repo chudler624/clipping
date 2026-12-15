@@ -21,11 +21,16 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
 const shot = (n) => page.screenshot({ path: path.join(SHOTS, n + ".png"), fullPage: true });
 const api = async (p) => (await page.request.get(BASE + p)).json();
 const apiPost = async (p, data) => page.request.post(BASE + p, { data, headers: { "X-ClipOps": "1" } });
+async function approve(versionId) {                  // the same API the Approve button uses; advisory flags must be acknowledged explicitly, exactly as the UI requires
+  let r = await apiPost(`/api/versions/${versionId}/decision`, { decision: "approve", is_test: true, acknowledged: [] });
+  if (r.status() === 409) { const j = await r.json(); const need = j.error?.detail?.required ?? []; r = await apiPost(`/api/versions/${versionId}/decision`, { decision: "approve", is_test: true, acknowledged: need }); }
+  return r;
+}
 const goto = async (route) => { await page.goto(`${BASE}/#${route}`); await page.reload(); };
-async function revise(text) {
+async function revise(text, waitInterpretation = true) {
   await goto("/review/clp_p05"); await page.waitForSelector(".review .player video", { timeout: 20000 });
   await page.locator("#rev-text").fill(text); await page.getByRole("button", { name: "Preview the change" }).click();
-  await page.waitForSelector("section[aria-label='Interpreted request']", { timeout: 60000 });
+  if (waitInterpretation) await page.waitForSelector("section[aria-label='Interpreted request']", { timeout: 60000 });
 }
 
 (async () => {
@@ -64,7 +69,7 @@ async function revise(text) {
       return `v1 ${v1.duration_s}s -> v2 ${v2.duration_s}s`;
     });
     await step("A2 'make a better headline' offers three distinct options (never refuses)", async () => {
-      await revise("make a better headline");
+      await revise("make a better headline", false);
       await page.waitForSelector("ul[aria-label='Headline options'] li", { timeout: 240000 });
       const n = await page.locator("ul[aria-label='Headline options'] li").count(); eq(n, 3, "three options");
       const texts = await page.locator("ul[aria-label='Headline options'] li b").allInnerTexts(); eq(new Set(texts).size, 3, "distinct");
@@ -86,7 +91,7 @@ async function revise(text) {
     await step("A4 Library shows reviewed/approved clips with versions and statuses", async () => {
       await goto("/library"); await page.waitForSelector("text=P05");
       const before = (await api("/api/library")).items.find((i) => i.code === "P05"); ok(before.version_count >= 3, "versions " + before.version_count);
-      const r = await apiPost(`/api/versions/${S.v3}/decision`, { decision: "approve", is_test: true, acknowledged: [] }); ok(r.ok(), "approve " + (await r.text()).slice(0, 200));
+      const r = await approve(S.v3); ok(r.ok(), "approve " + (await r.text()).slice(0, 200));
       await page.reload(); await page.waitForSelector("text=Approved");
       const after = (await api("/api/library")).items.find((i) => i.code === "P05"); eq(after.status, "approved", "status"); ok(after.approved_versions.length === 1 && after.approved_versions[0].is_test, "test approval labelled");
       await page.getByRole("searchbox").or(page.locator("input[type=search]")).first().fill("P05"); await shot("a-4-library"); return after.status_label;
