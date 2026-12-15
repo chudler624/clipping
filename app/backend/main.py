@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from starlette.concurrency import run_in_threadpool
 
 from . import disclosure as DS, sourcing as SRC, assessments as AS, assets as AST, story_catalog as SCAT, story_edit as SE, story_prefs as PF, story_verify as SV, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
-from . import music_import as MI
+from . import music_import as MI, meta_downloads as MD
 from .db import make_engine, make_session_factory
 from .migrate import upgrade
 from .security import COOKIE, SecurityMiddleware, load_or_create_token
@@ -1004,6 +1004,21 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
     async def _pf(_, e): return JSONResponse({"error": {"code": e.code, "message": e.message}}, status_code=404 if e.code == "not_found" else 409 if e.code in {"not_proposed", "not_confirmed"} else 422)
 
     # ---------------------------------------------------------------- asset library and trend references
+    meta_watch = MD.DownloadWatch()
+
+    @app.post("/api/assets/meta-download-watch/start")
+    def start_meta_watch(kind: str = "music"):
+        return meta_watch.start(kind)
+
+    @app.post("/api/assets/meta-download-watch/poll")
+    def poll_meta_watch(token: str, s=Depends(db)):
+        return meta_watch.scan(s, settings, token)
+
+    @app.delete("/api/assets/{asset_id}")
+    def remove_library_asset(asset_id: str, s=Depends(db)):
+        a = AST.remove_from_library(s, asset_id)
+        return {"removed": True, "id": a.id, "file_preserved": True}
+
     @app.get("/api/assets")
     def list_assets(q: str | None = None, type: str | None = None, mood: str | None = None, purpose: str | None = None, rights: str | None = None, campaign_id: str | None = None,
                     platform: str | None = None, archived: str = "hide", s=Depends(db)):

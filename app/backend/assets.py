@@ -13,6 +13,7 @@ from . import models as M, services as S
 from .settings import PROJECT_ROOT, Settings
 
 META_SOUND_ORIGIN = "meta_sound_collection"
+REMOVED_FROM_LIBRARY = "[removed from library]"
 META_DESTINATIONS = {"instagram", "facebook"}
 
 
@@ -215,11 +216,25 @@ def verify_asset(session, settings: Settings, asset_id: str) -> dict:
     return {"hash_ok": ok, "checked": M.now().isoformat()}
 
 
+def remove_from_library(session, asset_id: str) -> M.Asset:
+    """Delete from the visible library; file and historical evidence are never touched."""
+    a = session.get(M.Asset, asset_id)
+    if not a:
+        raise AssetError("not_found", "No such asset.")
+    if a.archive_reason != REMOVED_FROM_LIBRARY:
+        a.archived_at = M.now().isoformat(timespec="seconds")
+        a.archive_reason = REMOVED_FROM_LIBRARY
+        S.audit(session, "asset.removed_from_library", "asset", asset_id, {"sha256": a.sha256})
+    return a
+
+
 def set_archived(session, asset_id: str, archived: bool, reason: str = "") -> M.Asset:
     """Hide (or restore) an asset. Nothing is deleted: the file, its hash, its rights record, its clearances and every version that used it are kept."""
     a = session.get(M.Asset, asset_id)
     if not a:
         raise AssetError("not_found", "No such asset.")
+    if a.archive_reason == REMOVED_FROM_LIBRARY:
+        raise AssetError("asset_removed", "This item was deleted from the library and is kept only for history.")
     if archived:
         a.archived_at, a.archive_reason = M.now().isoformat(timespec="seconds"), (reason or "").strip()[:300]
     else:
@@ -271,6 +286,7 @@ def search(session, settings: Settings, *, q: str | None = None, type: str | Non
     """archived: 'hide' (default: archived assets are not browsed or recommended), 'only', or 'include'."""
     out = []
     for a in session.execute(select(M.Asset).order_by(M.Asset.type, M.Asset.title)).scalars():
+        if a.archive_reason == REMOVED_FROM_LIBRARY: continue
         if archived == "hide" and a.archived_at: continue
         if archived == "only" and not a.archived_at: continue
         if type and a.type != type: continue

@@ -70,19 +70,31 @@ def inspect_audio(path, ext):
         raise A.AssetError("invalid_audio", "This file did not verify as a supported audio recording.") from None
 
 def register_track(session, settings, meta, staged, duration):
+    source = "https://lookaside.facebook.com/sound/download/?audio_resource_id=" + meta.track_id
+    return _register(session, settings, staged, duration, source, meta.track_id, "music",
+                     meta.title, meta.creator, meta.instrumental, "Owner attested official download.")
+
+
+def register_download(session, settings, staged, duration, source, kind, title, creator):
+    url, track_id = source
+    instrumental = kind == "sfx" or "(instrumental)" in title.lower()
+    return _register(session, settings, staged, duration, url, track_id, kind,
+                     title, creator, instrumental, "Windows browser marked this download as originating from Sound Collection.")
+
+
+def _register(session, settings, staged, duration, official, track_id, kind, title, creator, instrumental, evidence):
     from uuid import uuid4
     destination = settings.data_dir / "assets" / (uuid4().hex + staged.suffix)
     staged.replace(destination)
-    official = "https://lookaside.facebook.com/sound/download/?audio_resource_id=" + meta.track_id
     keep = False
     try:
         asset, created = A.register_asset(
-            session, settings, type="music", title=meta.title, path=str(destination),
-            creator=meta.creator, origin=A.META_SOUND_ORIGIN, source_url=official, allow_platform_source=True,
+            session, settings, type=kind, title=title, path=str(destination),
+            creator=creator, origin=A.META_SOUND_ORIGIN, source_url=official, allow_platform_source=True,
             license_name="Meta Sound Collection", license_source=TERMS,
-            license_evidence="Owner attested official Sound Collection download and acceptance of the terms. Meta terms section A permits commercial use in content distributed on Meta products only. Track ID: " + meta.track_id,
+            license_evidence=evidence + " Meta terms permit use on Meta products only." + (f" Track ID: {track_id}." if track_id else ""),
             commercial_use="yes", sync_permission="yes", modification_permission="yes", attribution_required="no",
-            has_lyrics="no" if meta.instrumental else "unknown", platform_scope="Instagram, Facebook", verified_duration=duration,
+            has_lyrics="no" if instrumental else "unknown", platform_scope="Instagram, Facebook", verified_duration=duration,
             notes="Meta destinations only. Campaign permission is separate.", use_scope="publication",
         )
         if created:
