@@ -298,6 +298,7 @@ class PostingPackage(Base):
     disclosure_json = Column(Text, default="{}")
     status = Column(String, default="ready")           # ready | superseded | withdrawn
     needs_revalidation = Column(Boolean, default=False)  # the campaign's requirements changed after this package was made
+    copy_number = Column(Integer, nullable=False, default=1, server_default="1")   # 1 normally; higher only for an explicitly authorised additional publication of the same version to the same account
     created_at = Column(DateTime, default=now)
 
 
@@ -325,7 +326,7 @@ class Publication(Base):
     campaign_id = Column(String, ForeignKey("campaign.id"), nullable=False, index=True)
     platform = Column(String, nullable=False)
     handle = Column(String, nullable=False)
-    state = Column(String, nullable=False, default="ready")   # ready | posted | submitted | accepted | rejected | paid
+    state = Column(String, nullable=False, default="ready")   # ready | posted | submitted | accepted | rejected | paid | withdrawn
     post_url = Column(String)
     posted_at = Column(DateTime)                       # UTC
     submitted_at = Column(DateTime)
@@ -339,6 +340,21 @@ class Publication(Base):
     settled_cents = Column(Integer)
     settled_at = Column(DateTime)
     currency = Column(String, default="USD")
+    final_caption = Column(Text)                       # the caption actually used when the owner posted (the package caption is only the suggestion)
+    notes = Column(Text)
+    submission_ref = Column(String)                    # the marketplace's own reference for the submission, when it gives one
+    submitted_url = Column(String)
+    evidence_notes = Column(Text)
+    window_minutes = Column(Float)                     # the submission window in force when it was posted, with where it came from (NULL = unknown, no deadline)
+    window_source = Column(String)
+    window_requirement_version_id = Column(String)
+    marketplace_ref = Column(String)
+    marketplace_feedback = Column(Text)
+    resubmission = Column(String)                      # yes | no | unknown, after a rejection
+    payment_ref = Column(String)
+    gross_cents = Column(Integer)
+    fee_cents = Column(Integer)
+    hands_on_minutes = Column(Float)                   # one editable total per publication; NULL = not entered
     created_at = Column(DateTime, default=now)
 
 
@@ -351,6 +367,23 @@ class PublicationEvent(Base):
     at = Column(DateTime, default=now)
     data_json = Column(Text, default="{}")
     note = Column(Text, default="")
+
+
+class CampaignObservation(Base):
+    """One owner-triggered read of a campaign's public page: what it said (parsed fields, original text), when, and how it differs from the previous successful read. A failed read is
+    recorded too (ok = False) and changes nothing else. Insert-only."""
+    __tablename__ = "campaign_observation"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    campaign_id = Column(String, ForeignKey("campaign.id"), nullable=False, index=True)
+    observed_at = Column(DateTime, default=now)
+    ok = Column(Boolean, nullable=False)
+    error_code = Column(String)
+    error = Column(Text)
+    source_url = Column(String)
+    text_sha256 = Column(String)
+    listing_json = Column(Text, default="{}")
+    diff_json = Column(Text, default="[]")
+    page_text = Column(Text)                           # untrusted data, kept exactly as read (size-limited)
 
 
 class WorkLog(Base):

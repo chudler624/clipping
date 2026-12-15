@@ -21,6 +21,8 @@ MANUAL = {
     "manual.caption_reviewed": "I read the caption and it says what I want to post",
 }
 DISCLOSURE_MANUAL = ("manual.disclosure_native", "manual.disclosure_spoken", "manual.disclosure_thumbnail")
+DRAFT_MANUAL = "manual.draft_preapproval"
+DRAFT_LABEL = "The campaign preapproved my draft before I posted (the campaign requires it)"
 AUDIO_MANUAL = "manual.audio_choice"
 AUDIO_MANUAL_LABEL = "I reviewed the audio handoff and will add or skip any in-app sound myself"
 BLOCKING_STATUS = {"failed"}
@@ -206,6 +208,12 @@ def create_package(session, settings, *, version_id: str, platform: str, handle:
     return pkg
 
 
+def _draft_rule(session, pkg: M.PostingPackage):
+    rv = session.get(M.RequirementVersion, pkg.requirement_version_id) if pkg.requirement_version_id else None
+    f = (R.fields_of(rv)).get("draft_preapproval_required")
+    return f["value"] if f and f.get("state") == "owner_confirmed" and isinstance(f.get("value"), bool) else None
+
+
 def checks(session, package_id: str) -> list[dict]:
     pkg = session.get(M.PostingPackage, package_id)
     rows, seen = [], set()
@@ -221,6 +229,14 @@ def checks(session, package_id: str) -> list[dict]:
     for cid, label in D.manual_labels(pkg.platform).items():
         if cid not in seen:
             rows.append({"id": cid, "kind": "manual", "status": "unchecked", "detail": label, "at": None})
+    draft = _draft_rule(session, pkg)                                         # a pre-posting approval is a different thing from the submission window after posting
+    if draft is True:
+        if DRAFT_MANUAL not in seen:
+            rows.append({"id": DRAFT_MANUAL, "kind": "manual", "status": "unchecked", "detail": DRAFT_LABEL, "at": None})
+    elif draft is False:
+        rows.append({"id": "campaign.draft_preapproval", "kind": "technical", "status": "not_applicable", "detail": "The campaign does not require its drafts to be preapproved (confirmed).", "at": None})
+    else:
+        rows.append({"id": "campaign.draft_preapproval", "kind": "technical", "status": "unknown", "detail": "Whether the campaign needs a draft preapproved before you post is not confirmed. Check the brief.", "at": None})
     rows.append({"id": "campaign.requirements_current", "kind": "technical", "status": "requires_attention" if pkg.needs_revalidation else "passed",
                  "detail": "The campaign's requirements changed after this package was made. Review them and revalidate." if pkg.needs_revalidation else "Made under the campaign's current requirements.", "at": None})
     return rows
@@ -255,10 +271,10 @@ def revalidate(session, package_id: str) -> M.PostingPackage:
 
 
 def confirm_manual(session, package_id: str, check_id: str, note: str = "") -> None:
-    if check_id not in MANUAL and check_id != AUDIO_MANUAL and check_id not in DISCLOSURE_MANUAL:
+    if check_id not in MANUAL and check_id not in {AUDIO_MANUAL, DRAFT_MANUAL} and check_id not in DISCLOSURE_MANUAL:
         raise PackageError("not_manual", "Only the owner's manual checks can be confirmed by hand; measured checks come from the file.")
     pkg = session.get(M.PostingPackage, package_id)
-    _record(session, pkg.id, [{"id": check_id, "kind": "manual", "status": "owner_confirmed", "detail": (note or MANUAL.get(check_id) or D.manual_labels(pkg.platform).get(check_id) or AUDIO_MANUAL_LABEL)[:300]}], pkg.requirement_version_id)
+    _record(session, pkg.id, [{"id": check_id, "kind": "manual", "status": "owner_confirmed", "detail": (note or MANUAL.get(check_id) or D.manual_labels(pkg.platform).get(check_id) or (DRAFT_LABEL if check_id == DRAFT_MANUAL else AUDIO_MANUAL_LABEL))[:300]}], pkg.requirement_version_id)
     audit(session, "package.manual_confirmed", "package", pkg.id, {"check": check_id, "note": note[:300]})
     session.flush()
 

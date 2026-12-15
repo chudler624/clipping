@@ -23,6 +23,7 @@ FIELDS = {
     "source_scope": "What may be clipped", "must_feature": "Videos must feature", "logos_allowed": "Logos allowed on the video", "ai_generated_allowed": "AI-generated content allowed",
     "audience_rule": "Audience rule", "thumbnail_rules": "Thumbnail rules",
     "disclosure_wording": "Paid-promotion wording (your choice)",
+    "platform_rates": "Rate and limits per platform", "pay_by_country": "Pay by viewer country", "draft_preapproval_required": "Draft must be preapproved before posting",
 }
 IMPORTANT_UNKNOWNS = ("duration_min_s", "duration_max_s", "submission_window_minutes", "headline_required", "music_allowed")
 
