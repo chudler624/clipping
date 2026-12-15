@@ -4,7 +4,7 @@ export type Approval = { state: "approved" | "rejected" | "deferred" | "undecide
 export type Version = {
   id: string; number: number; kind: "import" | "revision" | "story_edit"; story?: StoryVersion | null; parent_version_id: string | null; headline: string; duration_s: number; source_start: number; source_end: number;
   start_k: number; end_k: number; sha256: string; created_at: string; media_url: string; approval: Approval; summary: Summary; operations: Op[]; review_flags: { code: string; text: string }[];
-  change_note: string; first_line: string | null; last_line: string | null; revision_id: string | null;
+  change_note: string; first_line: string | null; last_line: string | null; revision_id: string | null; watermark?: VersionWatermark;
 };
 export type Op = { op: string; args: Record<string, unknown>; source: string; resolved: { note?: string } };
 export type Warning = { code: string; kind: string; blocking: boolean; text: string };
@@ -94,7 +94,8 @@ export type Money = {
 export type Requirements = { version: number | null; version_id: string | null; rows: { field: string; label: string; value: unknown; state: string; source: string; at: string | null }[]; has_brief: boolean; missing: string[]; created_at: string | null };
 
 export type SourceRow = { id: string; title: string; path: string; duration_s: number | null; width: number | null; height: number | null; sha256: string | null; origin: string | null; origin_url: string | null; authorized: boolean; authorization_note: string | null; authorized_at: string | null };
-export type Readiness = { can_start: boolean; missing: string[]; source_id?: string | null; cached_transcript?: boolean; cached_note?: string | null; note?: string };
+export type PubWarning = { id: string; label: string; text: string };
+export type Readiness = { can_start: boolean; missing: string[]; warnings?: PubWarning[]; source_id?: string | null; cached_transcript?: boolean; cached_note?: string | null; note?: string };
 export type RunStage = { id: string; label: string; status: string; started_at: string | null; elapsed_s: number | null; note?: string | null; error?: { message?: string } | null };
 export type RunClip = { clip_id: string; code: string; job_id: string; version_id?: string | null; status: string; error?: { message?: string } | null; has_headline_options: boolean; headline?: string; story?: { state: "planning" | "rendering" | "ready" | "nothing" | "no_plan" | "failed"; detail: string; plan_id?: string; version_id?: string } | null; near_miss?: { path?: string; recommendation?: string; flags?: { code: string; detail?: string }[]; original_reason?: string } | null };
 export type ProductionRunView = {
@@ -158,4 +159,34 @@ export type DisclosurePlanT = {
 export type DisclosureView = {
   choice: DisclosurePlanT["wording"]; wordings: Record<string, { label: string; needs_partner: boolean; guide: string }>; not_accepted: string[]; guide_url: string; source: string;
   overlay_seconds: { min: number; max: number; default: number }; plans: Record<string, DisclosurePlanT>;
+};
+
+export type RankComponent = { key: string; label: string; points: number; max: number; evidence: string };
+export type Rank = { score: number | null; points: number; assessed_max: number; coverage: number; components: RankComponent[]; unknowns: string[]; why: string; note: string };
+export type OppDetail = { status_text?: string; platforms?: string[]; platform_rates?: Record<string, { rate_per_1k_usd?: number; up_to?: boolean; min_payout_usd?: number; max_payout_usd?: number }>; category?: string; organizer?: string; launched?: string; min_payout_usd?: number; max_payout_usd?: number; health?: string[] };
+export type Opportunity = {
+  id: string; marketplace: string; external_id: string; url: string; name: string; brand: string | null; category: string | null;
+  fields: { rate_text?: string; pool_text?: string; budget_total_cents?: number; budget_remaining_cents?: number; budget_spent_cents?: number; age_text?: string; budget_verified_on_page?: boolean };
+  detail: OppDetail | null; availability: "confirmed_open" | "unresolved" | "closed" | "exhausted"; verification_status: string; first_discovered_at: string | null; last_seen_at: string | null;
+  last_checked_at: string | null; last_verified_at: string | null; provenance: Record<string, { url?: string; read_at?: string; method?: string; parser?: string; title?: string }>; unknowns: string[];
+  conflicts: { field: string; was?: unknown; now?: unknown; note?: string }[]; dismissed_at: string | null; dismiss_reason: string | null; imported_campaign_id: string | null; rank: Rank;
+  marketplace_research?: Record<string, string | null>;
+};
+export type MarketplaceRow = {
+  marketplace: string; name: string; support: "automated" | "manual" | "restricted" | "unsupported"; support_label: string; status: string; status_note: string; last_attempt_at: string | null; last_success_at: string | null;
+  freshness: "fresh" | "stale" | "never"; listed: number | null; verified_open: number | null; error: string | null; manual_url: string | null; site: string | null;
+  research: Record<string, string | null>; run: { listed?: number; new?: number; detail_read?: number; confirmed_open?: number; displayed?: number; failures?: { stage: string; error: string; name?: string }[]; excluded?: { id: string; name: string | null; reason: string }[] };
+};
+export type Promising = { opportunities: Opportunity[]; total: number; dismissed: Opportunity[]; dismissed_count: number; marketplaces: MarketplaceRow[]; now: string; note: string; auto_refresh_started?: boolean };
+
+export type WmEvidence = { state: string; scope?: string; excerpt?: string; source?: string; method?: string; observed_at?: string; extracted?: boolean; confirmed?: boolean };
+export type WmStatus = {
+  state: "required" | "optional" | "prohibited" | "unknown" | "conflict"; confirmed: boolean; platform: string | null; scope: string; evidence: WmEvidence[]; conflicts: { kind: string; detail: string }[]; source: string;
+  requirement_version: number | null; explicit: boolean; label: string; blocks_publication: boolean; needs_check: boolean;
+  asset: { platform: string; path?: string; available: boolean; sha256?: string | null; built_in?: boolean }; assets: { platform: string; path: string; available: boolean; sha256?: string | null; built_in?: boolean }[];
+};
+export type WatermarkView = { campaign: WmStatus; overall: WmStatus; platforms: Record<string, WmStatus>; stored_rule: { value: { default?: string; platforms?: Record<string, string>; evidence?: WmEvidence[] }; state: string; source?: string } | null; warnings: PubWarning[]; states: string[]; labels: Record<string, string>; disclosure: { choice: { text?: string | null; overlay_text?: string | null } } };
+export type VersionWatermark = {
+  treatment: "mark" | "none"; legacy: boolean; rendered_for: string | null; destination: string | null; rule: string; rule_confirmed: boolean; state: string; ok: boolean; blocks_ready_to_post: boolean; label: string; detail: string;
+  measurement: { status: string; detail: string } | null; proof: { video_md5_final?: string; video_md5_engine_render?: string } | null; disclosure: { state: string; label: string; blocks: boolean; detail: string };
 };

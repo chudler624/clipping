@@ -4,6 +4,8 @@ import { ApiError, get, post, put } from "./api";
 import { CampaignActivity } from "./CampaignActivity";
 import { CampaignLink } from "./Campaigns";
 import { DisclosureCard } from "./Disclosure";
+import { ManualDraftCard } from "./ManualDraft";
+import { WatermarkCard } from "./Watermark";
 import { useLive, useNow } from "./hooks";
 import type { CampaignRow, IntakeReport, ProductionRunView, Readiness, Requirements, SourceLeadRow, SourceRow } from "./types";
 import { elapsed } from "./util";
@@ -235,7 +237,10 @@ function ProductionCard({ id, sources, go }: { id: string; sources: SourceRow[];
       <p className="ink2" style={{ margin: "4px 0 10px" }}>The app finds moments in the footage, cuts and captions clips, and puts them in Review. This runs on this computer and takes a long time on a full episode; you can leave it running.</p>
       {sources.length > 1 && <div style={{ marginBottom: 8 }}><label className="lbl" htmlFor="prod-src">Footage</label><select id="prod-src" className="field" value={src} onChange={(e) => setSid(e.target.value)}>{sources.map((s) => <option key={s.id} value={s.id}>{s.title}{s.authorized ? "" : " (not authorised)"}</option>)}</select></div>}
       {rd && !rd.can_start && (
-        <div className="callout" role="note"><b>Production cannot start yet.</b><ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>{rd.missing.map((m) => <li key={m}>{m}</li>)}</ul></div>)}
+        <div className="callout block" role="alert" data-testid="prod-blockers"><b>Production cannot start yet.</b> These stop the work itself:<ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>{rd.missing.map((m) => <li key={m}>{m}</li>)}</ul></div>)}
+      {(rd?.warnings ?? []).length > 0 && (
+        <div className="callout" role="note" data-testid="prod-warnings" style={{ marginBottom: 8 }}><b>Before you post (these do not stop production):</b>
+          <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>{rd!.warnings!.map((w) => <li key={w.id}><b>{w.label}.</b> {w.text}</li>)}</ul></div>)}
       {rd?.can_start && (
         <div style={{ display: "grid", gap: 8, maxWidth: 560 }}>
           {rd.cached_note ? <div className="callout" role="note">{rd.cached_note}</div> : rd.note ? <p className="muted" style={{ fontSize: 12 }}>{rd.note}</p> : null}
@@ -260,6 +265,7 @@ function ProductionCard({ id, sources, go }: { id: string; sources: SourceRow[];
           <div><button className="btn primary" disabled={busy || !src || (mode === "story" && !sv && !sa)} onClick={start}>Start production</button></div>
         </div>)}
       {err && <div className="callout block" role="alert" style={{ marginTop: 8 }}>{err}</div>}
+      <ManualDraftCard id={id} sources={sources} go={go} />
       {runs.length > 0 && <div style={{ display: "grid", gap: 10, marginTop: 14 }}><h3>Productions</h3>{runs.map((r) => <RunCard key={r.id} r={r} go={go} reload={load} />)}</div>}
     </div>
   );
@@ -283,6 +289,7 @@ export function CampaignWorkspace({ id, go }: { id: string; go: (h: string) => v
       <ProductionCard id={id} sources={sources} go={go} />
       <IntakeCard id={id} reload={load} />
       <SourcesCard id={id} sources={sources} reload={load} />
+      <WatermarkCard id={id} />
       <DisclosureCard id={id} />
       <RequirementsCard id={id} />
     </div>

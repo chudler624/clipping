@@ -175,36 +175,36 @@ def rank(o: dict) -> dict:
     comps, unknown = [], []
     pts, hits = interest_fit(o)
     if hits or o.get("category"):
-        comps.append({"key": "interest", "label": "Fits your interests", "points": pts, "max": 30, "evidence": ("matches: " + ", ".join(hits)) if hits else f"category \"{o.get('category')}\" does not match business, entrepreneurship, technology, AI, podcasts, interviews or informational content"})
+        comps.append({"key": "interest", "label": "Fits your interests", "points": pts, "max": 30, "short": "fits your interests (" + ", ".join(hits) + ")" if hits else "", "evidence": ("matches: " + ", ".join(hits)) if hits else f"category \"{o.get('category')}\" does not match business, entrepreneurship, technology, AI, podcasts, interviews or informational content"})
     else:
         unknown.append("subject fit (the name does not say; its category is read from its own page)")
     if f.get("rate_high_cents") is not None:
         r = f["rate_high_cents"] / 100
-        comps.append({"key": "rate", "label": "Rate per 1,000 views", "points": round(min(25, r / 2.0 * 25), 1), "max": 25, "evidence": f"{f.get('rate_text')} (a $2 rate scores full marks)"})
+        comps.append({"key": "rate", "label": "Rate per 1,000 views", "points": round(min(25, r / 2.0 * 25), 1), "max": 25, "short": f"pays {f.get('rate_text')}", "evidence": f"{f.get('rate_text')} (a $2 rate scores full marks)"})
     else:
         unknown.append("payout rate")
     if f.get("budget_remaining_cents") is not None:
         rem = f["budget_remaining_cents"] / 100
-        comps.append({"key": "budget", "label": "Budget left", "points": 0 if rem < 100 else round(min(20, 20 * (rem / 5000) ** 0.5), 1), "max": 20, "evidence": f"${rem:,.0f} left of ${f.get('budget_total_cents', 0) / 100:,.0f} as shown (sublinear: $5,000 left scores full marks)"})
+        comps.append({"key": "budget", "label": "Budget left", "points": 0 if rem < 100 else round(min(20, 20 * (rem / 5000) ** 0.5), 1), "max": 20, "short": f"${rem:,.0f} of ${f.get('budget_total_cents', 0) / 100:,.0f} budget left", "evidence": f"${rem:,.0f} left of ${f.get('budget_total_cents', 0) / 100:,.0f} as shown (sublinear: $5,000 left scores full marks)"})
     else:
         unknown.append("budget left")
     if f.get("age_days") is not None:
         a = f["age_days"]
-        comps.append({"key": "freshness", "label": "Recently listed", "points": 10 if a <= 7 else 6 if a <= 30 else 2, "max": 10, "evidence": f"listed about {f.get('age_text')} ago"})
+        comps.append({"key": "freshness", "label": "Recently listed", "points": 10 if a <= 7 else 6 if a <= 30 else 2, "max": 10, "short": f"listed about {f.get('age_text')} ago", "evidence": f"listed about {f.get('age_text')} ago"})
     else:
         unknown.append("listing age")
     d = o.get("detail") or {}
     if d:
         known = sum(1 for k in ("platforms", "min_payout_usd", "max_payout_usd") if d.get(k))
-        comps.append({"key": "clarity", "label": "Requirements readable on its page", "points": known * 5, "max": 15, "evidence": f"{known} of platforms / minimum payout / maximum payout stated"})
+        comps.append({"key": "clarity", "label": "Requirements readable on its page", "points": known * 5, "max": 15, "short": "its requirements are readable on its page", "evidence": f"{known} of platforms / minimum payout / maximum payout stated"})
         unknown += [label + " (not stated on the page)" for k, label in (("platforms", "platforms"), ("max_payout_usd", "maximum payout"), ("min_payout_usd", "minimum payout")) if not d.get(k)]
         unknown += ["minimum views, source material and editing workload (the app does not read these)"]
     else:
         unknown += ["platforms", "minimum views", "maximum payout", "source material", "editing and workload"]
     got, mx = sum(c["points"] for c in comps), sum(c["max"] for c in comps)
-    why = [c["evidence"] for c in comps if c["points"] >= 0.6 * c["max"]][:3]
+    why = [c["short"] for c in comps if c["points"] >= 0.6 * c["max"] and c.get("short")][:3]
     return {"score": round(got / mx * 100, 1) if mx else None, "points": round(got, 1), "assessed_max": mx, "coverage": round(mx / 100, 2), "components": comps, "unknowns": sorted(set(unknown)),
-            "why": "; ".join(why) or "No strong signal on what could be read.", "note": "A priority for your attention over what could be read, not a prediction of views, earnings or approval."}
+            "why": ("; ".join(why)).capitalize() + "." if why else "No strong signal on what could be read.", "note": "A priority for your attention over what could be read, not a prediction of views, earnings or approval."}
 
 
 # ------------------------------------------------------------------------------------------------------------------------------- service
@@ -367,7 +367,6 @@ def apply_detail(o: M.Opportunity, listing: dict, title: str) -> None:
             unk.append(label + " not stated on the page")
     if not f["detail"].get("status_text"):
         unk.append("the page did not state whether it is accepting clips")
-    unk += ["minimum views not read", "source material and editing workload not assessed"]
     o.unknowns_json = json.dumps(unk)
 
 
@@ -392,7 +391,7 @@ def promising(session, *, limit: int = 12, include_dismissed: bool = False) -> d
     out, dismissed = [], []
     for o in rows:
         d = opp_dict(o)
-        d["rank"] = json.loads(o.score_json or "{}") or rank(d)
+        d["rank"] = rank(d)                                  # always from the current rules and the saved values, never a stale stored score
         if o.availability in ("closed", "exhausted"):
             continue
         (dismissed if o.dismissed_at else out).append(d)
@@ -458,7 +457,7 @@ def inspect(session, opportunity_id: str) -> dict:
     if not o:
         raise KeyError(opportunity_id)
     d = opp_dict(o)
-    d["rank"] = json.loads(o.score_json or "{}") or rank(d)
+    d["rank"] = rank(d)
     d["marketplace_research"] = RESEARCH.get(o.marketplace, {})
     return d
 

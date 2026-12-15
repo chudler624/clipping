@@ -1,3 +1,4 @@
+import { VersionWatermarkPanel } from "../Watermark";
 import { useState } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import { AlertTriangle, CheckCircle2, CircleDashed, XCircle } from "lucide-react";
@@ -99,13 +100,14 @@ function ChecksTab({ detail, view, refresh }: Common) {
   );
 }
 
-function CampaignTab({ detail }: Common) {
+function CampaignTab({ detail, view, refresh }: Common) {
   const c = detail.clip.campaign, p = detail.owner_prefs.owner_duration_s;
   return (
     <div className="tabbody">
       <div><h3>{c.name}</h3><p className="ink2" style={{ marginTop: 4 }}>{c.marketplace ?? "Marketplace not recorded"}</p>
         {c.url ? <p style={{ marginTop: 8 }}><a className="btn sm" href={c.url} target="_blank" rel="noopener noreferrer">Open campaign (new tab)</a></p> : <p className="muted" style={{ marginTop: 8, fontSize: 12.5 }}>No campaign link is recorded. Add it on the Campaigns page.</p>}</div>
-      <div className="callout info">Campaign requirements are not imported into this app yet (Milestone 3), so they cannot be checked here except the watermark the render adds. Check the brief itself before posting.</div>
+      <VersionWatermarkPanel view={view} refresh={refresh} />
+      <div className="callout info">Only the watermark and disclosure above are checked against this campaign's rules here. Check the rest of the brief itself before posting.</div>
       <div className="card"><h4 style={{ fontSize: 12.5, color: "var(--ink2)" }}>Your preferences <span className="tag human">yours</span></h4><p style={{ marginTop: 6 }}>Length {p ? `${p[0]}–${p[1]} s` : "no preference"}. A clip outside it is flagged, not blocked, and it is not a campaign rule.</p></div>
       <p className="muted" style={{ fontSize: 12.5 }}>Clip note: {detail.clip.note || "none"}</p>
     </div>

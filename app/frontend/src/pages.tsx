@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ApiError, get, post } from "./api";
 import type { Today } from "./types";
 import { elapsed } from "./util";
+import { PromisingCampaigns } from "./Promising";
 
 const JOB_LABEL: Record<string, string> = { render_revision: "Render clip or revision", verify_version: "Check clip", headlines: "Write headline options", produce_stage: "Production stage", produce_import: "Register moments" };
 
@@ -55,6 +56,7 @@ export function TodayPage({ today, go }: { today: Today | null; go: (h: string) 
           <div className="stat" key={k}><b>{c[k] ?? 0}</b><span className="ink2">{l}</span></div>
         ))}
       </div>
+      <PromisingCampaigns go={go} />
       {today.publish && (
         <section className="card" aria-labelledby="pipe-h" data-testid="today-publish">
           <h3 id="pipe-h">Posting and submissions</h3>
