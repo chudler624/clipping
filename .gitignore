@@ -258,3 +258,9 @@ app/data-work/
 app/data-work-wm/
 app/data-rehearsal-*/
 app/e2e/demo-server.*
+
+app/data-work-wm.out
+app/*.out
+app/e2e/shots-promising-*/
+app/e2e/shots-samsung-*/
+app/e2e/promising-*-state.json

@@ -44,7 +44,7 @@ def wrap_hook(text: str, width: int = 24) -> str:
     return "\\N".join(x.replace("{", "(").replace("}", ")").replace("\\", "") for x in lines)
 
 
-def ass_text(hook: str, hook_end_s: float, *, font_size: int = 70, margin_v: int = 380) -> str:
+def ass_text(hook: str, hook_end_s: float, *, font_size: int = 70, margin_v: int = 290) -> str:
     """One caption, bottom-centre inside the platform-safe lower area, fading in at 0 s and out at ``hook_end_s``. The hook is data: braces and backslashes are stripped so it cannot inject ASS commands."""
     def ts(t: float) -> str:
         return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"

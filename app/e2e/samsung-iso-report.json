@@ -1,0 +1,90 @@
+{
+ "base": "http://127.0.0.1:8778",
+ "results": [
+  {
+   "name": "1 The Samsung campaign is listed with a safe external link",
+   "ok": true,
+   "secs": 0.6,
+   "detail": ""
+  },
+  {
+   "name": "2 The workspace shows the registered, authorised source",
+   "ok": true,
+   "secs": 0.1,
+   "detail": ""
+  },
+  {
+   "name": "3 Production does not demand a watermark PNG",
+   "ok": true,
+   "secs": 0.1,
+   "detail": ""
+  },
+  {
+   "name": "4 Start production stays available with only warnings",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  },
+  {
+   "name": "5 Publication warnings are visible and distinct from blockers",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  },
+  {
+   "name": "6 Watermark card: rule unknown, nothing assumed optional, no image demanded",
+   "ok": true,
+   "secs": 0.1,
+   "detail": ""
+  },
+  {
+   "name": "7 The manual-range control is labelled as chosen by hand",
+   "ok": true,
+   "secs": 0.1,
+   "detail": ""
+  },
+  {
+   "name": "8 The draft is in Review and plays",
+   "ok": true,
+   "secs": 2.1,
+   "detail": "{\"d\":33,\"w\":1080,\"h\":1920}"
+  },
+  {
+   "name": "9 Hook is on screen inside the first two seconds (frame captured from the playing draft)",
+   "ok": true,
+   "secs": 1.5,
+   "detail": ""
+  },
+  {
+   "name": "10 The Campaign tab shows this exact file's watermark and disclosure state",
+   "ok": true,
+   "secs": 0.2,
+   "detail": ""
+  },
+  {
+   "name": "11 The record says: not approved, not published, manual range",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  },
+  {
+   "name": "12 The file downloads and its bytes match the recorded hash",
+   "ok": true,
+   "secs": 0.2,
+   "detail": "54517256 bytes sha256 715c7b9a79c038b7199bda7cb0e197ffc86f1b503df57c2f4378f3ca432e31f7"
+  },
+  {
+   "name": "13 Ready to Post is blocked until the rule and disclosure are settled",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  },
+  {
+   "name": "0 No browser errors",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  }
+ ],
+ "errors": []
+}
