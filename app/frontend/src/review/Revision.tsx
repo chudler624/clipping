@@ -31,27 +31,27 @@ export function InterpretationCard({ rev, nextNumber, onChanged, onSuggest }: { 
       </div>
       <p className="muted" style={{ margin: "6px 0 10px" }}>“{rev.instruction}”</p>
       {i.operations.length > 0 && (
-        <ul className="list">{i.operations.map((o, n) => (
+        <ul className="list">{(i.operations ?? []).map((o, n) => (
           <li key={n}><b>{OP_LABEL[o.op] ?? o.op}</b> · {opText(o)}{o.resolved?.note && <div className="muted" style={{ fontSize: 12.5 }}>{o.resolved.note}</div>}</li>
         ))}</ul>
       )}
       {i.changes.length > 0 && (
         <div className="diff" style={{ marginTop: 10 }}>
-          {i.changes.map((c) => (<><span className="muted" key={c.field + "l"}>{c.field}</span><span key={c.field}><span className="old">{c.from}</span><br /><span className="new">{c.to}</span></span></>))}
+          {(i.changes ?? []).map((c) => (<><span className="muted" key={c.field + "l"}>{c.field}</span><span key={c.field}><span className="old">{c.from}</span><br /><span className="new">{c.to}</span></span></>))}
         </div>
       )}
       {i.expected && (
         <p style={{ marginTop: 10 }}>New length <b className="num">{i.expected.duration_s.toFixed(1)} s</b> <span className="muted">(now {i.expected.previous_duration_s.toFixed(1)} s)</span>. Opens with: <span className="ink2">“{i.expected.first_line.slice(0, 90)}{i.expected.first_line.length > 90 ? "…" : ""}”</span></p>
       )}
       <div style={{ display: "grid", gap: 6, marginTop: 10 }}>
-        {i.warnings.map((w, n) => (
+        {(i.warnings ?? []).map((w, n) => (
           <div key={n} className={"callout" + (w.blocking ? " block" : "")}>{w.blocking ? <><Ban size={13} style={{ verticalAlign: -2 }} aria-hidden /> <b>Blocks rendering:</b> </> : <><AlertTriangle size={13} style={{ verticalAlign: -2 }} aria-hidden /> <b>{w.kind === "owner_preference" ? "Your preference:" : "Heads up:"}</b> </>}{w.text}</div>
         ))}
-        {i.issues.map((u, n) => (
+        {(i.issues ?? []).map((u, n) => (
           <div key={n} className="callout info"><CircleHelp size={13} style={{ verticalAlign: -2 }} aria-hidden /> <b>{ISSUE_LABEL[u.kind] ?? u.kind}:</b> {u.text}
             {u.suggestions.length > 0 && <div className="row2" style={{ marginTop: 6 }}>{u.suggestions.map((s) => <button key={s} className="btn sm" onClick={() => onSuggest(s)}>{s}</button>)}</div>}</div>
         ))}
-        {i.notes.map((n, k) => <div key={k} className="muted" style={{ fontSize: 12.5 }}>{n}</div>)}
+        {(i.notes ?? []).map((n, k) => <div key={k} className="muted" style={{ fontSize: 12.5 }}>{n}</div>)}
       </div>
       {i.preserved.length > 0 && i.status === "ready" && <p className="muted" style={{ marginTop: 10, fontSize: 12.5 }}><b className="ink2">Stays exactly the same:</b> {i.preserved.join(" · ")}.</p>}
       {err && <div className="callout block" role="alert" style={{ marginTop: 10 }}>{err}</div>}
@@ -96,10 +96,10 @@ export function ChoiceCard({ rev, onChanged, onSuggest }: { rev: Revision; onCha
     <section className="card ai" aria-label="Choose a headline">
       <h3><Sparkles size={14} style={{ verticalAlign: -2, marginRight: 6 }} aria-hidden />Pick a headline</h3>
       <p className="muted" style={{ margin: "6px 0 10px" }}>“{rev.instruction}”</p>
-      {i.operations.length > 0 && <p className="ink2" style={{ marginBottom: 10 }}>Also ready: {i.operations.map((o) => `${OP_LABEL[o.op] ?? o.op} ${opText(o)}`).join("; ")}. These render together with your choice.</p>}
+      {i.operations.length > 0 && <p className="ink2" style={{ marginBottom: 10 }}>Also ready: {(i.operations ?? []).map((o) => `${OP_LABEL[o.op] ?? o.op} ${opText(o)}`).join("; ")}. These render together with your choice.</p>}
       {set ? <HeadlineOptions set={set} busy={busy} onUse={(o) => pick({ option_id: o.id })} useLabel="Use this headline" /> : <div className="callout info">No options were produced. Type your own below.</div>}
       <div style={{ marginTop: 10 }}><CustomHeadline busy={busy} onUse={(text) => pick({ text })} label="Use my headline" /></div>
-      {i.issues.map((u, n) => <div key={n} className="callout info" style={{ marginTop: 8 }}><CircleHelp size={13} style={{ verticalAlign: -2 }} aria-hidden /> <b>{ISSUE_LABEL[u.kind] ?? u.kind}:</b> {u.text}{u.suggestions.length > 0 && <div className="row2" style={{ marginTop: 6 }}>{u.suggestions.map((s) => <button key={s} className="btn sm" onClick={() => onSuggest(s)}>{s}</button>)}</div>}</div>)}
+      {(i.issues ?? []).map((u, n) => <div key={n} className="callout info" style={{ marginTop: 8 }}><CircleHelp size={13} style={{ verticalAlign: -2 }} aria-hidden /> <b>{ISSUE_LABEL[u.kind] ?? u.kind}:</b> {u.text}{u.suggestions.length > 0 && <div className="row2" style={{ marginTop: 6 }}>{u.suggestions.map((s) => <button key={s} className="btn sm" onClick={() => onSuggest(s)}>{s}</button>)}</div>}</div>)}
       {err && <div className="callout block" role="alert" style={{ marginTop: 10 }}>{err}</div>}
       <div className="row2" style={{ marginTop: 12 }}><button className="btn" onClick={discard} disabled={busy}>Discard</button></div>
       <p className="muted" style={{ marginTop: 8, fontSize: 12.5 }}>Choosing a headline shows you the full change first. Nothing renders until you confirm it.</p>

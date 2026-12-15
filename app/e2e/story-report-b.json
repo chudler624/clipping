@@ -1,0 +1,56 @@
+[
+ {
+  "name": "B1 unscored clips are listed, labelled 'not scored', none has an invented score",
+  "ok": true,
+  "secs": 0.3,
+  "detail": "10 clips, 0 scored"
+ },
+ {
+  "name": "B2 'Score unscored clips' runs the local model on every clip (UI-started, real model)",
+  "ok": true,
+  "secs": 116.1,
+  "detail": "scored in 116s"
+ },
+ {
+  "name": "B3 default order is highest score first; blocked clip is visible, separate and last; ranking policy is shown",
+  "ok": true,
+  "secs": 0.1,
+  "detail": "P05 > P03 > P08 > P06 > P01 > P04 > S2 > P02 > S1 > P07"
+ },
+ {
+  "name": "B4 every score is labelled provisional with its coverage (caption accuracy and audio clarity need a person)",
+  "ok": true,
+  "secs": 0.3,
+  "detail": "Coverage 95% (out of 100)."
+ },
+ {
+  "name": "B5 criterion breakdown expands with evidence, method and what needs the owner",
+  "ok": true,
+  "secs": 0.2,
+  "detail": ""
+ },
+ {
+  "name": "B6 blocked clip: score shown, mandatory failure shown, approval refused (a high score does not unblock)",
+  "ok": true,
+  "secs": 0.3,
+  "detail": "approve 409, package 409"
+ },
+ {
+  "name": "B7 owner records the human check: a NEW assessment becomes complete, the automatic one is kept",
+  "ok": true,
+  "secs": 1.4,
+  "detail": "auto 91.5 (coverage 0.95) then owner check 96.5 (complete, coverage 1)"
+ },
+ {
+  "name": "B8 sorting and filtering: lowest score first, Blocked and Unscored filters",
+  "ok": true,
+  "secs": 1.7,
+  "detail": ""
+ },
+ {
+  "name": "no console errors",
+  "ok": true,
+  "secs": 0,
+  "detail": ""
+ }
+]

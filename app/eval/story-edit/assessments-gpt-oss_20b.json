@@ -1,0 +1,4815 @@
+[
+ {
+  "code": "P01",
+  "version": 1,
+  "version_id": "ver_p01_v35",
+  "sha": "27d29c734e",
+  "headline": "PTO means you pay employees to not work",
+  "owner_state": "approved",
+  "awarded": 62.0,
+  "coverage": 0.95,
+  "status": "provisional",
+  "seconds": 31.3,
+  "criteria": [
+   {
+    "aspects": [
+     {
+      "awarded": 3.0,
+      "confidence": "low",
+      "deductions": [],
+      "evidence": [
+       "Um, I mean, being a CEO is not the same as being a top salesperson."
+      ],
+      "explanation": "The first line is conversational but doesn\u2019t immediately hook the viewer.",
+      "key": "opening_strength",
+      "label": "Opening strength",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.5,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "I was like what do you mean and i have to contract you for sick days"
+      ],
+      "explanation": "The clip assumes knowledge of PTO and employee contracts, leaving a new viewer confused.",
+      "key": "cold_viewer",
+      "label": "A viewer new to the source understands the subject",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "i have to pay you to not work i don't get paid if i don't work"
+      ],
+      "explanation": "Mentions PTO but still vague about how it works.",
+      "key": "specificity",
+      "label": "Specific, concrete opening",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2,
+      "confidence": "high",
+      "deductions": [
+       "opens on 'um'"
+      ],
+      "evidence": [
+       "Um, I mean, being a CEO is not the same as being a top salesperson."
+      ],
+      "explanation": "opens on 'um'",
+      "key": "opening_filler",
+      "label": "No unnecessary opening material",
+      "max": 4,
+      "method": "rule: first-sentence filler and length",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 20.0,
+    "awarded": 8.5,
+    "key": "hook",
+    "label": "Hook and cold-viewer clarity",
+    "max": 20,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 2.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "i have to contract you for sick days"
+      ],
+      "explanation": "The idea of PTO is introduced but not fully explained or resolved.",
+      "key": "complete_idea",
+      "label": "Complete central idea",
+      "max": 8,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "i have to pay you to not work i don't get paid if i don't work"
+      ],
+      "explanation": "No clear payoff or conclusion is reached.",
+      "key": "payoff_present",
+      "label": "Meaningful payoff",
+      "max": 7,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "But I have to give you sick days ahead of time in an employee contract."
+      ],
+      "explanation": "Ends on a finished sentence.",
+      "key": "clean_ending",
+      "label": "Satisfying, finished ending",
+      "max": 5,
+      "method": "rule: final sentence",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "i have to contract you for sick days"
+      ],
+      "explanation": "The clip lacks background on why PTO matters or how it fits into business.",
+      "key": "context",
+      "label": "Necessary context is present",
+      "max": 5,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 25.0,
+    "awarded": 10.0,
+    "key": "payoff",
+    "label": "Payoff and story completeness",
+    "max": 25,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 4.0,
+      "confidence": "medium",
+      "deductions": [
+       "0.9 s pause between sentences"
+      ],
+      "evidence": [
+       "longest gap 0.90 s"
+      ],
+      "explanation": "0.9 s pause between sentences",
+      "key": "pauses",
+      "label": "No excessive pauses",
+      "max": 5,
+      "method": "rule: sentence gaps (sentence-level; pauses inside a sentence are not measured)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "128 words in 45.6 s = 2.81 words/s"
+      ],
+      "explanation": "Speech fills the clip.",
+      "key": "density",
+      "label": "Steady narrative momentum",
+      "max": 4,
+      "method": "rule: words per second over the whole clip (an observable measure; it says nothing about accent or speaking style)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.5,
+      "confidence": "high",
+      "deductions": [
+       "outside preferred length"
+      ],
+      "evidence": [
+       "45.6 s is longer than your 30-45 s preference."
+      ],
+      "explanation": "Outside your preferred length. This is your preference, not a campaign rule.",
+      "key": "duration_fit",
+      "label": "Length fits your preference",
+      "max": 3,
+      "method": "rule: owner-preference check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1,
+      "confidence": "medium",
+      "deductions": [
+       "repeats 'is not the same'",
+       "repeats 'not the same as'"
+      ],
+      "evidence": [
+       "is not the same",
+       "not the same as"
+      ],
+      "explanation": "2 repeated phrase(s)",
+      "key": "repetition",
+      "label": "No needless repetition",
+      "max": 3,
+      "method": "rule: repeated four-word phrases",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 10.5,
+    "key": "pacing",
+    "label": "Pacing",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "PTO means you pay employees to not work"
+      ],
+      "explanation": "Every claim in the headline appears in the clip.",
+      "key": "grounding",
+      "label": "Headline is supported by the clip's own words",
+      "max": 5,
+      "method": "rule: headline.grounded check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "PTO means you pay employees to not work"
+      ],
+      "explanation": "The headline is accurate but the clip doesn\u2019t deliver a compelling narrative to support it.",
+      "key": "compelling",
+      "label": "Headline is compelling and relevant",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "no overlap measured"
+      ],
+      "explanation": "No overlap measured.",
+      "key": "fit",
+      "label": "Headline and captions read cleanly",
+      "max": 3,
+      "method": "rule: text.layout measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Check the on-screen words against what is said (names, numbers, spelling).",
+      "key": "caption_accuracy",
+      "label": "Caption wording, names and numbers match the speech",
+      "max": 3,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 12.0,
+    "awarded": 10.0,
+    "key": "headline_caption",
+    "label": "Headline and caption accuracy",
+    "max": 15,
+    "status": "partial"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 6,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "no overlap measured"
+      ],
+      "explanation": "Text is clear of faces and platform UI in the measured frames.",
+      "key": "framing",
+      "label": "Speakers visible; text clear of faces and platform UI",
+      "max": 6,
+      "method": "rule: text.layout measurement (face visibility and headroom are not measured separately)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "92/92 sampled frames"
+      ],
+      "explanation": "Watermark present.",
+      "key": "watermark",
+      "label": "Required watermark present",
+      "max": 3,
+      "method": "rule: watermark.present check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: a clean clip has no edits to justify, so restraint is met in full. (Nothing is earned for adding effects.)",
+      "key": "restraint",
+      "label": "Appropriate restraint",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: no visual edits were applied.",
+      "key": "motivated_visuals",
+      "label": "Every visual edit is motivated and relevant",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 15.0,
+    "key": "framing_visual",
+    "label": "Framing and purposeful visual edits",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "true peak -1.4 dBTP"
+      ],
+      "explanation": "Peaks are safe.",
+      "key": "peaks",
+      "label": "No clipping, safe peaks",
+      "max": 3,
+      "method": "measurement: ffmpeg astats / loudness check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "-14.5 LUFS"
+      ],
+      "explanation": "Loudness is in the platform-friendly range.",
+      "key": "loudness",
+      "label": "Consistent, platform-appropriate loudness",
+      "max": 3,
+      "method": "measurement: integrated loudness",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: dialogue only, so nothing competes with the speech.",
+      "key": "mix",
+      "label": "Music and effects never compete with speech",
+      "max": 2,
+      "method": "rule: not applicable (no music or effects)",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Listen once to confirm every word is clearly audible.",
+      "key": "intelligibility",
+      "label": "Every spoken word is intelligible",
+      "max": 2,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 8.0,
+    "awarded": 8.0,
+    "key": "audio",
+    "label": "Audio clarity and mix",
+    "max": 10,
+    "status": "partial"
+   }
+  ],
+  "missing": [
+   {
+    "aspect": "caption_accuracy",
+    "criterion": "headline_caption",
+    "max": 3,
+    "reason": "Check the on-screen words against what is said (names, numbers, spelling).",
+    "status": "requires_human_review"
+   },
+   {
+    "aspect": "intelligibility",
+    "criterion": "audio",
+    "max": 2,
+    "reason": "Listen once to confirm every word is clearly audible.",
+    "status": "requires_human_review"
+   }
+  ],
+  "flags": {
+   "advisory_flags": [
+    "duration.owner_preference"
+   ],
+   "audio": {
+    "clipped_samples": 0,
+    "lufs": -14.5,
+    "peak_db": -1.411069,
+    "samples": 2190400,
+    "tool": "ffmpeg astats+ebur128",
+    "true_peak_db": -1.4
+   },
+   "human": null,
+   "mandatory_failed": [],
+   "model_note": "local model judgement for the hook, payoff, context and headline aspects"
+  }
+ },
+ {
+  "code": "P02",
+  "version": 1,
+  "version_id": "ver_p02_v35",
+  "sha": "b908c67e87",
+  "headline": "AI knows a kitchen renovation 5 years ago",
+  "owner_state": "approved",
+  "awarded": 69.5,
+  "coverage": 0.95,
+  "status": "provisional",
+  "seconds": 15.1,
+  "criteria": [
+   {
+    "aspects": [
+     {
+      "awarded": 3.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "What Simple does, and our AI agent is named Dot, what they do is they do your work on your behalf."
+      ],
+      "explanation": "The first sentence introduces a tool but is vague and lacks a hook.",
+      "key": "opening_strength",
+      "label": "Opening strength",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.5,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "And so if you have a client, for example, a buyer who wants to be on West 38th Street, where we are right now, and there's nothing available."
+      ],
+      "explanation": "It assumes knowledge of the location and context, leaving a new viewer confused.",
+      "key": "cold_viewer",
+      "label": "A viewer new to the source understands the subject",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3.0,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "It knows ahead of time that you have a buyer that wants to be in and around West 38th Street, maybe walking distance to Hudson Yards."
+      ],
+      "explanation": "Provides concrete location details, but still broad.",
+      "key": "specificity",
+      "label": "Specific, concrete opening",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "What Simple does, and our AI agent is named Dot, what they do is they do your work on your behalf."
+      ],
+      "explanation": "The first sentence starts the thought directly.",
+      "key": "opening_filler",
+      "label": "No unnecessary opening material",
+      "max": 4,
+      "method": "rule: first-sentence filler and length",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 20.0,
+    "awarded": 11.5,
+    "key": "hook",
+    "label": "Hook and cold-viewer clarity",
+    "max": 20,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 4.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "And it is pre-pulling all off-markets sales data."
+      ],
+      "explanation": "Mentions a function but doesn't fully explain its impact.",
+      "key": "complete_idea",
+      "label": "Complete central idea",
+      "max": 8,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3.5,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "And if it was public that his wife gave birth to their third kid and they're in a two-bedroom, it'll alert you and it'll reach out on your behalf to see if they're interested in having a conversation "
+      ],
+      "explanation": "Shows a benefit but the payoff is generic.",
+      "key": "payoff_present",
+      "label": "Meaningful payoff",
+      "max": 7,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [
+       "no closing punctuation"
+      ],
+      "evidence": [
+       "it'll reach out on your behalf to see if they're interested in having a conversation about selling and you don't have to do the work anymore"
+      ],
+      "explanation": "no closing punctuation",
+      "key": "clean_ending",
+      "label": "Satisfying, finished ending",
+      "max": 5,
+      "method": "rule: final sentence",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "They don't just use the internet for you."
+      ],
+      "explanation": "Lacks explanation of what 'Simple' is or why this matters.",
+      "key": "context",
+      "label": "Necessary context is present",
+      "max": 5,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 25.0,
+    "awarded": 11.5,
+    "key": "payoff",
+    "label": "Payoff and story completeness",
+    "max": 25,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 5.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "longest gap 0.34 s"
+      ],
+      "explanation": "No pause long enough to drag.",
+      "key": "pauses",
+      "label": "No excessive pauses",
+      "max": 5,
+      "method": "rule: sentence gaps (sentence-level; pauses inside a sentence are not measured)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "156 words in 45.3 s = 3.44 words/s"
+      ],
+      "explanation": "Speech fills the clip.",
+      "key": "density",
+      "label": "Steady narrative momentum",
+      "max": 4,
+      "method": "rule: words per second over the whole clip (an observable measure; it says nothing about accent or speaking style)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.5,
+      "confidence": "high",
+      "deductions": [
+       "outside preferred length"
+      ],
+      "evidence": [
+       "45.3 s is longer than your 30-45 s preference."
+      ],
+      "explanation": "Outside your preferred length. This is your preference, not a campaign rule.",
+      "key": "duration_fit",
+      "label": "Length fits your preference",
+      "max": 3,
+      "method": "rule: owner-preference check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "No phrase of four words is repeated.",
+      "key": "repetition",
+      "label": "No needless repetition",
+      "max": 3,
+      "method": "rule: repeated four-word phrases",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 13.5,
+    "key": "pacing",
+    "label": "Pacing",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "AI knows a kitchen renovation 5 years ago"
+      ],
+      "explanation": "Every claim in the headline appears in the clip.",
+      "key": "grounding",
+      "label": "Headline is supported by the clip's own words",
+      "max": 5,
+      "method": "rule: headline.grounded check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "AI knows a kitchen renovation 5 years ago"
+      ],
+      "explanation": "Headline is intriguing but the transcript doesn't fully support the claim.",
+      "key": "compelling",
+      "label": "Headline is compelling and relevant",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "no overlap measured"
+      ],
+      "explanation": "No overlap measured.",
+      "key": "fit",
+      "label": "Headline and captions read cleanly",
+      "max": 3,
+      "method": "rule: text.layout measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Check the on-screen words against what is said (names, numbers, spelling).",
+      "key": "caption_accuracy",
+      "label": "Caption wording, names and numbers match the speech",
+      "max": 3,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 12.0,
+    "awarded": 10.0,
+    "key": "headline_caption",
+    "label": "Headline and caption accuracy",
+    "max": 15,
+    "status": "partial"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 6,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "no overlap measured"
+      ],
+      "explanation": "Text is clear of faces and platform UI in the measured frames.",
+      "key": "framing",
+      "label": "Speakers visible; text clear of faces and platform UI",
+      "max": 6,
+      "method": "rule: text.layout measurement (face visibility and headroom are not measured separately)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "92/92 sampled frames"
+      ],
+      "explanation": "Watermark present.",
+      "key": "watermark",
+      "label": "Required watermark present",
+      "max": 3,
+      "method": "rule: watermark.present check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: a clean clip has no edits to justify, so restraint is met in full. (Nothing is earned for adding effects.)",
+      "key": "restraint",
+      "label": "Appropriate restraint",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: no visual edits were applied.",
+      "key": "motivated_visuals",
+      "label": "Every visual edit is motivated and relevant",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 15.0,
+    "key": "framing_visual",
+    "label": "Framing and purposeful visual edits",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "true peak -1.5 dBTP"
+      ],
+      "explanation": "Peaks are safe.",
+      "key": "peaks",
+      "label": "No clipping, safe peaks",
+      "max": 3,
+      "method": "measurement: ffmpeg astats / loudness check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "-14.3 LUFS"
+      ],
+      "explanation": "Loudness is in the platform-friendly range.",
+      "key": "loudness",
+      "label": "Consistent, platform-appropriate loudness",
+      "max": 3,
+      "method": "measurement: integrated loudness",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: dialogue only, so nothing competes with the speech.",
+      "key": "mix",
+      "label": "Music and effects never compete with speech",
+      "max": 2,
+      "method": "rule: not applicable (no music or effects)",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Listen once to confirm every word is clearly audible.",
+      "key": "intelligibility",
+      "label": "Every spoken word is intelligible",
+      "max": 2,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 8.0,
+    "awarded": 8.0,
+    "key": "audio",
+    "label": "Audio clarity and mix",
+    "max": 10,
+    "status": "partial"
+   }
+  ],
+  "missing": [
+   {
+    "aspect": "caption_accuracy",
+    "criterion": "headline_caption",
+    "max": 3,
+    "reason": "Check the on-screen words against what is said (names, numbers, spelling).",
+    "status": "requires_human_review"
+   },
+   {
+    "aspect": "intelligibility",
+    "criterion": "audio",
+    "max": 2,
+    "reason": "Listen once to confirm every word is clearly audible.",
+    "status": "requires_human_review"
+   }
+  ],
+  "flags": {
+   "advisory_flags": [
+    "duration.owner_preference"
+   ],
+   "audio": {
+    "clipped_samples": 0,
+    "lufs": -14.3,
+    "peak_db": -1.470923,
+    "samples": 2174400,
+    "tool": "ffmpeg astats+ebur128",
+    "true_peak_db": -1.5
+   },
+   "human": null,
+   "mandatory_failed": [],
+   "model_note": "local model judgement for the hook, payoff, context and headline aspects"
+  }
+ },
+ {
+  "code": "P03",
+  "version": 1,
+  "version_id": "ver_p03_v35",
+  "sha": "291001385c",
+  "headline": "20M watched our LA property tour",
+  "owner_state": "approved",
+  "awarded": 64.5,
+  "coverage": 0.95,
+  "status": "provisional",
+  "seconds": 14.5,
+  "criteria": [
+   {
+    "aspects": [
+     {
+      "awarded": 3.0,
+      "confidence": "low",
+      "deductions": [],
+      "evidence": [
+       "You know, we did a property tour in LA and 20 million people watched it."
+      ],
+      "explanation": "The opening mentions a huge view count, but it starts with a casual \u201cYou know,\u201d which is less punchy.",
+      "key": "opening_strength",
+      "label": "Opening strength",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.5,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "And it's like, not that many people don't watch Bravo as a network."
+      ],
+      "explanation": "The reference to Bravo is confusing for someone unfamiliar with the show, leaving the context unclear.",
+      "key": "cold_viewer",
+      "label": "A viewer new to the source understands the subject",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "20 million people watched it."
+      ],
+      "explanation": "A concrete number is given, but the rest of the opening is vague about what the tour actually involved.",
+      "key": "specificity",
+      "label": "Specific, concrete opening",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "You know, we did a property tour in LA and 20 million people watched it."
+      ],
+      "explanation": "The first sentence starts the thought directly.",
+      "key": "opening_filler",
+      "label": "No unnecessary opening material",
+      "max": 4,
+      "method": "rule: first-sentence filler and length",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 20.0,
+    "awarded": 10.5,
+    "key": "hook",
+    "label": "Hook and cold-viewer clarity",
+    "max": 20,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 2.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "Every agent starts scrambling and I'm sitting there with a production company saying, thank you."
+      ],
+      "explanation": "The idea of agents scrambling is introduced but not fully developed or resolved.",
+      "key": "complete_idea",
+      "label": "Complete central idea",
+      "max": 8,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "because people had to buy things sight unseen."
+      ],
+      "explanation": "The payoff about buying sight unseen is hinted but not clearly tied back to the opening claim.",
+      "key": "payoff_present",
+      "label": "Meaningful payoff",
+      "max": 7,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "because people had to buy things sight unseen."
+      ],
+      "explanation": "Ends on a finished sentence.",
+      "key": "clean_ending",
+      "label": "Satisfying, finished ending",
+      "max": 5,
+      "method": "rule: final sentence",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "So the network has shifted and then COVID hits and we're starting the company and every seller we had and every developer we had said, everything's got to be video."
+      ],
+      "explanation": "Key context about the shift and COVID is mentioned, but it\u2019s fragmented and hard to follow without the rest of the episode.",
+      "key": "context",
+      "label": "Necessary context is present",
+      "max": 5,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 25.0,
+    "awarded": 10.0,
+    "key": "payoff",
+    "label": "Payoff and story completeness",
+    "max": 25,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 1.0,
+      "confidence": "medium",
+      "deductions": [
+       "0.9 s pause between sentences",
+       "2.0 s pause between sentences",
+       "1.0 s pause between sentences"
+      ],
+      "evidence": [
+       "longest gap 2.00 s"
+      ],
+      "explanation": "0.9 s pause between sentences; 2.0 s pause between sentences; 1.0 s pause between sentences",
+      "key": "pauses",
+      "label": "No excessive pauses",
+      "max": 5,
+      "method": "rule: sentence gaps (sentence-level; pauses inside a sentence are not measured)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "119 words in 36.3 s = 3.28 words/s"
+      ],
+      "explanation": "Speech fills the clip.",
+      "key": "density",
+      "label": "Steady narrative momentum",
+      "max": 4,
+      "method": "rule: words per second over the whole clip (an observable measure; it says nothing about accent or speaking style)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "36.3 s"
+      ],
+      "explanation": "Within your preferred length.",
+      "key": "duration_fit",
+      "label": "Length fits your preference",
+      "max": 3,
+      "method": "rule: owner-preference check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "No phrase of four words is repeated.",
+      "key": "repetition",
+      "label": "No needless repetition",
+      "max": 3,
+      "method": "rule: repeated four-word phrases",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 11.0,
+    "key": "pacing",
+    "label": "Pacing",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "20M watched our LA property tour"
+      ],
+      "explanation": "Every claim in the headline appears in the clip.",
+      "key": "grounding",
+      "label": "Headline is supported by the clip's own words",
+      "max": 5,
+      "method": "rule: headline.grounded check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "20 million people watched it."
+      ],
+      "explanation": "The headline and opening claim are attention\u2011grabbing, but the rest of the transcript doesn\u2019t reinforce or elaborate on why that matters.",
+      "key": "compelling",
+      "label": "Headline is compelling and relevant",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "no overlap measured"
+      ],
+      "explanation": "No overlap measured.",
+      "key": "fit",
+      "label": "Headline and captions read cleanly",
+      "max": 3,
+      "method": "rule: text.layout measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Check the on-screen words against what is said (names, numbers, spelling).",
+      "key": "caption_accuracy",
+      "label": "Caption wording, names and numbers match the speech",
+      "max": 3,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 12.0,
+    "awarded": 10.0,
+    "key": "headline_caption",
+    "label": "Headline and caption accuracy",
+    "max": 15,
+    "status": "partial"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 6,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "no overlap measured"
+      ],
+      "explanation": "Text is clear of faces and platform UI in the measured frames.",
+      "key": "framing",
+      "label": "Speakers visible; text clear of faces and platform UI",
+      "max": 6,
+      "method": "rule: text.layout measurement (face visibility and headroom are not measured separately)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "74/74 sampled frames"
+      ],
+      "explanation": "Watermark present.",
+      "key": "watermark",
+      "label": "Required watermark present",
+      "max": 3,
+      "method": "rule: watermark.present check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: a clean clip has no edits to justify, so restraint is met in full. (Nothing is earned for adding effects.)",
+      "key": "restraint",
+      "label": "Appropriate restraint",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: no visual edits were applied.",
+      "key": "motivated_visuals",
+      "label": "Every visual edit is motivated and relevant",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 15.0,
+    "key": "framing_visual",
+    "label": "Framing and purposeful visual edits",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "true peak -1.5 dBTP"
+      ],
+      "explanation": "Peaks are safe.",
+      "key": "peaks",
+      "label": "No clipping, safe peaks",
+      "max": 3,
+      "method": "measurement: ffmpeg astats / loudness check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "-14.4 LUFS"
+      ],
+      "explanation": "Loudness is in the platform-friendly range.",
+      "key": "loudness",
+      "label": "Consistent, platform-appropriate loudness",
+      "max": 3,
+      "method": "measurement: integrated loudness",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: dialogue only, so nothing competes with the speech.",
+      "key": "mix",
+      "label": "Music and effects never compete with speech",
+      "max": 2,
+      "method": "rule: not applicable (no music or effects)",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Listen once to confirm every word is clearly audible.",
+      "key": "intelligibility",
+      "label": "Every spoken word is intelligible",
+      "max": 2,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 8.0,
+    "awarded": 8.0,
+    "key": "audio",
+    "label": "Audio clarity and mix",
+    "max": 10,
+    "status": "partial"
+   }
+  ],
+  "missing": [
+   {
+    "aspect": "caption_accuracy",
+    "criterion": "headline_caption",
+    "max": 3,
+    "reason": "Check the on-screen words against what is said (names, numbers, spelling).",
+    "status": "requires_human_review"
+   },
+   {
+    "aspect": "intelligibility",
+    "criterion": "audio",
+    "max": 2,
+    "reason": "Listen once to confirm every word is clearly audible.",
+    "status": "requires_human_review"
+   }
+  ],
+  "flags": {
+   "advisory_flags": [],
+   "audio": {
+    "clipped_samples": 0,
+    "lufs": -14.4,
+    "peak_db": -1.465124,
+    "samples": 1744000,
+    "tool": "ffmpeg astats+ebur128",
+    "true_peak_db": -1.5
+   },
+   "human": null,
+   "mandatory_failed": [],
+   "model_note": "local model judgement for the hook, payoff, context and headline aspects"
+  }
+ },
+ {
+  "code": "P04",
+  "version": 1,
+  "version_id": "ver_p04_v35",
+  "sha": "e852840070",
+  "headline": "Three recommendations required",
+  "owner_state": "undecided",
+  "awarded": 64.0,
+  "coverage": 0.95,
+  "status": "provisional",
+  "seconds": 18.3,
+  "criteria": [
+   {
+    "aspects": [
+     {
+      "awarded": 1.5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "We have pretty strict requirements."
+      ],
+      "explanation": "The opening is factual but not attention\u2011grabbing.",
+      "key": "opening_strength",
+      "label": "Opening strength",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "You can't be a principal or a founder unless you do less than 50 million in sales."
+      ],
+      "explanation": "It hints at a business context but leaves the audience guessing who is speaking.",
+      "key": "cold_viewer",
+      "label": "A viewer new to the source understands the subject",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3.0,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "You have to have been recommended to us by three people."
+      ],
+      "explanation": "Concrete numbers (10M, 50M, three people) give clear detail.",
+      "key": "specificity",
+      "label": "Specific, concrete opening",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "We have pretty strict requirements."
+      ],
+      "explanation": "The first sentence starts the thought directly.",
+      "key": "opening_filler",
+      "label": "No unnecessary opening material",
+      "max": 4,
+      "method": "rule: first-sentence filler and length",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 20.0,
+    "awarded": 10.0,
+    "key": "hook",
+    "label": "Hook and cold-viewer clarity",
+    "max": 20,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 4.0,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "You have to have no department of state complaints."
+      ],
+      "explanation": "The idea of strict vetting is introduced but not fully fleshed out.",
+      "key": "complete_idea",
+      "label": "Complete central idea",
+      "max": 8,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 0.0,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "If you're not recommended to us by three people, then your reputation is weird."
+      ],
+      "explanation": "No clear payoff or resolution is offered.",
+      "key": "payoff_present",
+      "label": "Meaningful payoff",
+      "max": 7,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "Like you should stay where you are."
+      ],
+      "explanation": "Ends on a finished sentence.",
+      "key": "clean_ending",
+      "label": "Satisfying, finished ending",
+      "max": 5,
+      "method": "rule: final sentence",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.0,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "You have to have no current or past litigation."
+      ],
+      "explanation": "Minimal context; the audience still lacks background on the organization.",
+      "key": "context",
+      "label": "Necessary context is present",
+      "max": 5,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 25.0,
+    "awarded": 10.0,
+    "key": "payoff",
+    "label": "Payoff and story completeness",
+    "max": 25,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 3.0,
+      "confidence": "medium",
+      "deductions": [
+       "0.9 s pause between sentences",
+       "1.1 s pause between sentences"
+      ],
+      "evidence": [
+       "longest gap 1.08 s"
+      ],
+      "explanation": "0.9 s pause between sentences; 1.1 s pause between sentences",
+      "key": "pauses",
+      "label": "No excessive pauses",
+      "max": 5,
+      "method": "rule: sentence gaps (sentence-level; pauses inside a sentence are not measured)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "120 words in 34.1 s = 3.52 words/s"
+      ],
+      "explanation": "Speech fills the clip.",
+      "key": "density",
+      "label": "Steady narrative momentum",
+      "max": 4,
+      "method": "rule: words per second over the whole clip (an observable measure; it says nothing about accent or speaking style)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "34.1 s"
+      ],
+      "explanation": "Within your preferred length.",
+      "key": "duration_fit",
+      "label": "Length fits your preference",
+      "max": 3,
+      "method": "rule: owner-preference check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 0,
+      "confidence": "medium",
+      "deductions": [
+       "repeats 'have to have no'",
+       "repeats 'recommended to us by'",
+       "repeats 'to us by three'"
+      ],
+      "evidence": [
+       "have to have no",
+       "recommended to us by",
+       "to us by three"
+      ],
+      "explanation": "6 repeated phrase(s)",
+      "key": "repetition",
+      "label": "No needless repetition",
+      "max": 3,
+      "method": "rule: repeated four-word phrases",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 10.0,
+    "key": "pacing",
+    "label": "Pacing",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "Three recommendations required"
+      ],
+      "explanation": "Every claim in the headline appears in the clip.",
+      "key": "grounding",
+      "label": "Headline is supported by the clip's own words",
+      "max": 5,
+      "method": "rule: headline.grounded check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3.0,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "You have to have been recommended to us by three people."
+      ],
+      "explanation": "The headline accurately reflects a key requirement and is intriguing.",
+      "key": "compelling",
+      "label": "Headline is compelling and relevant",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "no overlap measured"
+      ],
+      "explanation": "No overlap measured.",
+      "key": "fit",
+      "label": "Headline and captions read cleanly",
+      "max": 3,
+      "method": "rule: text.layout measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Check the on-screen words against what is said (names, numbers, spelling).",
+      "key": "caption_accuracy",
+      "label": "Caption wording, names and numbers match the speech",
+      "max": 3,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 12.0,
+    "awarded": 11.0,
+    "key": "headline_caption",
+    "label": "Headline and caption accuracy",
+    "max": 15,
+    "status": "partial"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 6,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "no overlap measured"
+      ],
+      "explanation": "Text is clear of faces and platform UI in the measured frames.",
+      "key": "framing",
+      "label": "Speakers visible; text clear of faces and platform UI",
+      "max": 6,
+      "method": "rule: text.layout measurement (face visibility and headroom are not measured separately)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "69/69 sampled frames"
+      ],
+      "explanation": "Watermark present.",
+      "key": "watermark",
+      "label": "Required watermark present",
+      "max": 3,
+      "method": "rule: watermark.present check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: a clean clip has no edits to justify, so restraint is met in full. (Nothing is earned for adding effects.)",
+      "key": "restraint",
+      "label": "Appropriate restraint",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: no visual edits were applied.",
+      "key": "motivated_visuals",
+      "label": "Every visual edit is motivated and relevant",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 15.0,
+    "key": "framing_visual",
+    "label": "Framing and purposeful visual edits",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "true peak -1.4 dBTP"
+      ],
+      "explanation": "Peaks are safe.",
+      "key": "peaks",
+      "label": "No clipping, safe peaks",
+      "max": 3,
+      "method": "measurement: ffmpeg astats / loudness check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "-14.5 LUFS"
+      ],
+      "explanation": "Loudness is in the platform-friendly range.",
+      "key": "loudness",
+      "label": "Consistent, platform-appropriate loudness",
+      "max": 3,
+      "method": "measurement: integrated loudness",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: dialogue only, so nothing competes with the speech.",
+      "key": "mix",
+      "label": "Music and effects never compete with speech",
+      "max": 2,
+      "method": "rule: not applicable (no music or effects)",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Listen once to confirm every word is clearly audible.",
+      "key": "intelligibility",
+      "label": "Every spoken word is intelligible",
+      "max": 2,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 8.0,
+    "awarded": 8.0,
+    "key": "audio",
+    "label": "Audio clarity and mix",
+    "max": 10,
+    "status": "partial"
+   }
+  ],
+  "missing": [
+   {
+    "aspect": "caption_accuracy",
+    "criterion": "headline_caption",
+    "max": 3,
+    "reason": "Check the on-screen words against what is said (names, numbers, spelling).",
+    "status": "requires_human_review"
+   },
+   {
+    "aspect": "intelligibility",
+    "criterion": "audio",
+    "max": 2,
+    "reason": "Listen once to confirm every word is clearly audible.",
+    "status": "requires_human_review"
+   }
+  ],
+  "flags": {
+   "advisory_flags": [],
+   "audio": {
+    "clipped_samples": 0,
+    "lufs": -14.5,
+    "peak_db": -1.404863,
+    "samples": 1638400,
+    "tool": "ffmpeg astats+ebur128",
+    "true_peak_db": -1.4
+   },
+   "human": null,
+   "mandatory_failed": [],
+   "model_note": "local model judgement for the hook, payoff, context and headline aspects"
+  }
+ },
+ {
+  "code": "P04",
+  "version": 2,
+  "version_id": "ver_ec084fcf4d",
+  "sha": "f0c81a2fd0",
+  "headline": "Three recommendations required",
+  "owner_state": "approved",
+  "awarded": 63.5,
+  "coverage": 0.95,
+  "status": "provisional",
+  "seconds": 17.3,
+  "criteria": [
+   {
+    "aspects": [
+     {
+      "awarded": 1.5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "We have pretty strict requirements."
+      ],
+      "explanation": "The opening is generic and offers no hook to capture attention.",
+      "key": "opening_strength",
+      "label": "Opening strength",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "You have to have no department of state complaints."
+      ],
+      "explanation": "The statement is cryptic without explaining who or what is being discussed.",
+      "key": "cold_viewer",
+      "label": "A viewer new to the source understands the subject",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3.0,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "Like you can't be at the company if you do less than 10 million in sales."
+      ],
+      "explanation": "It gives concrete numeric thresholds, adding specificity.",
+      "key": "specificity",
+      "label": "Specific, concrete opening",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "We have pretty strict requirements."
+      ],
+      "explanation": "The first sentence starts the thought directly.",
+      "key": "opening_filler",
+      "label": "No unnecessary opening material",
+      "max": 4,
+      "method": "rule: first-sentence filler and length",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 20.0,
+    "awarded": 10.0,
+    "key": "hook",
+    "label": "Hook and cold-viewer clarity",
+    "max": 20,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 6.0,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "You have to have no current or past litigation."
+      ],
+      "explanation": "The requirement is fully stated and self\u2011contained.",
+      "key": "complete_idea",
+      "label": "Complete central idea",
+      "max": 8,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 0.0,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "If you're not recommended to us by three people, then your reputation is weird."
+      ],
+      "explanation": "No clear payoff or resolution is offered.",
+      "key": "payoff_present",
+      "label": "Meaningful payoff",
+      "max": 7,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "Right."
+      ],
+      "explanation": "Ends on a finished sentence.",
+      "key": "clean_ending",
+      "label": "Satisfying, finished ending",
+      "max": 5,
+      "method": "rule: final sentence",
+      "status": "assessed"
+     },
+     {
+      "awarded": 0.0,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "You have to have no department of state complaints."
+      ],
+      "explanation": "The clip lacks necessary background to understand the setting.",
+      "key": "context",
+      "label": "Necessary context is present",
+      "max": 5,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 25.0,
+    "awarded": 11.0,
+    "key": "payoff",
+    "label": "Payoff and story completeness",
+    "max": 25,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 3.0,
+      "confidence": "medium",
+      "deductions": [
+       "0.9 s pause between sentences",
+       "1.1 s pause between sentences"
+      ],
+      "evidence": [
+       "longest gap 1.08 s"
+      ],
+      "explanation": "0.9 s pause between sentences; 1.1 s pause between sentences",
+      "key": "pauses",
+      "label": "No excessive pauses",
+      "max": 5,
+      "method": "rule: sentence gaps (sentence-level; pauses inside a sentence are not measured)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "92 words in 26.6 s = 3.45 words/s"
+      ],
+      "explanation": "Speech fills the clip.",
+      "key": "density",
+      "label": "Steady narrative momentum",
+      "max": 4,
+      "method": "rule: words per second over the whole clip (an observable measure; it says nothing about accent or speaking style)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.5,
+      "confidence": "high",
+      "deductions": [
+       "outside preferred length"
+      ],
+      "evidence": [
+       "26.6 s is shorter than your 30-45 s preference. This is not a campaign rule; approving it records an exception to your preference."
+      ],
+      "explanation": "Outside your preferred length. This is your preference, not a campaign rule.",
+      "key": "duration_fit",
+      "label": "Length fits your preference",
+      "max": 3,
+      "method": "rule: owner-preference check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 0,
+      "confidence": "medium",
+      "deductions": [
+       "repeats 'have to have no'",
+       "repeats 'recommended to us by'",
+       "repeats 'to us by three'"
+      ],
+      "evidence": [
+       "have to have no",
+       "recommended to us by",
+       "to us by three"
+      ],
+      "explanation": "6 repeated phrase(s)",
+      "key": "repetition",
+      "label": "No needless repetition",
+      "max": 3,
+      "method": "rule: repeated four-word phrases",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 8.5,
+    "key": "pacing",
+    "label": "Pacing",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "Three recommendations required"
+      ],
+      "explanation": "Every claim in the headline appears in the clip.",
+      "key": "grounding",
+      "label": "Headline is supported by the clip's own words",
+      "max": 5,
+      "method": "rule: headline.grounded check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3.0,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "And you have to have been recommended to us by three people."
+      ],
+      "explanation": "The headline accurately reflects this key requirement, making it compelling.",
+      "key": "compelling",
+      "label": "Headline is compelling and relevant",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "no overlap measured"
+      ],
+      "explanation": "No overlap measured.",
+      "key": "fit",
+      "label": "Headline and captions read cleanly",
+      "max": 3,
+      "method": "rule: text.layout measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Check the on-screen words against what is said (names, numbers, spelling).",
+      "key": "caption_accuracy",
+      "label": "Caption wording, names and numbers match the speech",
+      "max": 3,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 12.0,
+    "awarded": 11.0,
+    "key": "headline_caption",
+    "label": "Headline and caption accuracy",
+    "max": 15,
+    "status": "partial"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 6,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "no overlap measured"
+      ],
+      "explanation": "Text is clear of faces and platform UI in the measured frames.",
+      "key": "framing",
+      "label": "Speakers visible; text clear of faces and platform UI",
+      "max": 6,
+      "method": "rule: text.layout measurement (face visibility and headroom are not measured separately)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "54/54 sampled frames"
+      ],
+      "explanation": "Watermark present.",
+      "key": "watermark",
+      "label": "Required watermark present",
+      "max": 3,
+      "method": "rule: watermark.present check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: a clean clip has no edits to justify, so restraint is met in full. (Nothing is earned for adding effects.)",
+      "key": "restraint",
+      "label": "Appropriate restraint",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: no visual edits were applied.",
+      "key": "motivated_visuals",
+      "label": "Every visual edit is motivated and relevant",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 15.0,
+    "key": "framing_visual",
+    "label": "Framing and purposeful visual edits",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "true peak -1.4 dBTP"
+      ],
+      "explanation": "Peaks are safe.",
+      "key": "peaks",
+      "label": "No clipping, safe peaks",
+      "max": 3,
+      "method": "measurement: ffmpeg astats / loudness check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "-14.8 LUFS"
+      ],
+      "explanation": "Loudness is in the platform-friendly range.",
+      "key": "loudness",
+      "label": "Consistent, platform-appropriate loudness",
+      "max": 3,
+      "method": "measurement: integrated loudness",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: dialogue only, so nothing competes with the speech.",
+      "key": "mix",
+      "label": "Music and effects never compete with speech",
+      "max": 2,
+      "method": "rule: not applicable (no music or effects)",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Listen once to confirm every word is clearly audible.",
+      "key": "intelligibility",
+      "label": "Every spoken word is intelligible",
+      "max": 2,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 8.0,
+    "awarded": 8.0,
+    "key": "audio",
+    "label": "Audio clarity and mix",
+    "max": 10,
+    "status": "partial"
+   }
+  ],
+  "missing": [
+   {
+    "aspect": "caption_accuracy",
+    "criterion": "headline_caption",
+    "max": 3,
+    "reason": "Check the on-screen words against what is said (names, numbers, spelling).",
+    "status": "requires_human_review"
+   },
+   {
+    "aspect": "intelligibility",
+    "criterion": "audio",
+    "max": 2,
+    "reason": "Listen once to confirm every word is clearly audible.",
+    "status": "requires_human_review"
+   }
+  ],
+  "flags": {
+   "advisory_flags": [
+    "duration.owner_preference"
+   ],
+   "audio": {
+    "clipped_samples": 0,
+    "lufs": -14.8,
+    "peak_db": -1.404863,
+    "samples": 1278400,
+    "tool": "ffmpeg astats+ebur128",
+    "true_peak_db": -1.4
+   },
+   "human": null,
+   "mandatory_failed": [],
+   "model_note": "local model judgement for the hook, payoff, context and headline aspects"
+  }
+ },
+ {
+  "code": "P05",
+  "version": 1,
+  "version_id": "ver_p05_v35",
+  "sha": "32472337a9",
+  "headline": "Regret what you did, not what you missed",
+  "owner_state": "deferred",
+  "awarded": 79.0,
+  "coverage": 0.95,
+  "status": "provisional",
+  "seconds": 13.1,
+  "criteria": [
+   {
+    "aspects": [
+     {
+      "awarded": 3.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "My brother-in-law is a surgical oncologist for breast cancer at Memorial Sloan Kettering."
+      ],
+      "explanation": "The opening names a specific person and field, but it doesn\u2019t immediately hook the viewer.",
+      "key": "opening_strength",
+      "label": "Opening strength",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4.5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "And his residency program, same thing."
+      ],
+      "explanation": "It hints at a broader medical career path, giving enough context for a new viewer.",
+      "key": "cold_viewer",
+      "label": "A viewer new to the source understands the subject",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "To see where are you going to fit the most, everyone should do that for three years."
+      ],
+      "explanation": "Mentions a concrete three\u2011year exploration, but still vague on details.",
+      "key": "specificity",
+      "label": "Specific, concrete opening",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "My brother-in-law is a surgical oncologist for breast cancer at Memorial Sloan Kettering."
+      ],
+      "explanation": "The first sentence starts the thought directly.",
+      "key": "opening_filler",
+      "label": "No unnecessary opening material",
+      "max": 4,
+      "method": "rule: first-sentence filler and length",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 20.0,
+    "awarded": 14.5,
+    "key": "hook",
+    "label": "Hook and cold-viewer clarity",
+    "max": 20,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 4.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "I'd rather regret the things I did than the things I never tried."
+      ],
+      "explanation": "The idea is introduced but not fully fleshed out in the clip.",
+      "key": "complete_idea",
+      "label": "Complete central idea",
+      "max": 8,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3.5,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "That is my best advice to anyone."
+      ],
+      "explanation": "The payoff is a generic statement, lacking a strong, specific conclusion.",
+      "key": "payoff_present",
+      "label": "Meaningful payoff",
+      "max": 7,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "that you went on to build."
+      ],
+      "explanation": "Ends on a finished sentence.",
+      "key": "clean_ending",
+      "label": "Satisfying, finished ending",
+      "max": 5,
+      "method": "rule: final sentence",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "You're never going to remember what you did when you're 24."
+      ],
+      "explanation": "Provides some life\u2011stage context, but still leaves gaps about the broader narrative.",
+      "key": "context",
+      "label": "Necessary context is present",
+      "max": 5,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 25.0,
+    "awarded": 16.5,
+    "key": "payoff",
+    "label": "Payoff and story completeness",
+    "max": 25,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 4.0,
+      "confidence": "medium",
+      "deductions": [
+       "0.9 s pause between sentences"
+      ],
+      "evidence": [
+       "longest gap 0.90 s"
+      ],
+      "explanation": "0.9 s pause between sentences",
+      "key": "pauses",
+      "label": "No excessive pauses",
+      "max": 5,
+      "method": "rule: sentence gaps (sentence-level; pauses inside a sentence are not measured)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "125 words in 39.0 s = 3.20 words/s"
+      ],
+      "explanation": "Speech fills the clip.",
+      "key": "density",
+      "label": "Steady narrative momentum",
+      "max": 4,
+      "method": "rule: words per second over the whole clip (an observable measure; it says nothing about accent or speaking style)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "39.0 s"
+      ],
+      "explanation": "Within your preferred length.",
+      "key": "duration_fit",
+      "label": "Length fits your preference",
+      "max": 3,
+      "method": "rule: owner-preference check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "No phrase of four words is repeated.",
+      "key": "repetition",
+      "label": "No needless repetition",
+      "max": 3,
+      "method": "rule: repeated four-word phrases",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 14.0,
+    "key": "pacing",
+    "label": "Pacing",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "Regret what you did, not what you missed"
+      ],
+      "explanation": "Every claim in the headline appears in the clip.",
+      "key": "grounding",
+      "label": "Headline is supported by the clip's own words",
+      "max": 5,
+      "method": "rule: headline.grounded check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3.0,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "Regret what you did, not what you missed"
+      ],
+      "explanation": "The headline is clear and relevant, but the transcript doesn\u2019t fully support a compelling hook.",
+      "key": "compelling",
+      "label": "Headline is compelling and relevant",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "no overlap measured"
+      ],
+      "explanation": "No overlap measured.",
+      "key": "fit",
+      "label": "Headline and captions read cleanly",
+      "max": 3,
+      "method": "rule: text.layout measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Check the on-screen words against what is said (names, numbers, spelling).",
+      "key": "caption_accuracy",
+      "label": "Caption wording, names and numbers match the speech",
+      "max": 3,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 12.0,
+    "awarded": 11.0,
+    "key": "headline_caption",
+    "label": "Headline and caption accuracy",
+    "max": 15,
+    "status": "partial"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 6,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "no overlap measured"
+      ],
+      "explanation": "Text is clear of faces and platform UI in the measured frames.",
+      "key": "framing",
+      "label": "Speakers visible; text clear of faces and platform UI",
+      "max": 6,
+      "method": "rule: text.layout measurement (face visibility and headroom are not measured separately)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "79/79 sampled frames"
+      ],
+      "explanation": "Watermark present.",
+      "key": "watermark",
+      "label": "Required watermark present",
+      "max": 3,
+      "method": "rule: watermark.present check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: a clean clip has no edits to justify, so restraint is met in full. (Nothing is earned for adding effects.)",
+      "key": "restraint",
+      "label": "Appropriate restraint",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: no visual edits were applied.",
+      "key": "motivated_visuals",
+      "label": "Every visual edit is motivated and relevant",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 15.0,
+    "key": "framing_visual",
+    "label": "Framing and purposeful visual edits",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "true peak -1.3 dBTP"
+      ],
+      "explanation": "Peaks are safe.",
+      "key": "peaks",
+      "label": "No clipping, safe peaks",
+      "max": 3,
+      "method": "measurement: ffmpeg astats / loudness check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "-14.4 LUFS"
+      ],
+      "explanation": "Loudness is in the platform-friendly range.",
+      "key": "loudness",
+      "label": "Consistent, platform-appropriate loudness",
+      "max": 3,
+      "method": "measurement: integrated loudness",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: dialogue only, so nothing competes with the speech.",
+      "key": "mix",
+      "label": "Music and effects never compete with speech",
+      "max": 2,
+      "method": "rule: not applicable (no music or effects)",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Listen once to confirm every word is clearly audible.",
+      "key": "intelligibility",
+      "label": "Every spoken word is intelligible",
+      "max": 2,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 8.0,
+    "awarded": 8.0,
+    "key": "audio",
+    "label": "Audio clarity and mix",
+    "max": 10,
+    "status": "partial"
+   }
+  ],
+  "missing": [
+   {
+    "aspect": "caption_accuracy",
+    "criterion": "headline_caption",
+    "max": 3,
+    "reason": "Check the on-screen words against what is said (names, numbers, spelling).",
+    "status": "requires_human_review"
+   },
+   {
+    "aspect": "intelligibility",
+    "criterion": "audio",
+    "max": 2,
+    "reason": "Listen once to confirm every word is clearly audible.",
+    "status": "requires_human_review"
+   }
+  ],
+  "flags": {
+   "advisory_flags": [],
+   "audio": {
+    "clipped_samples": 0,
+    "lufs": -14.4,
+    "peak_db": -1.322569,
+    "samples": 1873600,
+    "tool": "ffmpeg astats+ebur128",
+    "true_peak_db": -1.3
+   },
+   "human": null,
+   "mandatory_failed": [],
+   "model_note": "local model judgement for the hook, payoff, context and headline aspects"
+  }
+ },
+ {
+  "code": "P06",
+  "version": 1,
+  "version_id": "ver_p06_v35",
+  "sha": "cd85c1319a",
+  "headline": "2M viewers watched live weekly",
+  "owner_state": "approved",
+  "awarded": 70.0,
+  "coverage": 0.91,
+  "status": "provisional",
+  "seconds": 13.7,
+  "criteria": [
+   {
+    "aspects": [
+     {
+      "awarded": 3.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "You've, you've been quoted and you, you say that you're not in the real estate business."
+      ],
+      "explanation": "The opening is a question but lacks a hook; it starts with a statement that may not immediately grab attention.",
+      "key": "opening_strength",
+      "label": "Opening strength",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4.5,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "When was the first time you learned that?"
+      ],
+      "explanation": "The question introduces a personal anecdote that a new viewer can follow, but it still assumes some context.",
+      "key": "cold_viewer",
+      "label": "A viewer new to the source understands the subject",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "2013 or 2014, I guess Instagram came out in 2012-ish."
+      ],
+      "explanation": "Provides a concrete timeframe, though the phrasing is informal.",
+      "key": "specificity",
+      "label": "Specific, concrete opening",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "You've, you've been quoted and you, you say that you're not in the real estate business."
+      ],
+      "explanation": "The first sentence starts the thought directly.",
+      "key": "opening_filler",
+      "label": "No unnecessary opening material",
+      "max": 4,
+      "method": "rule: first-sentence filler and length",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 20.0,
+    "awarded": 14.5,
+    "key": "hook",
+    "label": "Hook and cold-viewer clarity",
+    "max": 20,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 4.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "And over 2 million people watched that show live every week for four months."
+      ],
+      "explanation": "The idea of viewership is stated, but the clip stops short of explaining its significance or outcome.",
+      "key": "complete_idea",
+      "label": "Complete central idea",
+      "max": 8,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "It was crazy and it was awesome."
+      ],
+      "explanation": "The payoff is vague and emotional, lacking a clear takeaway.",
+      "key": "payoff_present",
+      "label": "Meaningful payoff",
+      "max": 7,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "It was crazy and it was awesome."
+      ],
+      "explanation": "Ends on a finished sentence.",
+      "key": "clean_ending",
+      "label": "Satisfying, finished ending",
+      "max": 5,
+      "method": "rule: final sentence",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2.5,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "You're in the media business and real estate just happens to be how you monetize."
+      ],
+      "explanation": "Some context is given, but a viewer still needs background on the show and the person.",
+      "key": "context",
+      "label": "Necessary context is present",
+      "max": 5,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 25.0,
+    "awarded": 13.5,
+    "key": "payoff",
+    "label": "Payoff and story completeness",
+    "max": 25,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 1.0,
+      "confidence": "medium",
+      "deductions": [
+       "0.9 s pause between sentences",
+       "2.1 s pause between sentences",
+       "0.9 s pause between sentences"
+      ],
+      "evidence": [
+       "longest gap 2.15 s"
+      ],
+      "explanation": "0.9 s pause between sentences; 2.1 s pause between sentences; 0.9 s pause between sentences",
+      "key": "pauses",
+      "label": "No excessive pauses",
+      "max": 5,
+      "method": "rule: sentence gaps (sentence-level; pauses inside a sentence are not measured)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "107 words in 39.7 s = 2.70 words/s"
+      ],
+      "explanation": "Speech fills the clip.",
+      "key": "density",
+      "label": "Steady narrative momentum",
+      "max": 4,
+      "method": "rule: words per second over the whole clip (an observable measure; it says nothing about accent or speaking style)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "39.7 s"
+      ],
+      "explanation": "Within your preferred length.",
+      "key": "duration_fit",
+      "label": "Length fits your preference",
+      "max": 3,
+      "method": "rule: owner-preference check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "No phrase of four words is repeated.",
+      "key": "repetition",
+      "label": "No needless repetition",
+      "max": 3,
+      "method": "rule: repeated four-word phrases",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 11.0,
+    "key": "pacing",
+    "label": "Pacing",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "2M viewers watched live weekly"
+      ],
+      "explanation": "Every claim in the headline appears in the clip.",
+      "key": "grounding",
+      "label": "Headline is supported by the clip's own words",
+      "max": 5,
+      "method": "rule: headline.grounded check",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "the model's supporting quote is not in the clip's words, so its judgement cannot be verified",
+      "key": "compelling",
+      "label": "Headline is compelling and relevant",
+      "max": 4,
+      "method": "",
+      "status": "not_assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "no overlap measured"
+      ],
+      "explanation": "No overlap measured.",
+      "key": "fit",
+      "label": "Headline and captions read cleanly",
+      "max": 3,
+      "method": "rule: text.layout measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Check the on-screen words against what is said (names, numbers, spelling).",
+      "key": "caption_accuracy",
+      "label": "Caption wording, names and numbers match the speech",
+      "max": 3,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 8.0,
+    "awarded": 8.0,
+    "key": "headline_caption",
+    "label": "Headline and caption accuracy",
+    "max": 15,
+    "status": "partial"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 6,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "no overlap measured"
+      ],
+      "explanation": "Text is clear of faces and platform UI in the measured frames.",
+      "key": "framing",
+      "label": "Speakers visible; text clear of faces and platform UI",
+      "max": 6,
+      "method": "rule: text.layout measurement (face visibility and headroom are not measured separately)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "80/80 sampled frames"
+      ],
+      "explanation": "Watermark present.",
+      "key": "watermark",
+      "label": "Required watermark present",
+      "max": 3,
+      "method": "rule: watermark.present check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: a clean clip has no edits to justify, so restraint is met in full. (Nothing is earned for adding effects.)",
+      "key": "restraint",
+      "label": "Appropriate restraint",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: no visual edits were applied.",
+      "key": "motivated_visuals",
+      "label": "Every visual edit is motivated and relevant",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 15.0,
+    "key": "framing_visual",
+    "label": "Framing and purposeful visual edits",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "true peak -1.5 dBTP"
+      ],
+      "explanation": "Peaks are safe.",
+      "key": "peaks",
+      "label": "No clipping, safe peaks",
+      "max": 3,
+      "method": "measurement: ffmpeg astats / loudness check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "-13.8 LUFS"
+      ],
+      "explanation": "Loudness is in the platform-friendly range.",
+      "key": "loudness",
+      "label": "Consistent, platform-appropriate loudness",
+      "max": 3,
+      "method": "measurement: integrated loudness",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: dialogue only, so nothing competes with the speech.",
+      "key": "mix",
+      "label": "Music and effects never compete with speech",
+      "max": 2,
+      "method": "rule: not applicable (no music or effects)",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Listen once to confirm every word is clearly audible.",
+      "key": "intelligibility",
+      "label": "Every spoken word is intelligible",
+      "max": 2,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 8.0,
+    "awarded": 8.0,
+    "key": "audio",
+    "label": "Audio clarity and mix",
+    "max": 10,
+    "status": "partial"
+   }
+  ],
+  "missing": [
+   {
+    "aspect": "compelling",
+    "criterion": "headline_caption",
+    "max": 4,
+    "reason": "the model's supporting quote is not in the clip's words, so its judgement cannot be verified",
+    "status": "not_assessed"
+   },
+   {
+    "aspect": "caption_accuracy",
+    "criterion": "headline_caption",
+    "max": 3,
+    "reason": "Check the on-screen words against what is said (names, numbers, spelling).",
+    "status": "requires_human_review"
+   },
+   {
+    "aspect": "intelligibility",
+    "criterion": "audio",
+    "max": 2,
+    "reason": "Listen once to confirm every word is clearly audible.",
+    "status": "requires_human_review"
+   }
+  ],
+  "flags": {
+   "advisory_flags": [],
+   "audio": {
+    "clipped_samples": 0,
+    "lufs": -13.8,
+    "peak_db": -1.478355,
+    "samples": 1905600,
+    "tool": "ffmpeg astats+ebur128",
+    "true_peak_db": -1.5
+   },
+   "human": null,
+   "mandatory_failed": [],
+   "model_note": "local model judgement for the hook, payoff, context and headline aspects"
+  }
+ },
+ {
+  "code": "P07",
+  "version": 1,
+  "version_id": "ver_p07_v35",
+  "sha": "7c0c407221",
+  "headline": "No investor capital at first",
+  "owner_state": "undecided",
+  "awarded": 62.0,
+  "coverage": 0.95,
+  "status": "provisional",
+  "seconds": 13.1,
+  "criteria": [
+   {
+    "aspects": [
+     {
+      "awarded": 3.0,
+      "confidence": "low",
+      "deductions": [],
+      "evidence": [
+       "So you bootstrapped the company for the first four years, was it?"
+      ],
+      "explanation": "The opening question is clear but not particularly attention\u2011grabbing.",
+      "key": "opening_strength",
+      "label": "Opening strength",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4.5,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "I didn't take on investor capital at first because I didn't want to have a boss."
+      ],
+      "explanation": "The statement explains the motivation in plain terms, giving a basic context.",
+      "key": "cold_viewer",
+      "label": "A viewer new to the source understands the subject",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "I just wanted to do it 100% by myself."
+      ],
+      "explanation": "The speaker gives a concrete reason for bootstrapping, though still general.",
+      "key": "specificity",
+      "label": "Specific, concrete opening",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2,
+      "confidence": "high",
+      "deductions": [
+       "opens on 'so'"
+      ],
+      "evidence": [
+       "So you bootstrapped the company for the first four years, was it?"
+      ],
+      "explanation": "opens on 'so'",
+      "key": "opening_filler",
+      "label": "No unnecessary opening material",
+      "max": 4,
+      "method": "rule: first-sentence filler and length",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 20.0,
+    "awarded": 12.5,
+    "key": "hook",
+    "label": "Hook and cold-viewer clarity",
+    "max": 20,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 4.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "If it worked, great. It would work 100% for me."
+      ],
+      "explanation": "The idea is introduced but not fully developed or resolved within the clip.",
+      "key": "complete_idea",
+      "label": "Complete central idea",
+      "max": 8,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "I don't want to be indebted to anyone."
+      ],
+      "explanation": "No clear payoff or resolution is offered; the statement ends abruptly.",
+      "key": "payoff_present",
+      "label": "Meaningful payoff",
+      "max": 7,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "I want to be the master and commander of my own universe."
+      ],
+      "explanation": "Ends on a finished sentence.",
+      "key": "clean_ending",
+      "label": "Satisfying, finished ending",
+      "max": 5,
+      "method": "rule: final sentence",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2.5,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "I didn't take on investor capital at first because I didn't want to have a boss."
+      ],
+      "explanation": "Some context is provided, but the clip lacks background on the company or industry.",
+      "key": "context",
+      "label": "Necessary context is present",
+      "max": 5,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 25.0,
+    "awarded": 13.5,
+    "key": "payoff",
+    "label": "Payoff and story completeness",
+    "max": 25,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 4.0,
+      "confidence": "medium",
+      "deductions": [
+       "0.9 s pause between sentences"
+      ],
+      "evidence": [
+       "longest gap 0.91 s"
+      ],
+      "explanation": "0.9 s pause between sentences",
+      "key": "pauses",
+      "label": "No excessive pauses",
+      "max": 5,
+      "method": "rule: sentence gaps (sentence-level; pauses inside a sentence are not measured)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "107 words in 33.0 s = 3.24 words/s"
+      ],
+      "explanation": "Speech fills the clip.",
+      "key": "density",
+      "label": "Steady narrative momentum",
+      "max": 4,
+      "method": "rule: words per second over the whole clip (an observable measure; it says nothing about accent or speaking style)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "33.0 s"
+      ],
+      "explanation": "Within your preferred length.",
+      "key": "duration_fit",
+      "label": "Length fits your preference",
+      "max": 3,
+      "method": "rule: owner-preference check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1,
+      "confidence": "medium",
+      "deductions": [
+       "repeats 'don't want to be'",
+       "repeats 'i don't want to'"
+      ],
+      "evidence": [
+       "don't want to be",
+       "i don't want to"
+      ],
+      "explanation": "2 repeated phrase(s)",
+      "key": "repetition",
+      "label": "No needless repetition",
+      "max": 3,
+      "method": "rule: repeated four-word phrases",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 12.0,
+    "key": "pacing",
+    "label": "Pacing",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "No investor capital at first"
+      ],
+      "explanation": "Every claim in the headline appears in the clip.",
+      "key": "grounding",
+      "label": "Headline is supported by the clip's own words",
+      "max": 5,
+      "method": "rule: headline.grounded check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "I want to be the master and commander of my own universe."
+      ],
+      "explanation": "The headline and transcript align on the theme of independence, but the hook is weak.",
+      "key": "compelling",
+      "label": "Headline is compelling and relevant",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 0,
+      "confidence": "medium",
+      "deductions": [
+       "3 layout flag(s)"
+      ],
+      "evidence": [
+       "3 layout flag(s) measured in the render"
+      ],
+      "explanation": "3 layout flag(s)",
+      "key": "fit",
+      "label": "Headline and captions read cleanly",
+      "max": 3,
+      "method": "rule: text.layout measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Check the on-screen words against what is said (names, numbers, spelling).",
+      "key": "caption_accuracy",
+      "label": "Caption wording, names and numbers match the speech",
+      "max": 3,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 12.0,
+    "awarded": 7.0,
+    "key": "headline_caption",
+    "label": "Headline and caption accuracy",
+    "max": 15,
+    "status": "partial"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 0,
+      "confidence": "medium",
+      "deductions": [
+       "3 overlap(s)"
+      ],
+      "evidence": [
+       "3 layout flag(s) measured in the render"
+      ],
+      "explanation": "3 overlap(s) measured",
+      "key": "framing",
+      "label": "Speakers visible; text clear of faces and platform UI",
+      "max": 6,
+      "method": "rule: text.layout measurement (face visibility and headroom are not measured separately)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "67/67 sampled frames"
+      ],
+      "explanation": "Watermark present.",
+      "key": "watermark",
+      "label": "Required watermark present",
+      "max": 3,
+      "method": "rule: watermark.present check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: a clean clip has no edits to justify, so restraint is met in full. (Nothing is earned for adding effects.)",
+      "key": "restraint",
+      "label": "Appropriate restraint",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: no visual edits were applied.",
+      "key": "motivated_visuals",
+      "label": "Every visual edit is motivated and relevant",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 9.0,
+    "key": "framing_visual",
+    "label": "Framing and purposeful visual edits",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "true peak -1.3 dBTP"
+      ],
+      "explanation": "Peaks are safe.",
+      "key": "peaks",
+      "label": "No clipping, safe peaks",
+      "max": 3,
+      "method": "measurement: ffmpeg astats / loudness check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "-14.0 LUFS"
+      ],
+      "explanation": "Loudness is in the platform-friendly range.",
+      "key": "loudness",
+      "label": "Consistent, platform-appropriate loudness",
+      "max": 3,
+      "method": "measurement: integrated loudness",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: dialogue only, so nothing competes with the speech.",
+      "key": "mix",
+      "label": "Music and effects never compete with speech",
+      "max": 2,
+      "method": "rule: not applicable (no music or effects)",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Listen once to confirm every word is clearly audible.",
+      "key": "intelligibility",
+      "label": "Every spoken word is intelligible",
+      "max": 2,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 8.0,
+    "awarded": 8.0,
+    "key": "audio",
+    "label": "Audio clarity and mix",
+    "max": 10,
+    "status": "partial"
+   }
+  ],
+  "missing": [
+   {
+    "aspect": "caption_accuracy",
+    "criterion": "headline_caption",
+    "max": 3,
+    "reason": "Check the on-screen words against what is said (names, numbers, spelling).",
+    "status": "requires_human_review"
+   },
+   {
+    "aspect": "intelligibility",
+    "criterion": "audio",
+    "max": 2,
+    "reason": "Listen once to confirm every word is clearly audible.",
+    "status": "requires_human_review"
+   }
+  ],
+  "flags": {
+   "advisory_flags": [
+    "text.layout"
+   ],
+   "audio": {
+    "clipped_samples": 0,
+    "lufs": -14.0,
+    "peak_db": -1.415758,
+    "samples": 1584000,
+    "tool": "ffmpeg astats+ebur128",
+    "true_peak_db": -1.3
+   },
+   "human": null,
+   "mandatory_failed": [],
+   "model_note": "local model judgement for the hook, payoff, context and headline aspects"
+  }
+ },
+ {
+  "code": "P08",
+  "version": 1,
+  "version_id": "ver_p08_v35",
+  "sha": "cfd9444b3b",
+  "headline": "Unbridled confidence",
+  "owner_state": "undecided",
+  "awarded": 58.5,
+  "coverage": 0.95,
+  "status": "provisional",
+  "seconds": 14.9,
+  "criteria": [
+   {
+    "aspects": [
+     {
+      "awarded": 3.0,
+      "confidence": "low",
+      "deductions": [],
+      "evidence": [
+       "From your experience, from your life experience, and now getting to where you are, what is the one thing you would like to teach your daughter?"
+      ],
+      "explanation": "The opening is a question that invites curiosity, but it\u2019s long and somewhat generic.",
+      "key": "opening_strength",
+      "label": "Opening strength",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.5,
+      "confidence": "low",
+      "deductions": [],
+      "evidence": [
+       "From your experience, from your life experience, and now getting to where you are, what is the one thing you would like to teach your daughter?"
+      ],
+      "explanation": "A new viewer has no context about who is speaking or why the question matters.",
+      "key": "cold_viewer",
+      "label": "A viewer new to the source understands the subject",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.0,
+      "confidence": "low",
+      "deductions": [],
+      "evidence": [
+       "Unbridled confidence."
+      ],
+      "explanation": "The phrase is vague; it doesn\u2019t specify what that confidence looks like or how it\u2019s achieved.",
+      "key": "specificity",
+      "label": "Specific, concrete opening",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "From your experience, from your life experience, and now getting to where you are, what is the one thing you would like to teach your daughter?"
+      ],
+      "explanation": "The first sentence starts the thought directly.",
+      "key": "opening_filler",
+      "label": "No unnecessary opening material",
+      "max": 4,
+      "method": "rule: first-sentence filler and length",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 20.0,
+    "awarded": 9.5,
+    "key": "hook",
+    "label": "Hook and cold-viewer clarity",
+    "max": 20,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 2.0,
+      "confidence": "low",
+      "deductions": [],
+      "evidence": [
+       "That is my job, is to give her confidence in herself and give her confidence in her ability to do whatever she wants, however she wants, and then to walk into a room."
+      ],
+      "explanation": "The idea is introduced but never fully developed or tied to a concrete example.",
+      "key": "complete_idea",
+      "label": "Complete central idea",
+      "max": 8,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 0.0,
+      "confidence": "low",
+      "deductions": [],
+      "evidence": [
+       "And if she wants to be nine years old today, be nine years old."
+      ],
+      "explanation": "The statement is cryptic and offers no clear payoff or actionable insight.",
+      "key": "payoff_present",
+      "label": "Meaningful payoff",
+      "max": 7,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "And if she wants to be nine years old today, be nine years old."
+      ],
+      "explanation": "Ends on a finished sentence.",
+      "key": "clean_ending",
+      "label": "Satisfying, finished ending",
+      "max": 5,
+      "method": "rule: final sentence",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.0,
+      "confidence": "low",
+      "deductions": [],
+      "evidence": [
+       "From your experience, from your life experience, and now getting to where you are, what is the one thing you would like to teach your daughter?"
+      ],
+      "explanation": "The clip lacks background on the speaker or the situation, leaving the viewer guessing.",
+      "key": "context",
+      "label": "Necessary context is present",
+      "max": 5,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 25.0,
+    "awarded": 8.0,
+    "key": "payoff",
+    "label": "Payoff and story completeness",
+    "max": 25,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 2.0,
+      "confidence": "medium",
+      "deductions": [
+       "1.1 s pause between sentences",
+       "2.6 s pause between sentences"
+      ],
+      "evidence": [
+       "longest gap 2.58 s"
+      ],
+      "explanation": "1.1 s pause between sentences; 2.6 s pause between sentences",
+      "key": "pauses",
+      "label": "No excessive pauses",
+      "max": 5,
+      "method": "rule: sentence gaps (sentence-level; pauses inside a sentence are not measured)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "92 words in 33.0 s = 2.79 words/s"
+      ],
+      "explanation": "Speech fills the clip.",
+      "key": "density",
+      "label": "Steady narrative momentum",
+      "max": 4,
+      "method": "rule: words per second over the whole clip (an observable measure; it says nothing about accent or speaking style)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "33.0 s"
+      ],
+      "explanation": "Within your preferred length.",
+      "key": "duration_fit",
+      "label": "Length fits your preference",
+      "max": 3,
+      "method": "rule: owner-preference check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 0,
+      "confidence": "medium",
+      "deductions": [
+       "repeats 'be nine years old'",
+       "repeats 'give her confidence in'",
+       "repeats 'you would like to'"
+      ],
+      "evidence": [
+       "be nine years old",
+       "give her confidence in",
+       "you would like to"
+      ],
+      "explanation": "3 repeated phrase(s)",
+      "key": "repetition",
+      "label": "No needless repetition",
+      "max": 3,
+      "method": "rule: repeated four-word phrases",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 9.0,
+    "key": "pacing",
+    "label": "Pacing",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "Unbridled confidence"
+      ],
+      "explanation": "Every claim in the headline appears in the clip.",
+      "key": "grounding",
+      "label": "Headline is supported by the clip's own words",
+      "max": 5,
+      "method": "rule: headline.grounded check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.0,
+      "confidence": "low",
+      "deductions": [],
+      "evidence": [
+       "Unbridled confidence."
+      ],
+      "explanation": "The headline and transcript match, but the content is too abstract to be compelling.",
+      "key": "compelling",
+      "label": "Headline is compelling and relevant",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "no overlap measured"
+      ],
+      "explanation": "No overlap measured.",
+      "key": "fit",
+      "label": "Headline and captions read cleanly",
+      "max": 3,
+      "method": "rule: text.layout measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Check the on-screen words against what is said (names, numbers, spelling).",
+      "key": "caption_accuracy",
+      "label": "Caption wording, names and numbers match the speech",
+      "max": 3,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 12.0,
+    "awarded": 9.0,
+    "key": "headline_caption",
+    "label": "Headline and caption accuracy",
+    "max": 15,
+    "status": "partial"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 6,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "no overlap measured"
+      ],
+      "explanation": "Text is clear of faces and platform UI in the measured frames.",
+      "key": "framing",
+      "label": "Speakers visible; text clear of faces and platform UI",
+      "max": 6,
+      "method": "rule: text.layout measurement (face visibility and headroom are not measured separately)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "67/67 sampled frames"
+      ],
+      "explanation": "Watermark present.",
+      "key": "watermark",
+      "label": "Required watermark present",
+      "max": 3,
+      "method": "rule: watermark.present check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: a clean clip has no edits to justify, so restraint is met in full. (Nothing is earned for adding effects.)",
+      "key": "restraint",
+      "label": "Appropriate restraint",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: no visual edits were applied.",
+      "key": "motivated_visuals",
+      "label": "Every visual edit is motivated and relevant",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 15.0,
+    "key": "framing_visual",
+    "label": "Framing and purposeful visual edits",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "true peak -1.4 dBTP"
+      ],
+      "explanation": "Peaks are safe.",
+      "key": "peaks",
+      "label": "No clipping, safe peaks",
+      "max": 3,
+      "method": "measurement: ffmpeg astats / loudness check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "-14.2 LUFS"
+      ],
+      "explanation": "Loudness is in the platform-friendly range.",
+      "key": "loudness",
+      "label": "Consistent, platform-appropriate loudness",
+      "max": 3,
+      "method": "measurement: integrated loudness",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: dialogue only, so nothing competes with the speech.",
+      "key": "mix",
+      "label": "Music and effects never compete with speech",
+      "max": 2,
+      "method": "rule: not applicable (no music or effects)",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Listen once to confirm every word is clearly audible.",
+      "key": "intelligibility",
+      "label": "Every spoken word is intelligible",
+      "max": 2,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 8.0,
+    "awarded": 8.0,
+    "key": "audio",
+    "label": "Audio clarity and mix",
+    "max": 10,
+    "status": "partial"
+   }
+  ],
+  "missing": [
+   {
+    "aspect": "caption_accuracy",
+    "criterion": "headline_caption",
+    "max": 3,
+    "reason": "Check the on-screen words against what is said (names, numbers, spelling).",
+    "status": "requires_human_review"
+   },
+   {
+    "aspect": "intelligibility",
+    "criterion": "audio",
+    "max": 2,
+    "reason": "Listen once to confirm every word is clearly audible.",
+    "status": "requires_human_review"
+   }
+  ],
+  "flags": {
+   "advisory_flags": [],
+   "audio": {
+    "clipped_samples": 0,
+    "lufs": -14.2,
+    "peak_db": -1.408329,
+    "samples": 1584000,
+    "tool": "ffmpeg astats+ebur128",
+    "true_peak_db": -1.4
+   },
+   "human": null,
+   "mandatory_failed": [],
+   "model_note": "local model judgement for the hook, payoff, context and headline aspects"
+  }
+ },
+ {
+  "code": "S1",
+  "version": 1,
+  "version_id": "ver_s1_v35",
+  "sha": "56b0cfeb2d",
+  "headline": "Serhant AI real estate with bells & whistles",
+  "owner_state": "undecided",
+  "awarded": 64.0,
+  "coverage": 0.95,
+  "status": "provisional",
+  "seconds": 20.1,
+  "criteria": [
+   {
+    "aspects": [
+     {
+      "awarded": 3.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "You know, I think where Compass was tech for real estate, Serhant is AI and real estate with all the other bells and whistles on the media side."
+      ],
+      "explanation": "The opening hints at a comparison but lacks a punchy hook.",
+      "key": "opening_strength",
+      "label": "Opening strength",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.5,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "Because I think if you're not shouting your successes and your properties from a mountaintop, then what are you doing?"
+      ],
+      "explanation": "Mentions Serhant but no clear explanation of who or what it is.",
+      "key": "cold_viewer",
+      "label": "A viewer new to the source understands the subject",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "Serhant is AI and real estate with all the other bells and whistles on the media side."
+      ],
+      "explanation": "Uses vague terms like \"bells and whistles\" without concrete details.",
+      "key": "specificity",
+      "label": "Specific, concrete opening",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "You know, I think where Compass was tech for real estate, Serhant is AI and real estate with all the other bells and whistles on the media side."
+      ],
+      "explanation": "The first sentence starts the thought directly.",
+      "key": "opening_filler",
+      "label": "No unnecessary opening material",
+      "max": 4,
+      "method": "rule: first-sentence filler and length",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 20.0,
+    "awarded": 9.5,
+    "key": "hook",
+    "label": "Hook and cold-viewer clarity",
+    "max": 20,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 2.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "I think people are discovering real estate now more than they're searching for it."
+      ],
+      "explanation": "States an observation but doesn't fully develop a single idea.",
+      "key": "complete_idea",
+      "label": "Complete central idea",
+      "max": 8,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 0.0,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "Because I think if you're not shouting your successes and your properties from a mountaintop, then what are you doing?"
+      ],
+      "explanation": "No clear payoff or actionable insight is delivered.",
+      "key": "payoff_present",
+      "label": "Meaningful payoff",
+      "max": 7,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "And I think people are discovering real estate now more than they're searching for it."
+      ],
+      "explanation": "Ends on a finished sentence.",
+      "key": "clean_ending",
+      "label": "Satisfying, finished ending",
+      "max": 5,
+      "method": "rule: final sentence",
+      "status": "assessed"
+     },
+     {
+      "awarded": 0.0,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "You know, I think where Compass was tech for real estate, Serhant is AI and real estate with all the other bells and whistles on the media side."
+      ],
+      "explanation": "Lacks background on Serhant, Compass, or the media side.",
+      "key": "context",
+      "label": "Necessary context is present",
+      "max": 5,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 25.0,
+    "awarded": 7.0,
+    "key": "payoff",
+    "label": "Payoff and story completeness",
+    "max": 25,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 5.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "longest gap 0.60 s"
+      ],
+      "explanation": "No pause long enough to drag.",
+      "key": "pauses",
+      "label": "No excessive pauses",
+      "max": 5,
+      "method": "rule: sentence gaps (sentence-level; pauses inside a sentence are not measured)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "63 words in 18.3 s = 3.45 words/s"
+      ],
+      "explanation": "Speech fills the clip.",
+      "key": "density",
+      "label": "Steady narrative momentum",
+      "max": 4,
+      "method": "rule: words per second over the whole clip (an observable measure; it says nothing about accent or speaking style)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.5,
+      "confidence": "high",
+      "deductions": [
+       "outside preferred length"
+      ],
+      "evidence": [
+       "18.3 s is shorter than your 30-45 s preference. This is not a campaign rule; approving it records an exception to your preference."
+      ],
+      "explanation": "Outside your preferred length. This is your preference, not a campaign rule.",
+      "key": "duration_fit",
+      "label": "Length fits your preference",
+      "max": 3,
+      "method": "rule: owner-preference check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "No phrase of four words is repeated.",
+      "key": "repetition",
+      "label": "No needless repetition",
+      "max": 3,
+      "method": "rule: repeated four-word phrases",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 13.5,
+    "key": "pacing",
+    "label": "Pacing",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "Serhant AI real estate with bells & whistles"
+      ],
+      "explanation": "Every claim in the headline appears in the clip.",
+      "key": "grounding",
+      "label": "Headline is supported by the clip's own words",
+      "max": 5,
+      "method": "rule: headline.grounded check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "Serhant AI real estate with bells & whistles"
+      ],
+      "explanation": "Headline accurately reflects the transcript and is intriguing enough to spark curiosity.",
+      "key": "compelling",
+      "label": "Headline is compelling and relevant",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "no overlap measured"
+      ],
+      "explanation": "No overlap measured.",
+      "key": "fit",
+      "label": "Headline and captions read cleanly",
+      "max": 3,
+      "method": "rule: text.layout measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Check the on-screen words against what is said (names, numbers, spelling).",
+      "key": "caption_accuracy",
+      "label": "Caption wording, names and numbers match the speech",
+      "max": 3,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 12.0,
+    "awarded": 11.0,
+    "key": "headline_caption",
+    "label": "Headline and caption accuracy",
+    "max": 15,
+    "status": "partial"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 6,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "no overlap measured"
+      ],
+      "explanation": "Text is clear of faces and platform UI in the measured frames.",
+      "key": "framing",
+      "label": "Speakers visible; text clear of faces and platform UI",
+      "max": 6,
+      "method": "rule: text.layout measurement (face visibility and headroom are not measured separately)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "38/38 sampled frames"
+      ],
+      "explanation": "Watermark present.",
+      "key": "watermark",
+      "label": "Required watermark present",
+      "max": 3,
+      "method": "rule: watermark.present check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: a clean clip has no edits to justify, so restraint is met in full. (Nothing is earned for adding effects.)",
+      "key": "restraint",
+      "label": "Appropriate restraint",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: no visual edits were applied.",
+      "key": "motivated_visuals",
+      "label": "Every visual edit is motivated and relevant",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 15.0,
+    "key": "framing_visual",
+    "label": "Framing and purposeful visual edits",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "true peak -1.4 dBTP"
+      ],
+      "explanation": "Peaks are safe.",
+      "key": "peaks",
+      "label": "No clipping, safe peaks",
+      "max": 3,
+      "method": "measurement: ffmpeg astats / loudness check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "-14.5 LUFS"
+      ],
+      "explanation": "Loudness is in the platform-friendly range.",
+      "key": "loudness",
+      "label": "Consistent, platform-appropriate loudness",
+      "max": 3,
+      "method": "measurement: integrated loudness",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: dialogue only, so nothing competes with the speech.",
+      "key": "mix",
+      "label": "Music and effects never compete with speech",
+      "max": 2,
+      "method": "rule: not applicable (no music or effects)",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Listen once to confirm every word is clearly audible.",
+      "key": "intelligibility",
+      "label": "Every spoken word is intelligible",
+      "max": 2,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 8.0,
+    "awarded": 8.0,
+    "key": "audio",
+    "label": "Audio clarity and mix",
+    "max": 10,
+    "status": "partial"
+   }
+  ],
+  "missing": [
+   {
+    "aspect": "caption_accuracy",
+    "criterion": "headline_caption",
+    "max": 3,
+    "reason": "Check the on-screen words against what is said (names, numbers, spelling).",
+    "status": "requires_human_review"
+   },
+   {
+    "aspect": "intelligibility",
+    "criterion": "audio",
+    "max": 2,
+    "reason": "Listen once to confirm every word is clearly audible.",
+    "status": "requires_human_review"
+   }
+  ],
+  "flags": {
+   "advisory_flags": [
+    "duration.owner_preference"
+   ],
+   "audio": {
+    "clipped_samples": 0,
+    "lufs": -14.5,
+    "peak_db": -1.430865,
+    "samples": 876800,
+    "tool": "ffmpeg astats+ebur128",
+    "true_peak_db": -1.4
+   },
+   "human": null,
+   "mandatory_failed": [],
+   "model_note": "local model judgement for the hook, payoff, context and headline aspects"
+  }
+ },
+ {
+  "code": "S2",
+  "version": 1,
+  "version_id": "ver_s2_v35",
+  "sha": "e2a6a3a048",
+  "headline": "No investor capital at first",
+  "owner_state": "undecided",
+  "awarded": 61.5,
+  "coverage": 0.95,
+  "status": "provisional",
+  "seconds": 12.2,
+  "criteria": [
+   {
+    "aspects": [
+     {
+      "awarded": 3.0,
+      "confidence": "low",
+      "deductions": [],
+      "evidence": [
+       "So you bootstrapped the company for the first four years, was it?"
+      ],
+      "explanation": "The opening question is clear but lacks a hook or surprising element.",
+      "key": "opening_strength",
+      "label": "Opening strength",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4.5,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "I didn't take on investor capital at first because I didn't want to have a boss."
+      ],
+      "explanation": "The answer explains the subject\u2019s motivation, giving enough context for a new viewer.",
+      "key": "cold_viewer",
+      "label": "A viewer new to the source understands the subject",
+      "max": 6,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "bootstrapped the company for the first four years"
+      ],
+      "explanation": "Mentions a time frame but no concrete details about the company or industry.",
+      "key": "specificity",
+      "label": "Specific, concrete opening",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2,
+      "confidence": "high",
+      "deductions": [
+       "opens on 'so'"
+      ],
+      "evidence": [
+       "So you bootstrapped the company for the first four years, was it?"
+      ],
+      "explanation": "opens on 'so'",
+      "key": "opening_filler",
+      "label": "No unnecessary opening material",
+      "max": 4,
+      "method": "rule: first-sentence filler and length",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 20.0,
+    "awarded": 11.5,
+    "key": "hook",
+    "label": "Hook and cold-viewer clarity",
+    "max": 20,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 4.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "I just wanted to do it 100% by myself."
+      ],
+      "explanation": "The idea of independence is stated, but the narrative stops short of fully developing the outcome.",
+      "key": "complete_idea",
+      "label": "Complete central idea",
+      "max": 8,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "I didn't take on investor capital at first because I didn't want to have a boss."
+      ],
+      "explanation": "The payoff is a personal preference, not a broader insight or lesson.",
+      "key": "payoff_present",
+      "label": "Meaningful payoff",
+      "max": 7,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "I just wanted to do it 100% by myself."
+      ],
+      "explanation": "Ends on a finished sentence.",
+      "key": "clean_ending",
+      "label": "Satisfying, finished ending",
+      "max": 5,
+      "method": "rule: final sentence",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2.5,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "So you bootstrapped the company for the first four years, was it?"
+      ],
+      "explanation": "The question sets up the context, but the clip lacks details about the company\u2019s nature.",
+      "key": "context",
+      "label": "Necessary context is present",
+      "max": 5,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 25.0,
+    "awarded": 13.5,
+    "key": "payoff",
+    "label": "Payoff and story completeness",
+    "max": 25,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 4.0,
+      "confidence": "medium",
+      "deductions": [
+       "0.9 s pause between sentences"
+      ],
+      "evidence": [
+       "longest gap 0.91 s"
+      ],
+      "explanation": "0.9 s pause between sentences",
+      "key": "pauses",
+      "label": "No excessive pauses",
+      "max": 5,
+      "method": "rule: sentence gaps (sentence-level; pauses inside a sentence are not measured)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 4,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "59 words in 20.6 s = 2.86 words/s"
+      ],
+      "explanation": "Speech fills the clip.",
+      "key": "density",
+      "label": "Steady narrative momentum",
+      "max": 4,
+      "method": "rule: words per second over the whole clip (an observable measure; it says nothing about accent or speaking style)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 1.5,
+      "confidence": "high",
+      "deductions": [
+       "outside preferred length"
+      ],
+      "evidence": [
+       "20.6 s is shorter than your 30-45 s preference. This is not a campaign rule; approving it records an exception to your preference."
+      ],
+      "explanation": "Outside your preferred length. This is your preference, not a campaign rule.",
+      "key": "duration_fit",
+      "label": "Length fits your preference",
+      "max": 3,
+      "method": "rule: owner-preference check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "No phrase of four words is repeated.",
+      "key": "repetition",
+      "label": "No needless repetition",
+      "max": 3,
+      "method": "rule: repeated four-word phrases",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 12.5,
+    "key": "pacing",
+    "label": "Pacing",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 5,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "No investor capital at first"
+      ],
+      "explanation": "Every claim in the headline appears in the clip.",
+      "key": "grounding",
+      "label": "Headline is supported by the clip's own words",
+      "max": 5,
+      "method": "rule: headline.grounded check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2.0,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [
+       "No investor capital at first"
+      ],
+      "explanation": "The headline is accurate but generic; it doesn\u2019t spark curiosity beyond the obvious.",
+      "key": "compelling",
+      "label": "Headline is compelling and relevant",
+      "max": 4,
+      "method": "local model judgement (gpt-oss:20b), quote verified in the transcript; a judgement, not a measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": 0,
+      "confidence": "medium",
+      "deductions": [
+       "3 layout flag(s)"
+      ],
+      "evidence": [
+       "3 layout flag(s) measured in the render"
+      ],
+      "explanation": "3 layout flag(s)",
+      "key": "fit",
+      "label": "Headline and captions read cleanly",
+      "max": 3,
+      "method": "rule: text.layout measurement",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Check the on-screen words against what is said (names, numbers, spelling).",
+      "key": "caption_accuracy",
+      "label": "Caption wording, names and numbers match the speech",
+      "max": 3,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 12.0,
+    "awarded": 7.0,
+    "key": "headline_caption",
+    "label": "Headline and caption accuracy",
+    "max": 15,
+    "status": "partial"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 0,
+      "confidence": "medium",
+      "deductions": [
+       "3 overlap(s)"
+      ],
+      "evidence": [
+       "3 layout flag(s) measured in the render"
+      ],
+      "explanation": "3 overlap(s) measured",
+      "key": "framing",
+      "label": "Speakers visible; text clear of faces and platform UI",
+      "max": 6,
+      "method": "rule: text.layout measurement (face visibility and headroom are not measured separately)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "42/42 sampled frames"
+      ],
+      "explanation": "Watermark present.",
+      "key": "watermark",
+      "label": "Required watermark present",
+      "max": 3,
+      "method": "rule: watermark.present check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: a clean clip has no edits to justify, so restraint is met in full. (Nothing is earned for adding effects.)",
+      "key": "restraint",
+      "label": "Appropriate restraint",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: no visual edits were applied.",
+      "key": "motivated_visuals",
+      "label": "Every visual edit is motivated and relevant",
+      "max": 3,
+      "method": "rule: not applicable (clean)",
+      "status": "assessed"
+     }
+    ],
+    "assessed_max": 15.0,
+    "awarded": 9.0,
+    "key": "framing_visual",
+    "label": "Framing and purposeful visual edits",
+    "max": 15,
+    "status": "assessed"
+   },
+   {
+    "aspects": [
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "true peak -1.3 dBTP"
+      ],
+      "explanation": "Peaks are safe.",
+      "key": "peaks",
+      "label": "No clipping, safe peaks",
+      "max": 3,
+      "method": "measurement: ffmpeg astats / loudness check",
+      "status": "assessed"
+     },
+     {
+      "awarded": 3,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [
+       "-14.1 LUFS"
+      ],
+      "explanation": "Loudness is in the platform-friendly range.",
+      "key": "loudness",
+      "label": "Consistent, platform-appropriate loudness",
+      "max": 3,
+      "method": "measurement: integrated loudness",
+      "status": "assessed"
+     },
+     {
+      "awarded": 2,
+      "confidence": "high",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Not applicable: dialogue only, so nothing competes with the speech.",
+      "key": "mix",
+      "label": "Music and effects never compete with speech",
+      "max": 2,
+      "method": "rule: not applicable (no music or effects)",
+      "status": "assessed"
+     },
+     {
+      "awarded": null,
+      "confidence": "medium",
+      "deductions": [],
+      "evidence": [],
+      "explanation": "Listen once to confirm every word is clearly audible.",
+      "key": "intelligibility",
+      "label": "Every spoken word is intelligible",
+      "max": 2,
+      "method": "",
+      "status": "requires_human_review"
+     }
+    ],
+    "assessed_max": 8.0,
+    "awarded": 8.0,
+    "key": "audio",
+    "label": "Audio clarity and mix",
+    "max": 10,
+    "status": "partial"
+   }
+  ],
+  "missing": [
+   {
+    "aspect": "caption_accuracy",
+    "criterion": "headline_caption",
+    "max": 3,
+    "reason": "Check the on-screen words against what is said (names, numbers, spelling).",
+    "status": "requires_human_review"
+   },
+   {
+    "aspect": "intelligibility",
+    "criterion": "audio",
+    "max": 2,
+    "reason": "Listen once to confirm every word is clearly audible.",
+    "status": "requires_human_review"
+   }
+  ],
+  "flags": {
+   "advisory_flags": [
+    "text.layout",
+    "duration.owner_preference"
+   ],
+   "audio": {
+    "clipped_samples": 0,
+    "lufs": -14.1,
+    "peak_db": -1.346418,
+    "samples": 990400,
+    "tool": "ffmpeg astats+ebur128",
+    "true_peak_db": -1.3
+   },
+   "human": null,
+   "mandatory_failed": [],
+   "model_note": "local model judgement for the hook, payoff, context and headline aspects"
+  }
+ }
+]

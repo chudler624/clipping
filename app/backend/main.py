@@ -231,10 +231,21 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
     def check_dict(r: M.CheckResult) -> dict:
         return {"id": r.check_id, "title": r.title, "severity": r.severity, "status": r.status, "detail": r.detail, "evidence": json.loads(r.evidence_json or "{}")}
 
+    LIST_KEYS = ("operations", "unsupported", "questions", "issues", "pending", "changes", "warnings", "blockers", "preserved", "notes")
+
+    def _interp(r: M.RevisionRequest):
+        """Interpretations stored by older builds lack lists the current screens expect; fill them (nothing stored is changed)."""
+        d = json.loads(r.interpretation_json) if r.interpretation_json else None
+        if isinstance(d, dict):
+            for k in LIST_KEYS:
+                if not isinstance(d.get(k), list):
+                    d[k] = []
+        return d
+
     def revision_dict(s, r: M.RevisionRequest) -> dict:
         job = s.get(M.Job, r.job_id) if r.job_id else None
         return {"id": r.id, "base_version_id": r.base_version_id, "instruction": r.instruction, "status": r.status, "interpreter": r.interpreter,
-                "interpretation": json.loads(r.interpretation_json) if r.interpretation_json else None, "result_version_id": r.result_version_id,
+                "interpretation": _interp(r), "result_version_id": r.result_version_id,
                 "error": json.loads(r.error_json) if r.error_json else None, "created_at": r.created_at.isoformat(),
                 "job": job_dict(s, job, events=True) if job else None, "headline_set": _revision_headline_set(s, r)}
 

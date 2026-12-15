@@ -236,3 +236,9 @@ app/data-e2e-ops/
 app/app/e2e/ops-report-*.json
 app/e2e/ops-report-*.json
 app/e2e/ops-state.json
+app/data-e2e-story/
+app/data-e2e-story-ui/
+app/data-e2e-story-qwen/
+app/e2e/story-report-*.json
+app/e2e/story-state.json
+app/e2e/story-server.log

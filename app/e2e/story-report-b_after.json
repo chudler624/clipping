@@ -1,0 +1,14 @@
+[
+ {
+  "name": "B9 after a real restart the scores, history and order persist",
+  "ok": true,
+  "secs": 0.2,
+  "detail": ""
+ },
+ {
+  "name": "no console errors",
+  "ok": true,
+  "secs": 0,
+  "detail": ""
+ }
+]

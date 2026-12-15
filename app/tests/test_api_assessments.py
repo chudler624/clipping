@@ -87,3 +87,16 @@ def test_blocked_clip_stays_visible_and_sorts_last_even_with_a_high_score(app, c
     asc = client.get("/api/clips?sort=score_asc").json()["clips"]
     assert {c["code"] for c in asc} == {"P05", "P09"}
     assert client.get("/api/clips?sort=nonsense").json()["sort"] == "score_desc"
+
+
+def test_revision_requests_stored_by_older_versions_still_open(app, client):
+    """Found by running the new UI over a copy of the owner's real database: interpretations stored by the first foundation build have no
+    issues / pending / notes / operations lists, and the Review page crashed on them. Reads must fill the missing lists."""
+    old = {"schema": 1, "instruction": "add ambient lofi background music", "interpreter": "rules", "status": "unsupported", "unsupported": [{"text": "music", "reason": "no"}], "blockers": [], "changes": [], "warnings": [],
+           "questions": [], "preserved": [], "target": {}, "expected": None, "proposed_spec": None}
+    with app.state.factory() as s:
+        s.add(M.RevisionRequest(id="rev_old", clip_id="clp_1", base_version_id="ver_v1", instruction="add ambient lofi background music", interpretation_json=json.dumps(old), interpreter="rules", status="unsupported", spec_hash="x"))
+        s.commit()
+    i = next(r for r in client.get("/api/clips/clp_1").json()["revisions"] if r["id"] == "rev_old")["interpretation"]
+    for k in ("operations", "issues", "pending", "notes", "changes", "warnings", "blockers", "questions", "preserved"):
+        assert isinstance(i[k], list), k
