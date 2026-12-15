@@ -324,3 +324,26 @@ def test_the_start_endpoint_passes_the_edit_style_through(tmp_path):
     from backend.main import ProductionIn
     cfg = ProductionIn(source_id="s", edit_mode="story", story_visuals=False).model_dump(exclude={"source_id"}, exclude_none=True)
     assert cfg["edit_mode"] == "story" and cfg["story_visuals"] is False and cfg["story_audio"] is True and cfg["near_miss_max"] == 6
+
+
+def test_J_real_blockers_are_separate_from_publication_warnings(session, settings, world):
+    """Acceptance J: an unauthorised, missing or unreadable source, or an invalid configuration, stops production. An unknown watermark rule or unchosen disclosure never does; those are warnings."""
+    src = PR.register_source(session, "cmp_n", str(world["file"]), prober=PROBE); session.commit()
+    r = PR.readiness(session, settings, "cmp_n", src.id, installed_models=MODELS)
+    assert r["can_start"] is False and any("not confirmed as authorised" in m for m in r["missing"])
+    assert {w["id"] for w in r["warnings"]} >= {"watermark.rules", "disclosure.wording"} and not any(w["label"] in " ".join(r["missing"]) for w in r["warnings"])      # warnings are never listed as blockers
+    PR.authorize_source(session, src.id, "Owner confirms this is licensed footage for this campaign")
+    session.commit()
+    ok = PR.readiness(session, settings, "cmp_n", src.id, installed_models=MODELS)
+    assert ok["can_start"] is True and ok["missing"] == [] and ok["warnings"], "warnings alone must not stop production"
+    world["file"].unlink()                                                                                                     # the registered file disappears: a genuine blocker
+    gone = PR.readiness(session, settings, "cmp_n", src.id, installed_models=MODELS)
+    assert gone["can_start"] is False and any("no longer at its path" in m for m in gone["missing"])
+    with pytest.raises(PR.ProductionError) as e: PR.start(session, settings, "cmp_n", src.id, {}, installed_models=MODELS)
+    assert e.value.code == "not_ready" and "no longer at its path" in e.value.message
+
+
+def test_J_an_invalid_configuration_is_a_genuine_error(session, settings, world):
+    src = PR.register_source(session, "cmp_n", str(world["file"]), prober=PROBE); PR.authorize_source(session, src.id, "Owner confirms this is licensed footage for this campaign"); session.commit()
+    with pytest.raises(PR.ProductionError) as e: PR.start(session, settings, "cmp_n", src.id, {"target_count": 0}, installed_models=MODELS)
+    assert e.value.code == "bad_config"

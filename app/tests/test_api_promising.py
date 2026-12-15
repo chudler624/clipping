@@ -75,3 +75,9 @@ def test_a_failing_marketplace_is_reported_not_raised(env):
     assert c.post("/api/promising/refresh", headers=H).status_code == 202
     m = next(m for m in c.get("/api/promising").json()["marketplaces"] if m["marketplace"] == "content_rewards")
     assert m["status"] == "failed" and "boom" in m["error"]
+
+
+def test_health_names_the_build_it_is_serving(env):
+    a, c, net = env
+    h = c.get("/api/health").json()
+    assert h["ok"] is True and h["build"]["db_revision"] == "0012" and "commit" in h["build"] and isinstance(h["build"]["frontend_assets"], list)

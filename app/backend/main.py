@@ -495,8 +495,29 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
         return {"state": state, "current": cur, "approval": ap, "active_revision_id": active.id if active else None, "latest_revision_status": rev.status if rev else None}
 
     # ---------------------------------------------------------------- auth + health
+    def build_info() -> dict:
+        """Which code and which front-end this process is serving: lets a deployment prove it is on the intended build."""
+        import re, subprocess
+        info: dict = {"commit": None, "frontend_assets": [], "db_revision": None}
+        try:
+            info["commit"] = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=5).stdout.strip() or None
+        except Exception:
+            pass
+        try:
+            html = (settings.frontend_dir / "index.html").read_text(encoding="utf-8")
+            info["frontend_assets"] = sorted(set(re.findall(r"assets/([\w.\-]+\.(?:js|css))", html)))
+        except OSError:
+            pass
+        try:
+            with engine.connect() as c:
+                info["db_revision"] = c.exec_driver_sql("select version_num from alembic_version").scalar()
+        except Exception:
+            pass
+        return info
+    BUILD = build_info()                                         # read once at start-up: it describes what was loaded, not what is on disk now
+
     @app.get("/api/health")
-    def health(): return {"ok": True}
+    def health(): return {"ok": True, "build": BUILD}
 
     @app.get("/auth/{t}")
     def auth(t: str):
