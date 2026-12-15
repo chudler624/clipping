@@ -37,7 +37,7 @@ const goto = async (route) => { await page.goto(`${BASE}/#${route}`); await page
     eq(await a.getAttribute("target"), "_blank", "target"); ok(/noopener/.test(await a.getAttribute("rel")), "rel"); await shot("01-campaigns");
   });
   await step("2 The workspace shows the registered, authorised source", async () => {
-    await goto(`/campaigns/${CAMP}`); await page.getByRole("heading", { name: "Production" }).waitFor(); const t = await page.locator("body").innerText();
+    await goto(`/campaigns/${CAMP}`); await page.getByRole("heading", { name: "Production", exact: true }).waitFor(); const t = await page.locator("body").innerText();
     ok(/weareforeal/i.test(t), "source name not shown"); await shot("02-workspace");
   });
   await step("3 Production does not demand a watermark PNG", async () => {

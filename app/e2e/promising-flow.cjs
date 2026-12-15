@@ -117,7 +117,7 @@ const today = async () => { await page.goto(`${BASE}/#/today`); await page.reloa
     fs.writeFileSync(STATE, JSON.stringify(S));
   } else {
     await step("15 After a restart the saved recommendations and the import are still there", async () => {
-      await today(); const n = await cards().count(); ok(n >= 5, "cards " + n);
+      await today(); await page.waitForFunction(() => document.querySelectorAll("[data-testid=promising-card]").length > 0, null, { timeout: 15000 }); const n = await cards().count(); ok(n >= 5, "cards " + n);
       eq(await page.locator(`ul[aria-label="Promising campaigns"] [data-opportunity="${S.imported}"]`).count() >= 1, true, "imported card");
       const camps = (await api("/api/campaigns")).campaigns; ok(camps.length >= 1, "campaigns"); await shot("15-after-restart"); return `${n} cards`;
     });
