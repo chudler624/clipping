@@ -79,8 +79,10 @@ def test_a_missing_value_is_unknown_not_zero():
 
 
 def test_no_signal_is_not_dressed_up_as_a_recommendation():
-    r = D.rank({"name": "Minecraft gameplay", "brand": "Kid", "fields": {}})
-    assert r["score"] == 0 and r["components"][0]["points"] == 0
+    r = D.rank({"name": "Minecraft gameplay", "brand": "Kid", "category": "Gaming", "fields": {}})
+    assert r["score"] == 0 and r["components"][0]["points"] == 0 and not r["why"].startswith("matches")
+    blank = D.rank({"name": "Minecraft gameplay", "brand": "Kid", "fields": {}})
+    assert blank["score"] is None and any("subject fit" in u for u in blank["unknowns"])         # nothing assessable: no score, not a zero
 
 
 def test_the_owners_interests_rank_above_unrelated_content_at_equal_terms():
@@ -250,3 +252,11 @@ def test_an_already_imported_campaign_is_marked_on_the_next_refresh(session):
 def test_unknown_opportunity_ids_raise_keyerror(session):
     with pytest.raises(KeyError): D.dismiss(session, "opp_nope")
     with pytest.raises(KeyError): D.import_opportunity(session, "opp_nope")
+
+
+def test_a_card_that_is_only_an_overlay_link_is_shown_by_its_listed_name_with_everything_else_unknown():
+    cards = {c["external_id"]: c for c in D.parse_cr_discover(LIST_HTML)}
+    bare = [c for c in cards.values() if not c["card_tokens"]]
+    assert bare and all(c["name"] and c["fields"] == {} and c["brand"] is None for c in bare)
+    r = D.rank({**bare[0]})
+    assert "payout rate" in r["unknowns"] and "budget left" in r["unknowns"] and "listing age" in r["unknowns"]

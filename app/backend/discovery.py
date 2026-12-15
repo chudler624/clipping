@@ -106,7 +106,7 @@ def parse_cr_discover(raw: str) -> list[dict]:
     """Cards from the public Discover page. A field is filled only when the card states it in the expected place; otherwise it is absent (unknown). Names also come from the page's own JSON-LD list."""
     names = {}
     for m in re.finditer(r'\\"name\\":\\"(.*?)\\",\\"url\\":\\"https://contentrewards.com/c/campaigns/([0-9a-f\-]{36})\\"', raw):
-        names[m.group(2)] = html.unescape(m.group(1).encode().decode("unicode_escape", errors="ignore") if "\\u" in m.group(1) else m.group(1))
+        names[m.group(2)] = html.unescape(re.sub(r"\\+u([0-9a-fA-F]{4})", lambda x: chr(int(x.group(1), 16)), m.group(1)))
     best: dict[str, list[str]] = {}
     for m in _ANCHOR.finditer(raw):
         toks = [x.strip() for x in re.sub(r"<[^>]+>", "\n", html.unescape(m.group(2))).split("\n") if x.strip()]
@@ -114,11 +114,11 @@ def parse_cr_discover(raw: str) -> list[dict]:
             best[m.group(1).lower()] = toks
     out = []
     for cid, toks in best.items():
-        c = {"external_id": cid, "url": IN.canonical(cid), "name": names.get(cid), "brand": None, "fields": {}, "card_tokens": toks[:14]}
+        c = {"external_id": cid, "url": IN.canonical(cid), "name": None, "brand": None, "fields": {}, "card_tokens": toks[:14]}
         if "·" in toks and 0 < toks.index("·") < len(toks) - 2:
             i = toks.index("·")
             c["brand"], age, title = toks[i - 1], toks[i + 1], toks[i + 2]
-            c["name"] = c["name"] or title
+            c["name"] = title
             c["fields"]["age_text"], c["fields"]["age_days"] = age, _age_days(age)
             rest = toks[i + 3:]
             if len(rest) >= 3 and rest[1] == "/" and _money(rest[0]) is not None and _money(rest[2]) is not None:
@@ -133,8 +133,13 @@ def parse_cr_discover(raw: str) -> list[dict]:
             pool = [_money(_BIDI.sub("", t).replace(" pool", "")) for t in rest if _BIDI.sub("", t).endswith(" pool")]
             if pool and pool[0] is not None:
                 c["fields"]["pool_text"] = f"${pool[0] // 100:,} pool (no per-view rate on the card)"
+        c["name"] = c["name"] or names.get(cid)
         if c["name"]:
             out.append(c)
+    have = {c["external_id"] for c in out}
+    for cid, name in names.items():                       # a card that is only an overlay link: the page's own list still names it, so it is shown with every other field unknown
+        if cid not in have:
+            out.append({"external_id": cid, "url": IN.canonical(cid), "name": name, "brand": None, "fields": {}, "card_tokens": []})
     return out
 
 
@@ -149,17 +154,17 @@ def cr_detail(cid: str, fetcher) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------------------------------------- ranking (explainable; nothing invented)
-INTEREST = {
-    "business": ("business", "entrepreneur", "startup", "founder", "ceo", "invest", "finance", "money", "wealth", "real estate", "deal", "sales", "marketing", "career"),
-    "technology": ("tech", "technology", "ai ", " ai", "artificial intelligence", "software", "gadget", "phone", "samsung", "galaxy", "app", "robot", "crypto"),
-    "podcast/interview": ("podcast", "interview", "conversation", "talk", "show", "lecture", "keynote", "panel"),
-    "informational": ("education", "learn", "explain", "science", "news", "documentary", "informational", "how to", "review", "demo", "product"),
+INTEREST = {                     # the owner's stated interests; matched on word starts only (so "show" does not match "slideshows")
+    "business/entrepreneurship": r"\b(business|entrepreneur\w*|startups?|founders?|ceo|invest\w*|financ\w*|wealth|real estate|sales|marketing|career|economy|brokerage)",
+    "technology/AI": r"\b(tech\w*|ai|artificial intelligence|software|gadgets?|phones?|smartphones?|galaxy|samsung|foldable|robots?|chips?|crypto|cyber\w*|coding|programming)\b",
+    "podcast/interview": r"\b(podcasts?|interviews?|conversations?|keynote|panel|lecture|fireside|episode)",
+    "informational": r"\b(education\w*|learn\w*|explain\w*|science|news|documentar\w*|informational|how to|reviews?|demos?|product|tutorial\w*|facts?)",
 }
 
 
 def interest_fit(o: dict) -> tuple[int, list[str]]:
-    text = " ".join(str(x or "") for x in (o.get("name"), o.get("brand"), o.get("category"))).lower() + " "
-    hits = [k for k, words in INTEREST.items() if any(w in text for w in words)]
+    text = " ".join(str(x or "") for x in (o.get("name"), o.get("brand"), o.get("category"))).lower()
+    hits = [k for k, rx in INTEREST.items() if re.search(rx, text)]
     return min(30, 15 * len(hits)) if hits else 0, hits
 
 
@@ -169,7 +174,10 @@ def rank(o: dict) -> dict:
     f = o.get("fields") or {}
     comps, unknown = [], []
     pts, hits = interest_fit(o)
-    comps.append({"key": "interest", "label": "Fits your interests", "points": pts, "max": 30, "evidence": ("matches: " + ", ".join(hits)) if hits else "no match with business, technology, AI, podcasts, interviews or informational content in the name, brand or category"})
+    if hits or o.get("category"):
+        comps.append({"key": "interest", "label": "Fits your interests", "points": pts, "max": 30, "evidence": ("matches: " + ", ".join(hits)) if hits else f"category \"{o.get('category')}\" does not match business, entrepreneurship, technology, AI, podcasts, interviews or informational content"})
+    else:
+        unknown.append("subject fit (the name does not say; its category is read from its own page)")
     if f.get("rate_high_cents") is not None:
         r = f["rate_high_cents"] / 100
         comps.append({"key": "rate", "label": "Rate per 1,000 views", "points": round(min(25, r / 2.0 * 25), 1), "max": 25, "evidence": f"{f.get('rate_text')} (a $2 rate scores full marks)"})
