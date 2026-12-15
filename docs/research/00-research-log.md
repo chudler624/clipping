@@ -254,3 +254,11 @@ architecture were done by Opus in the main session.
 - VERIFIED (real engine, UI-started, integration test on authorised Serhant footage): prepare reused the cached transcript; select 786 s; plan 2796 s over 20 candidates; **0 clips accepted** (strict planner; original frozen run accepted 1/30). The v35 clips came from the near-miss path (docs 28/29), not wired into the app. Continuation of the one accepted moment through register/render/verify/headlines/Library/package passed.
 - Found by real runs and fixed test-first: worker could not import clipcore; production clips had no export platform; version-less clip crashed Today; source_range at episode start; start-up migration race (API + worker) left the owner DB half-migrated at 0003 (file lock + idempotent 0004; DB backed up; owner approvals intact).
 - UNKNOWN: rendering for a campaign other than Serhant; owner active time (90/10 is a target); local-model interpreter gold not re-run.
+
+## 2026-12-14 (app) - Story Edit Stages B-D (branch `app-story-edit`)
+- Checkpoint report [../../app/docs/story-edit/stage-d-checkpoint-report.md](../../app/docs/story-edit/stage-d-checkpoint-report.md); checklist `app/docs/story-edit/checklist.md`. Local commits only; nothing pushed, uploaded, published, submitted or joined; $0.
+- VERIFIED (execution): suites app 502, project 459, fork 495+1 skipped. Browser phases B, C, D pass on isolated data (owner approvals 7 -> 7; baseline and clip hashes unchanged).
+- VERIFIED (real render + frames + audio): P03 stat chip, P05 emphasis and gradual push-ins, ducked music bed (loudness within 0.1 LU of dialogue only, true peak -1.4 dBTP, sync within 5 ms, picture stream bit-identical to pictures-only). Picture inside the edit windows changed (SSIM 0.83-0.96); outside, identical to a clean re-render of the same spec.
+- Found by real renders, not unit tests: the real render path dropped the story and the job "succeeded" with the original bytes; chip covered forehead then mouth; location-card text under captions; planner allowed overlapping graphics. All fixed test-first; guards added (renderer-received check, byte-identical refusal).
+- UNKNOWN: why a clean re-render of P03 differs from the original by about 20 ms of audio; whether any edit helps a clip (not measured, not claimed); how the audio sounds (never listened to).
+

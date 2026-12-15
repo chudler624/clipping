@@ -210,3 +210,6 @@ is measured.
 
 ## 10. Status update 2026-12-14 (operational MVP)
 Built on `app-operational-mvp` beyond M0/M2: campaign intake and requirement versions, source authorization, production orchestration (real engine, UI-started), headline options, natural-language revisions, Library, packages, manual publication lifecycle, payout ledger, feedback capture. Open: production yield (wire the near-miss/review-policy planning path), second-campaign render kit, owner active-time instrumentation. See `app/docs/operational-mvp-report.md`.
+
+## 11. Status update 2026-12-14 (Story Edit, Stages A-D)
+Branch `app-story-edit` (from `app-operational-mvp`, local only). Done: ranked Review with calibration, asset library with rights and trend references, technique catalog, grounded Story Edit planner, dialogue-first audio mix, Story tab, real A/B/C renders on P03 and P05. Paused for owner review: [app/docs/story-edit/stage-d-checkpoint-report.md](../app/docs/story-edit/stage-d-checkpoint-report.md). Remaining: Stage E (human Story Edit controls, natural-language revisions, confirmed preferences), Stage F (discovery gap investigation, near-miss integration), Stage G (repertoire), final consolidated report. The owner's instance is not yet on this code.
