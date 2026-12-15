@@ -42,6 +42,10 @@ class AssetIn(BaseModel):
     notes: str = ""
 
 
+class BackgroundMusicIn(BaseModel):
+    asset_id: str = Field(min_length=1, max_length=120)
+
+
 class StoryManualIn(BaseModel):
     answer: dict
     note: str = Field(default="", max_length=200)
@@ -930,6 +934,69 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
         if (v.spec or {}).get("story"):
             return JSONResponse({"error": {"code": "already_story", "message": "B-roll is planned from the clean version, not on top of a Story Edit version."}}, status_code=409)
         return job_dict(s, S.enqueue_broll_plan_job(s, version_id=version_id))
+
+    @app.exception_handler(SE.PlanError)
+    async def story_plan_error(_, e):
+        return JSONResponse({"error": {"code": e.code, "message": e.message, "detail": e.detail}}, status_code=404 if e.code == "not_found" else 409)
+
+    def music_base(s, version_id: str):
+        version = s.get(M.ClipVersion, version_id)
+        if version is None:
+            raise SE.PlanError("not_found", "No such version.")
+        viewed = version
+        visited = set()
+        while (version.spec or {}).get("story"):
+            if version.id in visited:
+                raise SE.PlanError("no_clean_base", "No clean source version is available.")
+            visited.add(version.id)
+            version = s.get(M.ClipVersion, version.parent_version_id) if version.parent_version_id else None
+            if not version or version.clip_id != viewed.clip_id:
+                raise SE.PlanError("no_clean_base", "No clean source version is available.")
+        return version
+
+    @app.get("/api/versions/{version_id}/background-music")
+    def background_music_choices(version_id: str, s=Depends(db)):
+        v = music_base(s, version_id)
+        clip = s.get(M.Clip, v.clip_id)
+        platform = PK.export_platform(v)
+        tracks = []
+        for row in SE.library_for_planner(s, settings, clip.campaign_id)["music"]:
+            a = s.get(M.Asset, row["asset_id"])
+            if not AST.platform_problem(a, platform) and AST.current_clearance(s, a.id, clip.campaign_id)["status"] != "prohibited":
+                tracks.append({**row, "creator": a.creator, "media_url": "/media/assets/" + a.id})
+        return {"base_version_id": v.id, "base_number": v.number, "platform": platform, "tracks": tracks}
+
+    @app.post("/api/versions/{version_id}/background-music", status_code=202)
+    def render_background_music(version_id: str, body: BackgroundMusicIn, s=Depends(db)):
+        v = music_base(s, version_id)
+        clip = s.get(M.Clip, v.clip_id)
+        a = AST.require_renderable(s, settings, body.asset_id, clip.campaign_id, purpose="preview")
+        if a.type != "music" or a.has_lyrics != "no":
+            raise AST.AssetError("asset_blocked", "Choose an instrumental music track from the library.")
+        if problem := AST.platform_problem(a, PK.export_platform(v)):
+            raise AST.AssetError("asset_platform_blocked", problem + ".")
+        if AST.current_clearance(s, a.id, clip.campaign_id)["status"] == "prohibited":
+            raise AST.AssetError("asset_blocked", "This campaign prohibits this track, so a campaign preview may not use it.")
+        reason = f"Selected by you: {a.title}"
+        plan = SE.propose_manual(s, settings, v, {"edits": [], "music_asset_id": a.id, "music_why": reason}, note=reason)
+        # An explicit choice overrides a general preference like silence or a default bed.
+        plan["audio"], notes = SE.audio_plan(s, settings, clip.campaign_id, [], a.id, [], reason)
+        if not plan["audio"]["music"]:
+            raise AST.AssetError("asset_blocked", "; ".join(notes) or "This track cannot be previewed.")
+        plan["absence"] = None
+        prior = s.execute(select(M.StoryPlan).where(M.StoryPlan.base_version_id == v.id)).scalars().all()
+        row = next((p for p in prior if json.loads(p.plan_json).get("planner", {}).get("note") == reason
+                    and json.loads(p.plan_json).get("audio") == plan["audio"] and not json.loads(p.plan_json).get("edits")), None)
+        if row is None:
+            row = SE.store_plan(s, v.clip_id, plan)
+        try:
+            j = SE.render_from_plan(s, settings, row.id, "audio")
+        except SE.PlanError as error:
+            if error.code == "exists":
+                return {"status": "succeeded", "version_id": error.detail.get("version_id"), "plan_id": row.id}
+            raise
+        data = json.loads(j.input_json)
+        return {"status": j.status, "job_id": j.id, "version_id": data["version_id"], "plan_id": row.id}
 
     @app.post("/api/versions/{version_id}/story-plans/manual", status_code=201)
     def manual_story_plan(version_id: str, body: StoryManualIn, s=Depends(db)):
