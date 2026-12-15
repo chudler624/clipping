@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from starlette.concurrency import run_in_threadpool
 
-from . import watermark as WMK, activity as ACT, listing as LS, disclosure as DS, sourcing as SRC, assessments as AS, assets as AST, story_catalog as SCAT, story_edit as SE, story_prefs as PF, story_verify as SV, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
+from . import discovery as DSC, visual_draft as VDR, watermark as WMK, activity as ACT, listing as LS, disclosure as DS, sourcing as SRC, assessments as AS, assets as AST, story_catalog as SCAT, story_edit as SE, story_prefs as PF, story_verify as SV, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
 from . import music_import as MI, meta_downloads as MD
 from .db import make_engine, make_session_factory
 from .migrate import upgrade
@@ -193,6 +193,10 @@ class ImportIn(BaseModel):
     url: str = Field(max_length=500)
 
 
+class DismissIn(BaseModel):
+    reason: str = Field(default="", max_length=200)
+
+
 class IntakeIn(BaseModel):
     campaign_url: str = Field(default="", max_length=500)
     requirements_url: str = Field(default="", max_length=500)
@@ -316,6 +320,15 @@ class WorkIn(BaseModel):
     activity: str = Field(max_length=60)
     minutes: float
     note: str = Field(default="", max_length=300)
+
+
+class ManualDraftIn(BaseModel):
+    source_id: str
+    start_s: float
+    end_s: float
+    hook: str = Field(max_length=120)
+    hook_end_s: float = 2.6
+    label: str = Field(default="", max_length=80)
 
 
 class WatermarkRuleIn(BaseModel):
@@ -795,6 +808,14 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
         return {"campaign": WMK.status(s, campaign_id, WMK.DEFAULT_PLATFORM), "overall": base, "platforms": stat, "stored_rule": fld, "warnings": PR.publication_warnings(s, campaign_id),
                 "states": list(WMK.RULE_STATES), "labels": WMK.LABELS, "disclosure": {"choice": DS.current_choice(s, campaign_id)}}
 
+    @app.post("/api/campaigns/{campaign_id}/manual-drafts", status_code=202)
+    def manual_draft(campaign_id: str, body: ManualDraftIn, s=Depends(db)):
+        """Queue a clearly labelled manual-range draft (for footage with no speech). The range is the owner's choice, never automatic discovery."""
+        try:
+            return VDR.queue(s, settings, campaign_id, body.source_id, body.start_s, body.end_s, body.hook, body.hook_end_s, body.label)
+        except VDR.DraftError as e:
+            return JSONResponse({"error": {"code": e.code, "message": e.message}}, status_code=404 if e.code == "not_found" else 400)
+
     @app.get("/api/campaigns/{campaign_id}/watermark")
     def watermark_get(campaign_id: str, s=Depends(db)):
         if not s.get(M.Campaign, campaign_id): return no_campaign()
@@ -988,6 +1009,74 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
     def export_csv(s=Depends(db)):
         from fastapi.responses import Response
         return Response(PB.export_csv(s), media_type="text/csv; charset=utf-8", headers={"Content-Disposition": 'attachment; filename="publications.csv"', "Cache-Control": "no-store"})
+
+    # ---------------------------------------------------------------- promising campaigns (cache-only reads; refresh runs in the background and never blocks a page)
+    def _start_discovery(force: bool = False) -> dict:
+        import threading
+        with factory() as s0:
+            DSC.ensure_status_rows(s0); s0.commit()
+            if DSC.is_running(s0):
+                return {"started": False, "reason": "A check is already running."}
+        sync = getattr(app.state, "discovery_sync", False)
+
+        def work():
+            with factory() as s1:
+                try:
+                    DSC.refresh(s1, fetcher=app.state.fetcher, force=force)
+                except Exception as e:                       # a bug must show as 'could not check', never as an empty list
+                    s1.rollback()
+                    row = s1.get(M.MarketplaceStatus, "content_rewards")
+                    if row:
+                        row.status, row.error = "failed", f"{type(e).__name__}: {e}"[:300]
+                        s1.commit()
+        if sync:
+            work()
+        else:
+            threading.Thread(target=work, name="discovery-refresh", daemon=True).start()
+        return {"started": True}
+
+    @app.get("/api/promising")
+    def promising(include_dismissed: bool = False, s=Depends(db)):
+        auto = False
+        if settings.auto_discovery and DSC.needs_auto_refresh(s):
+            s.commit()
+            auto = _start_discovery().get("started", False)
+        out = DSC.promising(s, include_dismissed=include_dismissed)
+        out["auto_refresh_started"] = auto
+        return out
+
+    @app.post("/api/promising/refresh", status_code=202)
+    def promising_refresh(s=Depends(db)):
+        """Owner-triggered. The list page is not requested again within ten minutes of the last attempt; the saved result is shown instead."""
+        DSC.ensure_status_rows(s)
+        row = s.get(M.MarketplaceStatus, "content_rewards")
+        if row.last_attempt_at and row.status in ("checked", "no_open") and DSC._now() - row.last_attempt_at < DSC.LIST_MIN_INTERVAL:
+            return {"started": False, "reason": f"Checked {int((DSC._now() - row.last_attempt_at).total_seconds() // 60)} min ago; the marketplace is not asked again within {int(DSC.LIST_MIN_INTERVAL.total_seconds() // 60)} minutes."}
+        s.commit()
+        return _start_discovery()
+
+    def _opp(fn, *a, **k):
+        try:
+            return fn(*a, **k)
+        except KeyError:
+            raise IN.IntakeError("That opportunity does not exist.", "not_found")
+
+    @app.get("/api/promising/{opportunity_id}")
+    def promising_inspect(opportunity_id: str, s=Depends(db)):
+        return _opp(DSC.inspect, s, opportunity_id)
+
+    @app.post("/api/promising/{opportunity_id}/dismiss")
+    def promising_dismiss(opportunity_id: str, body: DismissIn, s=Depends(db)):
+        return _opp(DSC.dismiss, s, opportunity_id, body.reason)
+
+    @app.post("/api/promising/{opportunity_id}/restore")
+    def promising_restore(opportunity_id: str, s=Depends(db)):
+        return _opp(DSC.restore, s, opportunity_id)
+
+    @app.post("/api/promising/{opportunity_id}/import", status_code=201)
+    def promising_import(opportunity_id: str, s=Depends(db)):
+        """Brings the campaign into Campaigns through the same intake as a pasted link. It reads that one public page; it never joins, signs in or submits anything."""
+        return _opp(DSC.import_opportunity, s, opportunity_id, app.state.fetcher)
 
     @app.get("/api/today")
     def today(s=Depends(db)):

@@ -65,3 +65,20 @@ def test_0011_downgrades_cleanly(tmp_path):
     assert "hands_on_minutes" not in _cols(s.db_path, "publication") and "copy_number" not in _cols(s.db_path, "posting_package")
     upgrade(s)
     assert "hands_on_minutes" in _cols(s.db_path, "publication")
+
+
+def test_0012_adds_promising_campaign_tables_and_is_safe_to_rerun(tmp_path):
+    from alembic import command
+    s = Settings(data_dir=tmp_path)
+    upgrade(s, "0011")
+    con = sqlite3.connect(s.db_path); con.execute("insert into campaign (id, key, name, marketplace, platforms_json) values ('c1','k','Existing','x','[]')"); con.commit()
+    assert "opportunity" not in [r[0] for r in con.execute("select name from sqlite_master")]; con.close()
+    upgrade(s)
+    con = sqlite3.connect(s.db_path)
+    names = [r[0] for r in con.execute("select name from sqlite_master")]
+    assert "opportunity" in names and "marketplace_status" in names and con.execute("select count(*) from campaign").fetchone()[0] == 1       # existing data untouched
+    con.execute("DELETE FROM alembic_version"); con.execute("INSERT INTO alembic_version VALUES ('0011')"); con.commit(); con.close()    # re-run over the finished work
+    upgrade(s)
+    command.downgrade(config_for(s), "0011")
+    assert "opportunity" not in [r[0] for r in sqlite3.connect(s.db_path).execute("select name from sqlite_master")]
+    upgrade(s)

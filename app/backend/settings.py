@@ -26,6 +26,7 @@ class Settings:
     lease_seconds: int = 90
     max_attempts: int = 2
     frontend_dir: Path = field(default_factory=lambda: Path(os.environ.get("CLIPOPS_FRONTEND_DIR", APP_DIR / "frontend" / "dist")))   # an isolated test instance can serve its own build without touching the owner's dist
+    auto_discovery: bool = os.environ.get("CLIPOPS_AUTO_DISCOVERY", "1") == "1"    # Today may refresh Promising Campaigns in the background when the saved list is over 6 hours old (one list page + a few detail pages)
     external_ai_enabled: bool = False                          # P6: the optional Anthropic API integration stays off until separately authorised
 
     def __post_init__(self):

@@ -386,6 +386,51 @@ class CampaignObservation(Base):
     page_text = Column(Text)                           # untrusted data, kept exactly as read (size-limited)
 
 
+class Opportunity(Base):
+    """A campaign seen on a marketplace's PUBLIC listing, kept separate from the owner's own campaigns until imported. Unknown stays unknown (never guessed); every value says how and when it was read."""
+    __tablename__ = "opportunity"
+    id = Column(String, primary_key=True)
+    marketplace = Column(String, nullable=False, index=True)
+    external_id = Column(String, nullable=False)                         # the marketplace's own campaign id
+    url = Column(String, nullable=False)                                  # direct listing URL, canonical (no tracking parameters)
+    name = Column(String, nullable=False)
+    brand = Column(String)
+    category = Column(String)
+    fields_json = Column(Text, default="{}")                              # normalised + marketplace-specific values read from the listing / detail page
+    provenance_json = Column(Text, default="{}")                          # method, urls read, when, parser version
+    unknowns_json = Column(Text, default="[]")
+    conflicts_json = Column(Text, default="[]")
+    score_json = Column(Text, default="{}")                               # explainable ranking components
+    verification_status = Column(String, nullable=False, default="listed")   # listed | detail_read | closed | exhausted | unreachable
+    availability = Column(String, nullable=False, default="unresolved")     # confirmed_open | unresolved | closed | exhausted
+    first_discovered_at = Column(DateTime, default=now)
+    last_seen_at = Column(DateTime)
+    last_checked_at = Column(DateTime)
+    last_verified_at = Column(DateTime)
+    dismissed_at = Column(DateTime)
+    dismiss_reason = Column(String)
+    imported_campaign_id = Column(String)
+    __table_args__ = (UniqueConstraint("marketplace", "external_id", name="uq_opportunity_marketplace_external"),)
+
+
+class MarketplaceStatus(Base):
+    """One row per marketplace the Today page knows about: what support exists (automated public retrieval, manual only, unsupported, restricted by its terms), the research behind that, and the
+    outcome of the last attempt. 'none found' and 'could not check' are different states."""
+    __tablename__ = "marketplace_status"
+    marketplace = Column(String, primary_key=True)
+    name = Column(String, nullable=False)
+    support = Column(String, nullable=False)                              # automated | manual | unsupported | restricted
+    status = Column(String, nullable=False, default="unchecked")          # unchecked | checking | checked | no_open | failed | stale
+    method = Column(String)
+    last_attempt_at = Column(DateTime)
+    last_success_at = Column(DateTime)
+    listed = Column(Integer)
+    verified_open = Column(Integer)
+    error = Column(Text)
+    research_json = Column(Text, default="{}")
+    run_json = Column(Text, default="{}")
+
+
 class WorkLog(Base):
     """Active owner time, entered by the owner. Without entries, hands-on time is reported as unknown, not estimated."""
     __tablename__ = "work_log"

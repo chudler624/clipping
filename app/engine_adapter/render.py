@@ -8,7 +8,7 @@ from __future__ import annotations
 import contextlib, hashlib, json, shutil, subprocess, sys, threading, time
 from pathlib import Path
 from . import CONTRACT, cut, story as SE, style as ST
-from .profiles import PROFILES, PROJECT_ROOT, CLIPSMITH_ROOT, get_profile
+from .profiles import PROFILES, PROJECT_ROOT, CLIPSMITH_ROOT, get_profile, require_prepared
 
 
 def sha256_file(p: Path) -> str:
@@ -93,6 +93,8 @@ def _apply_treatment(SR, ER, wm: dict, prof: dict) -> dict:
 def load_engine(profile_id: str, runtime_spec_path: Path, wm: dict | None = None):
     """Import the engine scripts and bind them to the profile, in memory. Returns (modules, spec, aliases, words, sents, rules3). ``wm`` is the version's watermark block, if it has one."""
     prof = get_profile(profile_id)
+    if prof.get("dynamic"):
+        require_prepared(prof, profile_id)
     sys.path[:0] = [str(PROJECT_ROOT), str(PROJECT_ROOT / "scripts")]
     import serhant_run as SR
     bind_profile(SR, prof)

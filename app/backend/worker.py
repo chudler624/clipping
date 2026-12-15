@@ -76,6 +76,8 @@ class Worker:
                 self.produce_stage(job, payload)
             elif job.kind == "produce_import":
                 self.produce_import(job, payload)
+            elif job.kind == "visual_draft":
+                self.visual_draft(job, payload)
             else:
                 raise RuntimeError(f"no handler for job kind {job.kind}")
         except Exception as e:     # an unexpected error is a failed job with the reason, not a dead worker
@@ -87,6 +89,19 @@ class Worker:
                 if j.status == "failed" and job.kind in {"produce_stage", "produce_import"}:
                     PR.fail_run(s, payload["production_id"], json.loads(j.error_json or "{}"))
                 PR.finish_if_done(s, payload["production_id"])
+
+    def visual_draft(self, job: M.Job, p: dict) -> None:
+        """A manual-range draft with a text hook (footage with no speech for the automatic pipeline to work from). FFmpeg only; never approves or posts anything."""
+        from . import visual_draft as VD
+        try:
+            res = VD.run_job(self.factory, self.settings, p)
+        except VD.DraftError as e:
+            self._quarantine(self.settings.versions_dir / p["version_id"], job.id)
+            with session_scope(self.factory) as s:
+                S.fail_job(s, job.id, {"code": e.code, "message": e.message, "stage": "visual_draft"})
+            return
+        with session_scope(self.factory) as s:
+            S.succeed_job(s, job.id, res, res["version_id"])
 
     def produce_stage(self, job: M.Job, p: dict) -> None:
         """One stage of the discovery pipeline in the adapter subprocess (prepare | select | plan). Events and heartbeats keep the lease alive and show the real stage."""

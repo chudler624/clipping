@@ -39,9 +39,16 @@ def get_profile(profile_id: str) -> dict:
         d[k] = Path(d[k])
     d["presets"] = {k: Path(v) for k, v in d["presets"].items()}
     d["dynamic"] = True
-    if not (d["prepared"] / "transcript.json").is_file() or not d["source_video"].is_file() or not d["campaign_spec"].is_file():
+    if not d["source_video"].is_file() or not d["campaign_spec"].is_file():
         raise KeyError(profile_id + " (its inputs are missing)")
     return d
+
+
+def require_prepared(prof: dict, profile_id: str = "") -> None:
+    """Every stage after 'prepare' (and every render) needs the transcript the prepare stage writes. 'prepare' itself must be allowed to start without it: a freshly registered source has
+    no transcript yet, and demanding one in the profile loader made every new source fail before its first stage."""
+    if not (Path(prof["prepared"]) / "transcript.json").is_file():
+        raise KeyError((profile_id or "profile") + " (the transcript has not been prepared yet)")
 
 
 def known(profile_id) -> bool:

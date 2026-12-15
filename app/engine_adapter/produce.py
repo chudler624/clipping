@@ -8,7 +8,7 @@ import contextlib, io, json, subprocess, sys, threading, time
 from pathlib import Path
 from types import SimpleNamespace
 from . import CONTRACT
-from .profiles import PROJECT_ROOT, get_profile
+from .profiles import PROJECT_ROOT, get_profile, require_prepared
 
 STAGES = ("prepare", "select", "plan")
 FORWARD = ("batch:", "evaluated", "picks", "chosen candidates", "prepare", "candidates", "final render")
@@ -82,6 +82,11 @@ def run_stage(req: dict, root: Path, emit) -> dict:
     prof = get_profile(req["profile"])
     if not prof.get("dynamic"):
         raise StageFailure("bad_profile", "production stages run only for a production profile")
+    if stage != "prepare":
+        try:
+            require_prepared(prof, req["profile"])
+        except KeyError as e:
+            raise StageFailure("not_prepared", str(e).strip("'\""))
     out_root = Path(prof["out_root"]).resolve()
     out_root.relative_to(root)                                 # every write stays inside the storage root
     out_root.mkdir(parents=True, exist_ok=True)

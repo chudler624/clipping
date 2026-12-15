@@ -253,3 +253,8 @@ app/data-rehearsal-co/
 app/e2e/co-*.log
 app/e2e/co-*-state.json
 app/e2e/shots-co-*/
+
+app/data-work/
+app/data-work-wm/
+app/data-rehearsal-*/
+app/e2e/demo-server.*
