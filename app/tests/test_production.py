@@ -29,7 +29,8 @@ def world(session, settings, tmp_path):
 
 def ready_kit(session, world):
     from backend import requirements as R
-    R.add_version(session, "cmp_n", {"watermark_files": {"value": {"Instagram": str(world["wm"])}, "state": "owner_confirmed", "source": "owner"}}, actor="owner"); session.commit()
+    R.add_version(session, "cmp_n", {"watermark_files": {"value": {"Instagram": str(world["wm"])}, "state": "owner_confirmed", "source": "owner"},
+                                      "disclosure_wording": {"value": {"wording": "ad", "overlay_seconds": 5}, "state": "owner_confirmed", "source": "owner"}}, actor="owner"); session.commit()
 
 
 def test_start_is_blocked_with_exact_reasons_until_everything_it_needs_exists(session, settings, world, monkeypatch):

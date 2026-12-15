@@ -34,6 +34,8 @@ def test_start_is_refused_until_ready_and_the_reasons_are_listed(env):
     bad = c.post("/api/campaigns/cmp_n/productions", headers=H, json={"source_id": sid}); assert bad.status_code == 409 and bad.json()["error"]["code"] == "not_ready"
     assert c.post(f"/api/sources/{sid}/authorize", headers=H, json={"note": "ok"}).status_code == 400
     assert c.post(f"/api/sources/{sid}/authorize", headers=H, json={"note": "Owner supplied this file for the campaign"}).json()["authorized"] is True
+    assert any("paid-promotion wording" in m for m in c.get("/api/campaigns/cmp_n/production-readiness").json()["missing"])      # no guessed wording
+    assert c.put("/api/campaigns/cmp_n/disclosure", headers=H, json={"wording": "ad", "overlay_seconds": 5}).status_code == 200
     with a.state.factory() as s:
         R.add_version(s, "cmp_n", {"watermark_files": {"value": {"Instagram": str(wm)}, "state": "owner_confirmed", "source": "owner"}}, actor="owner"); s.commit()
     assert c.get("/api/campaigns/cmp_n/production-readiness").json()["can_start"] is True
