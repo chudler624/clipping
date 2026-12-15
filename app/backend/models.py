@@ -485,6 +485,44 @@ class StoryPlan(Base):
     created_at = Column(DateTime, default=now)
 
 
+class StoryPreference(Base):
+    """An owner Story Edit preference. 'proposed' rows are the system's suggestion from repeated owner changes and do NOTHING until the owner confirms them with a scope;
+    'confirmed' rows shape later plans (and the version of the confirmed set is recorded on every production job); 'declined' / 'retired' rows stay as history."""
+    __tablename__ = "story_preference"
+    id = Column(String, primary_key=True)
+    scope = Column(String, nullable=False)                  # global | campaign | content_category | editorial_preset
+    scope_key = Column(String, nullable=False, default="")  # campaign id | category | preset id | '' for global
+    kind = Column(String, nullable=False)                   # music_level_db_offset | zoom_factor | music_off | sfx_off | cutaway_off | ending_clean
+    value_json = Column(Text, nullable=False)
+    status = Column(String, nullable=False)                 # proposed | confirmed | declined | retired
+    basis = Column(Text, default="")
+    signal_count = Column(Integer, default=0)
+    created_at = Column(DateTime, default=now)
+    decided_at = Column(DateTime)
+
+
+class StoryPreferenceSignal(Base):
+    """One owner change to a Story Edit plan that might be a recurring taste. Insert-only evidence; it never changes anything by itself."""
+    __tablename__ = "story_preference_signal"
+    id = Column(String, primary_key=True)
+    clip_id = Column(String, ForeignKey("clip.id"), nullable=False)
+    plan_id = Column(String)
+    kind = Column(String, nullable=False, index=True)
+    value_json = Column(Text, nullable=False)
+    campaign_id = Column(String)
+    category = Column(String)
+    preset = Column(String)
+    created_at = Column(DateTime, default=now)
+
+
+class ClipCategory(Base):
+    """The owner's own label for what kind of clip this is (numbers, advice, story...), used only to scope preferences."""
+    __tablename__ = "clip_category"
+    clip_id = Column(String, ForeignKey("clip.id"), primary_key=True)
+    category = Column(String, nullable=False)
+    updated_at = Column(DateTime, default=now)
+
+
 class ClipAudioReference(Base):
     """A trend reference attached to an exact version for the manual in-app audio handoff. Audio is NOT in the file; the owner adds it in the platform app if the account and campaign allow."""
     __tablename__ = "clip_audio_reference"
@@ -506,7 +544,7 @@ def _forbid(kind):
     return f
 
 
-for _cls in (ClipVersion, Approval, AuditEvent, CheckResult, RequirementVersion, PackageCheck, PublicationEvent, Assessment, AssetClearance, ClipAudioReference, StoryPlan):
+for _cls in (ClipVersion, Approval, AuditEvent, CheckResult, RequirementVersion, PackageCheck, PublicationEvent, Assessment, AssetClearance, ClipAudioReference, StoryPlan, StoryPreferenceSignal):
     event.listen(_cls, "before_update", _forbid("update"))
     event.listen(_cls, "before_delete", _forbid("delete"))
 

@@ -8,7 +8,7 @@ a version has been rendered from it; the plan records what was PROPOSED, the ver
 from __future__ import annotations
 import json, re, subprocess
 from pathlib import Path
-from . import assets as AST, models as M, services as S, story_catalog as CAT
+from . import assets as AST, models as M, services as S, story_catalog as CAT, story_prefs as PREF, story_revise as REV
 from .settings import Settings
 
 SCHEMA = "story-plan/1"
@@ -285,7 +285,7 @@ def library_for_planner(session, settings: Settings, campaign_id: str) -> dict:
         if not d["rights"]["render_allowed"]:
             continue
         a = session.get(M.Asset, d["id"])
-        row = {"asset_id": a.id, "title": a.title, "mood": a.mood, "purposes": d["purposes"], "duration_s": a.duration_s, "rights_state": d["rights"]["state"], "has_lyrics": a.has_lyrics or "unknown"}
+        row = {"asset_id": a.id, "title": a.title, "mood": a.mood, "purposes": d["purposes"], "duration_s": a.duration_s, "rights_state": d["rights"]["state"], "has_lyrics": a.has_lyrics or "unknown", "sha256": a.sha256}
         if a.type == "music" and (a.has_lyrics or "unknown") == "no":
             music.append(row)
         elif a.type == "sfx":
@@ -570,6 +570,8 @@ def plan_from_answer(session, settings: Settings, version: M.ClipVersion, out: d
             plan["audio"]["music"][fld] = float(max(lo, min(hi, v)))
     if plan["audio"]["music"] or plan["audio"]["sfx"]:
         plan["absence"] = None
+    cat_row = session.get(M.ClipCategory, version.clip_id)
+    PREF.apply_to_plan(plan, PREF.effective(session, clip.campaign_id, cat_row.category if cat_row else None, (version.spec or {}).get("preset")))      # confirmed owner preferences only
     plan["validation"] = validate_plan(plan, version, cues, catalog, shots=shots)
     return plan
 
@@ -645,7 +647,8 @@ def render_from_plan(session, settings: Settings, plan_id: str, variant: str) ->
     version_id = S.new_id("ver")
     job = S.enqueue_job(session, kind="render_revision", resource="gpu", key=f"story:{plan_id}:{variant}", subject=("clip", base.clip_id),
                         payload={"version_id": version_id, "clip_id": base.clip_id, "base_version_id": base.id, "profile": full["profile"], "preset": full["preset"], "spec": spec, "kind": "story_edit",
-                                 "plan_id": plan_id, "variant": variant, "catalog_version": plan["catalog_version"], "applied_edits": applied_edits(plan, include), "operations": [], "headline_options": False})
+                                 "plan_id": plan_id, "variant": variant, "catalog_version": plan["catalog_version"], "applied_edits": applied_edits(plan, include), "operations": [], "headline_options": False,
+                                 "preference_version": (plan.get("preferences") or {}).get("version")})
     S.audit(session, "story_edit.render_queued", "clip", base.clip_id, {"plan_id": plan_id, "variant": variant, "job_id": job.id, "spec_hash": h})
     return job
 
@@ -653,3 +656,38 @@ def render_from_plan(session, settings: Settings, plan_id: str, variant: str) ->
 def select_version(clip_id: str, spec_hash: str):
     from sqlalchemy import select
     return select(M.ClipVersion).where(M.ClipVersion.clip_id == clip_id, M.ClipVersion.spec_hash == spec_hash)
+
+
+# ------------------------------------------------------------------------------------------------------------------------ owner revisions of a plan
+def revise_plan(session, settings: Settings, plan_id: str, instruction: str = "", operations: list[dict] | None = None, preview: bool = False) -> dict:
+    """Apply the owner's changes (plain English and/or structured operations) to a stored plan. Produces a NEW plan row (never edits the old one), or, with preview, only what WOULD happen.
+    Nothing is rendered, and the new plan is 'planned, not rendered' until the owner renders it as a new version."""
+    row = session.get(M.StoryPlan, plan_id)
+    if not row:
+        raise PlanError("not_found", "No such plan.")
+    plan = json.loads(row.plan_json)
+    base = session.get(M.ClipVersion, row.base_version_id)
+    cues, cat = load_cues(base), CAT.load()
+    clip = session.get(M.Clip, base.clip_id)
+    lib = library_for_planner(session, settings, clip.campaign_id)
+    shots = {x["asset_id"]: x for x in lib.get("shots", [])}
+    interp = REV.interpret(instruction, plan) if instruction.strip() else {"operations": [], "routed": [], "unmapped": [], "questions": [], "interpreter": "structured"}
+    ops = [*interp["operations"], *(operations or [])]
+    new, report = REV.apply_operations(plan, ops, catalog=cat, music=lib["music"], placer=chip_placer(settings, base), instruction=instruction, from_plan_id=plan_id,
+                                       validate=lambda p: validate_plan(p, base, cues, cat, shots=shots)["problems"], interpreter=interp["interpreter"])
+    new["validation"] = validate_plan(new, base, cues, cat, shots=shots)
+    applied = new["revision"]["applied"]
+    out = {"interpretation": {k: interp[k] for k in ("operations", "routed", "unmapped", "questions", "interpreter")}, "report": report, "applied": applied, "validation": new["validation"],
+           "state": "planned, not rendered" if applied else "nothing changed", "plan_id": None, "proposed_preferences": []}
+    if preview or not applied or not new["validation"]["ok"]:
+        out["preview"] = bool(preview)
+        if applied and not new["validation"]["ok"]:
+            out["state"] = "not stored: the result does not validate"
+        out["plan"] = new if preview else None
+        return out
+    stored = store_plan(session, base.clip_id, new)
+    PREF.record_signals(session, base.clip_id, stored.id, plan, report, (base.spec or {}).get("preset"))
+    out["proposed_preferences"] = [PREF.view(p) for p in PREF.suggest(session)]
+    out["plan_id"] = stored.id
+    out["plan"] = plan_view(stored)
+    return out

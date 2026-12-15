@@ -537,3 +537,79 @@ def test_the_audio_only_variant_carries_no_pictures_and_the_variants_are_validat
     assert st.get("audio") and not st.get("graphics") and not st.get("cutaways") and not st.get("zooms")
     r = client.post("/api/story-plans/nope/render", headers=H, json={"variant": "audio"})
     assert r.status_code == 404                                         # a known variant, an unknown plan
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ Stage E: owner revisions and preferences
+def _plan_id(app, client, settings, answer=None):
+    client.post("/api/versions/ver_v1/story-plans", headers=H)
+    run_worker(app, settings, fake_chat(answer or MODEL_ANSWER))
+    return client.get("/api/clips/clp_1/story-plans").json()["plans"][0]["plan_id"]
+
+
+def test_a_plain_english_revision_makes_a_new_plan_and_leaves_the_old_one_alone(app, client, settings):
+    pid = _plan_id(app, client, settings)
+    old = client.get("/api/clips/clp_1/story-plans").json()["plans"][0]
+    z0 = next(e for e in old["edits"] if e["technique_id"] == "emphasis_push_in")["params"]["zoom"]
+    r = client.post(f"/api/story-plans/{pid}/revise", headers=H, json={"instruction": "Use a more subtle punch-in"})
+    assert r.status_code == 200
+    d = r.json()
+    assert d["applied"] == 1 and d["state"] == "planned, not rendered" and d["plan_id"] and d["plan_id"] != pid and d["plan"]["revision"]["from_plan_id"] == pid
+    z1 = next(e for e in d["plan"]["edits"] if e["technique_id"] == "emphasis_push_in")["params"]["zoom"]
+    assert z1 < z0
+    plans = client.get("/api/clips/clp_1/story-plans").json()["plans"]
+    assert len(plans) == 2 and next(p for p in plans if p["plan_id"] == pid)["edits"] == old["edits"]          # the earlier plan is exactly as it was
+    assert not client.get("/api/clips/clp_1").json()["versions"][0].get("story")                                # and nothing was rendered or applied
+
+
+def test_a_revision_that_changes_nothing_stores_nothing_and_says_why(app, client, settings):
+    pid = _plan_id(app, client, settings)
+    d = client.post(f"/api/story-plans/{pid}/revise", headers=H, json={"instruction": "Remove the camera shutter. Make it feel like a Netflix documentary"}).json()
+    assert d["applied"] == 0 and d["plan_id"] is None and d["state"] == "nothing changed"
+    assert d["report"][0]["status"] == "refused" and d["interpretation"]["unmapped"]
+    assert len(client.get("/api/clips/clp_1/story-plans").json()["plans"]) == 1
+
+
+def test_preview_shows_what_would_happen_without_storing(app, client, settings):
+    pid = _plan_id(app, client, settings)
+    d = client.post(f"/api/story-plans/{pid}/revise", headers=H, json={"instruction": "Remove the graphic", "preview": True}).json()
+    assert d["preview"] is True and d["applied"] == 1 and d["plan_id"] is None and all(e["technique_id"] != "stat_chip" for e in d["plan"]["edits"])
+    assert len(client.get("/api/clips/clp_1/story-plans").json()["plans"]) == 1
+
+
+def test_a_recurring_change_is_proposed_then_confirmed_with_a_scope_and_recorded_on_the_next_render(app, client, settings):
+    with app.state.factory() as s:
+        s.add(M.Clip(id="clp_2", campaign_id="cmp_1", source_id="src_1", code="P06")); s.commit()
+    pid = _plan_id(app, client, settings)
+    d1 = client.post(f"/api/story-plans/{pid}/revise", headers=H, json={"instruction": "Use a more subtle punch-in"}).json()
+    assert d1["proposed_preferences"] == []                                                                       # one change is not a preference
+    with app.state.factory() as s:                                                                                # the same taste on a second, different clip
+        v1 = s.get(M.ClipVersion, "ver_v1")
+        s.add(M.StoryPreferenceSignal(id="psg_other", clip_id="clp_2", plan_id="stp_o", kind="zoom_factor", value_json="0.6", campaign_id="cmp_1")); s.commit()
+    d2 = client.post(f"/api/story-plans/{d1['plan_id']}/revise", headers=H, json={"instruction": "Use a more subtle punch-in"}).json()
+    props = d2["proposed_preferences"]
+    assert len(props) == 1 and props[0]["status"] == "proposed" and props[0]["kind"] == "zoom_factor"
+    assert client.get("/api/story-preferences").json()["version"] == "prefs-none"                               # proposing changed nothing
+    bad = client.post(f"/api/story-preferences/{props[0]['id']}/confirm", headers=H, json={"scope": "campaign"})
+    assert bad.status_code == 422 and bad.json()["error"]["code"] == "scope_key_required"
+    ok = client.post(f"/api/story-preferences/{props[0]['id']}/confirm", headers=H, json={"scope": "campaign", "scope_key": "cmp_1"})
+    assert ok.status_code == 200 and ok.json()["status"] == "confirmed"
+    ver = client.get("/api/story-preferences").json()["version"]
+    assert ver != "prefs-none"
+    client.post("/api/versions/ver_v1/story-plans", headers=H); run_worker(app, settings, fake_chat(MODEL_ANSWER))
+    newest = client.get("/api/clips/clp_1/story-plans").json()["plans"][0]
+    assert newest["preferences"]["version"] == ver and newest["preferences"]["applied"][0]["kind"] == "zoom_factor"
+    assert client.post(f"/api/story-plans/{newest['plan_id']}/render", headers=H, json={"variant": "visuals"}).status_code == 202
+    with app.state.factory() as s:
+        j = [x for x in s.query(M.Job).filter_by(kind="render_revision").all()][-1]
+        assert json.loads(j.input_json)["preference_version"] == ver                                           # the render job says which preferences shaped it
+
+
+def test_direct_preference_declining_and_clip_category_endpoints(app, client, settings):
+    r = client.post("/api/story-preferences", headers=H, json={"kind": "music_off", "value": True, "scope": "content_category", "scope_key": "advice"})
+    assert r.status_code == 201 and r.json()["status"] == "confirmed" and r.json()["scope_key"] == "advice"
+    assert client.post("/api/story-preferences", headers=H, json={"kind": "music_level_db_offset", "value": 99, "scope": "global"}).status_code == 422
+    assert client.put("/api/clips/clp_1/category", headers=H, json={"category": "Advice"}).json()["category"] == "advice"
+    d = client.get("/api/clips/clp_1/story-plans").json()
+    assert d["category"] == "advice" and d["preferences"]["kinds"]["music_off"]["scope"] == "content_category"
+    assert client.post(f"/api/story-preferences/{r.json()['id']}/retire", headers=H).json()["status"] == "retired"
+    assert client.get("/api/clips/clp_1/story-plans").json()["preferences"]["kinds"] == {}

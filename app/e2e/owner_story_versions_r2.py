@@ -25,7 +25,7 @@ assert c.get(f"/auth/{token}").status_code in (303, 302)
 
 PLANS = {
     "P03": {
-        "note": "revision 2 (owner review): the 20M chip is compact and placed beside the head, or skipped, never on the face; no borrowed host shots; a wider view of the same moment instead; the quiet bed is replaced by a clearly audible dialogue-first bed",
+        "note": "revision 2: compact 20M chip clear of the face, no borrowed host shots, wide view of the same moment, audible dialogue-first bed",
         "edits": [
             {"technique_id": "stat_chip", "quote": "20 million people watched it", "beat": "hook", "figure": "20M", "label": "watched the property tour", "confidence": "high",
              "rationale": "The figure is the hook and is hard to take in while looking at a face, so it is shown once, small and beside the speaker, while he stays fully visible."},
@@ -36,7 +36,7 @@ PLANS = {
         "sfx_on": [1], "sfx": {1: "Light whoosh"},
     },
     "P05": {
-        "note": "revision 2 (owner review): the borrowed host laugh is gone; the one emphasis push-in stays, with a wider view of the same moment on the sign-off line",
+        "note": "revision 2: no borrowed host reaction; push-in plus a wide view of the same moment",
         "edits": [
             {"technique_id": "emphasis_push_in", "quote": "I'd rather regret the things I did than the things I never tried", "beat": "payoff", "confidence": "high",
              "rationale": "This sentence is the point of the clip; a slow push-in leans toward the speaker as he says it."},

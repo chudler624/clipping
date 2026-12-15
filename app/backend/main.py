@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from starlette.concurrency import run_in_threadpool
 
-from . import assessments as AS, assets as AST, story_catalog as SCAT, story_edit as SE, story_verify as SV, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
+from . import assessments as AS, assets as AST, story_catalog as SCAT, story_edit as SE, story_prefs as PF, story_verify as SV, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
 from .db import make_engine, make_session_factory
 from .migrate import upgrade
 from .security import COOKIE, SecurityMiddleware, load_or_create_token
@@ -44,6 +44,29 @@ class AssetIn(BaseModel):
 class StoryManualIn(BaseModel):
     answer: dict
     note: str = Field(default="", max_length=200)
+
+
+class StoryReviseIn(BaseModel):
+    instruction: str = Field(default="", max_length=600)
+    operations: list[dict] = Field(default_factory=list, max_length=12)
+    preview: bool = False
+
+
+class PrefConfirmIn(BaseModel):
+    scope: str
+    scope_key: str = Field(default="", max_length=80)
+    value: float | bool | None = None
+
+
+class PrefCreateIn(BaseModel):
+    kind: str
+    value: float | bool
+    scope: str
+    scope_key: str = Field(default="", max_length=80)
+
+
+class CategoryIn(BaseModel):
+    category: str = Field(max_length=60)
 
 
 class StoryRenderIn(BaseModel):
@@ -831,7 +854,10 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
             pl = json.loads(j.input_json or "{}")
             if pl.get("kind") == "story_edit":
                 renders.append({**job_dict(s, j), "plan_id": pl.get("plan_id"), "variant": pl.get("variant"), "version_id": pl.get("version_id")})
-        return {"plans": [SE.plan_view(r) for r in rows], "job": job, "renders": renders[:10]}
+        cat = s.get(M.ClipCategory, clip_id)
+        clip = s.get(M.Clip, clip_id)
+        return {"plans": [SE.plan_view(r) for r in rows], "job": job, "renders": renders[:10], "category": cat.category if cat else None,
+                "preferences": PF.effective(s, clip.campaign_id if clip else None, cat.category if cat else None, None)}
 
     @app.post("/api/story-plans/{plan_id}/render", status_code=202)
     def render_story_plan(plan_id: str, body: StoryRenderIn, s=Depends(db)):
@@ -839,6 +865,43 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
             return job_dict(s, SE.render_from_plan(s, settings, plan_id, body.variant))
         except SE.PlanError as e:
             return JSONResponse({"error": {"code": e.code, "message": e.message, "detail": e.detail}}, status_code=404 if e.code == "not_found" else 409)
+
+    @app.post("/api/story-plans/{plan_id}/revise")
+    def revise_story_plan(plan_id: str, body: StoryReviseIn, s=Depends(db)):
+        """The owner's change requests -> validated operations -> a NEW plan (or a preview). Not rendered, not approved."""
+        try:
+            return SE.revise_plan(s, settings, plan_id, body.instruction, body.operations, body.preview)
+        except SE.PlanError as e:
+            return JSONResponse({"error": {"code": e.code, "message": e.message}}, status_code=404 if e.code == "not_found" else 409)
+
+    @app.get("/api/story-preferences")
+    def story_preferences(s=Depends(db)):
+        rows = s.execute(select(M.StoryPreference).order_by(M.StoryPreference.created_at.desc(), M.StoryPreference.id.desc())).scalars().all()
+        return {"preferences": [PF.view(r) for r in rows], "scopes": list(PF.SCOPES), "kinds": {k: PF.LABEL[k] for k in PF.KINDS}, "version": PF.set_version(PF.confirmed(s)),
+                "note": "A proposal changes nothing until you confirm it with a scope. Confirmed preferences only change the defaults of NEW plans."}
+
+    @app.post("/api/story-preferences", status_code=201)
+    def create_story_preference(body: PrefCreateIn, s=Depends(db)):
+        return PF.view(PF.create(s, body.kind, body.value, body.scope, body.scope_key))
+
+    @app.post("/api/story-preferences/{pref_id}/confirm")
+    def confirm_story_preference(pref_id: str, body: PrefConfirmIn, s=Depends(db)):
+        return PF.view(PF.confirm(s, pref_id, body.scope, body.scope_key, body.value))
+
+    @app.post("/api/story-preferences/{pref_id}/decline")
+    def decline_story_preference(pref_id: str, s=Depends(db)):
+        return PF.view(PF.decline(s, pref_id))
+
+    @app.post("/api/story-preferences/{pref_id}/retire")
+    def retire_story_preference(pref_id: str, s=Depends(db)):
+        return PF.view(PF.retire(s, pref_id))
+
+    @app.put("/api/clips/{clip_id}/category")
+    def set_clip_category(clip_id: str, body: CategoryIn, s=Depends(db)):
+        return {"clip_id": clip_id, "category": PF.set_category(s, clip_id, body.category).category}
+
+    @app.exception_handler(PF.PrefError)
+    async def _pf(_, e): return JSONResponse({"error": {"code": e.code, "message": e.message}}, status_code=404 if e.code == "not_found" else 409 if e.code in {"not_proposed", "not_confirmed"} else 422)
 
     # ---------------------------------------------------------------- asset library and trend references
     @app.get("/api/assets")
