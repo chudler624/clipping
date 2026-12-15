@@ -11,7 +11,8 @@ __all__ = ["ContractError", "validate_render_request", "validate_verify_request"
 ID_RX = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 RENDER_FIELDS = {"contract", "command", "request_id", "profile", "preset", "out_dir", "spec"}
 SPEC_FIELDS = {"start_k", "end_k", "payoff_k", "headline", "emphasis", "headline_layout", "trim_start_s", "trim_end_s", "caption_fixes", "style", "story"}
-STYLE_BOUNDS = {"headline_y": (-3, 1), "caption_y": (-4, 1), "headline_size": (-3, 2), "caption_size": (-3, 2)}      # steps from the preset; mirrors backend.interpret
+STYLE_BOUNDS = {"headline_y": (-3, 1), "caption_y": (-4, 1), "headline_size": (-3, 2), "caption_size": (-3, 2),
+                "disclosure_y": (-4, 0), "disclosure_size": (0, 3)}
 PLAIN = re.compile(r"[^\x00-\x1f\x7f<>]{1,40}")
 VERIFY_FIELDS = {"contract", "command", "request_id", "profile", "mp4", "engine_dir", "out_file", "expected", "prefs"}
 

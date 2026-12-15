@@ -6,7 +6,8 @@ STEP_Y = 0.015                 # share of the canvas height per step (positive =
 STEP_HEADLINE_SIZE = 6         # pixels per step
 STEP_CAPTION_SIZE = 8
 TARGETS = {"headline_y": ("headline", "position_y", STEP_Y), "caption_y": ("captions", "position_y", STEP_Y),
-           "headline_size": ("headline", "font_size", STEP_HEADLINE_SIZE), "caption_size": ("captions", "font_size", STEP_CAPTION_SIZE)}
+           "headline_size": ("headline", "font_size", STEP_HEADLINE_SIZE), "caption_size": ("captions", "font_size", STEP_CAPTION_SIZE),
+           "disclosure_y": ("disclosure", "position_y", STEP_Y), "disclosure_size": ("disclosure", "font_size", STEP_HEADLINE_SIZE)}
 
 
 class StyleError(ValueError):

@@ -645,6 +645,9 @@ def render_from_plan(session, settings: Settings, plan_id: str, variant: str) ->
         raise PlanError("nothing_to_render", "This plan has nothing to render for that variant: an empty plan is valid, and means the clip stays as it is.")
     full = base.spec
     spec = {**S.normalized_spec(full), "story": story}
+    from . import disclosure as DSC, packages as PKG
+    if not PKG.RUN_PROFILE.match(full["profile"]) and not (spec.get("style") or {}).get("disclosure_y"):
+        spec["style"] = {**(spec.get("style") or {}), **DSC.DISCLOSURE_SAFE_STYLE}      # named profiles use the shared preset, whose disclosure box overlapped the headline; production profiles already have the safe copy
     h = S.spec_hash(full["profile"], full["preset"], spec)
     ex = session.execute(select_version(base.clip_id, h)).scalar_one_or_none()
     if ex:

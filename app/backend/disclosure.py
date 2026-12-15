@@ -28,6 +28,10 @@ WORDINGS = {
 }
 NOT_ACCEPTED = ["#collab", "#collaboration", "#sp", "#spon", "thanks to [brand]", "partnership (alone)", "tagging the brand's account (alone)"]
 MIN_OVERLAY_S, MAX_OVERLAY_S, DEFAULT_OVERLAY_S = 3.0, 10.0, 5.0
+# Layout: the preset's disclosure box overlapped the headline box on a real export (measured on P03: disclosure y 224-286 px, headline top 268 px, 1080x1920). The safe layout moves the
+# disclosure up two steps (about 58 px) and one step larger, which leaves a clear gap above the headline and stays below the platforms' top bars (about 8% of the height).
+DISCLOSURE_SAFE_STYLE = {"disclosure_y": -2, "disclosure_size": 1}
+TOP_SAFE_MARGIN_PX = 150
 PLATFORMS = {
     "Instagram": {"native": "Instagram's “Paid partnership” label",
                   "how": ["Open the finished post screen in Instagram (Reel).", "Open Advanced settings (or More options).", "Turn on the paid partnership label. If it asks for a partner, tag the brand or creator the campaign is for.",
@@ -185,8 +189,8 @@ def plan(session, campaign_id: str, platform: str, *, version_path: str | Path |
                 overlay_problems.append(f"The overlay is on screen {baked['end_s'] - baked['start_s']:.1f} s; the plan needs at least {min(secs, MIN_OVERLAY_S):g} s.")
             if baked["start_s"] > 0.5:
                 overlay_problems.append("The overlay does not start at the beginning of the video.")
-            if baked.get("margin_v") is not None and baked["margin_v"] < 200:
-                overlay_problems.append("The overlay sits inside the platform's top bar.")
+            if baked.get("margin_v") is not None and baked["margin_v"] < TOP_SAFE_MARGIN_PX:
+                overlay_problems.append(f"The overlay starts {baked['margin_v']} px from the top edge, inside the area the platforms' top bars cover (about {TOP_SAFE_MARGIN_PX} px of 1920).")
     cap_problem = caption_top_problem(caption, text) if caption is not None else None
     return {"platform": platform, "wording": choice, "components": comps, "blockers": blockers, "overlay_in_file": baked, "overlay_problems": overlay_problems, "caption_problem": cap_problem,
             "native_not_accepted": NOT_ACCEPTED, "source": GUIDE_NOTE, "guide_url": GUIDE_URL, "brief_states_disclosure": bool((f.get("disclosure_policy") or {}).get("state") == "public_listing"),

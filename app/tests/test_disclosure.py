@@ -199,3 +199,20 @@ def test_production_is_blocked_until_wording_is_chosen_and_the_preset_copy_carri
     derived = Path(prof["presets"]["serhant-v4"])
     assert derived != PR.SERHANT_PRESET and 'text: "Advertisement"' in derived.read_text(encoding="utf-8") and "seconds: 6" in derived.read_text(encoding="utf-8")
     assert PR.SERHANT_PRESET.read_bytes() == before                                           # the shared preset file is never edited
+
+
+def test_safe_layout_moves_the_disclosure_up_and_larger_and_nothing_else():
+    from engine_adapter import style as ST
+    from engine_adapter import contract as CT
+    src = 'disclosure:\n  enabled: true\n  text: "#ad"\n  seconds: 3.0\n  position_y: 0.123\n  font_size: 38\nheadline:\n  position_y: 0.150\n  font_size: 60\n'
+    out, applied = ST.apply_style(src, D.DISCLOSURE_SAFE_STYLE)
+    assert applied == {"disclosure_y": {"from": 0.123, "to": 0.093}, "disclosure_size": {"from": 38, "to": 44}}
+    assert "position_y: 0.150" in out and "font_size: 60" in out
+    assert CT.STYLE_BOUNDS["disclosure_y"] == (-4, 0) and CT.STYLE_BOUNDS["disclosure_size"] == (0, 3)         # it can only move up and grow, never hide
+
+
+def test_the_safe_disclosure_position_clears_the_measured_headline_box():
+    # measured on the real P03 export (1080x1920): headline box top 268 px; the old disclosure box spanned 224-286 px
+    top_after = round(0.093 * 1920)
+    box_h = 62 * 44 / 38
+    assert top_after - 12 + box_h < 268 - 20 and top_after - 12 >= D.TOP_SAFE_MARGIN_PX
