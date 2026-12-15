@@ -53,3 +53,16 @@ def test_bad_inputs_and_missing_header(env):
     assert c.post("/api/campaigns/nope/sources", headers=H, json={"path": str(f)}).status_code == 404
     assert c.get("/api/productions/run_0123456789").status_code == 404
     assert c.post("/api/campaigns/cmp_n/productions", headers=H, json={"source_id": "src_x", "target_count": 99}).status_code in (400, 404)
+
+
+def test_a_clip_whose_first_render_is_still_running_does_not_break_review_library_or_today(env):
+    """Found by the real-engine integration run: a production clip exists (with a queued/running render job) before it has any version."""
+    c, a, f, wm = env
+    with a.state.factory() as s:
+        s.add(models.Source(id="src_w", campaign_id="cmp_n", profile="x", path="C:/none.mp4", duration_s=1.0)); s.flush()
+        s.add(models.Clip(id="clp_wait", campaign_id="cmp_n", source_id="src_w", code="G01", role="main")); s.commit()
+    for url in ("/api/clips", "/api/library", "/api/today", "/api/publish"):
+        r = c.get(url); assert r.status_code == 200, (url, r.text[:200])
+    assert "G01" not in [x["code"] for x in c.get("/api/clips").json()["clips"]]
+    assert "G01" not in [x["code"] for x in c.get("/api/library").json()["items"]]
+    assert c.get("/api/today").json()["total_clips"] == 0

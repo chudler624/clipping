@@ -39,17 +39,17 @@ function AddCampaign({ go, onDone }: { go: (h: string) => void; onDone: () => vo
       </div>
       {mode === "url" ? (
         <div style={{ display: "grid", gap: 8, marginTop: 10, maxWidth: 620 }}>
-          <label htmlFor="imp-url">Campaign page link</label>
+          <label className="lbl" htmlFor="imp-url">Campaign page link</label>
           <input id="imp-url" className="field" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.contentrewards.com/c/campaigns/…" />
           <p className="muted" style={{ fontSize: 12 }}>The app reads that one public page once and shows what it found as unconfirmed. It does not log in, join, or download anything.</p>
           <div><button className="btn primary" disabled={busy || !url.trim()} onClick={() => run(() => post("/api/campaigns/import", { url }))}>Read the campaign page</button></div>
         </div>
       ) : (
         <div style={{ display: "grid", gap: 8, marginTop: 10, maxWidth: 620 }}>
-          <label htmlFor="man-name">Campaign name</label><input id="man-name" className="field" value={name} onChange={(e) => setName(e.target.value)} />
-          <label htmlFor="man-mkt">Marketplace (optional)</label><input id="man-mkt" className="field" value={mkt} onChange={(e) => setMkt(e.target.value)} />
-          <label htmlFor="man-url">Campaign link (optional)</label><input id="man-url" className="field" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" />
-          <label htmlFor="man-brief">Brief text (optional, you can paste it later)</label><textarea id="man-brief" className="field" rows={5} value={brief} onChange={(e) => setBrief(e.target.value)} />
+          <label className="lbl" htmlFor="man-name">Campaign name</label><input id="man-name" className="field" value={name} onChange={(e) => setName(e.target.value)} />
+          <label className="lbl" htmlFor="man-mkt">Marketplace (optional)</label><input id="man-mkt" className="field" value={mkt} onChange={(e) => setMkt(e.target.value)} />
+          <label className="lbl" htmlFor="man-url">Campaign link (optional)</label><input id="man-url" className="field" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" />
+          <label className="lbl" htmlFor="man-brief">Brief text (optional, you can paste it later)</label><textarea id="man-brief" className="field" rows={5} value={brief} onChange={(e) => setBrief(e.target.value)} />
           <div><button className="btn primary" disabled={busy || !name.trim()} onClick={() => run(() => post("/api/campaigns", { name, marketplace: mkt || null, url: url || null, brief: brief || null }))}>Add campaign</button></div>
         </div>
       )}

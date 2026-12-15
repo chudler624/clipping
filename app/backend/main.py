@@ -284,6 +284,8 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
     def clips(s=Depends(db)):
         out = []
         for c in s.execute(select(M.Clip).order_by(M.Clip.code)).scalars():
+            if not c.versions:                                   # a production clip whose first render has not finished yet is not reviewable
+                continue
             st = clip_state(s, c)
             cur = st["current"]
             out.append({"id": c.id, "code": c.code, "role": c.role, "campaign_id": c.campaign_id, "headline": cur.headline, "duration_s": cur.duration_s,
@@ -533,6 +535,8 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
     def today(s=Depends(db)):
         counts: dict = {}
         for c in s.execute(select(M.Clip)).scalars():
+            if not c.versions:
+                continue
             k = clip_state(s, c)["state"]
             counts[k] = counts.get(k, 0) + 1
         jobs = s.execute(select(M.Job).where(M.Job.status.in_(["queued", "running"])).order_by(M.Job.created_at)).scalars().all()

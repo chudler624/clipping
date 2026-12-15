@@ -48,6 +48,18 @@ def _junction(link: Path, target: Path) -> None:
         raise StageFailure("prepared_link_failed", (r.stderr or r.stdout)[-300:])
 
 
+def clips_from_plan(plan: dict) -> list[dict]:
+    """The moments the planner chose, as plain data (positions are transcript sentence numbers, never invented)."""
+    byid = {r["candidate_id"]: r for r in plan["records"]}
+    clips = []
+    for cid in plan["chosen"]:
+        d = byid[cid]["final"]["render_decision"]
+        p = d["plan"]
+        clips.append({"candidate_id": cid, "start_k": p["start_k"], "end_k": p["end_k"], "payoff_k": p.get("payoff_k"), "headline": d["headline"], "emphasis": d.get("emphasis") or [],
+                      "votes": d.get("votes"), "rank_score": d.get("rank_score"), "reason": (d.get("reason") or "")[:300], "issues": d.get("issues") or []})
+    return clips
+
+
 def run_stage(req: dict, root: Path, emit) -> dict:
     stage = req.get("stage")
     if stage not in STAGES:
@@ -88,13 +100,7 @@ def run_stage(req: dict, root: Path, emit) -> dict:
     result = {"contract": CONTRACT, "status": "stage_done", "stage": stage, "wall_s": round(time.perf_counter() - t0, 1), "request_id": req.get("request_id")}
     if stage == "plan":
         plan = json.loads((out_root / "plan.json").read_text(encoding="utf-8"))
-        byid = {r["candidate_id"]: r for r in plan["records"]}
-        clips = []
-        for cid in plan["chosen"]:
-            d = byid[cid]["final"]["render_decision"]
-            p = d["plan"]
-            clips.append({"candidate_id": cid, "start_k": p["start_k"], "end_k": p["end_k"], "payoff_k": p.get("payoff_k"), "headline": d["headline"], "emphasis": d.get("emphasis") or [],
-                          "votes": d.get("votes"), "rank_score": d.get("rank_score"), "reason": (d.get("reason") or "")[:300], "issues": d.get("issues") or []})
+        clips = clips_from_plan(plan)
         rejected = [{"candidate_id": r["candidate_id"], "reason": str((r.get("final") or {}).get("reject_reason") or (r.get("final") or {}).get("status") or "")[:240]}
                     for r in plan["records"] if (r.get("final") or {}).get("status") != "ok"]
         result.update(evaluated=plan["evaluated"], pool_size=plan["pool_size"], clips=clips, skipped=plan.get("skipped", []), rejected=rejected)

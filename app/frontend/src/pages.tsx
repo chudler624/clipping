@@ -28,9 +28,9 @@ function FeedbackCard() {
       <h3 id="fb-h">Tell me what to improve</h3>
       <p className="ink2" style={{ margin: "4px 0 8px" }}>{fb?.note ?? "Feedback is recorded and counted."}</p>
       <div style={{ display: "grid", gap: 8, maxWidth: 560 }}>
-        <label htmlFor="fb-cat">About</label>
+        <label className="lbl" htmlFor="fb-cat">About</label>
         <select id="fb-cat" className="field" value={cat} onChange={(e) => setCat(e.target.value)}>{FB_CATEGORIES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-        <label htmlFor="fb-text">What would you like to be different?</label>
+        <label className="lbl" htmlFor="fb-text">What would you like to be different?</label>
         <textarea id="fb-text" className="field" rows={3} maxLength={1500} value={text} onChange={(e) => setText(e.target.value)} />
         {err && <div className="callout block" role="alert">{err}</div>}{sent && <div className="callout" role="status">Recorded.</div>}
         <div><button className="btn" disabled={!text.trim()} onClick={send}>Record feedback</button></div>

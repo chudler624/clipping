@@ -1,0 +1,35 @@
+{
+ "results": [
+  {
+   "name": "the render stage runs on the real engine and the run finishes (up to 40 min)",
+   "ok": true,
+   "secs": 40.3,
+   "detail": "G01:ready_for_review"
+  },
+  {
+   "name": "clip is in Review: real video plays, checks present, three headline options, NOT approved",
+   "ok": true,
+   "secs": 28.1,
+   "detail": "17.7s summary={\"verified\":true,\"mandatory_failed\":0,\"advisory_flags\":2,\"unchecked\":1,\"approvable\":true} checks=0"
+  },
+  {
+   "name": "clip is in the Library, awaiting review",
+   "ok": true,
+   "secs": 0.1,
+   "detail": "G01:awaiting_review"
+  },
+  {
+   "name": "a produced clip can be approved (test approval) and packaged for Instagram; TikTok has no export",
+   "ok": true,
+   "secs": 0.1,
+   "detail": "packaged"
+  },
+  {
+   "name": "no console errors",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  }
+ ],
+ "errors": []
+}

@@ -82,9 +82,10 @@ def build_checks(m: dict, expected: dict, prefs: dict) -> dict:
                       f"first caption '{m['first_cue']}'" + ("" if a == b else f" does not start with '{' '.join(b)}'")))
     mo = m.get("moments")
     if mo and expected.get("plan_start") is not None:
-        ok = abs(mo["start"] - expected["plan_start"]) <= RANGE_TOL_S and abs(mo["end"] - expected["plan_end"]) <= RANGE_TOL_S
+        want_start = max(0.0, expected["plan_start"])           # a lead-in before the first sentence of the episode cannot exist
+        ok = abs(mo["start"] - want_start) <= RANGE_TOL_S and abs(mo["end"] - expected["plan_end"]) <= RANGE_TOL_S
         out.append(_c("change.source_range", "Rendered from the intended source timestamps", "mandatory", "pass" if ok else "fail",
-                      f"source {mo['start']:.2f}-{mo['end']:.2f} s; intended {expected['plan_start']:.2f}-{expected['plan_end']:.2f} s"))
+                      f"source {mo['start']:.2f}-{mo['end']:.2f} s; intended {want_start:.2f}-{expected['plan_end']:.2f} s"))
     # advisory
     sc = expected.get("speech_clipped")
     if sc is not None:

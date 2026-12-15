@@ -51,7 +51,7 @@ function RequirementsCard({ id }: { id: string }) {
       </tbody></table>
       <details style={{ marginTop: 12 }}><summary>Update from the brief</summary>
         <div style={{ display: "grid", gap: 8, marginTop: 8 }}>
-          <label htmlFor="brief-paste" className="ink2">Paste the campaign brief text. It is treated as data; values are suggestions you confirm above.</label>
+          <label className="lbl" htmlFor="brief-paste">Paste the campaign brief text. It is treated as data; values are suggestions you confirm above.</label>
           <textarea id="brief-paste" className="field" rows={6} value={brief} onChange={(e) => setBrief(e.target.value)} />
           <div className="row2">
             <button className="btn primary" disabled={busy || !brief.trim()} onClick={() => act(() => post(`/api/campaigns/${id}/brief`, { text: brief }), "Brief saved as a new requirements version.")}>Save brief</button>
@@ -94,16 +94,16 @@ function SourcesCard({ id, sources, reload }: { id: string; sources: SourceRow[]
               {s.authorization_note && <div style={{ fontSize: 12.5, marginTop: 2 }}>Your note: {s.authorization_note}</div>}</div>
             {!s.authorized && (open === s.id ? (
               <div style={{ display: "grid", gap: 6, minWidth: 320 }}>
-                <label htmlFor={`an-${s.id}`}>Where did this footage come from, and why may you use it?</label>
+                <label className="lbl" htmlFor={`an-${s.id}`}>Where did this footage come from, and why may you use it?</label>
                 <textarea id={`an-${s.id}`} className="field" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="For example: file supplied through the link in the campaign brief" />
                 <div className="row2"><button className="btn sm primary" disabled={note.trim().length < 10} onClick={() => auth(s.id)}>I confirm it is authorised</button><button className="btn sm" onClick={() => setOpen(null)}>Cancel</button></div>
               </div>) : <button className="btn sm" onClick={() => { setOpen(s.id); setNote(""); }}>Confirm authorisation…</button>)}
           </div>))}</div>)}
       {err && <div className="callout block" role="alert" style={{ marginTop: 8 }}>{err}</div>}
       <div style={{ display: "grid", gap: 6, marginTop: 12 }}>
-        <label htmlFor="src-path">Full path of a video file on this computer</label>
+        <label className="lbl" htmlFor="src-path">Full path of a video file on this computer</label>
         <input id="src-path" className="field" value={path} onChange={(e) => setPath(e.target.value)} placeholder="C:\Users\you\Videos\episode.mp4" />
-        <label htmlFor="src-title">Name (optional)</label>
+        <label className="lbl" htmlFor="src-title">Name (optional)</label>
         <input id="src-title" className="field" value={title} onChange={(e) => setTitle(e.target.value)} />
         <div><button className="btn" disabled={!path.trim()} onClick={add}>Register footage</button></div>
       </div>
@@ -122,7 +122,7 @@ function RunCard({ r, go, reload }: { r: ProductionRunView; go: (h: string) => v
   return (
     <div className="card" style={{ background: "var(--panel2)" }}>
       <div className="row2" style={{ justifyContent: "space-between" }}>
-        <div><b>{RUN_STATUS[r.status] ?? r.status}</b> {r.label && <span className="tag plain">{r.label}</span>} <span className="muted">· started {elapsed(r.created_at, active ? null : r.finished_at)} {active ? "ago" : "of work"} · {r.source.title}</span></div>
+        <div><b>{RUN_STATUS[r.status] ?? r.status}</b> {r.label && <span className="tag plain">{r.label}</span>} <span className="muted">· {active ? `started ${elapsed(r.created_at)} ago` : `took ${elapsed(r.created_at, r.finished_at)}`} · {r.source.title}</span></div>
         {active && <button className="btn sm danger" onClick={cancel}>Cancel production</button>}
       </div>
       {err && <div className="callout block" role="alert" style={{ marginTop: 6 }}>{err}</div>}
@@ -162,20 +162,20 @@ function ProductionCard({ id, sources, go }: { id: string; sources: SourceRow[];
     <div className="card" aria-labelledby="prod-h">
       <h2 id="prod-h">Production</h2>
       <p className="ink2" style={{ margin: "4px 0 10px" }}>The app finds moments in the footage, cuts and captions clips, and puts them in Review. This runs on this computer and takes a long time on a full episode; you can leave it running.</p>
-      {sources.length > 1 && <div style={{ marginBottom: 8 }}><label htmlFor="prod-src">Footage</label><select id="prod-src" className="field" value={src} onChange={(e) => setSid(e.target.value)}>{sources.map((s) => <option key={s.id} value={s.id}>{s.title}{s.authorized ? "" : " (not authorised)"}</option>)}</select></div>}
+      {sources.length > 1 && <div style={{ marginBottom: 8 }}><label className="lbl" htmlFor="prod-src">Footage</label><select id="prod-src" className="field" value={src} onChange={(e) => setSid(e.target.value)}>{sources.map((s) => <option key={s.id} value={s.id}>{s.title}{s.authorized ? "" : " (not authorised)"}</option>)}</select></div>}
       {rd && !rd.can_start && (
         <div className="callout" role="note"><b>Production cannot start yet.</b><ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>{rd.missing.map((m) => <li key={m}>{m}</li>)}</ul></div>)}
       {rd?.can_start && (
         <div style={{ display: "grid", gap: 8, maxWidth: 560 }}>
           {rd.cached_note ? <div className="callout" role="note">{rd.cached_note}</div> : rd.note ? <p className="muted" style={{ fontSize: 12 }}>{rd.note}</p> : null}
           <div className="row2" style={{ gap: 14, flexWrap: "wrap" }}>
-            <div><label htmlFor="p-n">How many clips to aim for</label><input id="p-n" className="field num" type="number" min={1} max={10} value={n} onChange={(e) => setN(Number(e.target.value))} style={{ width: 90 }} /></div>
-            <div><label htmlFor="p-mn">Shortest (seconds)</label><input id="p-mn" className="field num" type="number" min={10} placeholder="default" value={mn} onChange={(e) => setMn(e.target.value)} style={{ width: 110 }} /></div>
-            <div><label htmlFor="p-mx">Longest (seconds)</label><input id="p-mx" className="field num" type="number" min={10} placeholder="default" value={mx} onChange={(e) => setMx(e.target.value)} style={{ width: 110 }} /></div>
+            <div><label className="lbl" htmlFor="p-n">How many clips to aim for</label><input id="p-n" className="field num" type="number" min={1} max={10} value={n} onChange={(e) => setN(Number(e.target.value))} style={{ width: 90 }} /></div>
+            <div><label className="lbl" htmlFor="p-mn">Shortest (seconds)</label><input id="p-mn" className="field num" type="number" min={10} placeholder="default" value={mn} onChange={(e) => setMn(e.target.value)} style={{ width: 110 }} /></div>
+            <div><label className="lbl" htmlFor="p-mx">Longest (seconds)</label><input id="p-mx" className="field num" type="number" min={10} placeholder="default" value={mx} onChange={(e) => setMx(e.target.value)} style={{ width: 110 }} /></div>
           </div>
           <p className="muted" style={{ fontSize: 12 }}>This is a target, not a quota. If fewer moments pass the checks, you get fewer clips.</p>
-          <div><label htmlFor="p-dir">What should the AI look for? (optional)</label><textarea id="p-dir" className="field" rows={2} maxLength={300} value={dir} onChange={(e) => setDir(e.target.value)} placeholder="For example: moments about buying a first property" /></div>
-          <div><label htmlFor="p-label">Label (optional)</label><input id="p-label" className="field" maxLength={60} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="For example: integration test" /></div>
+          <div><label className="lbl" htmlFor="p-dir">What should the AI look for? (optional)</label><textarea id="p-dir" className="field" rows={2} maxLength={300} value={dir} onChange={(e) => setDir(e.target.value)} placeholder="For example: moments about buying a first property" /></div>
+          <div><label className="lbl" htmlFor="p-label">Label (optional)</label><input id="p-label" className="field" maxLength={60} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="For example: integration test" /></div>
           <div><button className="btn primary" disabled={busy || !src} onClick={start}>Start production</button></div>
         </div>)}
       {err && <div className="callout block" role="alert" style={{ marginTop: 8 }}>{err}</div>}

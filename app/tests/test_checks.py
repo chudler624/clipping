@@ -130,3 +130,11 @@ def test_first_cue_check_accounts_for_a_caption_fix():
     exp = {**EXPECTED, "first_line": "Sloan Kettering called me", "caption_fixes": [{"from": "Sloan", "to": "Slone"}]}
     r = C.build_checks({**GOOD, "first_cue": "Slone Kettering called", "srt_text": "Slone Kettering called"}, exp, PREFS)
     assert by_id(r)["change.first_cue"]["status"] == "pass"
+
+
+def test_a_clip_that_starts_at_the_very_beginning_of_the_episode_is_not_failed_for_the_missing_lead_in():
+    """Found by the real-engine production run: sentence 0 starts at 0.00 s; the planned lead-in would begin at -0.10 s, which cannot exist."""
+    r = C.build_checks({**GOOD, "moments": {"start": 0.0, "end": 17.69}}, {**EXPECTED, "plan_start": -0.10, "plan_end": 17.69}, PREFS)
+    assert by_id(r)["change.source_range"]["status"] == "pass"
+    r = C.build_checks({**GOOD, "moments": {"start": 3.0, "end": 17.69}}, {**EXPECTED, "plan_start": -0.10, "plan_end": 17.69}, PREFS)
+    assert by_id(r)["change.source_range"]["status"] == "fail"                        # a real mismatch still fails

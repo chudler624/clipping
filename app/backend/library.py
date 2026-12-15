@@ -38,6 +38,8 @@ def library(session, status: str | None = None, q: str | None = None, campaign_i
     items = []
     camps = {c.id: c for c in session.execute(select(M.Campaign)).scalars()}
     for clip in session.execute(select(M.Clip).order_by(M.Clip.code)).scalars():
+        if not clip.versions:                                    # first render still running: not in the Library yet
+            continue
         rs = S.review_status(session, clip)
         cur = rs["current"]
         pubs = publications_by_version(session, clip.id)

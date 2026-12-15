@@ -1,0 +1,175 @@
+{
+ "id": "run_0f401c2dd6",
+ "campaign_id": "cmp_serhant",
+ "status": "completed",
+ "stage": "render",
+ "label": "integration test",
+ "config": {
+  "direction": "",
+  "duration_max_s": null,
+  "duration_min_s": null,
+  "headline_options": true,
+  "label": "integration test",
+  "target_count": 2
+ },
+ "created_at": "2026-12-14T23:30:11.970735",
+ "finished_at": "2026-12-15T00:42:52.037006",
+ "prepared_reused": true,
+ "prepared_note": "Reused the transcript and candidate files already produced for this exact file (C:\\dev\\clipping-biz\\runs\\v33\\serhant\\serhant\\prepared); checked: same file path and duration 3074.3 s.",
+ "stages": [
+  {
+   "id": "prepare",
+   "label": "Transcribe the source",
+   "status": "reused",
+   "started_at": null,
+   "elapsed_s": null,
+   "note": "Reused the transcript and candidate files already produced for this exact file (C:\\dev\\clipping-biz\\runs\\v33\\serhant\\serhant\\prepared); checked: same file path and duration 3074.3 s."
+  },
+  {
+   "id": "select",
+   "label": "Choose the strongest moments",
+   "status": "done",
+   "started_at": "2026-12-14T23:30:12.543286",
+   "elapsed_s": 786,
+   "error": null
+  },
+  {
+   "id": "plan",
+   "label": "Plan cuts and headlines",
+   "status": "done",
+   "started_at": "2026-12-14T23:43:18.486552",
+   "elapsed_s": 2796,
+   "error": null
+  },
+  {
+   "id": "import",
+   "label": "Register the plan",
+   "status": "done",
+   "started_at": "2026-12-15T00:29:54.177781",
+   "elapsed_s": 0,
+   "error": null
+  },
+  {
+   "id": "render",
+   "label": "Render and check the clips",
+   "status": "done",
+   "started_at": null,
+   "elapsed_s": null
+  }
+ ],
+ "clips": [
+  {
+   "clip_id": "clp_0d807fdfc0",
+   "code": "G01",
+   "headline": "Relationships in 20s drive future success.",
+   "job_id": "job_5f6b702293",
+   "version_id": "ver_be36fb63b5",
+   "status": "ready_for_review",
+   "error": null,
+   "has_headline_options": false
+  }
+ ],
+ "skipped": [],
+ "error": null,
+ "source": {
+  "id": "src_serhant",
+  "title": "idp-serhant-release-4k",
+  "path": "C:\\dev\\clipping-biz\\campaigns\\serhant-insidedeal\\source\\idp-serhant-release-4k.mp4",
+  "duration_s": 3074.33,
+  "width": null,
+  "height": null,
+  "sha256": null,
+  "origin": null,
+  "origin_url": null,
+  "authorized": true,
+  "authorization_note": "INTEGRATION TEST: existing Serhant campaign footage already supplied by the owner via the campaign brief link; recorded by the test harness.",
+  "authorized_at": "2026-12-14T23:30:11.002724"
+ },
+ "plan": {
+  "evaluated": 20,
+  "pool_size": 30,
+  "rejected": [
+   {
+    "candidate_id": 1,
+    "reason": "V3 planner: the editor model found no ending that leaves a finished thought: None of the options end with a complete, satisfying payoff or resolution of the central idea. Each ending cuts off a sentence or leaves | story-first planner: the "
+   },
+   {
+    "candidate_id": 2,
+    "reason": "V3 planner: the opening begins in the middle of a thought and no earlier clean opening is within reach | story-first planner: payoff arrives 56s in (more than 2.2 x the 10s setup this speaker's pace allows): the story needs more set-up than"
+   },
+   {
+    "candidate_id": 19,
+    "reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"never be able to do at any other company? because at every other company they'd still have to use all the tools\") | story-first planner: no natural boundary (a fin"
+   },
+   {
+    "candidate_id": 22,
+    "reason": "V3 planner: editorial pass failed verification twice: headline does not fit on two lines of 22 characters; shorten it | story-first planner: the opening begins in the middle of a thought; payoff arrives 42s in (more than 2.2 x the 10s setup"
+   },
+   {
+    "candidate_id": 24,
+    "reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"what do you think you did? do you think it was just the platform that you've, do you provide with all the?\"); ending leaves the viewer  | story-first planner: head"
+   },
+   {
+    "candidate_id": 28,
+    "reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"and this is only for agents at serhant though, right?\") | story-first planner: ending leaves the viewer waiting for: a specific metric or a stronger concluding sta"
+   },
+   {
+    "candidate_id": 6,
+    "reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"i guess that's what they're there for. and so we did.\") | story-first planner: payoff arrives 75s in (more than 2.2 x the 10s setup this speaker's pace allows): th"
+   },
+   {
+    "candidate_id": 10,
+    "reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"we have a lot of sell it members in wyoming\"); ending leaves the viewer waiting for: The viewer is left with an incomplete thought afte | story-first planner: the "
+   },
+   {
+    "candidate_id": 12,
+    "reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"he saved it. and when things pop up, she gets an automated alert, but he's not actually doing the work of a great salesperson\") | story-first planner: the complete"
+   },
+   {
+    "candidate_id": 13,
+    "reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"being a ceo is not the same as being a top salesperson\") | story-first planner: no natural boundary (a finished sentence at a pause or turn) at or just after the s"
+   },
+   {
+    "candidate_id": 14,
+    "reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"and why did you eventually decide to kind of bring outside venture money to expand?\"); ending leaves the viewer waiting for: The viewer | story-first planner: head"
+   },
+   {
+    "candidate_id": 15,
+    "reason": "V3 planner: the opening begins in the middle of a thought and no earlier clean opening is within reach | story-first planner: payoff arrives 40s in (more than 2.2 x the 10s setup this speaker's pace allows): the story needs more set-up than"
+   },
+   {
+    "candidate_id": 18,
+    "reason": "V3 planner: editorial pass failed verification twice: headline does not fit on two lines of 22 characters; shorten it | story-first planner: OutputTruncated: gpt-oss:20b: the answer was cut off at the length limit (num_ctx 16384, max_output"
+   },
+   {
+    "candidate_id": 23,
+    "reason": "V3 planner: the editor model found no ending that leaves a finished thought: None of the options end with a complete thought or payoff; each cuts off before the speaker’s central idea is fully expressed. | story-first planner: the complete "
+   },
+   {
+    "candidate_id": 26,
+    "reason": "V3 planner: the editor model found no ending that leaves a finished thought: None of the options end with a complete, satisfying conclusion to the speaker’s point about the shift to video and the company’s rise.  | story-first planner: endi"
+   },
+   {
+    "candidate_id": 29,
+    "reason": "V3 planner: independent review: ending leaves the viewer waiting for: The speaker ends with a hyperbolic statement ('is nuts now') that feels like the conclusion of a thought rather than a r | story-first planner: no natural boundary (a fin"
+   },
+   {
+    "candidate_id": 3,
+    "reason": "V3 planner: independent review: ending leaves the viewer waiting for: a concrete example or a specific story illustrating the 'hard lesson' mentioned in the final line | story-first planner: the opening begins in the middle of a thought; pa"
+   },
+   {
+    "candidate_id": 4,
+    "reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"prompting for sure be a great prompter understand the tools don't be people like i don't think my mom knows how to use excel\") | story-first planner: opening uncle"
+   },
+   {
+    "candidate_id": 5,
+    "reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"it was going to be the biggest transaction i had ever done\") | story-first planner: OutputTruncated: gpt-oss:20b: the answer was cut off at the length limit (num_c"
+   },
+   {
+    "candidate_id": 7,
+    "reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"i guess that's what they're there for. and so we did.\") | story-first planner: the opening begins in the middle of a thought; payoff arrives 33s in (more than 2.2 "
+   }
+  ]
+ },
+ "outcome": null
+}

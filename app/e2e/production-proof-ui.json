@@ -3,13 +3,13 @@
   {
    "name": "open Serhant workspace from Campaigns",
    "ok": true,
-   "secs": 0.2,
+   "secs": 0.7,
    "detail": ""
   },
   {
    "name": "start is not offered while footage is missing, and says why",
    "ok": true,
-   "secs": 0.2,
+   "secs": 0.1,
    "detail": ""
   },
   {
@@ -40,7 +40,7 @@
    "name": "start a 2-clip production labelled as an integration test",
    "ok": true,
    "secs": 0.2,
-   "detail": "run_7891ec2581"
+   "detail": "run_0f401c2dd6"
   },
   {
    "name": "a second start is refused while running",
@@ -51,7 +51,7 @@
   {
    "name": "watch the real stages until the run finishes (up to 120 min)",
    "ok": false,
-   "secs": 2882.5,
+   "secs": 3582.8,
    "error": "no clips produced"
   },
   {
@@ -63,25 +63,31 @@
   {
    "name": "clips are in Review with three headline options, not approved",
    "ok": false,
-   "secs": 0,
-   "error": "Cannot read properties of undefined (reading 'clip_id')"
+   "secs": 30,
+   "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Open in Review' }).first()\u001b[22m\n"
   },
   {
    "name": "clips appear in Library as awaiting review",
    "ok": false,
-   "secs": 0.2,
-   "error": "no G clips in library"
+   "secs": 0.1,
+   "error": "Unexpected token 'I', \"Internal S\"... is not valid JSON"
+  },
+  {
+   "name": "a produced clip can be approved (test approval) and packaged: production exports are Instagram files",
+   "ok": false,
+   "secs": 0,
+   "error": "Unexpected token 'I', \"Internal S\"... is not valid JSON"
   },
   {
    "name": "no console errors",
-   "ok": true,
+   "ok": false,
    "secs": 0,
-   "detail": ""
+   "error": "Failed to load resource: the server responded with a status of 500 (Internal Server Error) | Failed to load resource: the server responded with a status of 500 (Internal Server Error) | Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
   }
  ],
  "timeline": [
   {
-   "at": "2026-12-14T22:40:07.937Z",
+   "at": "2026-12-14T23:30:12.103Z",
    "min": 0,
    "status": "queued",
    "stages": [
@@ -94,12 +100,12 @@
    "clips": []
   },
   {
-   "at": "2026-12-14T22:40:28.051Z",
+   "at": "2026-12-14T23:30:32.199Z",
    "min": 0.3,
-   "status": "queued",
+   "status": "running",
    "stages": [
     "prepare:reused:",
-    "select:running:19",
+    "select:running:20",
     "plan:pending:",
     "import:pending:",
     "render:pending:"
@@ -107,31 +113,40 @@
    "clips": []
   },
   {
-   "at": "2026-12-14T23:09:29.385Z",
-   "min": 29.4,
+   "at": "2026-12-14T23:43:32.834Z",
+   "min": 13.3,
    "status": "running",
    "stages": [
     "prepare:reused:",
-    "select:done:1747",
-    "plan:running:13",
+    "select:done:786",
+    "plan:running:14",
     "import:pending:",
     "render:pending:"
    ],
    "clips": []
   },
   {
-   "at": "2026-12-14T23:28:10.339Z",
-   "min": 48,
+   "at": "2026-12-15T00:29:54.838Z",
+   "min": 59.7,
    "status": "completed",
    "stages": [
     "prepare:reused:",
-    "select:done:1747",
-    "plan:done:1134",
+    "select:done:786",
+    "plan:done:2796",
     "import:done:0",
     "render:pending:"
    ],
    "clips": []
   }
  ],
- "errors": []
+ "errors": [
+  "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+  "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+  "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+  "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+  "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+  "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+  "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+  "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+ ]
 }
