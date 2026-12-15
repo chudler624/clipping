@@ -198,7 +198,7 @@ function ImportMetaTrack({ reload }: { reload: () => void }) {
     <summary style={{ cursor: "pointer" }}>Import a Meta Sound Collection track</summary>
     <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
       <p className="muted">Download the official file from <a href="https://www.facebook.com/sound/collection/" target="_blank" rel="noreferrer">Meta Sound Collection</a>, then choose it here. This imports the music, not just a reference. For Instagram and Facebook only; not TikTok or YouTube. This app does not fetch audio from links.</p>
-      <label>Downloaded music file<input className="field" type="file" accept=".mp3,.wav,.m4a,.flac,.ogg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
+      <label>Downloaded music file<input className="field" type="file" accept=".mp3,.wav,.m4a,.flac,.ogg,.mp4" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
       <label>Track title<input className="field" maxLength={160} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
       <label>Artist<input className="field" maxLength={160} value={creator} onChange={(e) => setCreator(e.target.value)} /></label>
       <label>Official download link or track ID<input className="field" maxLength={300} value={track} onChange={(e) => setTrack(e.target.value)} /></label>
