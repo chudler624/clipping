@@ -94,7 +94,7 @@ async function revise(text, waitInterpretation = true) {
       const r = await approve(S.v3); ok(r.ok(), "approve " + (await r.text()).slice(0, 200));
       await page.reload(); await page.waitForSelector("text=Approved");
       const after = (await api("/api/library")).items.find((i) => i.code === "P05"); eq(after.status, "approved", "status"); ok(after.approved_versions.length === 1 && after.approved_versions[0].is_test, "test approval labelled");
-      await page.getByRole("searchbox").or(page.locator("input[type=search]")).first().fill("P05"); await shot("a-4-library"); return after.status_label;
+      await page.getByLabel(/Search/).fill("P05"); await shot("a-4-library"); return after.status_label;
     });
 
     // ------------------------------------------------------------ D: ready to post -> paid (manual lifecycle)
@@ -129,8 +129,8 @@ async function revise(text, waitInterpretation = true) {
     await step("B existing campaign: pasting its own link finds it (no duplicate, no network)", async () => {
       await goto("/campaigns"); await page.locator("summary", { hasText: "Add a campaign" }).click();
       await page.getByLabel("Campaign page link").fill("https://www.contentrewards.com/c/campaigns/0c325871-d6b5-48e5-a19b-1f8f75a4839c");
-      await page.getByRole("button", { name: "Read the campaign page" }).click(); await page.waitForSelector("h1");
-      ok(/Serhant/i.test(await page.locator("h1").innerText()), "opened existing campaign workspace");
+      await page.getByRole("button", { name: "Read the campaign page" }).click();       await page.waitForFunction(() => /#\/campaigns\/[^/]+$/.test(location.hash), null, { timeout: 15000 });
+      await page.locator("h1", { hasText: /Serhant/i }).waitFor({ timeout: 15000 });
       eq((await api("/api/campaigns")).campaigns.filter((c) => /serhant/i.test(c.name)).length, 1, "no duplicate");
     });
     await step("B manual campaign + pasted brief: values are unconfirmed until the owner confirms", async () => {
