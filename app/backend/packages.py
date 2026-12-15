@@ -77,9 +77,14 @@ def _record(session, pkg_id: str, rows: list[dict], rv_id: str | None):
         session.add(M.PackageCheck(package_id=pkg_id, check_id=r["id"], kind=r["kind"], status=r["status"], detail=r["detail"], requirement_version_id=rv_id))
 
 
+def _record_root(version: M.ClipVersion) -> str:
+    """Where the render's own subtitle record lives: its engine folder when it has one, otherwise the folder of the video."""
+    return version.engine_dir if version.engine_dir and Path(version.engine_dir).is_dir() else version.mp4_path
+
+
 def _disclosure_checks(session, pkg: M.PostingPackage, version: M.ClipVersion) -> list[dict]:
     """The disclosure plan applied to this exact file and caption. Measured (from the file's own subtitle record and the caption text) and chosen are kept separate from what only you can do by hand."""
-    pl = D.plan(session, pkg.campaign_id, pkg.platform, version_path=version.mp4_path, caption=pkg.caption)
+    pl = D.plan(session, pkg.campaign_id, pkg.platform, version_path=_record_root(version), caption=pkg.caption)
     ch = pl["wording"]
     out = []
     if ch.get("text"):
@@ -102,8 +107,9 @@ def _disclosure_checks(session, pkg: M.PostingPackage, version: M.ClipVersion) -
         if ch.get("text") and baked["text"] and ch["text"].lower() not in baked["text"].lower() and not any("shows" in x for x in probs):
             probs.append(f"The file shows “{baked['text']}”, not the chosen wording “{ch['text']}”.")
         probs = [x for x in probs if not (x.startswith("The file shows") and ch.get("text") and baked["text"] and ch["text"].lower() in baked["text"].lower())]
-        out.append({"id": "video.disclosure_overlay", "kind": "technical", "status": "failed" if probs else "passed",
-                    "detail": " ".join(probs) if probs else f"The render's own subtitle record shows “{baked['text']}” from {baked['start_s']:.1f} s to {baked['end_s']:.1f} s. Read from that record, not measured from pixels."})
+        lay = pl["overlay_layout"]
+        out.append({"id": "video.disclosure_overlay", "kind": "technical", "status": "failed" if probs else "requires_attention" if lay else "passed",
+                    "detail": " ".join(probs + lay) if (probs or lay) else f"The render's own subtitle record shows “{baked['text']}” from {baked['start_s']:.1f} s to {baked['end_s']:.1f} s. Read from that record, not measured from pixels."})
     return out
 
 
@@ -274,4 +280,4 @@ def package_dict(session, pkg: M.PostingPackage) -> dict:
             "requirement_version_id": pkg.requirement_version_id, "approval_is_test": ap["is_test"], "media_url": f"/media/packages/{pkg.id}", "created_at": pkg.created_at.isoformat(),
             "checks": checks(session, pkg.id), "readiness": readiness(session, pkg.id), "campaign_id": pkg.campaign_id,
             "audio": AST.audio_handoff(session, v, pkg.campaign_id),
-            "disclosure_plan": D.plan(session, pkg.campaign_id, pkg.platform, version_path=v.mp4_path, caption=pkg.caption)}
+            "disclosure_plan": D.plan(session, pkg.campaign_id, pkg.platform, version_path=_record_root(v), caption=pkg.caption)}

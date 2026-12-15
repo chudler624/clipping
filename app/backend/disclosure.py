@@ -109,8 +109,10 @@ def current_choice(session, campaign_id: str) -> dict:
 
 
 def baked_overlay(version_path: str | Path) -> dict | None:
+    # version_path: the render's engine folder (preferred) or the video file beside it
     """What the render itself burned in, read from its own subtitle file: {'text','start_s','end_s','margin_v'}; None when no subtitle file exists beside the version."""
-    base = Path(version_path).parent
+    base = Path(version_path)
+    base = base if base.is_dir() else base.parent
     seen_any = None
     for ass in sorted(base.rglob("*.ass")):
         try:
@@ -124,7 +126,13 @@ def baked_overlay(version_path: str | Path) -> dict | None:
             st2 = re.search(r"^Style: Disclosure,(.*)$", txt, re.M)
             fields = st2.group(1).split(",") if st2 else []
             sec = lambda h, mi, s_: int(h) * 3600 + int(mi) * 60 + float(s_)
-            return {"text": m.group(7).strip(), "start_s": sec(*m.group(1, 2, 3)), "end_s": sec(*m.group(4, 5, 6)),
+            head_top = None
+            for yml in base.rglob("clipper.effective.yaml"):
+                hm = re.search(r"^headline:.*?^\s+position_y:\s*([\d.]+)", yml.read_text(encoding="utf-8", errors="replace"), re.M | re.S)
+                if hm:
+                    head_top = round(float(hm.group(1)) * 1920 - 20)           # the headline box starts about 20 px above its anchor (measured on a real export)
+                    break
+            return {"headline_top_px": head_top, "text": m.group(7).strip(), "start_s": sec(*m.group(1, 2, 3)), "end_s": sec(*m.group(4, 5, 6)),
                     "margin_v": int(fields[20]) if len(fields) > 20 and fields[20].isdigit() else None,
                     "font_size": int(float(fields[1])) if len(fields) > 1 else None, "file": str(ass)}
     if seen_any:
@@ -143,6 +151,7 @@ def caption_top_problem(caption: str, text: str | None) -> str | None:
 
 
 def plan(session, campaign_id: str, platform: str, *, version_path: str | Path | None = None, caption: str | None = None) -> dict:
+    # version_path: where to look for the render's own subtitle record (the engine folder, else the folder of the video)
     """The disclosure plan for one platform: each requirement, who does it, and what blocks Ready to Post. Pure reading; nothing is changed anywhere."""
     f = R.fields_of(R.current(session, campaign_id))
     choice = current_choice(session, campaign_id)
@@ -177,6 +186,7 @@ def plan(session, campaign_id: str, platform: str, *, version_path: str | Path |
                       "condition": "Needed if your own image appears or the content is promotion-focused. The brief also bars repetitive or non-matching thumbnails when it says so.", "who": "you", "status": "conditional"})
     baked = baked_overlay(version_path) if version_path else None
     overlay_problems: list[str] = []
+    overlay_layout: list[str] = []        # layout findings that need a look but do not by themselves stop posting
     if version_path:
         if baked is None:
             overlay_problems.append("The file's own subtitle record was not found, so the baked overlay cannot be read. Check the opening by eye before anything else.")
@@ -189,10 +199,14 @@ def plan(session, campaign_id: str, platform: str, *, version_path: str | Path |
                 overlay_problems.append(f"The overlay is on screen {baked['end_s'] - baked['start_s']:.1f} s; the plan needs at least {min(secs, MIN_OVERLAY_S):g} s.")
             if baked["start_s"] > 0.5:
                 overlay_problems.append("The overlay does not start at the beginning of the video.")
+            if baked.get("margin_v") is not None and baked.get("font_size") and baked.get("headline_top_px"):
+                bottom = round(baked["margin_v"] + 1.32 * baked["font_size"])               # box bottom, from the same real export: margin 236 / size 38 gave a box ending at 286 px
+                if bottom > baked["headline_top_px"] - 4:
+                    overlay_layout.append(f"The on-screen disclosure overlaps the headline box (estimated from the render's own layout numbers: the disclosure ends about {bottom} px from the top, the headline starts about {baked['headline_top_px']} px). Re-render with the safe layout.")
             if baked.get("margin_v") is not None and baked["margin_v"] < TOP_SAFE_MARGIN_PX:
-                overlay_problems.append(f"The overlay starts {baked['margin_v']} px from the top edge, inside the area the platforms' top bars cover (about {TOP_SAFE_MARGIN_PX} px of 1920).")
+                overlay_layout.append(f"The overlay starts {baked['margin_v']} px from the top edge, inside the area the platforms' top bars cover (about {TOP_SAFE_MARGIN_PX} px of 1920).")
     cap_problem = caption_top_problem(caption, text) if caption is not None else None
-    return {"platform": platform, "wording": choice, "components": comps, "blockers": blockers, "overlay_in_file": baked, "overlay_problems": overlay_problems, "caption_problem": cap_problem,
+    return {"platform": platform, "wording": choice, "components": comps, "blockers": blockers, "overlay_in_file": baked, "overlay_problems": overlay_problems, "overlay_layout": overlay_layout, "caption_problem": cap_problem,
             "native_not_accepted": NOT_ACCEPTED, "source": GUIDE_NOTE, "guide_url": GUIDE_URL, "brief_states_disclosure": bool((f.get("disclosure_policy") or {}).get("state") == "public_listing"),
             "ready_to_plan": not blockers}
 

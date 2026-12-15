@@ -216,3 +216,17 @@ def test_the_safe_disclosure_position_clears_the_measured_headline_box():
     top_after = round(0.093 * 1920)
     box_h = 62 * 44 / 38
     assert top_after - 12 + box_h < 268 - 20 and top_after - 12 >= D.TOP_SAFE_MARGIN_PX
+
+
+def test_a_disclosure_that_overlaps_the_headline_is_flagged_for_attention_not_a_blocker(session, tjr, settings, seeded):
+    approved(session, settings, seeded); choose(session, "ad", secs=3.0)
+    d = settings.versions_dir / "ver_v1"
+    (d / "render.ass").write_text(ASS.replace(",236,1", ",236,1") % ("03.00", "#ad"), encoding="utf-8")
+    (d / "clipper.effective.yaml").write_text("headline:\n  font_size: 60\n  position_y: 0.150\n", encoding="utf-8")
+    p = P.create_package(session, settings, version_id="ver_v1", platform="Instagram", handle="@a"); session.commit()
+    c = {x["id"]: x for x in P.checks(session, p.id)}["video.disclosure_overlay"]
+    assert c["status"] == "requires_attention" and "overlaps the headline" in c["detail"]
+    assert P.readiness(session, p.id)["ready"] is True                                        # shown to the owner; it does not stop a post by itself
+    (d / "render.ass").write_text(ASS.replace(",236,1", ",192,1").replace("Disclosure,Arial,38", "Disclosure,Arial,44") % ("03.00", "#ad"), encoding="utf-8")
+    P.revalidate(session, p.id); session.commit()
+    assert {x["id"]: x for x in P.checks(session, p.id)}["video.disclosure_overlay"]["status"] == "passed"

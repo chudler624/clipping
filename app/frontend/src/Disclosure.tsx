@@ -23,6 +23,7 @@ export function PlanList({ plan, compact = false }: { plan: DisclosurePlanT; com
       <ul className="list" style={{ listStyle: "none", paddingLeft: 0, marginTop: 8 }}>{plan.components.map(row)}</ul>
       {plan.overlay_in_file && <div className="muted" style={{ fontSize: 12.5 }}>This file's own subtitle record shows “{plan.overlay_in_file.text}” from {plan.overlay_in_file.start_s.toFixed(1)} s to {plan.overlay_in_file.end_s.toFixed(1)} s (read from the record, not from pixels).</div>}
       {plan.overlay_problems.map((p, i) => <div key={i} className="callout block" role="alert">{p}</div>)}
+      {(plan.overlay_layout ?? []).map((p, i) => <div key={i} className="callout" role="note">{p}</div>)}
       <div className="muted" style={{ fontSize: 12 }}>Source: {plan.source}. <a href={plan.guide_url} target="_blank" rel="noopener noreferrer">Open the guide</a></div>
     </div>);
 }

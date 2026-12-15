@@ -132,7 +132,7 @@ export type DisclosureComponent = {
 };
 export type DisclosurePlanT = {
   platform: string; wording: { text: string | null; overlay_text?: string; overlay_seconds?: number; why?: string; legacy?: boolean; state: string; source?: string };
-  components: DisclosureComponent[]; blockers: string[]; overlay_in_file: { text: string; start_s: number; end_s: number } | null; overlay_problems: string[]; caption_problem: string | null; source: string; guide_url: string; ready_to_plan: boolean;
+  components: DisclosureComponent[]; blockers: string[]; overlay_in_file: { text: string; start_s: number; end_s: number } | null; overlay_problems: string[]; overlay_layout?: string[]; caption_problem: string | null; source: string; guide_url: string; ready_to_plan: boolean;
 };
 export type DisclosureView = {
   choice: DisclosurePlanT["wording"]; wordings: Record<string, { label: string; needs_partner: boolean; guide: string }>; not_accepted: string[]; guide_url: string; source: string;
