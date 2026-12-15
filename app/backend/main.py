@@ -77,6 +77,11 @@ class AssetPatchIn(BaseModel):
     model_config = {"extra": "allow"}
 
 
+class ArchiveIn(BaseModel):
+    archived: bool = True
+    reason: str = Field(default="", max_length=300)
+
+
 class ClearanceIn(BaseModel):
     campaign_id: str
     status: str
@@ -998,9 +1003,9 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
     # ---------------------------------------------------------------- asset library and trend references
     @app.get("/api/assets")
     def list_assets(q: str | None = None, type: str | None = None, mood: str | None = None, purpose: str | None = None, rights: str | None = None, campaign_id: str | None = None,
-                    platform: str | None = None, s=Depends(db)):
-        rows = AST.search(s, settings, q=q, type=type, mood=mood, purpose=purpose, rights=rights, campaign_id=campaign_id, platform=platform)
-        return {"assets": rows, "count": len(rows), "note": "Rights are evaluated per campaign. 'Local preview only' assets may be heard in experiments but cannot go to Ready to Post."}
+                    platform: str | None = None, archived: str = "hide", s=Depends(db)):
+        rows = AST.search(s, settings, q=q, type=type, mood=mood, purpose=purpose, rights=rights, campaign_id=campaign_id, platform=platform, archived=archived if archived in ("hide", "only", "include") else "hide")
+        return {"assets": rows, "count": len(rows), "archived_count": len(AST.search(s, settings, archived="only")), "note": "Rights are evaluated per campaign. 'Local preview only' assets may be heard in experiments but cannot go to Ready to Post."}
 
     @app.post("/api/assets", status_code=201)
     def add_asset(body: AssetIn, s=Depends(db)):
@@ -1031,6 +1036,11 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
     def clear_asset(asset_id: str, body: ClearanceIn, s=Depends(db)):
         AST.set_clearance(s, asset_id, body.campaign_id, body.status, body.evidence)
         return AST.asset_dict(s, settings, s.get(M.Asset, asset_id), body.campaign_id, detail=True)
+
+    @app.post("/api/assets/{asset_id}/archive")
+    def archive_asset(asset_id: str, body: ArchiveIn, s=Depends(db)):
+        a = AST.set_archived(s, asset_id, body.archived, body.reason)
+        return AST.asset_dict(s, settings, a, detail=True)
 
     @app.post("/api/assets/{asset_id}/verify")
     def verify_asset(asset_id: str, s=Depends(db)):

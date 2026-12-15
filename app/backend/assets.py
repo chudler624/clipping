@@ -120,11 +120,13 @@ def evaluate(a: M.Asset, clearance: dict, settings: Settings | None = None, *, c
             "label": {"blocked": "Cannot be used: licence not usable", "local_preview_only": "Local preview only: not cleared for posting", "publication_ok": "Cleared for this campaign"}[state]}
 
 
-def require_renderable(session, settings: Settings, asset_id: str, campaign_id: str | None, *, purpose: str = "preview") -> M.Asset:
+def require_renderable(session, settings: Settings, asset_id: str, campaign_id: str | None, *, purpose: str = "preview", allow_archived: bool = False) -> M.Asset:
     """Gate used before an asset is rendered into anything. purpose: preview (local experiment) or publication (a version that may be handed over)."""
     a = session.get(M.Asset, asset_id)
     if not a:
         raise AssetError("not_found", "No such asset.")
+    if a.archived_at and not allow_archived:
+        raise AssetError("asset_archived", "This asset is archived and is not offered for new edits" + (f" ({a.archive_reason})" if a.archive_reason else "") + ". Restore it first if you want it back.")
     ev = evaluate(a, current_clearance(session, asset_id, campaign_id), settings)
     if not ev["render_allowed"]:
         raise AssetError("asset_blocked", "This asset cannot be used: " + "; ".join(ev["license_problems"]) + ".", problems=ev["license_problems"])
@@ -201,6 +203,19 @@ def verify_asset(session, settings: Settings, asset_id: str) -> dict:
     return {"hash_ok": ok, "checked": M.now().isoformat()}
 
 
+def set_archived(session, asset_id: str, archived: bool, reason: str = "") -> M.Asset:
+    """Hide (or restore) an asset. Nothing is deleted: the file, its hash, its rights record, its clearances and every version that used it are kept."""
+    a = session.get(M.Asset, asset_id)
+    if not a:
+        raise AssetError("not_found", "No such asset.")
+    if archived:
+        a.archived_at, a.archive_reason = M.now().isoformat(timespec="seconds"), (reason or "").strip()[:300]
+    else:
+        a.archived_at = a.archive_reason = None
+    S.audit(session, "asset.archived" if archived else "asset.restored", "asset", asset_id, {"reason": (reason or "")[:300], "sha256": a.sha256})
+    return a
+
+
 def update_asset(session, asset_id: str, patch: dict) -> M.Asset:
     a = session.get(M.Asset, asset_id)
     if not a:
@@ -226,6 +241,7 @@ def asset_dict(session, settings: Settings, a: M.Asset, campaign_id: str | None 
     ev = evaluate(a, cl, settings)
     d = {"id": a.id, "type": a.type, "title": a.title, "creator": a.creator, "mood": a.mood, "purposes": json.loads(a.purposes_json or "[]"), "duration_s": a.duration_s, "format": a.format, "origin": a.origin,
          "sha256": a.sha256, "license_name": a.license_name, "use_scope": a.use_scope, "owner_confirmed": a.owner_confirmed, "rights": ev, "clearance": cl,
+         "archived": bool(a.archived_at), "archived_at": a.archived_at, "archive_reason": a.archive_reason,
          "media_url": f"/media/assets/{a.id}" if a.type in ("music", "sfx", "photo", "graphic", "overlay", "watermark", "broll", "reaction") else None,
          "campaign_id": campaign_id}
     if detail:
@@ -239,9 +255,12 @@ def asset_dict(session, settings: Settings, a: M.Asset, campaign_id: str | None 
 
 
 def search(session, settings: Settings, *, q: str | None = None, type: str | None = None, mood: str | None = None, purpose: str | None = None, rights: str | None = None,
-           campaign_id: str | None = None, platform: str | None = None) -> list[dict]:
+           campaign_id: str | None = None, platform: str | None = None, archived: str = "hide") -> list[dict]:
+    """archived: 'hide' (default: archived assets are not browsed or recommended), 'only', or 'include'."""
     out = []
     for a in session.execute(select(M.Asset).order_by(M.Asset.type, M.Asset.title)).scalars():
+        if archived == "hide" and a.archived_at: continue
+        if archived == "only" and not a.archived_at: continue
         if type and a.type != type: continue
         if mood and (a.mood or "").lower() != mood.lower(): continue
         d = asset_dict(session, settings, a, campaign_id)

@@ -1,0 +1,256 @@
+{
+ "id": "audio_beds_v2",
+ "creator": "this project (synthesised locally with numpy by scripts/make_audio_beds_v2.py)",
+ "source_url": "none: synthesised",
+ "license": "Original work of this project: every sound is computed from the code in scripts/make_audio_beds_v2.py. No samples, loops, recordings or third-party audio, and not an imitation of any specific recording.",
+ "commercial_use": true,
+ "synchronization_allowed": true,
+ "modification_allowed": true,
+ "attribution_required": false,
+ "has_lyrics": false,
+ "acquired": "2026-12-15",
+ "cost_usd": 0,
+ "content_id_risk": "none expected (computed, not sampled); not checked against any fingerprinting system",
+ "listening_note": "NOT LISTENED TO by the assistant (it cannot hear). Measured only: duration, peak, RMS, loudness, onset tempo and spectral shape. Whether these are good is the owner's call; audition before relying on any of them.",
+ "campaign_compatibility": {
+  "label": "Local preview only until the owner confirms the record and clears it for a campaign."
+ },
+ "files": {
+  "pocket_funk": {
+   "type": "music",
+   "file": "assets/audio/original/v2/pocket_funk.mp3",
+   "sha256": "8c58775c55ffb03416ba1b80c9fc6ad3af21791ce3917d17ccb024005c32cfe8",
+   "title": "Pocket Funk",
+   "mood": "energetic",
+   "purposes": [
+    "upbeat story",
+    "quick win",
+    "confident claim"
+   ],
+   "description": "100 bpm, E minor. Funk groove: straight-16th hi-hats, a syncopated slap-style bass riff, short minor-9 chord stabs from bar 3, and a vibrato lead motif (E-G-A-G, then up to B) from bar 5.",
+   "duration_s": 40.0,
+   "peak_db": -0.777841,
+   "rms_db": -16.453179,
+   "lufs": -14.3,
+   "features": {
+    "onset_period_bpm_unreliable": 100.4,
+    "spectral_centroid_hz": 1476,
+    "onsets_per_s": 5.9,
+    "band_shape": [
+     -0.8,
+     -0.32,
+     -1.08,
+     -1.24,
+     -0.82,
+     -1.63,
+     -2.0,
+     -1.54
+    ]
+   }
+  },
+  "soft_hop": {
+   "type": "music",
+   "file": "assets/audio/original/v2/soft_hop.mp3",
+   "sha256": "e9f28ec39417b1a1db13a61e8c913ea31fa23dbdc064093d529311c97f611b9c",
+   "title": "Soft Hop",
+   "mood": "reflective",
+   "purposes": [
+    "reflective story",
+    "personal lesson",
+    "calm explanation"
+   ],
+   "description": "84 bpm, D minor. Laid-back swung hip-hop: soft kick and snare, electric-piano chords (Dm9, G7, Cmaj7, Am7) strummed twice a bar, a bell motif that answers the chords from bar 3.",
+   "duration_s": 40.0,
+   "peak_db": -1.244484,
+   "rms_db": -16.022183,
+   "lufs": -14.2,
+   "features": {
+    "onset_period_bpm_unreliable": 61.8,
+    "spectral_centroid_hz": 288,
+    "onsets_per_s": 8.18,
+    "band_shape": [
+     -0.67,
+     -0.54,
+     -0.71,
+     -0.72,
+     -1.05,
+     -1.82,
+     -2.42,
+     -2.82
+    ]
+   }
+  },
+  "night_drive": {
+   "type": "music",
+   "file": "assets/audio/original/v2/night_drive.mp3",
+   "sha256": "437a1640604f89922d9cbca359ce6d7a358cf3b35276046d9390e533d7df52d2",
+   "title": "Night Drive",
+   "mood": "driving",
+   "purposes": [
+    "momentum",
+    "fast list",
+    "hype"
+   ],
+   "description": "120 bpm, A minor. Four-on-the-floor house: kick, clap, off-beat open hat and bass, a pad (Am, F, C, G) that pumps with the kick, and a 16th-note arpeggio that enters at bar 3.",
+   "duration_s": 40.0,
+   "peak_db": -1.156025,
+   "rms_db": -13.399788,
+   "lufs": -11.8,
+   "features": {
+    "onset_period_bpm_unreliable": 119.7,
+    "spectral_centroid_hz": 529,
+    "onsets_per_s": 6.53,
+    "band_shape": [
+     -0.59,
+     -0.36,
+     -0.9,
+     -1.35,
+     -0.96,
+     -1.84,
+     -2.21,
+     -2.31
+    ]
+   }
+  },
+  "pluck_stroll": {
+   "type": "music",
+   "file": "assets/audio/original/v2/pluck_stroll.mp3",
+   "sha256": "1b87aae6dda14520c14a4cfc5fb409e0173d0e720fc0ebf83d48ecf4426137c5",
+   "title": "Pluck Stroll",
+   "mood": "warm",
+   "purposes": [
+    "feel-good",
+    "advice",
+    "friendly"
+   ],
+   "description": "108 bpm, G major. Acoustic pop stroll: strummed plucked-string chords (G, D, Em, C), root-and-fifth bass, soft kick, rim-click backbeat, shaker, and a singable whistle-like tune from bar 3.",
+   "duration_s": 40.0,
+   "peak_db": -1.127538,
+   "rms_db": -16.118315,
+   "lufs": -13.1,
+   "features": {
+    "onset_period_bpm_unreliable": 71.2,
+    "spectral_centroid_hz": 925,
+    "onsets_per_s": 8.45,
+    "band_shape": [
+     -0.8,
+     -1.03,
+     -1.31,
+     -0.82,
+     -0.5,
+     -0.82,
+     -1.15,
+     -2.13
+    ]
+   }
+  },
+  "dark_trap": {
+   "type": "music",
+   "file": "assets/audio/original/v2/dark_trap.mp3",
+   "sha256": "2fcc726201f19cfe2d878540d0f9bfddaed540de4fe117e6aa06546fe175ce79",
+   "title": "Dark Trap",
+   "mood": "serious",
+   "purposes": [
+    "tension",
+    "stakes",
+    "big number"
+   ],
+   "description": "140 bpm (half-time), F# minor. Trap: 808 sub riff with glide, clap on the third beat, rolling hats with a roll every fourth bar, and a sparse minor bell line from bar 3.",
+   "duration_s": 40.0,
+   "peak_db": -1.008107,
+   "rms_db": -11.668039,
+   "lufs": -9.7,
+   "features": {
+    "onset_period_bpm_unreliable": 93.8,
+    "spectral_centroid_hz": 647,
+    "onsets_per_s": 4.78,
+    "band_shape": [
+     -0.44,
+     -1.9,
+     -2.22,
+     -3.15,
+     -0.26,
+     -1.25,
+     -2.06,
+     -2.64
+    ]
+   }
+  },
+  "soft_whoosh": {
+   "type": "sfx",
+   "file": "assets/audio/sfx/v2/soft_whoosh.wav",
+   "sha256": "e9cb06e7fbfc6d43a2c0b58faedb2f0b0fabd9d02c5ac19ebec19dc1a6a3e40a",
+   "title": "Soft Whoosh",
+   "mood": "neutral",
+   "purposes": [
+    "transition between two shots"
+   ],
+   "description": "A filtered-noise sweep that rises through five bands and falls away (0.9 s).",
+   "duration_s": 0.9,
+   "peak_db": -1.938399,
+   "rms_db": -14.761375,
+   "lufs": -7.9
+  },
+  "sub_drop": {
+   "type": "sfx",
+   "file": "assets/audio/sfx/v2/sub_drop.wav",
+   "sha256": "fc73fe8cc2ea919a0a564ab2aade7f1c72e239b5f3bada62e5164c11665aca19",
+   "title": "Sub Drop",
+   "mood": "serious",
+   "purposes": [
+    "land a heavy line",
+    "reveal a big number"
+   ],
+   "description": "A pitch-falling sub-bass thump with a short click on top (1.2 s).",
+   "duration_s": 1.2,
+   "peak_db": -1.938399,
+   "rms_db": -8.273949,
+   "lufs": -10.1
+  },
+  "short_riser": {
+   "type": "sfx",
+   "file": "assets/audio/sfx/v2/short_riser.wav",
+   "sha256": "ae56bfaffae0cd517405e2ffc6f24687007482500e3f997eee75ba3f96f89d95",
+   "title": "Short Riser",
+   "mood": "tension",
+   "purposes": [
+    "build into a reveal"
+   ],
+   "description": "A rising tone with a noise sweep that stops on the beat (1.6 s).",
+   "duration_s": 1.6,
+   "peak_db": -1.938399,
+   "rms_db": -14.840155,
+   "lufs": -9.4
+  },
+  "double_pop": {
+   "type": "sfx",
+   "file": "assets/audio/sfx/v2/double_pop.wav",
+   "sha256": "3e3150757dbf2cb4c45656a82ca70209ddfc3ff806fc748c09f44d851aa53ea6",
+   "title": "Double Pop",
+   "mood": "positive",
+   "purposes": [
+    "light accent on a word"
+   ],
+   "description": "Two short pitched pops 90 ms apart (0.35 s).",
+   "duration_s": 0.35,
+   "peak_db": -1.938399,
+   "rms_db": -15.350739,
+   "lufs": -70.0
+  }
+ },
+ "distinctness": {
+  "note": "Mean absolute difference of the 8-band log spectral shape between beds (0 = identical shape). Measured, not judged by ear.",
+  "pairs": {
+   "pocket_funk / soft_hop": 0.42,
+   "pocket_funk / night_drive": 0.23,
+   "pocket_funk / pluck_stroll": 0.49,
+   "pocket_funk / dark_trap": 0.89,
+   "soft_hop / night_drive": 0.24,
+   "soft_hop / pluck_stroll": 0.6,
+   "soft_hop / dark_trap": 0.93,
+   "night_drive / pluck_stroll": 0.57,
+   "night_drive / dark_trap": 0.82,
+   "pluck_stroll / dark_trap": 0.82
+  }
+ }
+}

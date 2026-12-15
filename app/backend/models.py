@@ -435,6 +435,8 @@ class Asset(Base):
     mood = Column(String)
     purposes_json = Column(Text, default="[]")
     notes = Column(Text, default="")
+    archived_at = Column(String)                            # set = hidden from default browsing and from every recommendation; the file, hash, rights record and every version that used it stay
+    archive_reason = Column(Text)
     created_at = Column(DateTime, default=now)
 
 

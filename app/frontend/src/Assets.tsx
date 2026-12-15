@@ -5,6 +5,7 @@ import type { Library as Lib } from "./types";
 
 type Rights = { state: "blocked" | "local_preview_only" | "publication_ok"; label: string; license_problems: string[]; publication_problems: string[]; hash_ok: boolean | null; campaign_status: string };
 type AssetRow = {
+  archived?: boolean; archived_at?: string | null; archive_reason?: string | null;
   id: string; type: string; title: string; creator: string | null; mood: string | null; purposes: string[]; duration_s: number | null; format: string; origin: string; sha256: string;
   license_name: string | null; use_scope: string; owner_confirmed: boolean; rights: Rights; clearance: { status: string; evidence: string; at: string | null }; media_url: string | null;
   license_evidence?: string; license_source?: string; source_url?: string; creation_method?: string; commercial_use?: string; sync_permission?: string; modification_permission?: string;
@@ -34,7 +35,8 @@ function AssetCard({ a, campaign, campaigns, reload }: { a: AssetRow; campaign: 
   };
   return (
     <article className="card" style={{ display: "grid", gap: 8 }} aria-label={a.title}>
-      <div className="row2" style={{ justifyContent: "space-between" }}><b>{a.title}</b><span className={RIGHTS_TAG[a.rights.state]} title={a.rights.label}>{RIGHTS_TEXT[a.rights.state]}</span></div>
+      <div className="row2" style={{ justifyContent: "space-between" }}><b>{a.title}</b><span>{a.archived && <span className="tag plain" style={{ marginRight: 6 }} title={a.archive_reason ?? ""}>Archived</span>}<span className={RIGHTS_TAG[a.rights.state]} title={a.rights.label}>{RIGHTS_TEXT[a.rights.state]}</span></span></div>
+      {a.archived && a.archive_reason && <div className="muted" style={{ fontSize: 12.5 }}>Archived: {a.archive_reason}. The file, its hash and every version that used it are kept.</div>}
       <div className="muted num" style={{ fontSize: 12.5 }}>{a.type === "sfx" ? "Sound effect" : a.type} · {a.duration_s ? `${a.duration_s.toFixed(1)} s · ` : ""}{a.origin === "original" ? "made by this project" : a.creator ?? "creator unknown"}{a.mood ? ` · ${a.mood}` : ""}</div>
       {a.purposes.length > 0 && <div style={{ fontSize: 13 }}>{a.purposes.join(" · ")}</div>}
       {a.media_url && (a.type === "music" || a.type === "sfx") && <audio controls preload="none" src={a.media_url} style={{ width: "100%" }} aria-label={`Preview ${a.title}`} />}
@@ -45,6 +47,9 @@ function AssetCard({ a, campaign, campaigns, reload }: { a: AssetRow; campaign: 
         <button className="btn sm" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Hide rights" : "Rights and licence"}</button>
         <button className="btn sm" onClick={() => tryUse("preview")}>Try in a preview</button>
         <button className="btn sm" onClick={() => tryUse("publication")}>Try for a post</button>
+        {a.archived
+          ? <button className="btn sm" onClick={() => act(() => post(`/api/assets/${a.id}/archive`, { archived: false }), "Restored: it is offered again.")}>Restore</button>
+          : <button className="btn sm" onClick={() => act(() => post(`/api/assets/${a.id}/archive`, { archived: true, reason: "Archived by you from the library" }), "Archived: hidden from browsing and recommendations. Nothing was deleted.")}>Archive</button>}
       </div>
       {msg && <div role="status" className={msg.ok ? "tag ok" : "tag flag"} style={{ whiteSpace: "normal", justifySelf: "start" }}>{msg.text}</div>}
       {open && d && (
@@ -171,11 +176,11 @@ function TrendCard({ t, lib, campaigns }: { t: Trend; lib: Lib | null; campaigns
 
 export function AssetsPage() {
   const [tab, setTab] = useState<"music" | "sfx" | "visual" | "trends">("music"), [rows, setRows] = useState<AssetRow[]>([]), [campaigns, setCampaigns] = useState<Camp[]>([]), [campaign, setCampaign] = useState("");
-  const [q, setQ] = useState(""), [rights, setRights] = useState(""), [lib, setLib] = useState<Lib | null>(null), [msg, setMsg] = useState("");
+  const [q, setQ] = useState(""), [rights, setRights] = useState(""), [arch, setArch] = useState<"hide" | "include" | "only">("hide"), [archivedCount, setArchivedCount] = useState(0), [lib, setLib] = useState<Lib | null>(null), [msg, setMsg] = useState("");
   const load = useCallback(() => {
-    const p = new URLSearchParams(); if (q.trim()) p.set("q", q.trim()); if (rights) p.set("rights", rights); if (campaign) p.set("campaign_id", campaign);
-    get<{ assets: AssetRow[] }>(`/api/assets?${p}`).then((r) => setRows(r.assets)).catch(() => setRows([]));
-  }, [q, rights, campaign]);
+    const p = new URLSearchParams(); if (q.trim()) p.set("q", q.trim()); if (rights) p.set("rights", rights); if (campaign) p.set("campaign_id", campaign); p.set("archived", arch);
+    get<{ assets: AssetRow[]; archived_count?: number }>(`/api/assets?${p}`).then((r) => { setRows(r.assets); setArchivedCount(r.archived_count ?? 0); }).catch(() => setRows([]));
+  }, [q, rights, campaign, arch]);
   useEffect(load, [load]);
   useEffect(() => { get<{ campaigns: Camp[] }>("/api/campaigns").then((r) => setCampaigns(r.campaigns ?? [])).catch(() => undefined); get<Lib>("/api/library").then(setLib).catch(() => undefined); }, []);
   const shown = rows.filter((r) => (tab === "music" ? r.type === "music" : tab === "sfx" ? r.type === "sfx" : !["music", "sfx"].includes(r.type)));
@@ -194,11 +199,13 @@ export function AssetsPage() {
           <div className="row2">
             <label className="row2"><Search size={14} aria-hidden /><span className="sr">Search assets</span><input className="field" style={{ width: 260 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, mood or purpose" /></label>
             <select className="field" style={{ width: "auto" }} aria-label="Filter by rights" value={rights} onChange={(e) => setRights(e.target.value)}><option value="">Any rights state</option><option value="publication_ok">Cleared for this campaign</option><option value="local_preview_only">Local preview only</option><option value="blocked">Cannot be used</option></select>
+            <select className="field" style={{ width: "auto" }} aria-label="Archived items" value={arch} onChange={(e) => setArch(e.target.value as "hide" | "include" | "only")}><option value="hide">Hide archived</option><option value="include">Show archived too</option><option value="only">Only archived</option></select>
+            {archivedCount > 0 && arch === "hide" && <span className="muted" style={{ fontSize: 12.5 }}>{archivedCount} archived item{archivedCount === 1 ? "" : "s"} hidden</span>}
             <button className="btn" onClick={() => post<{ added: number; skipped: number; problems: string[] }>("/api/assets/seed").then((r) => { setMsg(`Imported ${r.added} project file${r.added === 1 ? "" : "s"}${r.skipped ? `; ${r.skipped} already there` : ""}${r.problems.length ? `; ${r.problems.length} problem${r.problems.length === 1 ? "" : "s"}: ${r.problems[0]}` : ""}.`); load(); })}>Import project audio and footage</button>
             {msg && <span role="status" className="muted" style={{ fontSize: 12.5 }}>{msg}</span>}
           </div>
           <AddAsset reload={load} />
-          {shown.length === 0 ? <div className="card"><p>{rows.length === 0 ? "The library is empty. Import the project's own audio and authorised footage, or add a file you are licensed to use." : "Nothing matches these filters."}</p></div> : (
+          {shown.length === 0 ? <div className="card"><p>{rows.length === 0 && archivedCount > 0 && arch === "hide" ? `Everything here is archived (${archivedCount}). Import the project's current audio, or choose “Show archived too”.` : rows.length === 0 ? "The library is empty. Import the project's own audio and authorised footage, or add a file you are licensed to use." : "Nothing matches these filters."}</p></div> : (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 14 }}>{shown.map((a) => <AssetCard key={a.id} a={a} campaign={campaign} campaigns={campaigns} reload={load} />)}</div>)}
         </>
       )}
