@@ -242,3 +242,8 @@ app/data-e2e-story-qwen/
 app/e2e/story-report-*.json
 app/e2e/story-state.json
 app/e2e/story-server.log
+app/data-rehearsal*/
+app/data-backups/
+app/data-e2e-*/
+app/data-controls/
+app/data-owner-*/
