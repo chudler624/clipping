@@ -33,6 +33,28 @@ def chat_json(model: str, system: str, user: str, schema: dict, *, num_ctx: int 
     return out
 
 
+def describe_image(model: str, image_path: str, prompt: str, schema: dict, *, num_ctx: int = 4096, num_predict: int = 300, timeout: float = 240.0) -> dict:
+    """Ask a LOCAL vision model about one still image (base64 over localhost; nothing leaves the machine). Schema-constrained JSON, temperature 0."""
+    import base64
+    with open(image_path, "rb") as f:
+        img = base64.b64encode(f.read()).decode()
+    body = {"model": model, "stream": False, "format": schema, "think": False, "options": {"temperature": 0.0, "num_ctx": num_ctx, "num_predict": num_predict, "seed": 7},
+            "messages": [{"role": "user", "content": prompt, "images": [img]}]}
+    rq = urllib.request.Request(BASE_URL + "/api/chat", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(rq, timeout=timeout) as r:
+            msg = json.loads(r.read())["message"]["content"]
+    except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+        raise ModelUnavailable(f"{type(e).__name__}: {e}") from e
+    try:
+        out = json.loads(msg)
+    except json.JSONDecodeError as e:
+        raise BadModelOutput(f"not JSON: {msg[:120]!r}") from e
+    if not isinstance(out, dict):
+        raise BadModelOutput("expected a JSON object")
+    return out
+
+
 def installed_models(timeout: float = 3.0) -> list[str]:
     try:
         with urllib.request.urlopen(BASE_URL + "/api/tags", timeout=timeout) as r:

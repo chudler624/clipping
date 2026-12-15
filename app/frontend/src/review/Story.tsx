@@ -71,6 +71,7 @@ export function StoryTab({ detail, view, refresh, seek, openVersion, compare }: 
   const plan: StoryPlan | undefined = (selected && (data?.plans ?? []).find((p) => p.plan_id === selected)) || defaultPlan;
   const planFamily = plan ? (data?.plans ?? []).filter((p) => p.target_version_id === plan.target_version_id) : [];
   const planRenders = (p: StoryPlan): StoryRender[] => (data?.renders ?? []).filter((r) => r.plan_id === p.plan_id);
+  const broll = async () => { setBusy(true); setErr(null); try { await post(`/api/versions/${view.id}/broll-plan`); await load(); } catch (e) { setErr(e instanceof ApiError ? e.message : String(e)); } finally { setBusy(false); } };
   const propose = async () => { setBusy(true); setErr(null); try { await post(`/api/versions/${view.id}/story-plans`); await load(); } catch (e) { setErr(e instanceof ApiError ? e.message : String(e)); } finally { setBusy(false); } };
   const render = async (p: StoryPlan, variant: "visuals" | "audio" | "visuals_audio") => {
     setBusy(true); setErr(null);
@@ -92,7 +93,8 @@ export function StoryTab({ detail, view, refresh, seek, openVersion, compare }: 
         <div className="card" aria-live="polite"><div className="row2"><Loader2 size={15} className="spin" aria-hidden style={{ color: "var(--tally)" }} /><b>{data.job.status === "queued" ? "Waiting for the local model" : "Planning edits"}</b></div>
           <p className="muted" style={{ fontSize: 12.5, marginTop: 6 }}>The model reads the captions and proposes edits; this usually takes under a minute and continues if you leave this page.</p></div>
       ) : (
-        <div><button className="btn primary" disabled={busy || isStory} onClick={propose}><Sparkles size={14} aria-hidden />{plan ? "Plan again" : "Plan a Story Edit"}</button></div>
+        <div className="row"><button className="btn primary" disabled={busy || isStory} onClick={propose}><Sparkles size={14} aria-hidden />{plan ? "Plan again" : "Plan a Story Edit"}</button>
+          <button className="btn" disabled={busy || isStory} onClick={broll} title="The app decides whether a picture helps each line, searches the authorised recording and cleared library for a relevant shot, and says why when it finds none">Find B-roll</button></div>
       )}
       {err && <div className="callout block" role="alert">{err}</div>}
       {plan ? (
@@ -120,6 +122,7 @@ export function StoryTab({ detail, view, refresh, seek, openVersion, compare }: 
             <AudioControls plan={plan} stage={stage} />
           </div>
           <ChangePanel plan={plan} staged={staged} clear={() => setStaged([])} remove={(id) => setStaged((s) => s.filter((x) => x.id !== id))} addText={addText} onCreated={(id) => { setSelected(id); void load(); }} />
+          {plan.broll && <BrollReport r={plan.broll} />}
           {plan.dropped.length > 0 && (
             <details><summary className="muted" style={{ cursor: "pointer", fontSize: 12.5 }}>Left out ({plan.dropped.length})</summary>
               <ul className="list" style={{ marginTop: 6 }}>{plan.dropped.map((d, n) => <li key={n} style={{ fontSize: 12.5 }}><b>{names[d.technique_id] ?? d.technique_id}</b>{d.quote ? <> on “{d.quote}”</> : null}: {d.reason}</li>)}</ul></details>
@@ -169,6 +172,26 @@ export function StoryTab({ detail, view, refresh, seek, openVersion, compare }: 
           <p className="muted" style={{ fontSize: 12 }}>These are editing choices to judge by eye and ear. Nothing here claims they will earn more views or retention.</p>
         </div>
       )}
+    </div>
+  );
+}
+
+
+function BrollReport({ r }: { r: NonNullable<StoryPlan["broll"]> }) {
+  const word: Record<string, string> = { footage: "Footage used", graphic: "Accurate graphic instead", skip: "Left as the clean shot" };
+  return (
+    <div className="card" role="region" aria-label="B-roll decisions">
+      <b>B-roll: what the app decided, and why</b>
+      <p className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>The model proposed {r.proposed} possible picture{r.proposed === 1 ? "" : "s"}; software placed each on the captions, searched {r.index.searched_window_s ? `${Math.round(r.index.searched_window_s[1] - r.index.searched_window_s[0])} s of the authorised recording around this story (${r.index.shots} shots, ${r.index.without_person} without a person)` : "no recording"}, and checked rights and the campaign's rules.
+        {r.policy.real_footage_only ? " Only real campaign footage is allowed here; nothing is generated." : ""}{r.index.note ? ` Note: ${r.index.note}.` : ""}</p>
+      {r.decisions.length === 0 && r.declined.length === 0 && <p style={{ fontSize: 13 }}>The model judged that no picture helps this clip, so it is left as it is.</p>}
+      <ul className="list" style={{ marginTop: 6 }}>{r.decisions.map((d, i) => (
+        <li key={i} style={{ fontSize: 13 }}><b>{word[d.decision]}</b> · {d.kind === "specific" ? "names a specific subject" : "a general idea"} · “{d.quote}” at <span className="num">{d.when[0].toFixed(1)}-{d.when[1].toFixed(1)} s</span><br />
+          <span className="muted">{d.reason}{d.role ? ` (role: ${d.role})` : ""}</span>
+          <details><summary className="muted" style={{ cursor: "pointer", fontSize: 12 }}>Shots considered ({d.considered.length})</summary><ul className="list">{d.considered.map((c) => <li key={c.asset_id} style={{ fontSize: 12 }}><span className={`tag ${c.verdict === "chosen" ? "ok" : "plain"}`}>{c.verdict}</span> {c.title}: {c.reason}</li>)}</ul></details></li>))}
+        {r.declined.map((x, i) => <li key={"x" + i} style={{ fontSize: 13 }}><b>Not proposed</b> · “{x.quote}”: <span className="muted">{x.reason}</span></li>)}
+      </ul>
+      <p className="muted" style={{ fontSize: 12 }}>Kept for reproducibility: the chosen excerpt’s hash, the candidates considered and the policy, in <span className="num">{r.cache_dir}</span>.</p>
     </div>
   );
 }

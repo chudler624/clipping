@@ -836,6 +836,15 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
             return JSONResponse({"error": {"code": "not_found", "message": "No such version."}}, status_code=404)
         return job_dict(s, S.enqueue_story_plan_job(s, version_id=version_id))
 
+    @app.post("/api/versions/{version_id}/broll-plan", status_code=202)
+    def propose_broll_plan(version_id: str, s=Depends(db)):
+        v = s.get(M.ClipVersion, version_id)
+        if not v:
+            return JSONResponse({"error": {"code": "not_found", "message": "No such version."}}, status_code=404)
+        if (v.spec or {}).get("story"):
+            return JSONResponse({"error": {"code": "already_story", "message": "B-roll is planned from the clean version, not on top of a Story Edit version."}}, status_code=409)
+        return job_dict(s, S.enqueue_broll_plan_job(s, version_id=version_id))
+
     @app.post("/api/versions/{version_id}/story-plans/manual", status_code=201)
     def manual_story_plan(version_id: str, body: StoryManualIn, s=Depends(db)):
         """A plan written by a person: the same placement, grounding and rights checks as a model's plan, recorded as operator-made."""
@@ -853,7 +862,7 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
     @app.get("/api/clips/{clip_id}/story-plans")
     def list_story_plans(clip_id: str, s=Depends(db)):
         rows = s.execute(select(M.StoryPlan).where(M.StoryPlan.clip_id == clip_id).order_by(M.StoryPlan.created_at.desc(), M.StoryPlan.id.desc())).scalars().all()
-        job = next((job_dict(s, j) for j in s.execute(select(M.Job).where(M.Job.kind == "story_plan", M.Job.subject_id == clip_id, M.Job.status.in_(["queued", "running"]))).scalars()), None)
+        job = next((job_dict(s, j) for j in s.execute(select(M.Job).where(M.Job.kind.in_(["story_plan", "broll_plan"]), M.Job.subject_id == clip_id, M.Job.status.in_(["queued", "running"]))).scalars()), None)
         renders = []
         for j in s.execute(select(M.Job).where(M.Job.kind == "render_revision", M.Job.subject_id == clip_id).order_by(M.Job.created_at.desc()).limit(30)).scalars():
             pl = json.loads(j.input_json or "{}")

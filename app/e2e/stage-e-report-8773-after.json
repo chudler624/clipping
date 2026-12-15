@@ -1,0 +1,19 @@
+{
+ "phase": "after",
+ "port": "8773",
+ "results": [
+  {
+   "name": "E8 after a real restart: revised plans, the new version, its frame check and the confirmed preference are all still there",
+   "ok": true,
+   "secs": 1.6,
+   "detail": "persisted"
+  },
+  {
+   "name": "E9 no browser errors or failed requests surfaced in the console during the run",
+   "ok": true,
+   "secs": 0,
+   "detail": "clean"
+  }
+ ],
+ "errors": []
+}

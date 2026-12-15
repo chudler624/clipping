@@ -7,13 +7,14 @@ from __future__ import annotations
 import json, os, shutil, subprocess, sys, threading, time, uuid
 from pathlib import Path
 from sqlalchemy import select
-from . import assessments as AS, assets as AST, scoring as SC, story_edit as SE, headlines as HL, models as M, ollama as O, production as PR, services as S
+from . import assessments as AS, assets as AST, broll_plan as BP, scoring as SC, story_edit as SE, headlines as HL, models as M, ollama as O, production as PR, services as S
 from .db import make_engine, make_session_factory, session_scope
 from .settings import Settings, PROJECT_ROOT, APP_DIR
 
 
 class Worker:
-    def __init__(self, settings: Settings, factory=None, ask=None):
+    def __init__(self, settings: Settings, factory=None, ask=None, vision=None, indexer=None):
+        self.vision, self.indexer = vision, indexer                # tests inject a fake vision model and shot finder
         self.ask = ask                                            # tests inject a fake model; None = the local Ollama client
         self.settings = settings
         self.factory = factory or make_session_factory(make_engine(settings))
@@ -69,6 +70,8 @@ class Worker:
                 self.assess(job, payload)
             elif job.kind == "story_plan":
                 self.story_plan(job, payload)
+            elif job.kind == "broll_plan":
+                self.broll_plan(job, payload)
             elif job.kind == "produce_stage":
                 self.produce_stage(job, payload)
             elif job.kind == "produce_import":
@@ -238,6 +241,28 @@ class Worker:
                 except SE.PlanError as e:                   # an empty or invalid plan is a real outcome: the clip stays as it is and the reason is shown
                     res["auto_render"] = {"skipped": e.message}
             S.succeed_job(s, job.id, res, None)
+
+    def broll_plan(self, job: M.Job, p: dict) -> None:
+        """B-roll job: the app decides whether a picture helps each line, finds relevant cleared footage in the authorised recording and library, or an accurate graphic, or skips, and logs why. No video is rendered."""
+        model, vmodel = self.settings.story_model, self.settings.vision_model
+        with session_scope(self.factory) as s:
+            S.add_job_event(s, job.id, "stage", {"stage": "deciding where a picture helps and finding it"})
+            v = s.get(M.ClipVersion, p["version_id"])
+            if not model:
+                S.fail_job(s, job.id, {"code": "no_model", "message": "No planning model is configured."})
+                return
+            chat = self.ask or (lambda m, system, user, schema, **k: O.chat_json(m, system, user, schema, **k))
+            vision = self.vision or (lambda m, img, prompt, schema: O.describe_image(m, img, prompt, schema))
+            try:
+                plan = BP.build(s, self.settings, v, chat, model, vision, vmodel, **({"indexer": self.indexer} if self.indexer else {}))
+            except SE.PlanError as e:
+                S.fail_job(s, job.id, {"code": e.code, "message": e.message})
+                return
+            except (O.ModelUnavailable, O.BadModelOutput) as e:
+                S.fail_job(s, job.id, {"code": "model_failed", "message": f"The planning model did not give a usable answer: {e}"})
+                return
+            row = SE.store_plan(s, v.clip_id, plan)
+            S.succeed_job(s, job.id, {"plan_id": row.id, "edits": len(plan["edits"]), "problems": len(plan["validation"]["problems"]), "broll": plan.get("broll_summary")}, None)
 
     def assess(self, job: M.Job, p: dict) -> None:
         """Editorial assessment of one exact version: rules measure what they can, the local model judges the rest (quotes verified), results are stored as a new row."""

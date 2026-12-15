@@ -91,11 +91,16 @@ export type StoryAudio = {
   music: { asset_id: string; title: string; start_s: number; level_db_under_dialogue: number; rights_state: string; why: string } | null;
   sfx: { asset_id: string; title: string; edit_id: string; t: number; db: number; rights_state?: string }[]; dialogue_only: boolean; why: string;
 };
+export type BrollDecision = { quote: string; kind: "illustrative" | "specific"; concept: string; when: [number, number]; why: string; decision: "footage" | "graphic" | "skip"; role: string | null; asset_id: string | null;
+  chosen_sha256: string | null; reason: string | null; generation_note?: string; considered: { asset_id: string; title: string; verdict: string; reason: string; origin?: string; source_t?: number | null }[] };
+export type BrollRecord = { model: string; vision_model: string; policy: { real_footage_only: boolean; generated_footage: boolean; graphics_allowed: boolean }; story_window_s: number[]; cache_dir: string; decisions: BrollDecision[];
+  index: { shots: number; without_person: number; searched_window_s: number[] | null; note: string }; declined: { quote: string; reason: string }[]; proposed: number; restrained_away: { quote: string; reason: string }[]; reproducible_from: string };
 export type StoryPlan = {
   plan_id: string; created_at: string; target_version_id: string; catalog_version: string; duration_s: number; planner: { kind: string; model?: string };
   edits: StoryEdit[]; dropped: { technique_id: string; quote: string; reason: string }[]; audio: StoryAudio; absence: { reason: string } | null;
   validation: { ok: boolean; problems: string[]; warnings: string[] };
   revision?: { from_plan_id: string; instruction: string; state: string; applied: number; report: RevisionRow[] };
+  broll?: BrollRecord;
   preferences?: { version: string; applied: { kind: string; scope: string; scope_key: string; effect: string }[] };
 };
 export type RevisionRow = { op: string; args: Record<string, unknown>; status: "applied" | "refused"; reason: string };

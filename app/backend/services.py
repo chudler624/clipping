@@ -316,6 +316,11 @@ def enqueue_story_plan_job(session, *, version_id: str, production_id: str | Non
     return enqueue_job(session, kind="story_plan", resource="gpu", key=f"story_plan:{version_id}:{new_id('p')}", subject=("clip", v.clip_id), max_attempts=1, priority=1, payload={"version_id": version_id, **extra})
 
 
+def enqueue_broll_plan_job(session, *, version_id: str) -> M.Job:
+    v = session.get(M.ClipVersion, version_id)
+    return enqueue_job(session, kind="broll_plan", resource="gpu", key=f"broll_plan:{version_id}:{new_id('p')}", subject=("clip", v.clip_id), max_attempts=1, priority=1, payload={"version_id": version_id})
+
+
 def store_headline_set(session, *, clip_id: str, version_id: str, direction: str, result: dict, job_id: str | None, revision_id: str | None) -> M.HeadlineSet:
     hs = M.HeadlineSet(id=new_id("hls"), clip_id=clip_id, version_id=version_id, direction=direction or "", model=result.get("model"), status=result["status"],
                        payoff=result.get("payoff", ""), message=result.get("message", ""), rejected_json=canon(result.get("rejected", [])), job_id=job_id, revision_id=revision_id)

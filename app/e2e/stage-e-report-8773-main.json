@@ -1,0 +1,55 @@
+{
+ "phase": "main",
+ "port": "8773",
+ "results": [
+  {
+   "name": "E1 the Story tab offers a button for every kind of change on each planned edit, and on the audio",
+   "ok": true,
+   "secs": 1.8,
+   "detail": "3 plans listed"
+  },
+  {
+   "name": "E2 remove an edit: staged, previewed (nothing stored), then saved as a NEW plan; the old plan and every version are untouched",
+   "ok": true,
+   "secs": 0.8,
+   "detail": "new plan stp_8fc5f41ffe"
+  },
+  {
+   "name": "E3 plain-English requests from the brief map to validated operations, or are refused with the reason; unsupported ones are listed back",
+   "ok": true,
+   "secs": 0.7,
+   "detail": "quieter, camera shutter, headline, trim, emotional, cutaway, ending, unmapped"
+  },
+  {
+   "name": "E4 type a request in the box, apply it, and see the music level change in the NEW plan only",
+   "ok": true,
+   "secs": 0.5,
+   "detail": "level -7 -> -10"
+  },
+  {
+   "name": "E5 a revised plan renders as a NEW version beside v1 and the others: its own frames are checked, it is scored on its own, nothing is approved",
+   "ok": true,
+   "secs": 86,
+   "detail": "v7 ver_f91a76c4f0; Checked on this version's own frames seen in the frames Figure chip 0:02.80–0:05.40 the rendered frames show this edit inside its window and nothing changed jus; score 78.5"
+  },
+  {
+   "name": "E6 a change repeated on a DIFFERENT clip is offered as a preference; it does nothing until confirmed with a scope; then it shapes new plans and is recorded",
+   "ok": true,
+   "secs": 2.5,
+   "detail": "proposed -> confirmed (campaign) prefs-1daf3349; new plan music -10 dB; render job job_69ca6f07d3"
+  },
+  {
+   "name": "E7 declining and turning off preferences work, and a preference with a missing scope target is refused",
+   "ok": true,
+   "secs": 0,
+   "detail": "ok"
+  },
+  {
+   "name": "E9 no browser errors or failed requests surfaced in the console during the run",
+   "ok": true,
+   "secs": 0,
+   "detail": "clean"
+  }
+ ],
+ "errors": []
+}
