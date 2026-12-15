@@ -264,3 +264,5 @@ app/*.out
 app/e2e/shots-promising-*/
 app/e2e/shots-samsung-*/
 app/e2e/promising-*-state.json
+app/e2e/shots-smoke-*/
+app/e2e/shots-watermark-ui/

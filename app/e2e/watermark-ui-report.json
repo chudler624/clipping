@@ -1,0 +1,46 @@
+{
+ "base": "http://127.0.0.1:8778",
+ "results": [
+  {
+   "name": "1 Nothing recorded: 'Check watermark rules', no evidence, not treated as optional",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "2 Owner states 'optional': label 'Watermark optional', quoted source shown as confirmed by you",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "3 Optional: production shows no watermark warning",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "4 Owner states 'prohibited': 'No watermark permitted'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "5 Owner states 'required' with no image: 'Watermark needed' and a production warning (not a blocker)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "6 Registering an image for Instagram turns that row into 'Watermark required — asset available'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "7 A relative or non-PNG path is refused with a plain message",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 No browser errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "errors": []
+}
