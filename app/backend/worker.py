@@ -129,7 +129,9 @@ class Worker:
             with session_scope(self.factory) as s:
                 camp = s.get(M.Clip, p["clip_id"]).campaign_id
                 try:
-                    spec_req["story"], rights_log = SE.resolve_story_for_render(s, self.settings, spec_req["story"], camp)
+                    from .packages import platform_for_profile
+                    spec_req["story"], rights_log = SE.resolve_story_for_render(
+                        s, self.settings, spec_req["story"], camp, platform=platform_for_profile(p["profile"]))
                 except AST.AssetError as e:
                     S.fail_job(s, job.id, {"code": e.code, "message": e.message, "stage": "rights"})
                     return

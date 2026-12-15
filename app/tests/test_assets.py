@@ -335,3 +335,48 @@ def test_seed_broll_registers_tracked_shots_as_preview_only_footage_with_provena
     rec["files"]["s1"]["sha256"] = "00" * 32
     (d / "r.json").write_text(_j.dumps(rec), encoding="utf-8")
     assert "hash does not match" in A.seed_broll(session, settings, d)["problems"][0]
+
+
+def test_import_meta_track_creates_playable_scoped_asset(client, settings, tmp_path):
+    from urllib.parse import quote
+
+    fields = dict(filename="track.wav", title="Test instrumental", creator="Test artist",
+                  track_id="2542121732836270", opted_in=True, instrumental=True)
+    headers = {**H, "X-ClipOps-Track": quote(json.dumps(fields)),
+               "Content-Type": "application/octet-stream"}
+    audio = wav(tmp_path / "track.wav").read_bytes()
+    url = "/api/assets/import-meta-track"
+    r = client.post(url, headers=headers, content=audio)
+    assert r.status_code == 201, r.text
+    asset = r.json()["asset"]
+    assert asset["origin"] == A.META_SOUND_ORIGIN and asset["platform_scope"] == "Instagram, Facebook"
+    assert asset["has_lyrics"] == "no" and asset["duration_s"] == 0.2
+    assert not asset["rights"]["publication_ok"]
+    playback = client.get(asset["media_url"], headers={"Range": "bytes=0-43"})
+    assert playback.status_code == 206 and playback.content == audio[:44]
+    assert client.post(url, headers=headers, content=audio).json()["created"] is False
+    assert len(list((settings.data_dir / "assets").iterdir())) == 1
+    assert client.post(url, headers=headers, content=b"not audio").status_code == 400
+    without_terms = {**headers, "X-ClipOps-Track": quote(json.dumps({**fields, "opted_in": False}))}
+    assert client.post(url, headers=without_terms, content=audio).status_code == 400
+    assert len(list((settings.data_dir / "assets").iterdir())) == 1
+    assert client.post(url, headers={"X-ClipOps-Track": headers["X-ClipOps-Track"]}, content=audio).status_code == 403
+
+
+def test_meta_destination_is_enforced_for_renderer_and_handoff(session, settings, lib, monkeypatch):
+    from backend import story_edit as SE
+    asset, _ = A.register_asset(session, settings, type="music", title="Licensed test only",
+                               path=str(wav(lib / "import.wav")), origin=A.META_SOUND_ORIGIN,
+                               allow_platform_source=True, has_lyrics="no", **good())
+    A.set_clearance(session, asset.id, "cmp_1", "cleared", "test brief permits licensed platform music")
+    v = M.ClipVersion(id="ver_test_import", spec_json="{}")
+    story = {"audio": {"music": {"asset_id": asset.id, "sha256": asset.sha256}}}
+    v.meta_json = json.dumps({"story_edit": {"music_used": [story["audio"]["music"]]}})
+    assert SE.resolve_story_for_render(session, settings, story, "cmp_1", platform="Instagram")[0]["audio"]["music"]
+    for destination in (None, "TikTok", "YouTube"):
+        with pytest.raises(A.AssetError, match="Meta Sound Collection"):
+            SE.resolve_story_for_render(session, settings, story, "cmp_1", platform=destination)
+        monkeypatch.setattr(PK, "export_platform", lambda version: destination)
+        assert any("Meta Sound Collection" in b for b in A.audio_handoff(session, v, "cmp_1")["blockers"])
+    monkeypatch.setattr(PK, "export_platform", lambda version: "Instagram")
+    assert not A.audio_handoff(session, v, "cmp_1")["blockers"]

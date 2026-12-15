@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from starlette.concurrency import run_in_threadpool
 
 from . import disclosure as DS, sourcing as SRC, assessments as AS, assets as AST, story_catalog as SCAT, story_edit as SE, story_prefs as PF, story_verify as SV, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
+from . import music_import as MI
 from .db import make_engine, make_session_factory
 from .migrate import upgrade
 from .security import COOKIE, SecurityMiddleware, load_or_create_token
@@ -1014,6 +1015,13 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
         d = body.model_dump()
         a, created = AST.register_asset(s, settings, type=d.pop("type"), title=d.pop("title"), path=d.pop("path"), **d)
         return {"created": created, "asset": AST.asset_dict(s, settings, a, detail=True)}
+
+    @app.post("/api/assets/import-meta-track", status_code=201)
+    async def import_meta_track(request: Request, s=Depends(db)):
+        root = settings.data_dir / "assets"
+        root.mkdir(parents=True, exist_ok=True)
+        async with MI.stage_upload(request, root) as (meta, staged, duration):
+            return MI.register_track(s, settings, meta, staged, duration)
 
     @app.post("/api/assets/seed")
     def seed_assets(s=Depends(db)):
