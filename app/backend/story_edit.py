@@ -493,6 +493,8 @@ def resolve_story_for_render(session, settings: Settings, story: dict, campaign_
             a = AST.require_renderable(session, settings, item["asset_id"], campaign_id, purpose="preview")
             if problem := AST.platform_problem(a, platform):
                 raise AST.AssetError("asset_platform_blocked", f"{a.title}: {problem}.")
+            if AST.current_clearance(session, a.id, campaign_id)["status"] == "prohibited":
+                raise AST.AssetError("asset_blocked", f"{a.title}: this campaign prohibits this audio.")
             if item.get("sha256") != a.sha256:
                 raise AST.AssetError("asset_blocked", f"{a.title}: the library file changed since the plan was made")
             ev = AST.evaluate(a, AST.current_clearance(session, a.id, campaign_id), settings)

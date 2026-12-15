@@ -5,6 +5,7 @@ import { useNow } from "../hooks";
 import type { ClipDetail, Interpretation, Revision, Version } from "../types";
 import { ISSUE_LABEL, OP_LABEL, elapsed, tc } from "../util";
 import { CustomHeadline, HeadlineOptions } from "./Headlines";
+import { BackgroundMusic, requestedBackgroundTrack } from "./BackgroundMusic";
 
 function opText(o: { op: string; args: Record<string, unknown> }) {
   const a = o.args;
@@ -117,11 +118,14 @@ const OPEN = ["awaiting_confirmation", "needs_clarification", "unsupported", "ne
 
 export function RevisionPanel({ detail, view, unusedNotes, refresh, focusRef, openVersion }: { detail: ClipDetail; view: Version; unusedNotes: string; refresh: () => void; focusRef: React.RefObject<HTMLTextAreaElement | null>; openVersion: (id: string) => void }) {
   const [text, setText] = useState(""), [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null);
+  const [musicHint, setMusicHint] = useState("");
   const current = detail.versions.find((v) => v.id === detail.clip.current_version_id)!;
   const latest = detail.revisions[0];
   const open = latest && OPEN.includes(latest.status) && latest.base_version_id === current.id;
   const active = latest && ["queued", "running"].includes(latest.status);
   const submit = async () => {
+    const named = requestedBackgroundTrack(text);
+    if (named) { setMusicHint(named); return; }
     setBusy(true); setErr(null);
     try { await post(`/api/clips/${detail.clip.id}/revisions`, { base_version_id: current.id, instruction: text }); setText(""); refresh(); }
     catch (e) { setErr(e instanceof ApiError ? e.message : String(e)); } finally { setBusy(false); }
@@ -136,6 +140,7 @@ export function RevisionPanel({ detail, view, unusedNotes, refresh, focusRef, op
   return (
     <div style={{ display: "grid", gap: 10 }}>
       <h3>Request a revision</h3>
+      <BackgroundMusic key={view.id} clipId={detail.clip.id} view={view} hint={musicHint} refresh={refresh} openVersion={openVersion} />
       {onViewingOld && <div className="callout info">You are looking at v{view.number}. Revisions are made from the latest version, v{current.number}.</div>}
       {showForm && (
         <>

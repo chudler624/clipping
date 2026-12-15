@@ -4,6 +4,7 @@ import { ApiError, get, post } from "../api";
 import type { ClipDetail, StoryEdit, StoryOp, StoryPlan, StoryPlans, StoryRender, Technique, Version } from "../types";
 import { tc } from "../util";
 import { AudioControls, ChangePanel, EditControls, PreferencesCard, type Staged } from "./StoryControls";
+import { BackgroundMusic } from "./BackgroundMusic";
 
 const TECH_FALLBACK: Record<string, string> = { emphasis_push_in: "Emphasis push-in", gradual_push_in: "Gradual push-in", stat_chip: "Figure chip", fact_card_cutaway: "Fact card cutaway", location_card: "Location card", source_cutaway: "Source-footage cutaway", wide_view: "Wider view of the same moment" };
 const RIGHTS: Record<string, { label: string; cls: string }> = {
@@ -88,6 +89,7 @@ export function StoryTab({ detail, view, refresh, seek, openVersion, compare }: 
       <div><h3>Story Edit</h3>
         <p className="muted" style={{ marginTop: 4, fontSize: 12.5 }}>A local model suggests a few restrained edits, each tied to words the speaker says. Software places them, checks every figure against the quote, and may well suggest nothing. A render always makes a new version; the clean version and its approval are never changed.</p></div>
       <div className="card"><div className="muted" style={{ fontSize: 12 }}>{isStory ? "Viewing" : "Planning against"}</div><b>v{view.number} · {versionLabel(view)}</b></div>
+      <BackgroundMusic key={view.id} clipId={clipId} view={view} refresh={refresh} openVersion={openVersion} />
       {isStory && <div className="callout info">This version has Story Edit applied, so the plan it was made from is shown. Choose the clean version to plan again.</div>}
       {data?.job ? (
         <div className="card" aria-live="polite"><div className="row2"><Loader2 size={15} className="spin" aria-hidden style={{ color: "var(--tally)" }} /><b>{data.job.status === "queued" ? "Waiting for the local model" : "Planning edits"}</b></div>

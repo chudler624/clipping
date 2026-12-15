@@ -640,3 +640,34 @@ def test_retry_is_per_variant_a_finished_sibling_variant_does_not_block_it(app, 
     with app.state.factory() as s:
         s.get(M.Job, b).status = "failed"; s.get(M.Job, a).status = "succeeded"; s.commit()
     assert client.post(f"/api/story-plans/{pid}/render", headers=H, json={"variant": "visuals"}).json()["id"] != b
+
+
+def test_background_music_pick_is_exact_and_queues_audio_only(client, app, settings):
+    with app.state.factory() as s:
+        song, _ = AST.register_asset(s, settings, type="music", title="Slow It Down (Instrumental)",
+                                     path=str(tone(settings.data_dir/"assets"/"exact.wav")), **good())
+        other, _ = AST.register_asset(s, settings, type="music", title="Uncleared",
+                                      path=str(tone(settings.data_dir/"assets"/"other.wav", 3)), **good())
+        AST.set_clearance(s, other.id, "cmp_1", "prohibited", "fixture says no")
+        song_id, other_id = song.id, other.id
+        original_sha = s.get(M.ClipVersion, "ver_v1").sha256
+        s.commit()
+    url = "/api/versions/ver_v1/background-music"
+    choices = client.get(url).json()
+    assert choices["base_number"] == 1
+    assert [t["asset_id"] for t in choices["tracks"]] == [song_id]
+    assert client.post(url, headers=H, json={"asset_id": other_id}).json()["error"]["code"] == "asset_blocked"
+    result = client.post(url, headers=H, json={"asset_id": song_id})
+    assert result.status_code == 202, result.text
+    ids = result.json()
+    assert ids["status"] == "queued"
+    again = client.post(url, headers=H, json={"asset_id": song_id}).json()
+    assert again["job_id"] == ids["job_id"]
+    assert client.get("/api/versions/does-not-exist/background-music").status_code == 404
+    with app.state.factory() as s:
+        j = json.loads(s.get(M.Job, ids["job_id"]).input_json)
+        assert j["base_version_id"] == "ver_v1" and j["variant"] == "audio" and not j["applied_edits"]
+        story = j["spec"]["story"]
+        assert story["audio"]["music"]["asset_id"] == song_id
+        assert not story.get("zooms") and not story.get("cutaways") and not story.get("graphics")
+        assert s.get(M.ClipVersion, "ver_v1").sha256 == original_sha
