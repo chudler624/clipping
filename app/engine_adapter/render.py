@@ -88,6 +88,10 @@ def render_version(req: dict, emit) -> dict:
             dec = mods["DR"].decision_of({"plan": plan, "headline": s["headline"], "emphasis": s["emphasis"], "candidate_id": 0,
                                           "render_key": "v"}, sents, aliases, rules3)
             story = s.get("story") or None
+            if story and story.get("cutaways"):
+                bad = SE.verify_cutaways(story)
+                if bad:
+                    raise AdapterFailure("story_cutaway_files", "; ".join(bad), "render")
             engine_story = SE.to_engine(story) if story else None
             if engine_story:
                 dec["story"] = engine_story                   # picked up by scripts/engine_run.render and passed to the fork (patch 11)
@@ -141,7 +145,7 @@ def render_version(req: dict, emit) -> dict:
         shutil.copyfile(src_mp4, dst)
     if story:
         ass_files = sorted((out_dir / "engine" / "render" / "v" / "ep" / "work").glob("*.story.ass"))
-        story_report = {"requested": {k: story.get(k) for k in ("zooms", "graphics")}, "audio_requested": bool(story.get("audio")), "audio_measurement": audio_meas,
+        story_report = {"requested": {k: story.get(k) for k in ("zooms", "graphics", "cutaways")}, "audio_requested": bool(story.get("audio")), "audio_measurement": audio_meas,
                         "renderer_story_ass": _rel(out_dir, ass_files[0]) if ass_files else None, "renderer_story_ass_sha256": sha256_file(ass_files[0]) if ass_files else None,
                         "music_used": [{k: story["audio"]["music"][k] for k in ("asset_id", "title", "sha256", "rights_state")}] if story.get("audio") and story["audio"].get("music") else [],
                         "sfx_used": [{k: e[k] for k in ("asset_id", "title", "sha256", "t", "db")} for e in (story.get("audio") or {}).get("sfx", [])]}

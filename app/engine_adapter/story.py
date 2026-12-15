@@ -11,7 +11,8 @@ from .profiles import PROJECT_ROOT
 
 ZOOM_KEYS = {"start", "end", "zoom", "ramp", "fx", "fy"}
 GRAPHIC_KEYS = {"kind", "start", "end", "figure", "label", "heading", "body", "palette", "position_y"}
-STORY_FIELDS = {"zooms", "graphics", "audio"}
+STORY_FIELDS = {"zooms", "graphics", "audio", "cutaways"}
+CUTAWAY_KEYS = {"start", "end", "src_start", "focus_x", "asset_id", "title", "path", "sha256", "rights_state", "label"}
 AUDIO_FIELDS = {"music", "sfx", "ducking"}
 MUSIC_KEYS = {"asset_id", "title", "path", "sha256", "start_s", "level_db_under_dialogue", "fade_in_s", "fade_out_s", "rights_state"}
 SFX_KEYS = {"asset_id", "title", "path", "sha256", "t", "db", "why"}
@@ -89,6 +90,22 @@ def validate_story(story, storage_root: Path) -> dict:
                     raise StoryError("story", f"graphic.{k} must be plain text of at most 160 characters")
                 gg[k] = v
         out["graphics"].append(gg)
+    cuts = story.get("cutaways") or []
+    if not isinstance(cuts, list) or len(cuts) > 6:
+        raise StoryError("story", "cutaways must be a list of at most 6")
+    if cuts:
+        roots = asset_roots(storage_root)
+        out["cutaways"] = []
+        for c in cuts:
+            if not isinstance(c, dict) or set(c) - CUTAWAY_KEYS or not {"start", "end", "src_start", "focus_x", "path", "sha256"} <= set(c):
+                raise StoryError("story", f"a cutaway needs start, end, src_start, focus_x, path and sha256 and only {sorted(CUTAWAY_KEYS)}")
+            a, b = _num(c["start"], 0, 1000, "cutaway.start"), _num(c["end"], 0, 1000, "cutaway.end")
+            if not 0.8 <= b - a <= 5.0:
+                raise StoryError("story", "a cutaway must last 0.8 to 5 seconds")
+            if Path(str(c["path"])).suffix.lower() not in (".mp4", ".mov", ".webm"):
+                raise StoryError("story", "a cutaway shot must be a video file")
+            out["cutaways"].append({**_file(c, roots, "cutaway shot"), "start": a, "end": b, "src_start": _num(c["src_start"], 0, 100000, "cutaway.src_start"), "focus_x": _num(c["focus_x"], 0, 1, "cutaway.focus_x"),
+                                    "asset_id": str(c.get("asset_id", ""))[:64], "title": str(c.get("title", ""))[:160], "rights_state": str(c.get("rights_state", ""))[:40], "label": str(c.get("label", ""))[:160]})
     au = story.get("audio")
     if au:
         if not isinstance(au, dict) or set(au) - AUDIO_FIELDS:
@@ -124,6 +141,8 @@ def validate_story(story, storage_root: Path) -> dict:
 def to_engine(story: dict) -> dict | None:
     """What the renderer (fork patch 11) is given: pictures only."""
     s = {k: story[k] for k in ("zooms", "graphics") if story.get(k)}
+    if story.get("cutaways"):
+        s["cutaways"] = [{"start": c["start"], "end": c["end"], "src_start": c["src_start"], "focus_x": c["focus_x"], "file": c["path"]} for c in story["cutaways"]]
     return s or None
 
 
@@ -154,6 +173,18 @@ def verify_files(audio: dict) -> list[str]:
             probs.append(f"{it.get('title') or p.name}: file is missing")
         elif sha256_file(p) != it["sha256"]:
             probs.append(f"{it.get('title') or p.name}: file does not match the hash that was cleared")
+    return probs
+
+
+def verify_cutaways(story: dict) -> list[str]:
+    """Problems with the cutaway shot files: missing, or not the exact (cleared) file. A mismatched shot is never rendered."""
+    probs = []
+    for c in story.get("cutaways") or []:
+        p = Path(c["path"])
+        if not p.is_file():
+            probs.append(f"{c.get('title') or p.name}: shot file is missing")
+        elif sha256_file(p) != c["sha256"]:
+            probs.append(f"{c.get('title') or p.name}: shot file does not match the hash that was cleared")
     return probs
 
 

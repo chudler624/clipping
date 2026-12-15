@@ -1,0 +1,76 @@
+{
+  "id": "serhant_shots_v1",
+  "kind": "broll",
+  "created": "2026-12-15",
+  "creator": "The Inside Deal (episode with Ryan Serhant); footage supplied by the campaign",
+  "source": {
+    "file": "campaigns/serhant-insidedeal/source/idp-serhant-release-4k.mp4",
+    "sha256": "bd5441f98798895e20df646f084c09343912f1bbef78a538a3b440d1172640d6",
+    "duration_s": 3074.333,
+    "evidence": "campaigns/serhant-insidedeal/evidence/source-verification-2026-12-13.json"
+  },
+  "license": "Campaign-provided episode footage. The official Inside Deal brief lists this episode as the campaign's source footage (owner statement 2026-12-13 and the owner's transcription of the brief, 2026-12-14). The system could not read the brief document itself (Google sign-in), so the authorisation is the owner's statement, not independently verified.",
+  "provenance": "Verbatim excerpt cut from the source file with FFmpeg (re-encoded at CRF 14, audio removed). Nothing generated, nothing from another creator, no stock footage.",
+  "commercial_use": "unknown",
+  "synchronization_allowed": "yes",
+  "modification_allowed": "yes",
+  "attribution_required": "yes",
+  "attribution_text": "Credit The Inside Deal in the caption (a campaign requirement).",
+  "has_lyrics": "no",
+  "restrictions": "The shot shows the host at a different moment of the same conversation. It must not be presented as a reaction to what the guest is saying, nor as footage of anything being discussed. Campaign rules on use of the footage in a Story Edit are not stated in the brief; the owner confirms before posting.",
+  "files": {
+    "host_smiling_listening_1717": {
+      "file": "assets/broll/serhant/host_smiling_listening_1717.mp4",
+      "type": "broll",
+      "title": "Host listening, smiling (episode 28:37)",
+      "sha256": "2b52ab8bf7407f5b85a733ff80181fcb56766f6945a9557616846af7bbb21bc0",
+      "duration_s": 1.792,
+      "source_start_s": 1717.85,
+      "source_end_s": 1719.65,
+      "scene": "close shot of the host, mouth closed or smiling, while the guest speaks",
+      "tags": [
+        "listening",
+        "smile",
+        "reaction",
+        "host"
+      ],
+      "subject": "Sam Schneider (host), as identified by the campaign description",
+      "focus_x": 0.488
+    },
+    "host_laughing_1712": {
+      "file": "assets/broll/serhant/host_laughing_1712.mp4",
+      "type": "broll",
+      "title": "Host laughing (episode 28:32)",
+      "sha256": "80205595d3463b9ce41e8d0c5a15194d05012322625f402dd8a74552f36e430c",
+      "duration_s": 1.625,
+      "source_start_s": 1712.15,
+      "source_end_s": 1713.75,
+      "scene": "close shot of the host laughing while the guest speaks",
+      "tags": [
+        "laugh",
+        "reaction",
+        "host"
+      ],
+      "subject": "Sam Schneider (host), as identified by the campaign description",
+      "focus_x": 0.517
+    },
+    "host_smiling_2873": {
+      "file": "assets/broll/serhant/host_smiling_2873.mp4",
+      "type": "broll",
+      "title": "Host smiling (episode 47:53)",
+      "sha256": "9bafeafdcf429e2ceb9cf0beec78c9347e53d1070359efdb50c35598bbb0b159",
+      "duration_s": 1.208,
+      "source_start_s": 2873.08,
+      "source_end_s": 2874.25,
+      "scene": "close shot of the host smiling while the guest speaks",
+      "tags": [
+        "smile",
+        "listening",
+        "reaction",
+        "host"
+      ],
+      "subject": "Sam Schneider (host), as identified by the campaign description",
+      "focus_x": 0.549
+    }
+  }
+}

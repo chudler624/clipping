@@ -1,6 +1,6 @@
 {
-  "catalog_version": "1.1.0",
-  "updated": "2026-12-14",
+  "catalog_version": "1.2.0",
+  "updated": "2026-12-15",
   "purpose": "Editing techniques the platform knows about, what each is for, when NOT to use it, and how far the software can actually carry it out. A technique is only 'render_proven' when a rendered file was checked and the evidence is listed. Absence of an edit is always a valid choice.",
   "status_levels": {
     "cataloged": "Described only. The planner may not propose it and the renderer cannot do it.",
@@ -59,7 +59,8 @@
       "conflicts_with": [
         "gradual_push_in",
         "fact_card_cutaway",
-        "location_card"
+        "location_card",
+        "source_cutaway"
       ],
       "evidence": [
         {
@@ -101,7 +102,8 @@
       "conflicts_with": [
         "emphasis_push_in",
         "fact_card_cutaway",
-        "location_card"
+        "location_card",
+        "source_cutaway"
       ],
       "evidence": [
         {
@@ -181,7 +183,8 @@
         "emphasis_push_in",
         "gradual_push_in",
         "stat_chip",
-        "location_card"
+        "location_card",
+        "source_cutaway"
       ],
       "evidence": []
     },
@@ -212,7 +215,8 @@
       "conflicts_with": [
         "fact_card_cutaway",
         "emphasis_push_in",
-        "gradual_push_in"
+        "gradual_push_in",
+        "source_cutaway"
       ],
       "evidence": [
         {
@@ -220,6 +224,49 @@
           "note": "Rendered on P03 in a real run: the big place name sat under the burned-in captions and a two-word name wrapped. Layout fixed (text kept above the caption zone, one line) and covered by tests, but not yet re-rendered and inspected on a real clip, so it stays renderer_supported."
         }
       ]
+    },
+    {
+      "id": "source_cutaway",
+      "name": "Source-footage cutaway",
+      "category": "contextual_visual",
+      "status": "renderer_supported",
+      "purpose": "For a moment, replace the speaker's picture with a different, real shot taken from the same authorised episode (for example the host listening or smiling, or the room), while the speaker's voice carries on unbroken and the picture returns to the speaker.",
+      "when_to_use": [
+        "a beat where the line lands and a reaction or a change of picture gives the viewer a moment to take it in",
+        "a long single shot of one speaker where a second real shot breaks the sameness",
+        "the shot is a person or place that is genuinely in the conversation"
+      ],
+      "when_not_to_use": [
+        "during the first 2 seconds or last 2 seconds",
+        "on top of a graphic, a zoom or another cutaway",
+        "when the shot would imply something the footage does not show: it must never stand in for the thing being discussed (for example a property or a product) or pass as a reaction to a line it did not react to",
+        "on an emotional personal admission where the speaker's face is the point",
+        "when no shot has a licence record and a hash"
+      ],
+      "risks": [
+        "a shot from elsewhere in the episode can be read as a live reaction; the plan records that it is a different moment and says so",
+        "mouth movement in a wide shot will not match the voice, so close shots with the mouth closed are preferred",
+        "real footage only: nothing generated, nothing from another creator"
+      ],
+      "parameters": {
+        "duration_s": {
+          "min": 0.8,
+          "max": 5.0,
+          "default": 1.8
+        },
+        "shot_id": "an asset of type broll that has a recorded licence and a file hash",
+        "focus_x": "0-1: where in the frame the person is, for the vertical crop"
+      },
+      "renderer": "fork patch 12: a second input of the shot file is cropped to the same vertical frame and laid over the speaker region for the window, under the headline, captions, disclosure and watermark; the speaker's audio is never touched",
+      "conflicts_with": [
+        "emphasis_push_in",
+        "gradual_push_in",
+        "stat_chip",
+        "fact_card_cutaway",
+        "location_card",
+        "source_cutaway"
+      ],
+      "evidence": []
     },
     {
       "id": "photo_cutaway",
@@ -271,7 +318,8 @@
       },
       "renderer": "fork patch 11: libass chip under captions, headline and watermark",
       "conflicts_with": [
-        "fact_card_cutaway"
+        "fact_card_cutaway",
+        "source_cutaway"
       ],
       "evidence": [
         {

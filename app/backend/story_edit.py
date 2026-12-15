@@ -13,7 +13,7 @@ from .settings import Settings
 
 SCHEMA = "story-plan/1"
 MIN_CARD_START, MIN_CARD_TAIL, MIN_ZOOM_START, MIN_CHIP_START = 2.0, 2.0, 1.2, 0.6
-PRIORITY = ["fact_card_cutaway", "location_card", "stat_chip", "emphasis_push_in", "gradual_push_in"]       # earlier wins a conflict
+PRIORITY = ["source_cutaway", "fact_card_cutaway", "location_card", "stat_chip", "emphasis_push_in", "gradual_push_in"]       # earlier wins a conflict
 SFX_TARGET_PEAK_DB = -13.0
 GRAPHIC_TECHS = ("stat_chip", "fact_card_cutaway", "location_card")
 ZOOM_TECHS = ("emphasis_push_in", "gradual_push_in")
@@ -145,7 +145,7 @@ def max_edits(duration: float) -> int:
     return max(2, int(duration // 9))
 
 
-def build_edit(cat_by: dict, cues: list[dict], duration: float, sug: dict, n: int) -> tuple[dict | None, str | None]:
+def build_edit(cat_by: dict, cues: list[dict], duration: float, sug: dict, n: int, shots: dict | None = None) -> tuple[dict | None, str | None]:
     """One suggestion -> one edit with computed times, or (None, why it was refused)."""
     tid = sug.get("technique_id")
     t = cat_by.get(tid)
@@ -196,21 +196,35 @@ def build_edit(cat_by: dict, cues: list[dict], duration: float, sug: dict, n: in
                 return None, probs[0]
         params = {k: v for k, v in (("figure", fig), ("label", label), ("heading", head), ("body", body)) if v}
         params["palette"] = sug.get("palette") if sug.get("palette") in ("slate", "ink", "paper") else "slate"
+    elif tid == "source_cutaway":
+        shot = (shots or {}).get(str(sug.get("shot_id") or ""))
+        if not shot:
+            return None, "no usable shot was named: a cutaway needs a shot in the library with a licence record"
+        a = max(MIN_CARD_START, qs)
+        room = duration - MIN_CARD_TAIL - a
+        want = qe - a if qe - a >= 1.0 else p["duration_s"]["default"]
+        length = min(float(shot["duration_s"]) - 0.1, p["duration_s"]["max"], room, max(want, 1.2))
+        if length < p["duration_s"]["min"]:
+            return None, "no room for a cutaway here: it would cover the ending or the shot is too short"
+        b = a + length
+        params = {"shot_id": shot["asset_id"], "shot_title": shot["title"], "subject": shot.get("subject") or "", "focus_x": shot["focus_x"], "src_offset": 0.0, "shot_duration_s": shot["duration_s"],
+                  "disclosure": "A real shot of this subject from elsewhere in the same episode; not a reaction to this line, and not footage of anything being discussed.", **({"sha256": shot["sha256"]} if shot.get("sha256") else {})}
     else:
         return None, f"{tid} has no timing rule in this planner"
     if b - a < 0.6:
         return None, "too short to show"
     return {"edit_id": f"e{n}", "technique_id": tid, "start_s": round(a, 2), "end_s": round(b, 2), "beat": sug.get("beat") or "unspecified",
             "evidence": {"quote": sug["quote"], "cue_index": loc["cue_index"], "quote_start_s": qs, "quote_end_s": qe, "timing": loc["timing"]},
-            "rationale": (str(sug.get("rationale") or "").strip()[:280] + (" (The figure was taken from the quoted words.)" if tid == "stat_chip" and derived else "")).strip(), "params": params, "asset_id": None, "clearance": "not_applicable", "conflicts": [],
+            "rationale": (str(sug.get("rationale") or "").strip()[:280] + (" (The figure was taken from the quoted words.)" if tid == "stat_chip" and derived else "")).strip(), "params": params, "asset_id": params.get("shot_id") if tid == "source_cutaway" else None,
+            "clearance": ((shots or {}).get(params.get("shot_id"), {}).get("rights_state") or "unknown") if tid == "source_cutaway" else "not_applicable", "conflicts": [],
             "confidence": sug.get("confidence") if sug.get("confidence") in ("low", "medium", "high") else "low", "verification": {"status": "unverified"}}, None
 
 
-def build_plan(*, version: M.ClipVersion, cues: list[dict], suggestions: list[dict], catalog: dict, planner: dict, audio: dict | None = None, absence_reason: str = "") -> dict:
+def build_plan(*, version: M.ClipVersion, cues: list[dict], suggestions: list[dict], catalog: dict, planner: dict, audio: dict | None = None, absence_reason: str = "", shots: dict | None = None) -> dict:
     cat_by = CAT.by_id(catalog)
     edits, dropped = [], []
     for i, sug in enumerate(suggestions):
-        e, why = build_edit(cat_by, cues, version.duration_s, sug, i + 1)
+        e, why = build_edit(cat_by, cues, version.duration_s, sug, i + 1, shots)
         if e:
             edits.append(e)
         else:
@@ -246,7 +260,7 @@ def peak_db(path: Path) -> float | None:
 
 def library_for_planner(session, settings: Settings, campaign_id: str) -> dict:
     """Assets the planner may choose from: usable for a local preview under this campaign (licence known, evidenced, permits use with video)."""
-    music, sfx = [], []
+    music, sfx, shots = [], [], []
     for d in AST.search(session, settings, campaign_id=campaign_id):
         if not d["rights"]["render_allowed"]:
             continue
@@ -256,10 +270,16 @@ def library_for_planner(session, settings: Settings, campaign_id: str) -> dict:
             music.append(row)
         elif a.type == "sfx":
             sfx.append(row)
-    return {"music": music, "sfx": sfx}
+        elif a.type == "broll" and a.duration_s:
+            tags = d["purposes"]
+            fx = next((float(t.split(":", 1)[1]) for t in tags if t.startswith("focus_x:")), None)
+            if fx is not None:
+                shots.append({"asset_id": a.id, "title": a.title, "duration_s": a.duration_s, "focus_x": fx, "sha256": a.sha256, "rights_state": d["rights"]["state"],
+                              "subject": next((t.split(":", 1)[1] for t in tags if t.startswith("subject:")), ""), "tags": [t for t in tags if ":" not in t]})
+    return {"music": music, "sfx": sfx, "shots": shots}
 
 
-def audio_plan(session, settings: Settings, campaign_id: str, edits: list[dict], music_id: str | None, sfx_on: list[str], why: str) -> tuple[dict, list[str]]:
+def audio_plan(session, settings: Settings, campaign_id: str, edits: list[dict], music_id: str | None, sfx_on: list[str], why: str, sfx_at: dict | None = None) -> tuple[dict, list[str]]:
     notes, music, sfx = [], None, []
     if music_id:
         try:
@@ -274,9 +294,12 @@ def audio_plan(session, settings: Settings, campaign_id: str, edits: list[dict],
     by_purpose = lambda word: next((x for x in lib if any(word in p.lower() for p in x["purposes"])), None)
     for eid in sfx_on[:2]:
         e = next((x for x in edits if x["edit_id"] == eid), None)
-        if not e or e["technique_id"] not in GRAPHIC_TECHS:
+        if not e or (e["technique_id"] not in GRAPHIC_TECHS and e["technique_id"] != "source_cutaway"):
             continue
-        pick = by_purpose("reveal accent") or by_purpose("accent")
+        forced = (sfx_at or {}).get(eid)
+        pick = next((x for x in lib if x["asset_id"] == forced), None) if forced else None
+        if not pick:
+            pick = (by_purpose("transition") if e["technique_id"] == "source_cutaway" else None) or by_purpose("reveal accent") or by_purpose("accent")
         if not pick:
             notes.append("no sound effect with a usable licence for this edit")
             continue
@@ -284,12 +307,13 @@ def audio_plan(session, settings: Settings, campaign_id: str, edits: list[dict],
         pk = peak_db(AST.resolve_path(a))
         db = round(max(-24.0, min(0.0, SFX_TARGET_PEAK_DB - (pk if pk is not None else -6.0))), 1)
         sfx.append({"asset_id": a.id, "title": a.title, "sha256": a.sha256, "edit_id": eid, "t": e["start_s"], "db": db, "why": f"accent for {e['technique_id']}", "rights_state": pick["rights_state"]})
-        e["asset_id"] = a.id
+        if e["technique_id"] != "source_cutaway":
+            e["asset_id"] = a.id
     return {"music": music, "sfx": sfx, "dialogue_only": not music and not sfx, "why": ((why or "chosen by the planner; no reason was given") if (music or sfx) else "no audio edit was planned")[:200]}, notes
 
 
 # --------------------------------------------------------------------------------------------------------------------------------- validation
-def validate_plan(plan: dict, version: M.ClipVersion, cues: list[dict], catalog: dict) -> dict:
+def validate_plan(plan: dict, version: M.ClipVersion, cues: list[dict], catalog: dict, shots: dict | None = None) -> dict:
     """Independent re-check of a plan (also used on owner-edited plans): problems block rendering; warnings are for the owner to weigh."""
     cat_by = CAT.by_id(catalog)
     probs, warns = [], []
@@ -337,6 +361,16 @@ def validate_plan(plan: dict, version: M.ClipVersion, cues: list[dict], catalog:
             for fld in ("figure", "label", "body"):
                 if pr.get(fld):
                     probs += [f"{eid}: {p}" for p in (figure_problems if fld == "figure" else number_problems)(pr[fld], q)]
+        if e["technique_id"] == "source_cutaway":
+            shot = (shots or {}).get(str(pr.get("shot_id") or ""))
+            if not shot or e.get("asset_id") != pr.get("shot_id"):
+                probs.append(f"{eid}: the shot is not in the library or does not match the edit")
+            elif b - a > float(shot["duration_s"]) + 1e-6:
+                probs.append(f"{eid}: the cutaway is longer than its shot ({shot['duration_s']} s)")
+            elif abs(float(pr.get("focus_x", -1)) - float(shot["focus_x"])) > 1e-6:
+                probs.append(f"{eid}: focus does not match the shot's record")
+            if e["technique_id"] == "source_cutaway" and (a < MIN_CARD_START - 1e-6 or b > dur - MIN_CARD_TAIL + 1e-6):
+                probs.append(f"{eid}: a cutaway must not cover the first {MIN_CARD_START:.0f} s or last {MIN_CARD_TAIL:.0f} s")
         if e["technique_id"] in ZOOM_TECHS:
             z, lim = pr.get("zoom", 0), t["parameters"]["zoom"]
             if not lim["min"] <= z <= lim["max"]:
@@ -358,7 +392,7 @@ def plan_to_story(plan: dict, include: set[str] | None = None) -> dict:
     """The renderable part of a plan, keyed by ids and hashes (never file paths, so a version's identity does not depend on where files live).
     include: which parts to render: {'visuals', 'audio'} (default both)."""
     inc = include or {"visuals", "audio"}
-    zooms, graphics = [], []
+    zooms, graphics, cutaways = [], [], []
     if "visuals" in inc:
         for e in plan["edits"]:
             t, p = e["technique_id"], e.get("params", {})
@@ -366,6 +400,8 @@ def plan_to_story(plan: dict, include: set[str] | None = None) -> dict:
                 zooms.append({"start": e["start_s"], "end": e["end_s"], "zoom": p["zoom"], "ramp": round(p.get("ramp", 0.4), 2)})
             elif t == "stat_chip":
                 graphics.append({k: v for k, v in {"kind": "stat", "start": e["start_s"], "end": e["end_s"], "figure": p.get("figure"), "label": p.get("label"), "palette": p.get("palette")}.items() if v not in (None, "")})
+            elif t == "source_cutaway":
+                cutaways.append({"start": e["start_s"], "end": e["end_s"], "asset_id": p["shot_id"], "src_start": float(p.get("src_offset", 0.0)), "focus_x": p["focus_x"], **({"sha256": p["sha256"]} if p.get("sha256") else {})})
             elif t in ("fact_card_cutaway", "location_card"):
                 graphics.append({k: v for k, v in {"kind": "card", "start": e["start_s"], "end": e["end_s"], "heading": p.get("heading"), "figure": p.get("figure"), "body": p.get("body"), "palette": p.get("palette")}.items() if v not in (None, "")})
     story: dict = {}
@@ -373,6 +409,8 @@ def plan_to_story(plan: dict, include: set[str] | None = None) -> dict:
         story["zooms"] = zooms
     if graphics:
         story["graphics"] = graphics
+    if cutaways:
+        story["cutaways"] = cutaways
     au = plan.get("audio") or {}
     if "audio" in inc and (au.get("music") or au.get("sfx")):
         a: dict = {}
@@ -399,6 +437,15 @@ def resolve_story_for_render(session, settings: Settings, story: dict, campaign_
     Raises AssetError when anything is not usable. Returns (adapter_story, rights_log)."""
     out = {k: v for k, v in story.items() if k in ("zooms", "graphics")}
     log: list[dict] = []
+    if story.get("cutaways"):
+        out["cutaways"] = []
+        for c in story["cutaways"]:
+            a = AST.require_renderable(session, settings, c["asset_id"], campaign_id, purpose="preview")
+            if a.type != "broll" or c.get("sha256") != a.sha256:
+                raise AST.AssetError("asset_blocked", f"{a.title}: the library shot changed since the plan was made, or is not a shot")
+            ev = AST.evaluate(a, AST.current_clearance(session, a.id, campaign_id), settings)
+            log.append({"asset_id": a.id, "title": a.title, "sha256": a.sha256, "rights_state": ev["state"], "kind": "cutaway"})
+            out["cutaways"].append({"start": c["start"], "end": c["end"], "src_start": c["src_start"], "focus_x": c["focus_x"], "asset_id": a.id, "title": a.title, "path": str(AST.resolve_path(a)), "sha256": a.sha256, "rights_state": ev["state"]})
     au = story.get("audio")
     if au:
         ra: dict = {}
@@ -422,11 +469,11 @@ def resolve_story_for_render(session, settings: Settings, story: dict, campaign_
 
 
 # ----------------------------------------------------------------------------------------------------------------------------------- model
-TECH_ENUM = ["emphasis_push_in", "gradual_push_in", "stat_chip", "fact_card_cutaway", "location_card"]
+TECH_ENUM = ["emphasis_push_in", "gradual_push_in", "stat_chip", "fact_card_cutaway", "location_card", "source_cutaway"]
 SCHEMA_JSON = {"type": "object", "properties": {
     "edits": {"type": "array", "items": {"type": "object", "properties": {
         "technique_id": {"type": "string", "enum": TECH_ENUM}, "quote": {"type": "string"}, "beat": {"type": "string", "enum": ["hook", "setup", "turn", "payoff", "aside"]},
-        "rationale": {"type": "string"}, "figure": {"type": "string"}, "label": {"type": "string"}, "heading": {"type": "string"}, "body": {"type": "string"},
+        "rationale": {"type": "string"}, "shot_id": {"type": "string"}, "figure": {"type": "string"}, "label": {"type": "string"}, "heading": {"type": "string"}, "body": {"type": "string"},
         "confidence": {"type": "string", "enum": ["low", "medium", "high"]}}, "required": ["technique_id", "quote", "beat", "rationale", "confidence"]}},
     "music_asset_id": {"type": "string"}, "music_why": {"type": "string"}, "sfx_on_edits": {"type": "array", "items": {"type": "integer"}},
     "no_edit_reason": {"type": "string"}}, "required": ["edits", "no_edit_reason"]}
@@ -436,7 +483,7 @@ Decide which, if any, editing choices are clearly motivated by what the speaker 
 Rules:
 - Every edit must quote words EXACTLY as they appear in the caption text (copy a short phrase, 4 to 14 words). Do not paraphrase.
 - A figure chip or fact card may show only what the speaker said: copy the number, unit or place from the quote (for example "20 million" may be shown as "20M"). Never add, round, convert or infer a figure.
-- Fields each technique needs: stat_chip needs "figure" (for example "20M") and a short "label" (2 to 5 words saying what it counts). fact_card_cutaway needs "heading" (2 to 4 words), "figure" and optionally "body" (one short line). location_card needs "figure" set to the place name exactly as spoken. emphasis_push_in and gradual_push_in need no extra fields.
+- Fields each technique needs: stat_chip needs "figure" (for example "20M") and a short "label" (2 to 5 words saying what it counts). fact_card_cutaway needs "heading" (2 to 4 words), "figure" and optionally "body" (one short line). location_card needs "figure" set to the place name exactly as spoken. emphasis_push_in and gradual_push_in need no extra fields. source_cutaway needs "shot_id" from the CUTAWAY SHOTS list; it briefly shows that real shot while the speaker keeps talking, so use it only at a beat where the line lands, never on an emotional admission, and never to imply the shot shows what is being discussed.
 - Use few edits: usually 0 to 3 for a 30 to 40 second clip. Do not place edits at regular intervals. Do not use an edit just because it is available.
 - emphasis_push_in suits the payoff or a stressed claim. stat_chip suits a stated number while the speaker stays visible. fact_card_cutaway hides the speaker, so use it rarely and only for a striking figure on a non-emotional line.
 - Do not put a cutaway in the first 2 seconds or last 2 seconds.
@@ -444,11 +491,33 @@ Rules:
 Answer in the JSON schema. Keep every rationale to one sentence that points at the words."""
 
 
-def propose_prompt(cues: list[dict], headline: str, duration: float, catalog: dict, music: list[dict]) -> str:
+def propose_prompt(cues: list[dict], headline: str, duration: float, catalog: dict, music: list[dict], shots: list[dict] | None = None) -> str:
     techs = "\n".join(f"- {t['id']}: {t['purpose']} Use when: {'; '.join(t['when_to_use'][:2])}. Avoid: {'; '.join(t['when_not_to_use'][:2])}." for t in CAT.plannable(catalog) if t["id"] in TECH_ENUM)
     cue_text = "\n".join(f"[{c['start']:.1f}-{c['end']:.1f}] {c['text']}" for c in cues)
     mus = "\n".join(f"- {m['asset_id']}: {m['title']} (mood: {m['mood'] or 'unspecified'}; {m['rights_state'].replace('_', ' ')})" for m in music) or "(no music is available)"
-    return f"HEADLINE: {headline}\nCLIP LENGTH: {duration:.1f} s\n\nTECHNIQUES AVAILABLE:\n{techs}\n\nMUSIC BEDS AVAILABLE (all instrumental):\n{mus}\n\nCAPTIONS (clip time in seconds):\n{cue_text}"
+    sh = "\n".join(f"- {x['asset_id']}: {x['title']} ({x['duration_s']:.1f} s; {x['subject'] or 'subject unspecified'}; a real shot from this episode, from a different moment)" for x in (shots or [])) or "(no shots are available: do not use source_cutaway)"
+    return f"HEADLINE: {headline}\nCLIP LENGTH: {duration:.1f} s\n\nTECHNIQUES AVAILABLE:\n{techs}\n\nMUSIC BEDS AVAILABLE (all instrumental):\n{mus}\n\nCUTAWAY SHOTS AVAILABLE (real footage from the episode):\n{sh}\n\nCAPTIONS (clip time in seconds):\n{cue_text}"
+
+
+def plan_from_answer(session, settings: Settings, version: M.ClipVersion, out: dict, planner: dict, catalog: dict, cues: list[dict], lib: dict) -> dict:
+    """Turn an answer (from the model, or written by the operator) into a validated plan. The same code, the same checks, whoever suggested the edits."""
+    clip = session.get(M.Clip, version.clip_id)
+    sugg = [x for x in (out.get("edits") or []) if isinstance(x, dict)]
+    shots = {x["asset_id"]: x for x in lib.get("shots", [])}
+    plan = build_plan(version=version, cues=cues, suggestions=sugg, catalog=catalog, planner=planner, absence_reason=str(out.get("no_edit_reason") or ""), shots=shots)
+    music_id = str(out.get("music_asset_id") or "").strip() or None
+    if music_id and music_id not in {m["asset_id"] for m in lib["music"]}:
+        plan["dropped"].append({"technique_id": "music_bed_ducked", "quote": "", "reason": f"{music_id!r} is not an available music bed"})
+        music_id = None
+    kept = {e["edit_id"] for e in plan["edits"]}
+    sfx_on = [f"e{i + 1}" for i in (out.get("sfx_on_edits") or []) if isinstance(i, int) and 0 <= i < len(sugg) and f"e{i + 1}" in kept]
+    plan["audio"], notes = audio_plan(session, settings, clip.campaign_id, plan["edits"], music_id, sfx_on, str(out.get("music_why") or ""), sfx_at=out.get("sfx_at") or {})
+    for n in notes:
+        plan["dropped"].append({"technique_id": "audio", "quote": "", "reason": n})
+    if plan["audio"]["music"] or plan["audio"]["sfx"]:
+        plan["absence"] = None
+    plan["validation"] = validate_plan(plan, version, cues, catalog, shots=shots)
+    return plan
 
 
 def propose(session, settings: Settings, version: M.ClipVersion, chat_json, model: str, catalog: dict | None = None) -> dict:
@@ -460,22 +529,21 @@ def propose(session, settings: Settings, version: M.ClipVersion, chat_json, mode
     if not cues:
         raise PlanError("no_cues", "This version has no caption timing on disk, so edits cannot be placed on its timeline.")
     lib = library_for_planner(session, settings, clip.campaign_id)
-    out = chat_json(model, SYSTEM, propose_prompt(cues, version.headline, version.duration_s, catalog, lib["music"]), SCHEMA_JSON, num_ctx=8192, num_predict=1600, temperature=0.2, timeout=300)
-    sugg = [s for s in (out.get("edits") or []) if isinstance(s, dict)]
-    plan = build_plan(version=version, cues=cues, suggestions=sugg, catalog=catalog, planner={"kind": "model", "model": model, "temperature": 0.2}, absence_reason=str(out.get("no_edit_reason") or ""))
-    music_id = str(out.get("music_asset_id") or "").strip() or None
-    if music_id and music_id not in {m["asset_id"] for m in lib["music"]}:
-        plan["dropped"].append({"technique_id": "music_bed_ducked", "quote": "", "reason": f"{music_id!r} is not an available music bed"})
-        music_id = None
-    kept = {e["edit_id"] for e in plan["edits"]}
-    sfx_on = [f"e{i + 1}" for i in (out.get("sfx_on_edits") or []) if isinstance(i, int) and 0 <= i < len(sugg) and f"e{i + 1}" in kept]
-    plan["audio"], notes = audio_plan(session, settings, clip.campaign_id, plan["edits"], music_id, sfx_on, str(out.get("music_why") or ""))
-    for n in notes:
-        plan["dropped"].append({"technique_id": "audio", "quote": "", "reason": n})
-    if plan["audio"]["music"] or plan["audio"]["sfx"]:
-        plan["absence"] = None
-    plan["validation"] = validate_plan(plan, version, cues, catalog)
-    return plan
+    out = chat_json(model, SYSTEM, propose_prompt(cues, version.headline, version.duration_s, catalog, lib["music"], lib.get("shots", [])), SCHEMA_JSON, num_ctx=8192, num_predict=1600, temperature=0.2, timeout=300)
+    return plan_from_answer(session, settings, version, out, {"kind": "model", "model": model, "temperature": 0.2}, catalog, cues, lib)
+
+
+def propose_manual(session, settings: Settings, version: M.ClipVersion, answer: dict, note: str = "", catalog: dict | None = None) -> dict:
+    """A plan written by a person (or by the operator on the owner's behalf). It goes through exactly the placement, grounding and rights checks a model's plan does."""
+    catalog = catalog or CAT.load()
+    if (version.spec or {}).get("story"):
+        raise PlanError("already_story", "This version already has Story Edit applied. Plan from the clean version instead.")
+    clip = session.get(M.Clip, version.clip_id)
+    cues = load_cues(version)
+    if not cues:
+        raise PlanError("no_cues", "This version has no caption timing on disk, so edits cannot be placed on its timeline.")
+    lib = library_for_planner(session, settings, clip.campaign_id)
+    return plan_from_answer(session, settings, version, answer, {"kind": "operator", "note": (note or "written by hand, not by the model")[:200]}, catalog, cues, lib)
 
 
 def store_plan(session, clip_id: str, plan: dict) -> M.StoryPlan:
@@ -504,12 +572,13 @@ def render_from_plan(session, settings: Settings, plan_id: str, variant: str) ->
     if (base.spec or {}).get("story"):
         raise PlanError("already_story", "The plan's version already has Story Edit applied.")
     cat = CAT.load()
-    val = validate_plan(plan, base, load_cues(base), cat)
+    camp = session.get(M.Clip, base.clip_id).campaign_id
+    val = validate_plan(plan, base, load_cues(base), cat, shots={x["asset_id"]: x for x in library_for_planner(session, settings, camp).get("shots", [])})
     if not val["ok"]:
         raise PlanError("plan_invalid", "This plan does not validate: " + "; ".join(val["problems"][:3]), problems=val["problems"])
     include = {"visuals"} if variant == "visuals" else {"visuals", "audio"}
     story = plan_to_story(plan, include)
-    if not story or (variant == "visuals" and not (story.get("zooms") or story.get("graphics"))):
+    if not story or (variant == "visuals" and not (story.get("zooms") or story.get("graphics") or story.get("cutaways"))):
         raise PlanError("nothing_to_render", "This plan has nothing to render for that variant: an empty plan is valid, and means the clip stays as it is.")
     full = base.spec
     spec = {**S.normalized_spec(full), "story": story}

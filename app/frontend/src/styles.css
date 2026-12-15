@@ -151,3 +151,18 @@ a.link { color: var(--tally); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .lbl { display: block; font: 500 12.5px var(--ui); color: var(--ink2); margin-bottom: 4px; }
+
+/* Score badge: the persisted, version-specific editorial score, or the reason there is none */
+.sbadge { display: inline-flex; align-items: baseline; gap: 6px; padding: 2px 8px; border-radius: 4px; font: 500 11.5px var(--ui); border: 1px solid var(--line2); color: var(--ink2); white-space: nowrap; }
+.sbadge b { font: 700 15px var(--ui); color: var(--ink); }
+.sbadge i { font-style: normal; font-size: 11px; }
+.sbadge.prov { border-color: var(--ai); }
+.sbadge.prov b { color: var(--ai); }
+.sbadge.full { border-color: var(--ok); }
+.sbadge.full b { color: var(--ok); }
+.sbadge.none { border-style: dashed; }
+.sbadge.none b { color: var(--ink2); font-size: 13px; }
+.sbadge.blocked { background: var(--bad); border-color: var(--bad); color: #1b0c0a; }
+.sbadge.blocked b { color: #1b0c0a; font-size: 13px; }
+.sbadge.big b { font-size: 20px; }
+.vsc { margin-left: 6px; opacity: .8; font-variant-numeric: tabular-nums; }

@@ -156,7 +156,7 @@ class Worker:
         with session_scope(self.factory) as s:
             base = s.get(M.ClipVersion, p["base_version_id"]) if p.get("base_version_id") else None
             st = spec_req.get("story") or {}
-            if p.get("kind") == "story_edit" and base and (st.get("zooms") or st.get("graphics")) and res["sha256"] == base.sha256:
+            if p.get("kind") == "story_edit" and base and (st.get("zooms") or st.get("graphics") or st.get("cutaways")) and res["sha256"] == base.sha256:
                 # a Story Edit with pictures that produced the very same bytes as the original did nothing: never register it as a new version
                 self._quarantine(version_dir, job.id)
                 S.fail_job(s, job.id, {"code": "story_not_applied", "message": "The render is byte-identical to the original, so the Story Edit pictures were not applied. Nothing was registered.", "stage": "verify"})

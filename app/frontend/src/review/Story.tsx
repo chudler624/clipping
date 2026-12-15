@@ -4,7 +4,7 @@ import { ApiError, get, post } from "../api";
 import type { ClipDetail, StoryEdit, StoryPlan, StoryPlans, StoryRender, Technique, Version } from "../types";
 import { tc } from "../util";
 
-const TECH_FALLBACK: Record<string, string> = { emphasis_push_in: "Emphasis push-in", gradual_push_in: "Gradual push-in", stat_chip: "Figure chip", fact_card_cutaway: "Fact card cutaway", location_card: "Location card" };
+const TECH_FALLBACK: Record<string, string> = { emphasis_push_in: "Emphasis push-in", gradual_push_in: "Gradual push-in", stat_chip: "Figure chip", fact_card_cutaway: "Fact card cutaway", location_card: "Location card", source_cutaway: "Source-footage cutaway" };
 const RIGHTS: Record<string, { label: string; cls: string }> = {
   publication_ok: { label: "Cleared for this campaign", cls: "tag ok" },
   local_preview_only: { label: "Preview only: not cleared for a campaign post", cls: "tag flag" },
@@ -20,6 +20,7 @@ export function versionLabel(v: Version): string {
 function paramText(p: Record<string, unknown>): string {
   return ["figure", "label", "heading", "body"].map((k) => p[k]).filter(Boolean).map(String).join(" · ");
 }
+const shotText = (p: Record<string, unknown>): string | null => (p.shot_id ? `Shows: ${String(p.shot_title ?? "a shot from the episode")}${p.subject ? ` (${String(p.subject)})` : ""}` : null);
 
 function EditRow({ e, names, onSeek }: { e: StoryEdit; names: Record<string, string>; onSeek: (t: number) => void }) {
   return (
@@ -29,6 +30,7 @@ function EditRow({ e, names, onSeek }: { e: StoryEdit; names: Record<string, str
         <button className="btn sm" onClick={() => onSeek(e.start_s)} aria-label={`Go to ${tc(e.start_s, true)}`}><span className="num">{tc(e.start_s, true)}–{tc(e.end_s, true)}</span></button>
       </div>
       {paramText(e.params) && <div className="num" style={{ fontSize: 13 }}>On screen: {paramText(e.params)}</div>}
+      {shotText(e.params) && <div style={{ fontSize: 13 }}>{shotText(e.params)}. The speaker's voice carries on; the picture returns to them.<div className="muted" style={{ fontSize: 12 }}>{String(e.params.disclosure ?? "")}</div></div>}
       <p style={{ fontSize: 13 }}>{e.rationale}</p>
       <blockquote className="muted" style={{ fontSize: 12.5, margin: 0, paddingLeft: 8, borderLeft: "2px solid var(--line)" }}>“{e.evidence.quote}”</blockquote>
       <div className="row2" style={{ flexWrap: "wrap" }}>

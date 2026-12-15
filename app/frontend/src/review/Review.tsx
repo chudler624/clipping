@@ -5,10 +5,11 @@ import type { ClipDetail, ClipSummary } from "../types";
 import { STATE_LABEL, tc } from "../util";
 import Decision from "./Decision";
 import Inspector from "./Inspector";
-import { ScoreChip } from "./Score";
+import { ScoreBadge } from "./Score";
 import { versionLabel } from "./Story";
 import Stage, { type CompareMode, type StageApi } from "./Stage";
 
+const fmt1 = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 export default function Review({ clipId, go }: { clipId?: string; go: (h: string) => void }) {
   const [clips, setClips] = useState<ClipSummary[] | null>(null);
   const [detail, setDetail] = useState<ClipDetail | null>(null);
@@ -98,7 +99,8 @@ export default function Review({ clipId, go }: { clipId?: string; go: (h: string
               <button className="qi" aria-selected={c.id === sel} aria-label={`${c.code}: ${c.headline}. ${STATE_LABEL[c.state] ?? c.state}`} onClick={() => go(`/review/${c.id}`)}>
                 <video src={`/media/versions/${c.current_version_id}#t=1`} preload="metadata" muted playsInline tabIndex={-1} aria-hidden />
                 <span><span className="t">{c.headline}</span>
-                  <span className="m"><span className={`sdot s-${c.state}`} aria-hidden /><span>{c.code} · v{c.version_number}</span><span className="num">{tc(c.duration_s)}</span><ScoreChip a={c.assessment} blocked={c.blocked} /></span>
+                  <span className="m"><span className={`sdot s-${c.state}`} aria-hidden /><span>{c.code} · v{c.version_number}</span><span className="num">{tc(c.duration_s)}</span></span>
+                  <span className="m"><ScoreBadge a={c.assessment} blocked={c.blocked} version={c.version_number} /></span>
                   <span className="m"><span>{STATE_LABEL[c.state] ?? c.state}{c.approval_is_test ? " (test)" : ""}</span>{c.blocked ? <span className="tag fail">blocked</span> : null}{c.summary.verified && c.summary.advisory_flags ? <span className="tag flag">{c.summary.advisory_flags} flag{c.summary.advisory_flags > 1 ? "s" : ""}</span> : null}{c.summary.verified && c.summary.mandatory_failed ? <span className="tag fail">check failed</span> : null}{!c.summary.verified ? <span className="tag plain">unverified</span> : null}</span>
                 </span>
               </button>
@@ -115,8 +117,9 @@ export default function Review({ clipId, go }: { clipId?: string; go: (h: string
               <span className="id">{detail.clip.code}</span>
               <span className="title">{view.headline}</span>
               <div className="vers" role="group" aria-label="Version">
-                {detail.versions.map((v) => <button key={v.id} aria-pressed={v.id === view.id} onClick={() => setViewId(v.id)} title={`${versionLabel(v)} · ${tc(v.duration_s)}`}>v{v.number}{v.story ? (v.story.variant === "visuals_audio" ? " ♪" : " ▣") : ""}</button>)}
+                {detail.versions.map((v) => <button key={v.id} aria-pressed={v.id === view.id} onClick={() => setViewId(v.id)} title={`${versionLabel(v)} · ${tc(v.duration_s)}`}>v{v.number}{v.story ? (v.story.variant === "visuals_audio" ? " ♪" : " ▣") : ""}<span className="vsc">{(() => { const a = detail.assessments?.[v.id]; return a ? fmt1(a.awarded) : "–"; })()}</span></button>)}
               </div>
+              <ScoreBadge a={detail.assessments?.[view.id] ?? null} blocked={!!detail.checks[view.id]?.some((c) => c.severity === "mandatory" && c.status === "fail")} version={view.number} big />
               {detail.versions.length > 1 && (
                 <div className="vers">
                   <label className="muted" htmlFor="cmp" style={{ fontSize: 12 }}>Compare with</label>

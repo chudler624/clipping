@@ -38,6 +38,7 @@ function AssetCard({ a, campaign, campaigns, reload }: { a: AssetRow; campaign: 
       <div className="muted num" style={{ fontSize: 12.5 }}>{a.type === "sfx" ? "Sound effect" : a.type} · {a.duration_s ? `${a.duration_s.toFixed(1)} s · ` : ""}{a.origin === "original" ? "made by this project" : a.creator ?? "creator unknown"}{a.mood ? ` · ${a.mood}` : ""}</div>
       {a.purposes.length > 0 && <div style={{ fontSize: 13 }}>{a.purposes.join(" · ")}</div>}
       {a.media_url && (a.type === "music" || a.type === "sfx") && <audio controls preload="none" src={a.media_url} style={{ width: "100%" }} aria-label={`Preview ${a.title}`} />}
+      {a.media_url && a.type === "broll" && <video controls muted preload="metadata" src={a.media_url} style={{ width: "100%", maxHeight: 220, background: "#111", borderRadius: 4 }} aria-label={`Preview ${a.title}`} />}
       {a.rights.license_problems.length > 0 && <div className="muted" style={{ fontSize: 12.5 }}>Licence: {a.rights.license_problems.join("; ")}.</div>}
       {a.rights.state === "local_preview_only" && <div className="muted" style={{ fontSize: 12.5 }}>Not cleared for posting: {a.rights.publication_problems.join("; ")}.</div>}
       <div className="row2">
@@ -51,9 +52,10 @@ function AssetCard({ a, campaign, campaigns, reload }: { a: AssetRow; campaign: 
           <table className="table"><tbody>
             <tr><td>Licence</td><td>{d.license_name ?? <span className="muted">not recorded</span>}</td></tr>
             <tr><td>Evidence kept</td><td style={{ wordBreak: "break-word" }}>{d.license_evidence || <span className="muted">none</span>}</td></tr>
-            <tr><td>Source</td><td style={{ wordBreak: "break-all" }}>{d.origin === "original" ? `Made here: ${d.creation_method ?? "method not recorded"}` : d.source_url ?? d.license_source ?? "not recorded"}</td></tr>
+            <tr><td>Source</td><td style={{ wordBreak: "break-all" }}>{d.origin === "original" ? `Made here: ${d.creation_method ?? "method not recorded"}` : d.origin === "campaign_footage" ? `${d.creation_method ?? "campaign footage"}. ${(d as unknown as { source_ref?: string }).source_ref ?? ""}` : d.source_url ?? d.license_source ?? "not recorded"}</td></tr>
             <tr><td>Use with video</td><td>{d.sync_permission}</td></tr><tr><td>Editing and mixing</td><td>{d.modification_permission}</td></tr>
             <tr><td>Commercial use</td><td>{d.commercial_use}</td></tr><tr><td>Attribution needed</td><td>{d.attribution_required}</td></tr>
+            <tr><td>Restrictions</td><td>{(d as unknown as { campaign_restrictions?: string }).campaign_restrictions || "none recorded"}</td></tr>
             <tr><td>Content ID risk</td><td>{d.content_id_info || "not recorded"}</td></tr>
             <tr><td>File</td><td className="num" style={{ wordBreak: "break-all", fontSize: 11.5 }}>sha256 {d.sha256}{d.last_verified_at ? ` · verified ${d.last_verified_at.slice(0, 16)}` : " · not verified yet"}</td></tr>
             <tr><td>Your confirmation</td><td>{d.owner_confirmed ? "You confirmed this record." : "Not confirmed by you."} Scope: {d.use_scope === "publication" ? "fit for posts" : "experiments only"}</td></tr>
@@ -192,11 +194,11 @@ export function AssetsPage() {
           <div className="row2">
             <label className="row2"><Search size={14} aria-hidden /><span className="sr">Search assets</span><input className="field" style={{ width: 260 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, mood or purpose" /></label>
             <select className="field" style={{ width: "auto" }} aria-label="Filter by rights" value={rights} onChange={(e) => setRights(e.target.value)}><option value="">Any rights state</option><option value="publication_ok">Cleared for this campaign</option><option value="local_preview_only">Local preview only</option><option value="blocked">Cannot be used</option></select>
-            <button className="btn" onClick={() => post<{ added: number; skipped: number; problems: string[] }>("/api/assets/seed").then((r) => { setMsg(`Imported ${r.added} project audio file${r.added === 1 ? "" : "s"}${r.skipped ? `; ${r.skipped} already there` : ""}${r.problems.length ? `; ${r.problems.length} problem${r.problems.length === 1 ? "" : "s"}: ${r.problems[0]}` : ""}.`); load(); })}>Import project audio</button>
+            <button className="btn" onClick={() => post<{ added: number; skipped: number; problems: string[] }>("/api/assets/seed").then((r) => { setMsg(`Imported ${r.added} project file${r.added === 1 ? "" : "s"}${r.skipped ? `; ${r.skipped} already there` : ""}${r.problems.length ? `; ${r.problems.length} problem${r.problems.length === 1 ? "" : "s"}: ${r.problems[0]}` : ""}.`); load(); })}>Import project audio and footage</button>
             {msg && <span role="status" className="muted" style={{ fontSize: 12.5 }}>{msg}</span>}
           </div>
           <AddAsset reload={load} />
-          {shown.length === 0 ? <div className="card"><p>{rows.length === 0 ? "The library is empty. Import the project's own audio, or add a file you are licensed to use." : "Nothing matches these filters."}</p></div> : (
+          {shown.length === 0 ? <div className="card"><p>{rows.length === 0 ? "The library is empty. Import the project's own audio and authorised footage, or add a file you are licensed to use." : "Nothing matches these filters."}</p></div> : (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 14 }}>{shown.map((a) => <AssetCard key={a.id} a={a} campaign={campaign} campaigns={campaigns} reload={load} />)}</div>)}
         </>
       )}

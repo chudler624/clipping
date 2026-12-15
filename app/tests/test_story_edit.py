@@ -360,3 +360,106 @@ def test_any_two_graphics_that_overlap_in_time_conflict_because_the_renderer_dra
     both = build(sug("stat_chip", "20 million people watched it", figure="20M"))
     both["edits"].append({**both["edits"][0], "edit_id": "e9", "technique_id": "location_card", "start_s": 3.0, "end_s": 5.0, "params": {"figure": "LA", "heading": "Location", "palette": "slate"}})
     assert any("conflict" in x for x in SE.validate_plan(both, V, CUES, CAT_)["problems"])
+
+
+# ------------------------------------------------------------------------------------------------------- source cutaway (a real alternate shot)
+SHOTS = {"ast_shot": {"asset_id": "ast_shot", "title": "Host listening, smiling", "duration_s": 1.9, "focus_x": 0.62, "subject": "Sam Schneider (host)", "rights_state": "local_preview_only"}}
+
+
+def build_c(*s, shots=SHOTS):
+    return SE.build_plan(version=V, cues=CUES, suggestions=list(s), catalog=CAT_, planner={"kind": "test"}, shots=shots)
+
+
+def test_a_source_cutaway_goes_on_its_quote_inside_the_shot_length_and_keeps_the_opening_and_ending_clear():
+    p = build_c(sug("source_cutaway", "And it's like, not that many people", shot_id="ast_shot", rationale="a beat to let the number land, with the other person in the room"))
+    e = p["edits"][0]
+    assert e["technique_id"] == "source_cutaway" and e["asset_id"] == "ast_shot" and e["params"]["focus_x"] == 0.62
+    assert e["start_s"] >= 2.0 and 0.8 <= e["end_s"] - e["start_s"] <= 1.9 + 1e-6 and e["end_s"] <= V.duration_s - 2.0
+    assert e["params"]["subject"] == "Sam Schneider (host)" and "elsewhere" in e["params"]["disclosure"]
+    assert SE.validate_plan(p, V, CUES, CAT_, shots=SHOTS)["ok"]
+
+
+def test_a_source_cutaway_needs_a_known_shot_and_a_quote_in_the_clip():
+    assert build_c(sug("source_cutaway", "And it's like, not that many people", shot_id="ast_nope"))["edits"] == []
+    assert "shot" in build_c(sug("source_cutaway", "And it's like, not that many people"))["dropped"][0]["reason"]
+    assert build_c(sug("source_cutaway", "words that were never said", shot_id="ast_shot"))["edits"] == []
+    assert build_c(sug("source_cutaway", "And it's like, not that many people", shot_id="ast_shot"), shots={})["edits"] == []
+
+
+def test_a_cutaway_conflicts_with_a_zoom_or_graphic_on_the_same_seconds_and_wins_the_conflict():
+    p = build_c(sug("emphasis_push_in", "And it's like, not that many people"), sug("source_cutaway", "And it's like, not that many people", shot_id="ast_shot"))
+    assert [e["technique_id"] for e in p["edits"]] == ["source_cutaway"] and "conflicts with source_cutaway" in p["dropped"][0]["reason"]
+
+
+def test_validation_refuses_a_cutaway_longer_than_its_shot_or_with_a_changed_shot_reference():
+    p = build_c(sug("source_cutaway", "And it's like, not that many people", shot_id="ast_shot"))
+    t = json.loads(json.dumps(p)); t["edits"][0]["end_s"] = t["edits"][0]["start_s"] + 3.0
+    assert any("longer than its shot" in x for x in SE.validate_plan(t, V, CUES, CAT_, shots=SHOTS)["problems"])
+    t = json.loads(json.dumps(p)); t["edits"][0]["params"]["shot_id"] = "ast_other"
+    assert any("shot" in x for x in SE.validate_plan(t, V, CUES, CAT_, shots=SHOTS)["problems"])
+    assert any("shot" in x for x in SE.validate_plan(p, V, CUES, CAT_, shots={})["problems"])
+
+
+def test_cutaway_story_payload_has_ids_and_hashes_and_the_audio_only_variant_has_no_cutaway():
+    p = build_c(sug("source_cutaway", "And it's like, not that many people", shot_id="ast_shot"))
+    p["edits"][0]["params"]["sha256"] = "ab" * 32
+    full = SE.plan_to_story(p)
+    c = full["cutaways"][0]
+    assert c["asset_id"] == "ast_shot" and c["sha256"] == "ab" * 32 and c["src_start"] == 0.0 and c["focus_x"] == 0.62 and "path" not in json.dumps(full)
+    assert "cutaways" not in SE.plan_to_story(p, {"audio"})
+    assert SE.applied_edits(p, {"visuals"})[0]["technique_id"] == "source_cutaway"
+
+
+def make_shot(path, seconds=2.0):
+    import subprocess
+    path.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"testsrc2=size=320x180:rate=24:duration={seconds}", "-an", str(path)], check=True)
+    return path
+
+
+def shot_asset(s, settings, path, **o):
+    d = good(origin="third_party", license_name="Campaign-provided episode footage", license_evidence="owner statement; brief lists this episode", attribution_required="yes", **o)
+    d.pop("creation_method", None)
+    return AST.register_asset(s, settings, type="broll", title="Host listening", path=str(path), purposes=["listening", "focus_x:0.62", "subject:Sam Schneider (host)"], **d)[0]
+
+
+def test_broll_assets_are_listed_with_a_playable_url_and_offered_to_the_planner_as_shots(app, client, settings, tmp_path):
+    f = make_shot(settings.data_dir / "assets" / "broll" / "shot.mp4") if False else make_shot(tmp_path / "shot.mp4")
+    with app.state.factory() as s:
+        a = shot_asset(s, settings, f)
+        s.commit()
+        lib = SE.library_for_planner(s, settings, "cmp_1")
+    assert lib["shots"] and lib["shots"][0]["asset_id"] == a.id and lib["shots"][0]["focus_x"] == 0.62 and lib["shots"][0]["subject"] == "Sam Schneider (host)"
+    row = next(x for x in client.get("/api/assets?type=broll").json()["assets"] if x["id"] == a.id)
+    assert row["media_url"] == f"/media/assets/{a.id}"
+    assert "preview" in row["rights"]["label"].lower() or row["rights"]["state"] == "local_preview_only"
+
+
+def test_a_manual_plan_goes_through_the_same_checks_as_a_model_plan_and_is_labelled_as_operator_made(app, client, settings, tmp_path):
+    f = make_shot(tmp_path / "shot.mp4")
+    with app.state.factory() as s:
+        a = shot_asset(s, settings, f); s.commit(); sid = a.id
+    ans = {"edits": [{"technique_id": "source_cutaway", "quote": "And it's like, not that many people", "beat": "setup", "rationale": "A beat for the number to land.", "shot_id": sid, "confidence": "medium"},
+                     {"technique_id": "stat_chip", "quote": "20 million people watched it", "beat": "hook", "rationale": "The figure.", "figure": "$99M", "confidence": "high"}], "no_edit_reason": ""}
+    r = client.post("/api/versions/ver_v1/story-plans/manual", headers=H, json={"answer": ans, "note": "owner asked for a real cutaway"})
+    assert r.status_code == 201
+    plan = r.json()
+    assert plan["planner"]["kind"] == "operator" and [e["technique_id"] for e in plan["edits"]] == ["source_cutaway"]
+    assert any("not what was said" in d["reason"] for d in plan["dropped"]) and plan["validation"]["ok"]
+    assert client.get("/api/clips/clp_1/story-plans").json()["plans"][0]["plan_id"] == plan["plan_id"]
+    assert client.post("/api/versions/ver_nope/story-plans/manual", headers=H, json={"answer": ans}).status_code == 404
+
+
+def test_a_cutaway_render_resolves_the_shot_after_a_fresh_rights_check_and_is_refused_if_the_shot_changed(app, client, settings, tmp_path):
+    f = make_shot(tmp_path / "shot.mp4")
+    with app.state.factory() as s:
+        a = shot_asset(s, settings, f); s.commit(); sid, sha = a.id, a.sha256
+    story = {"cutaways": [{"start": 3.0, "end": 4.8, "asset_id": sid, "sha256": sha, "src_start": 0.0, "focus_x": 0.62}]}
+    with app.state.factory() as s:
+        out, log = SE.resolve_story_for_render(s, settings, story, "cmp_1")
+        assert out["cutaways"][0]["path"] == str(f.resolve()) and log[0]["kind"] == "cutaway" and log[0]["rights_state"] == "local_preview_only"
+        with pytest.raises(AST.AssetError):
+            SE.resolve_story_for_render(s, settings, {"cutaways": [{**story["cutaways"][0], "sha256": "00" * 32}]}, "cmp_1")
+        AST.update_asset(s, sid, {"sync_permission": "no"}); s.flush()
+        with pytest.raises(AST.AssetError):
+            SE.resolve_story_for_render(s, settings, story, "cmp_1")

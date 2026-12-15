@@ -226,7 +226,7 @@ def asset_dict(session, settings: Settings, a: M.Asset, campaign_id: str | None 
     ev = evaluate(a, cl, settings)
     d = {"id": a.id, "type": a.type, "title": a.title, "creator": a.creator, "mood": a.mood, "purposes": json.loads(a.purposes_json or "[]"), "duration_s": a.duration_s, "format": a.format, "origin": a.origin,
          "sha256": a.sha256, "license_name": a.license_name, "use_scope": a.use_scope, "owner_confirmed": a.owner_confirmed, "rights": ev, "clearance": cl,
-         "media_url": f"/media/assets/{a.id}" if a.type in ("music", "sfx", "photo", "graphic", "overlay", "watermark") else None,
+         "media_url": f"/media/assets/{a.id}" if a.type in ("music", "sfx", "photo", "graphic", "overlay", "watermark", "broll", "reaction") else None,
          "campaign_id": campaign_id}
     if detail:
         d.update(source_url=a.source_url, source_ref=a.source_ref, acquired_at=a.acquired_at, file_path=a.file_path, bytes=a.bytes, creation_method=a.creation_method, license_source=a.license_source,
@@ -283,6 +283,38 @@ def seed_existing(session, settings: Settings, rights_dir: Path | None = None) -
                     commercial_use=rec.get("commercial_use"), sync_permission=rec.get("synchronization_allowed"), modification_permission=rec.get("modification_allowed", rec.get("synchronization_allowed")),
                     attribution_required=rec.get("attribution_required"), has_lyrics=rec.get("has_lyrics"), content_id_info=rec.get("content_id_risk"), mood=((fr.get("mood") or rec.get("mood") or "").split(" (")[0].strip() or None), purposes=fr.get("purposes") or [],
                     notes=" ".join(x for x in [fr.get("description"), (rec.get("mood") if "(" in (rec.get("mood") or "") else None), rec.get("listening_note")] if x), use_scope="experiment")
+            except AssetError as e:
+                problems.append(f"{jf.name}:{name}: {e.message}")
+                continue
+            (added if created else skipped).append(a.id)
+    session.flush()
+    return {"added": len(added), "skipped": len(skipped), "problems": problems}
+
+
+def seed_broll(session, settings: Settings, rights_dir: Path | None = None) -> dict:
+    """Register the project's authorised source-footage shots from their tracked records (idempotent by file hash). A shot is a verbatim excerpt of campaign footage; the record keeps where it came from."""
+    rights_dir = rights_dir or (PROJECT_ROOT / "config" / "broll" / "rights")
+    added, skipped, problems = [], [], []
+    for jf in sorted(rights_dir.glob("*.json")) if rights_dir.is_dir() else []:
+        rec = json.loads(jf.read_text(encoding="utf-8"))
+        for name, fr in (rec.get("files") or {}).items():
+            p = PROJECT_ROOT / fr["file"]
+            if not p.is_file():
+                problems.append(f"{jf.name}:{name}: file missing ({fr['file']}); run scripts/make_serhant_shots.py")
+                continue
+            if fr.get("sha256") and sha256_file(p) != fr["sha256"]:
+                problems.append(f"{jf.name}:{name}: hash does not match the record")
+                continue
+            src = rec.get("source") or {}
+            tags = list(fr.get("tags") or []) + [f"focus_x:{fr['focus_x']}", f"subject:{fr.get('subject', '')}"]
+            try:
+                a, created = register_asset(
+                    session, settings, type="broll", title=fr.get("title") or name, path=str(p), creator=rec.get("creator"), source_url=None,
+                    source_ref=f"excerpt {fr['source_start_s']}-{fr['source_end_s']} s of {src.get('file')} (sha256 {str(src.get('sha256'))[:16]}…)", acquired_at=rec.get("created"), origin="campaign_footage",
+                    creation_method="verbatim excerpt of the campaign-supplied episode, cut with FFmpeg", license_name="Campaign-provided episode footage", license_source=src.get("evidence"),
+                    license_evidence=(rec.get("license") or "") + " | " + (rec.get("provenance") or ""), commercial_use=rec.get("commercial_use"), sync_permission=rec.get("synchronization_allowed"),
+                    modification_permission=rec.get("modification_allowed"), attribution_required=rec.get("attribution_required"), attribution_text=rec.get("attribution_text"), has_lyrics=rec.get("has_lyrics"),
+                    campaign_restrictions=rec.get("restrictions"), mood=None, purposes=tags, notes=(fr.get("scene") or "") + (" " + rec["restrictions"] if rec.get("restrictions") else ""), use_scope="experiment")
             except AssetError as e:
                 problems.append(f"{jf.name}:{name}: {e.message}")
                 continue

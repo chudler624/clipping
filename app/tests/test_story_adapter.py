@@ -160,3 +160,52 @@ def test_a_story_the_renderer_never_received_is_detected(tmp_path):
     f.write_text(json.dumps([{"start": 1, "end": 9, "story": want}]), encoding="utf-8")
     assert SE.story_reached_renderer(f, want) is True
     assert SE.story_reached_renderer(tmp_path / "missing.json", want) is False
+
+
+# ------------------------------------------------------------------------------------------------------------------ cutaways (fork patch 12)
+def shot_file(storage, name="shot.mp4"):
+    p = storage / "assets" / "broll" / name
+    p.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=24:duration=2", "-an", str(p)], check=True)
+    return p
+
+
+def cut_req(storage, **over):
+    f = shot_file(storage)
+    c = {"start": 3.0, "end": 4.8, "src_start": 0.0, "focus_x": 0.6, "asset_id": "ast_shot", "title": "Host listening", "path": str(f), "sha256": sha(f), "rights_state": "local_preview_only"}
+    c.update(over)
+    return c
+
+
+def test_a_cutaway_validates_and_reaches_the_renderer_as_a_shot_file(storage):
+    c = cut_req(storage)
+    out = SE.validate_story({"cutaways": [c]}, storage)
+    assert out["cutaways"][0]["focus_x"] == 0.6 and out["cutaways"][0]["path"] == c["path"]
+    eng = SE.to_engine(out)
+    assert eng == {"cutaways": [{"start": 3.0, "end": 4.8, "src_start": 0.0, "focus_x": 0.6, "file": c["path"]}]}
+    assert "cutaways" not in SE.validate_story({"zooms": []}, storage)
+
+
+def test_a_cutaway_file_must_be_in_the_asset_library_hash_pinned_and_a_video(storage, tmp_path):
+    outside = tmp_path / "elsewhere.mp4"
+    outside.write_bytes(shot_file(storage, "x.mp4").read_bytes())
+    with pytest.raises(SE.StoryError) as e:
+        SE.validate_story({"cutaways": [cut_req(storage, path=str(outside), sha256=sha(outside))]}, storage)
+    assert e.value.code == "story_audio_path"
+    with pytest.raises(SE.StoryError):
+        SE.validate_story({"cutaways": [cut_req(storage, sha256="nothex")]}, storage)
+    with pytest.raises(SE.StoryError):
+        SE.validate_story({"cutaways": [cut_req(storage, focus_x=1.5)]}, storage)
+    with pytest.raises(SE.StoryError):
+        SE.validate_story({"cutaways": [cut_req(storage, extra=1)]}, storage)
+    with pytest.raises(SE.StoryError):
+        SE.validate_story({"cutaways": [cut_req(storage, end=2.0)]}, storage)
+
+
+def test_a_changed_shot_file_is_refused_before_rendering(storage):
+    c = SE.validate_story({"cutaways": [cut_req(storage)]}, storage)
+    assert SE.verify_cutaways(c) == []
+    Path(c["cutaways"][0]["path"]).write_bytes(b"changed")
+    assert any("does not match" in p for p in SE.verify_cutaways(c))
+    Path(c["cutaways"][0]["path"]).unlink()
+    assert any("missing" in p for p in SE.verify_cutaways(c))

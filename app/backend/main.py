@@ -41,6 +41,11 @@ class AssetIn(BaseModel):
     notes: str = ""
 
 
+class StoryManualIn(BaseModel):
+    answer: dict
+    note: str = Field(default="", max_length=200)
+
+
 class StoryRenderIn(BaseModel):
     variant: str = Field(pattern="^(visuals|visuals_audio)$")
 
@@ -798,6 +803,20 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
             return JSONResponse({"error": {"code": "not_found", "message": "No such version."}}, status_code=404)
         return job_dict(s, S.enqueue_story_plan_job(s, version_id=version_id))
 
+    @app.post("/api/versions/{version_id}/story-plans/manual", status_code=201)
+    def manual_story_plan(version_id: str, body: StoryManualIn, s=Depends(db)):
+        """A plan written by a person: the same placement, grounding and rights checks as a model's plan, recorded as operator-made."""
+        v = s.get(M.ClipVersion, version_id)
+        if not v:
+            return JSONResponse({"error": {"code": "not_found", "message": "No such version."}}, status_code=404)
+        try:
+            plan = SE.propose_manual(s, settings, v, body.answer, body.note)
+        except SE.PlanError as e:
+            return JSONResponse({"error": {"code": e.code, "message": e.message}}, status_code=409)
+        row = SE.store_plan(s, v.clip_id, plan)
+        s.commit()
+        return SE.plan_view(row)
+
     @app.get("/api/clips/{clip_id}/story-plans")
     def list_story_plans(clip_id: str, s=Depends(db)):
         rows = s.execute(select(M.StoryPlan).where(M.StoryPlan.clip_id == clip_id).order_by(M.StoryPlan.created_at.desc(), M.StoryPlan.id.desc())).scalars().all()
@@ -831,7 +850,8 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
 
     @app.post("/api/assets/seed")
     def seed_assets(s=Depends(db)):
-        return AST.seed_existing(s, settings)
+        a, b = AST.seed_existing(s, settings), AST.seed_broll(s, settings)
+        return {"added": a["added"] + b["added"], "skipped": a["skipped"] + b["skipped"], "problems": a["problems"] + b["problems"], "audio": a, "footage": b}
 
     @app.get("/api/assets/{asset_id}")
     def get_asset(asset_id: str, campaign_id: str | None = None, s=Depends(db)):
@@ -872,7 +892,7 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
         p = AST.resolve_path(a).resolve()
         if not p.is_file() or not any(p.is_relative_to(r) for r in AST.media_roots(settings)):
             return JSONResponse({"error": {"code": "not_found", "message": "That file is not available."}}, status_code=404)
-        mt = {"mp3": "audio/mpeg", "wav": "audio/wav", "m4a": "audio/mp4", "ogg": "audio/ogg", "flac": "audio/flac", "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp"}.get(p.suffix.lstrip(".").lower())
+        mt = {"mp3": "audio/mpeg", "wav": "audio/wav", "m4a": "audio/mp4", "ogg": "audio/ogg", "flac": "audio/flac", "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp", "mp4": "video/mp4", "mov": "video/quicktime", "webm": "video/webm"}.get(p.suffix.lstrip(".").lower())
         if not mt:
             return JSONResponse({"error": {"code": "not_found", "message": "That file type is not previewable."}}, status_code=404)
         return FileResponse(p, media_type=mt, headers={"Cache-Control": "private, max-age=600"})

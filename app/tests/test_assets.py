@@ -295,3 +295,26 @@ def test_package_blocks_when_a_baked_in_asset_is_not_cleared_for_the_campaign(se
     a.owner_confirmed = False; session.commit()                                     # rights re-evaluated on every handoff, not frozen at approval
     PK.reverify(session, pk.id); session.commit()
     assert PK.package_dict(session, pk)["readiness"]["ready"] is False
+
+
+def test_seed_broll_registers_tracked_shots_as_preview_only_footage_with_provenance_and_is_idempotent(session, settings, tmp_path):
+    import json as _j
+    f = tmp_path / "x.mp4"
+    import subprocess
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=24:duration=2", "-an", str(f)], check=True)
+    import hashlib
+    h = hashlib.sha256(f.read_bytes()).hexdigest()
+    d = tmp_path / "rights"; d.mkdir()
+    rec = {"id": "r", "creator": "The Inside Deal", "created": "2026-12-15", "source": {"file": "campaigns/x.mp4", "sha256": "ab" * 32, "evidence": "ev.json"}, "license": "Campaign-provided episode footage", "provenance": "verbatim excerpt",
+           "commercial_use": "unknown", "synchronization_allowed": "yes", "modification_allowed": "yes", "attribution_required": "yes", "attribution_text": "credit", "has_lyrics": "no", "restrictions": "not a reaction",
+           "files": {"s1": {"file": str(f), "title": "Host smiling", "sha256": h, "source_start_s": 1.0, "source_end_s": 3.0, "tags": ["smile"], "subject": "Host", "focus_x": 0.5, "scene": "close shot"}}}
+    (d / "r.json").write_text(_j.dumps(rec), encoding="utf-8")
+    r1 = A.seed_broll(session, settings, d); session.commit()
+    r2 = A.seed_broll(session, settings, d)
+    assert r1["added"] == 1 and not r1["problems"] and r2 == {"added": 0, "skipped": 1, "problems": []}
+    a = session.query(M.Asset).filter_by(type="broll").one()
+    ev = A.evaluate(a, A.current_clearance(session, a.id, None))
+    assert ev["state"] == "local_preview_only" and not ev["publication_ok"] and any("attribution" in p for p in ev["publication_problems"]) and "focus_x:0.5" in a.purposes_json and a.origin == "campaign_footage"
+    rec["files"]["s1"]["sha256"] = "00" * 32
+    (d / "r.json").write_text(_j.dumps(rec), encoding="utf-8")
+    assert "hash does not match" in A.seed_broll(session, settings, d)["problems"][0]

@@ -11,6 +11,21 @@ export function ScoreChip({ a, blocked }: { a: AssessmentView | null; blocked?: 
     <b className="num">{fmt(a.awarded)}</b>{prov ? <span>· prov.</span> : null}</span>;
 }
 
+
+/** The version's persisted score, always shown as a number or an explicit reason there is none. Never a guess. */
+export function ScoreBadge({ a, blocked, version, big }: { a: AssessmentView | null; blocked?: boolean; version?: number; big?: boolean }) {
+  const of = version ? ` for v${version}` : "";
+  if (blocked) {
+    return <span className="sbadge blocked" data-testid="score-badge" data-state="blocked" title={`Blocked by a mandatory check, so it cannot be posted${a ? `; its editorial score${of} is ${fmt(a.awarded)} of 100` : ""}.`}>
+      <b>Blocked</b><i>{a ? `scored ${fmt(a.awarded)} · cannot be posted` : "cannot be posted"}</i></span>;
+  }
+  if (!a) return <span className="sbadge none" data-testid="score-badge" data-state="unscored" title={`No editorial score${of} has been recorded yet, so this clip is not ranked by a score.`}><b>Unscored</b><i>no points yet</i></span>;
+  const prov = a.status !== "complete";
+  return <span className={`sbadge ${prov ? "prov" : "full"}${big ? " big" : ""}`} data-testid="score-badge" data-state={prov ? "provisional" : "complete"} data-awarded={a.awarded}
+    title={`Editorial score${of}: ${fmt(a.awarded)} of 100 points. ${Math.round(a.coverage * 100)}% of the rubric could be assessed (${fmt(a.assessed_max)} points)${prov && a.normalized_estimate != null ? `; if the unassessed parts matched the rest it would be about ${a.normalized_estimate}` : ""}. It is not a prediction of views.`}>
+    <b className="num">{fmt(a.awarded)}</b><i>/100 · {prov ? "provisional" : "complete"} · {Math.round(a.coverage * 100)}% assessed</i></span>;
+}
+
 export function ScoreTab({ detail, view, refresh }: { detail: ClipDetail; view: Version; refresh: () => void }) {
   const a = detail.assessments?.[view.id] ?? null;
   const [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null);
