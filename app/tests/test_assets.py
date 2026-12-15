@@ -134,11 +134,11 @@ def test_search_filters(session, settings, lib):
     assert [r["title"] for r in A.search(session, settings, rights="local_preview_only", campaign_id="cmp_1")] == ["Calm pad"]
 
 
-@pytest.mark.skipif(not (A.PROJECT_ROOT / "assets/audio/original/interview_bed_pad.mp3").is_file(), reason="audio files are git-ignored; regenerate with scripts/make_story_assets.py")
+@pytest.mark.skipif(not ((A.PROJECT_ROOT / "assets/audio/original/interview_bed_pad.mp3").is_file() and (A.PROJECT_ROOT / "assets/audio/original/v2/pocket_funk.mp3").is_file()), reason="audio files are git-ignored; regenerate with scripts/make_story_assets.py and scripts/make_audio_beds_v2.py")
 def test_seed_existing_records_is_idempotent_and_keeps_unknowns(session, settings, lib):
     r1 = A.seed_existing(session, settings); session.commit()
     r2 = A.seed_existing(session, settings)
-    assert r1["added"] == 18 and r2["added"] == 0 and r2["skipped"] == 18 and not r1["problems"], r1
+    assert r1["added"] == 27 and r2["added"] == 0 and r2["skipped"] == 27 and not r1["problems"], r1
     cc0 = session.query(M.Asset).filter(M.Asset.title.like("%Boredom%")).one()
     assert cc0.origin == "third_party" and cc0.license_name.startswith("CC0") and cc0.use_scope == "experiment" and cc0.owner_confirmed is False
     assert A.evaluate(cc0, {"status": "unknown"}, settings)["state"] == "local_preview_only"
