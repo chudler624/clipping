@@ -114,6 +114,15 @@ def figure_problems(figure: str, evidence: str) -> list[str]:
     return [f"{figure!r} does not appear in the quoted words"] if words and not all(w in nev for w in words) else []
 
 
+def figure_from_quote(quote: str) -> str:
+    """When the model asked for a figure chip but gave no figure: the one number-with-unit the speaker said (e.g. '20 million' -> '20M'). Nothing if there is not exactly one."""
+    found = [(v, m) for v, m in numbers_in(quote) if m]
+    if len(found) != 1:
+        return ""
+    v, m = found[0]
+    return f"{v}{m.upper() if m in 'kmb' else m}"
+
+
 def number_problems(text: str, evidence: str) -> list[str]:
     """Descriptive text (label, body) may paraphrase, but any number in it must be one the speaker said."""
     return figure_problems(text, evidence) if numbers_in(text) else []
@@ -167,6 +176,10 @@ def build_edit(cat_by: dict, cues: list[dict], duration: float, sug: dict, n: in
                 return None, "no room for a cutaway here: it would cover the opening or the ending, or miss its line"
         b = min(b, duration - 0.2)
         fig, label, head, body = (str(sug.get(k) or "").strip() for k in ("figure", "label", "heading", "body"))
+        derived = False
+        if tid == "stat_chip" and not fig:
+            fig = figure_from_quote(sug.get("quote", ""))
+            derived = bool(fig)
         if tid == "stat_chip" and not fig:
             return None, "a figure chip needs a figure"
         if tid == "location_card":
@@ -185,7 +198,7 @@ def build_edit(cat_by: dict, cues: list[dict], duration: float, sug: dict, n: in
         return None, "too short to show"
     return {"edit_id": f"e{n}", "technique_id": tid, "start_s": round(a, 2), "end_s": round(b, 2), "beat": sug.get("beat") or "unspecified",
             "evidence": {"quote": sug["quote"], "cue_index": loc["cue_index"], "quote_start_s": qs, "quote_end_s": qe, "timing": loc["timing"]},
-            "rationale": str(sug.get("rationale") or "").strip()[:300], "params": params, "asset_id": None, "clearance": "not_applicable", "conflicts": [],
+            "rationale": (str(sug.get("rationale") or "").strip()[:280] + (" (The figure was taken from the quoted words.)" if tid == "stat_chip" and derived else "")).strip(), "params": params, "asset_id": None, "clearance": "not_applicable", "conflicts": [],
             "confidence": sug.get("confidence") if sug.get("confidence") in ("low", "medium", "high") else "low", "verification": {"status": "unverified"}}, None
 
 
@@ -250,7 +263,7 @@ def audio_plan(session, settings: Settings, campaign_id: str, edits: list[dict],
             if a.type != "music" or (a.has_lyrics or "unknown") != "no":
                 raise AST.AssetError("asset_blocked", "that asset is not an instrumental music track")
             ev = AST.evaluate(a, AST.current_clearance(session, a.id, campaign_id), settings)
-            music = {"asset_id": a.id, "title": a.title, "sha256": a.sha256, "start_s": 0.0, "level_db_under_dialogue": -17.0, "fade_in_s": 1.0, "fade_out_s": 1.5, "rights_state": ev["state"], "why": why[:200]}
+            music = {"asset_id": a.id, "title": a.title, "sha256": a.sha256, "start_s": 0.0, "level_db_under_dialogue": -17.0, "fade_in_s": 1.0, "fade_out_s": 1.5, "rights_state": ev["state"], "why": (why or "chosen by the planner; no reason was given")[:200]}
         except AST.AssetError as e:
             notes.append(f"music not used: {e.message}")
     lib = library_for_planner(session, settings, campaign_id)["sfx"]
@@ -268,7 +281,7 @@ def audio_plan(session, settings: Settings, campaign_id: str, edits: list[dict],
         db = round(max(-24.0, min(0.0, SFX_TARGET_PEAK_DB - (pk if pk is not None else -6.0))), 1)
         sfx.append({"asset_id": a.id, "title": a.title, "sha256": a.sha256, "edit_id": eid, "t": e["start_s"], "db": db, "why": f"accent for {e['technique_id']}", "rights_state": pick["rights_state"]})
         e["asset_id"] = a.id
-    return {"music": music, "sfx": sfx, "dialogue_only": not music and not sfx, "why": (why or "dialogue only")[:200]}, notes
+    return {"music": music, "sfx": sfx, "dialogue_only": not music and not sfx, "why": ((why or "chosen by the planner; no reason was given") if (music or sfx) else "no audio edit was planned")[:200]}, notes
 
 
 # --------------------------------------------------------------------------------------------------------------------------------- validation
@@ -419,6 +432,7 @@ Decide which, if any, editing choices are clearly motivated by what the speaker 
 Rules:
 - Every edit must quote words EXACTLY as they appear in the caption text (copy a short phrase, 4 to 14 words). Do not paraphrase.
 - A figure chip or fact card may show only what the speaker said: copy the number, unit or place from the quote (for example "20 million" may be shown as "20M"). Never add, round, convert or infer a figure.
+- Fields each technique needs: stat_chip needs "figure" (for example "20M") and a short "label" (2 to 5 words saying what it counts). fact_card_cutaway needs "heading" (2 to 4 words), "figure" and optionally "body" (one short line). location_card needs "figure" set to the place name exactly as spoken. emphasis_push_in and gradual_push_in need no extra fields.
 - Use few edits: usually 0 to 3 for a 30 to 40 second clip. Do not place edits at regular intervals. Do not use an edit just because it is available.
 - emphasis_push_in suits the payoff or a stressed claim. stat_chip suits a stated number while the speaker stays visible. fact_card_cutaway hides the speaker, so use it rarely and only for a striking figure on a non-emotional line.
 - Do not put a cutaway in the first 2 seconds or last 2 seconds.

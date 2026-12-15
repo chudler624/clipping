@@ -306,3 +306,12 @@ def test_audio_is_chosen_only_from_cleared_instrumental_assets_and_rights_are_re
     with app.state.factory() as s:
         j = s.query(M.Job).filter_by(kind="render_revision").one()
         assert j.status == "failed" and json.loads(j.error_json)["code"] == "asset_blocked" and s.query(M.ClipVersion).count() == 1
+
+
+def test_a_chip_without_a_figure_takes_the_one_number_the_speaker_said_and_says_so():
+    p = build(sug("stat_chip", "20 million people watched it"))
+    e = p["edits"][0]
+    assert e["params"]["figure"] == "20M" and "taken from the quoted words" in e["rationale"] and SE.validate_plan(p, V, CUES, CAT_)["ok"]
+    assert SE.figure_from_quote("2 million viewers, 30 percent more") == ""       # two numbers: nothing is guessed
+    assert SE.figure_from_quote("no number here") == "" and SE.figure_from_quote("grew 40%") == "40%"
+    assert build(sug("stat_chip", "every seller we had and every developer"))["edits"] == []
