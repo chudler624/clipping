@@ -1,5 +1,5 @@
 {
-  "catalog_version": "1.3.0",
+  "catalog_version": "1.4.0",
   "updated": "2026-12-15",
   "purpose": "Editing techniques the platform knows about, what each is for, when NOT to use it, and how far the software can actually carry it out. A technique is only 'render_proven' when a rendered file was checked and the evidence is listed. Absence of an edit is always a valid choice.",
   "status_levels": {
@@ -272,7 +272,12 @@
         "source_cutaway",
         "wide_view"
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "planner",
+          "note": "1.4.0: the app can now decide on its own (planner kind \"broll\") whether a picture helps a line, search the authorised recording and cleared library, and log a skip or fallback with reasons. Footage selection is proven only with synthetic fixtures in tests; no live real-footage B-roll has been rendered for Serhant because that episode has no cleared illustrative footage. Specific subjects (a named person, place or event) need verified actual imagery; generic footage may only illustrate a general idea."
+        }
+      ],
       "withdrawn_evidence": [
         {
           "kind": "withdrawn_render_proof",
@@ -447,9 +452,9 @@
       ],
       "parameters": {
         "level_db_under_dialogue": {
-          "min": -30,
-          "max": -12,
-          "default": -17
+          "min": -24,
+          "max": -6,
+          "default": -8
         },
         "fade_in_s": {
           "max": 3.0
@@ -464,7 +469,7 @@
         {
           "kind": "render_proof",
           "version_id": "ver_8963192564",
-          "note": "P03 and P05 (ver_c4fe5bb2c6): an original instrumental bed ducked under speech. Measured: loudness within 0.1 LU of the dialogue-only version, true peak -1.4 dBTP, speech sync within 5 ms (under one video frame), audio packets monotonic, picture stream bit-identical to the pictures-only version. Whether it sounds good was NOT judged; the bed is \"local preview only\", not cleared for a campaign."
+          "note": "P03 and P05 (ver_c4fe5bb2c6): an original instrumental bed ducked under speech. Measured: loudness within 0.1 LU of the dialogue-only version, true peak -1.4 dBTP, speech sync within 5 ms (under one video frame), audio packets monotonic, picture stream bit-identical to the pictures-only version. Whether it sounds good was NOT judged; the bed is \"local preview only\", not cleared for a campaign. 1.4.0: dialogue-first mix. Range changed to -24..-6 dB (default -8) so a bed can be clearly audible in pauses (measured 7-8 dB under speech peaks in pauses, ~18-19 dB under speech) while ducking about 10-12 dB whenever the speaker talks. \"Audible\" is a measurement, not a listening test."
         }
       ]
     },
