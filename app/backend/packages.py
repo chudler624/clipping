@@ -95,7 +95,7 @@ def _technical(session, pkg: M.PostingPackage, version: M.ClipVersion) -> list[d
                 "detail": (ov.detail if ov and ov.detail else "The on-screen disclosure was not measured; check it by eye in the exact file.")})
     ah = AST.audio_handoff(session, version, pkg.campaign_id)
     out.append({"id": "audio.assets_cleared", "kind": "technical", "status": "failed" if ah["blockers"] else "passed",
-                "detail": ("Audio problem: " + " | ".join(ah["blockers"])) if ah["blockers"] else ("No music or effects mixed into this file." if ah["mode"] == "dialogue_only" or not ah["baked"] else "Every mixed-in asset is cleared for this campaign and matches its recorded hash.")})
+                "detail": ("Library media not cleared for posting: " + " | ".join(ah["blockers"])) if ah["blockers"] else ("No library music, effects or footage built into this file." if ah["mode"] == "dialogue_only" or not ah["baked"] else "Every library asset built into this file is cleared for this campaign and matches its recorded hash.")})
     cap = pkg.caption or ""
     if tags is None:
         out.append({"id": "caption.required_hashtags", "kind": "technical", "status": "unknown", "detail": "No confirmed hashtag requirement for this campaign."})
@@ -191,7 +191,7 @@ def reverify(session, package_id: str) -> dict:
     ah = AST.audio_handoff(session, v, pkg.campaign_id)
     rows = [{"id": "file.hash_matches", "kind": "technical", "status": "passed" if ok else "failed", "detail": msg},
             {"id": "audio.assets_cleared", "kind": "technical", "status": "failed" if ah["blockers"] else "passed",
-             "detail": ("Audio problem: " + " | ".join(ah["blockers"])) if ah["blockers"] else "Audio assets re-checked against their library records."}]
+             "detail": ("Library media not cleared for posting: " + " | ".join(ah["blockers"])) if ah["blockers"] else "Audio assets re-checked against their library records."}]
     _record(session, pkg.id, rows, pkg.requirement_version_id)
     audit(session, "package.reverified", "package", pkg.id, {"ok": ok})
     session.flush()

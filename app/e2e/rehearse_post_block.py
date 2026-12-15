@@ -11,7 +11,7 @@ def req(path, body=None):
         with op.open(r) as f: return f.status, json.load(f)
     except urllib.error.HTTPError as e: return e.code, json.loads(e.read() or b"{}")
 made = json.load(open(f"{data}/story-versions-made.json"))[code]
-vid = made["visuals_audio"]["version_id"]
+vid = made[sys.argv[4] if len(sys.argv) > 4 else "visuals_audio"]["version_id"]
 print("version", vid)
 st, d = req(f"/api/versions/{vid}/decision", {"decision": "approve", "acknowledged": [], "note": "rehearsal copy only", "is_test": True}); print("approve", st, json.dumps(d)[:300])
 st, d = req(f"/api/versions/{vid}/packages", {"platform": "Instagram", "handle": "@rehearsal", "caption": "#ad rehearsal"}); print("package", st, json.dumps(d)[:700])
