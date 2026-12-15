@@ -613,3 +613,22 @@ def test_direct_preference_declining_and_clip_category_endpoints(app, client, se
     assert d["category"] == "advice" and d["preferences"]["kinds"]["music_off"]["scope"] == "content_category"
     assert client.post(f"/api/story-preferences/{r.json()['id']}/retire", headers=H).json()["status"] == "retired"
     assert client.get("/api/clips/clp_1/story-plans").json()["preferences"]["kinds"] == {}
+
+
+def test_a_failed_story_render_can_be_asked_for_again_but_a_live_one_is_not_duplicated(app, client, settings):
+    pid = _plan_id(app, client, settings)
+    j1 = client.post(f"/api/story-plans/{pid}/render", headers=H, json={"variant": "visuals"}).json()["id"]
+    assert client.post(f"/api/story-plans/{pid}/render", headers=H, json={"variant": "visuals"}).json()["id"] == j1       # still queued: same job
+    with app.state.factory() as s:
+        s.get(M.Job, j1).status = "failed"; s.commit()
+    j2 = client.post(f"/api/story-plans/{pid}/render", headers=H, json={"variant": "visuals"})
+    assert j2.status_code == 202 and j2.json()["id"] != j1 and j2.json()["status"] == "queued"
+
+
+def test_retry_is_per_variant_a_finished_sibling_variant_does_not_block_it(app, client, settings):
+    pid = _plan_id(app, client, settings)
+    a = client.post(f"/api/story-plans/{pid}/render", headers=H, json={"variant": "visuals_audio"}).json()["id"]
+    b = client.post(f"/api/story-plans/{pid}/render", headers=H, json={"variant": "visuals"}).json()["id"]
+    with app.state.factory() as s:
+        s.get(M.Job, b).status = "failed"; s.get(M.Job, a).status = "succeeded"; s.commit()
+    assert client.post(f"/api/story-plans/{pid}/render", headers=H, json={"variant": "visuals"}).json()["id"] != b

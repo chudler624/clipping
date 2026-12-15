@@ -24,7 +24,7 @@ OUTSIDE_MAX_MEAN_DIFF = 3.0          # re-encoding noise is far below this; a le
 SMALL_MIN_CHANGED = 0.002            # a compact chip is about 0.5-2 % of the frame
 ZOOM_MIN_CHANGED = 0.03
 FULL_MIN_CHANGED = 0.25
-FACE_MAX_SHARE = 0.02                # at most 2 % of an overlay's changed pixels may fall inside a face box
+FACE_MAX_SHARE = 0.10                # at most 10 % of an overlay's changed pixels may fall inside a face box (re-encoding drift puts a few % there; a chip on a face puts most of its mass there)
 
 
 def run_probe(parent: Path, child: Path, times: list[float], fork_python: Path | None = None) -> list[dict]:

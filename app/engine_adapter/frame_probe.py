@@ -1,6 +1,6 @@
 """Compare a rendered Story version with its clean parent, frame by frame. Run with the renderer fork's Python (OpenCV + numpy):
 ``python frame_probe.py PARENT.mp4 CHILD.mp4 t1 t2 ...`` -> JSON list, one record per time:
-  {t, mean_diff (0..255), changed (fraction of pixels whose luma moved by more than 24), bbox (x,y,w,h of the changed pixels, normalised, or null),
+  {t, mean_diff (0..255), changed (fraction of pixels in solid areas whose luma moved by more than 24), bbox (x,y,w,h of the changed pixels, normalised, or null),
    changed_in_face (fraction of the changed pixels inside a face box found in the PARENT frame), faces}
 Measurement only; nothing is written."""
 import json
@@ -31,7 +31,9 @@ def main(parent: str, child: str, times: list[float]) -> list[dict]:
         b = cv2.resize(b, (w, h)) if b.shape[:2] != (h, w) else b
         ga, gb = cv2.cvtColor(a, cv2.COLOR_BGR2GRAY), cv2.cvtColor(b, cv2.COLOR_BGR2GRAY)
         d = cv2.absdiff(ga, gb)
-        mask = d > 24
+        mask = (d > 24).astype(np.uint8)
+        # re-encoding and tracking drift change thin edges everywhere; an edit is a SOLID area. Opening removes the thin lines and keeps blocks (chips, cards, whole-picture changes, zooms).
+        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8)).astype(bool)
         n = int(mask.sum())
         bbox = None
         if n:

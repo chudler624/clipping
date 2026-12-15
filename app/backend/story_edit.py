@@ -9,6 +9,7 @@ from __future__ import annotations
 import json, re, subprocess
 from pathlib import Path
 from . import assets as AST, models as M, services as S, story_catalog as CAT, story_prefs as PREF, story_revise as REV
+from sqlalchemy import select
 from .settings import Settings
 
 SCHEMA = "story-plan/1"
@@ -645,7 +646,11 @@ def render_from_plan(session, settings: Settings, plan_id: str, variant: str) ->
     if ex:
         raise PlanError("exists", f"An identical version already exists (v{ex.number}).", version_id=ex.id)
     version_id = S.new_id("ver")
-    job = S.enqueue_job(session, kind="render_revision", resource="gpu", key=f"story:{plan_id}:{variant}", subject=("clip", base.clip_id),
+    key = f"story:{plan_id}:{variant}"
+    prior = list(session.execute(select(M.Job).where((M.Job.idempotency_key == key) | M.Job.idempotency_key.like(key + ":retry%"))).scalars())
+    if prior and all(j.status in ("failed", "cancelled") for j in prior):            # a render that failed (or was cancelled) may be asked for again; a running or finished one is never duplicated
+        key = f"{key}:retry{len(prior)}"
+    job = S.enqueue_job(session, kind="render_revision", resource="gpu", key=key, subject=("clip", base.clip_id),
                         payload={"version_id": version_id, "clip_id": base.clip_id, "base_version_id": base.id, "profile": full["profile"], "preset": full["preset"], "spec": spec, "kind": "story_edit",
                                  "plan_id": plan_id, "variant": variant, "catalog_version": plan["catalog_version"], "applied_edits": applied_edits(plan, include), "operations": [], "headline_options": False,
                                  "preference_version": (plan.get("preferences") or {}).get("version")})
