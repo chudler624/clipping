@@ -23,6 +23,7 @@ export default function Decision({ detail, view, refresh, requestRevision }: { d
         {ap.state !== "undecided" && ap.is_test && <span className="tag flag">Test record · not your approval</span>}
         {ap.state === "approved" && !ap.is_test && <span className="tag human">Approved by you</span>}
       </div>
+      {rows.some((r) => r.id.startsWith("discovery.")) && <div className="callout" role="note" aria-label="Near miss"><b>Near miss.</b> The engine's own reviewer vetoed this cut, and it is offered here for your judgement, not as an accepted clip. Its objection{rows.filter((r) => r.id.startsWith("discovery.")).length > 1 ? "s" : ""}: {rows.filter((r) => r.id.startsWith("discovery.")).map((r) => r.detail).join("; ")}. The same technical and campaign checks apply, and approving it means you accept those flags.</div>}
       <div className="banner" role="note"><b>Approving a clip does not publish it.</b> Nothing is posted or submitted from this app. Approval applies to this exact file only.</div>
       {ap.state === "approved" && <p className="muted num" style={{ fontSize: 12 }}>Bound to file sha256 {ap.sha256?.slice(0, 16)}…{ap.acknowledged.length ? ` · accepted: ${ap.acknowledged.join(", ")}` : ""}</p>}
       {!open ? (

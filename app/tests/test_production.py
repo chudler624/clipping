@@ -210,3 +210,42 @@ def test_a_second_run_reuses_the_moment_ranking_for_the_same_footage_and_instruc
     session.expire_all(); assert session.get(models.ProductionRun, r2.id).status == "completed"
     r3 = PR.start(session, settings, "cmp_n", src.id, {"target_count": 2, "direction": "NO_CLIPS but different words"}, installed_models=MODELS); session.commit()   # different instructions: ranked again
     assert r3.stage == "select"
+
+
+def test_cuts_only_the_reviewer_vetoed_become_flagged_near_misses_never_silently_accepted(session, settings, factory, world):
+    ready_kit(session, world); src = _auth_source(session, world)
+    run = PR.start(session, settings, "cmp_n", src.id, {"target_count": 3, "direction": "NEAR_MISS"}, installed_models=MODELS); session.commit()
+    w = Worker(settings, factory, ask=ask)
+    while w.tick(): pass
+    session.expire_all(); run = session.get(models.ProductionRun, run.id)
+    v = PR.run_view(session, run)
+    assert run.status == "completed" and v["outcome"] == "near_misses_only"
+    assert len(v["clips"]) == 2 and {c["headline"] for c in v["clips"]} == {"Near miss number 0", "Near miss number 1"}
+    assert all(c["near_miss"] and c["near_miss"]["recommendation"] == "publish_candidate_with_flags" and c["near_miss"]["flags"] for c in v["clips"])
+    assert [f["candidate_id"] for f in v["near_misses"]["fix_required"]] == [22] and v["near_misses"]["rendered"] == 2         # listed with the reason, never rendered
+    clips = session.query(models.Clip).all()
+    assert len(clips) == 2 and all(c.note.startswith("Near miss, flagged") for c in clips)
+    job = session.query(models.Job).filter(models.Job.kind == "render_revision").first()
+    assert json.loads(job.input_json)["discovery"]["path"] == "v3"
+    assert session.query(models.Approval).count() == 0                                                  # nothing is approved; the owner decides
+
+
+def test_near_misses_can_be_switched_off_and_then_the_run_reports_no_clips(session, settings, factory, world):
+    ready_kit(session, world); src = _auth_source(session, world)
+    run = PR.start(session, settings, "cmp_n", src.id, {"target_count": 3, "direction": "NEAR_MISS", "include_near_misses": False}, installed_models=MODELS); session.commit()
+    w = Worker(settings, factory, ask=ask)
+    while w.tick(): pass
+    session.expire_all(); run = session.get(models.ProductionRun, run.id)
+    v = PR.run_view(session, run)
+    assert v["outcome"] == "no_clips" and v["clips"] == [] and session.query(models.Clip).count() == 0
+    assert v["near_misses"]["offered"] == 2 and v["near_misses"]["rendered"] == 0                        # still reported, not rendered
+
+
+def test_the_near_miss_count_is_capped_by_the_configured_maximum(session, settings, factory, world):
+    ready_kit(session, world); src = _auth_source(session, world)
+    run = PR.start(session, settings, "cmp_n", src.id, {"target_count": 3, "direction": "NEAR_MISS", "near_miss_max": 1}, installed_models=MODELS); session.commit()
+    w = Worker(settings, factory, ask=ask)
+    while w.tick(): pass
+    session.expire_all(); run = session.get(models.ProductionRun, run.id)
+    v = PR.run_view(session, run)
+    assert len(v["clips"]) == 1 and v["near_misses"]["rendered"] == 1 and v["near_misses"]["deferred"] == 1

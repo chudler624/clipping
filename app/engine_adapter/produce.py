@@ -60,6 +60,21 @@ def clips_from_plan(plan: dict) -> list[dict]:
     return clips
 
 
+def _near_misses(plan: dict, req: dict, prof: dict) -> dict:
+    """Cuts the engine's rule planners accepted but its reviewer vetoed, triaged by the project's review policy. Reads only; an error here never fails the stage."""
+    if plan.get("chosen") or not req.get("near_misses", True):
+        return {"candidates": [], "fix_required": [], "excluded": [], "infrastructure": [], "deferred": 0,
+                "note": "the engine accepted clips; near misses are not needed" if plan.get("chosen") else "near-miss triage is switched off"}
+    try:
+        import serhant_run as SR
+        from clipcore import editorial as E
+        from . import near_miss as NM
+        _spec, aliases, _words, sents, _legacy, _rules3 = SR.setup()
+        return NM.near_misses_from_plan(plan, sents=sents, ground=lambda h, t: E.ground(h, t, aliases), aliases=aliases, cap=int(req.get("near_miss_max", 6)))
+    except Exception as e:                                                  # advisory: the accepted-clips path must not depend on it
+        return {"candidates": [], "fix_required": [], "excluded": [], "infrastructure": [], "deferred": 0, "note": f"near-miss triage could not run: {type(e).__name__}: {str(e)[:200]}"}
+
+
 def run_stage(req: dict, root: Path, emit) -> dict:
     stage = req.get("stage")
     if stage not in STAGES:
@@ -104,6 +119,7 @@ def run_stage(req: dict, root: Path, emit) -> dict:
         rejected = [{"candidate_id": r["candidate_id"], "reason": str((r.get("final") or {}).get("reject_reason") or (r.get("final") or {}).get("status") or "")[:240]}
                     for r in plan["records"] if (r.get("final") or {}).get("status") != "ok"]
         result.update(evaluated=plan["evaluated"], pool_size=plan["pool_size"], clips=clips, skipped=plan.get("skipped", []), rejected=rejected)
+        result["near_misses"] = _near_misses(plan, req, prof)
     elif stage == "select":
         sel = json.loads((out_root / prof["episode_id"] / "arm_D" / "selection_D.json").read_text(encoding="utf-8"))
         result["picks"] = len(sel.get("picks", []))

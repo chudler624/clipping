@@ -1,0 +1,417 @@
+{
+ "candidates": [
+  {
+   "candidate_id": 28,
+   "path": "story",
+   "start_k": 206,
+   "end_k": 213,
+   "payoff_k": 206,
+   "headline": "SellIt: 138-Country Sales Platform",
+   "emphasis": [
+    "138 countries"
+   ],
+   "duration_s": 39.6,
+   "first_line": "SellIt.com is our sales platform that teaches sales training, has lives, events, courses, webinars, anything you could ever do",
+   "last_line": "it's created a lot of business for people.",
+   "votes": 2,
+   "planner_penalty": 0.0,
+   "recommendation": "publish_candidate_with_flags",
+   "flags": [
+    {
+     "code": "reviewer_ending_incomplete",
+     "text": "a specific metric or a stronger concluding statement about the 'lot of business' mentioned, as the clip ends on a vague claim without data.",
+     "support": "unverified"
+    }
+   ],
+   "mandatory": [],
+   "original_verdict": "reject",
+   "original_reason": "",
+   "rank_penalty": 0.05
+  },
+  {
+   "candidate_id": 6,
+   "path": "v3",
+   "start_k": 330,
+   "end_k": 335,
+   "payoff_k": 332,
+   "headline": "raised $45M seed round",
+   "emphasis": [
+    "$45 million",
+    "seed round"
+   ],
+   "duration_s": 15.41,
+   "first_line": "I guess that's what they're there for.",
+   "last_line": "I think we're in 21 now.",
+   "votes": 1,
+   "planner_penalty": 0.0,
+   "recommendation": "publish_candidate_with_flags",
+   "flags": [
+    {
+     "code": "reviewer_opening_unclear",
+     "text": "I guess that's what they're there for. And so we did.",
+     "support": "unverified"
+    }
+   ],
+   "mandatory": [],
+   "original_verdict": "reject",
+   "original_reason": "",
+   "rank_penalty": 0.05
+  },
+  {
+   "candidate_id": 26,
+   "path": "story",
+   "start_k": 449,
+   "end_k": 456,
+   "payoff_k": 449,
+   "headline": "20 million watched our LA property tour",
+   "emphasis": [
+    "20 million people watched"
+   ],
+   "duration_s": 38.23,
+   "first_line": "You know, we did a property tour in LA and 20 million people watched it.",
+   "last_line": "because people had to buy things sight unseen.",
+   "votes": 1,
+   "planner_penalty": 0.0,
+   "recommendation": "publish_candidate_with_flags",
+   "flags": [
+    {
+     "code": "reviewer_ending_incomplete",
+     "text": "the conclusion of the thought or a final wrap-up statement",
+     "support": "unverified"
+    }
+   ],
+   "mandatory": [],
+   "original_verdict": "reject",
+   "original_reason": "",
+   "rank_penalty": 0.05
+  },
+  {
+   "candidate_id": 13,
+   "path": "v3",
+   "start_k": 217,
+   "end_k": 223,
+   "payoff_k": 219,
+   "headline": "PTO was insane",
+   "emphasis": [
+    "PTO",
+    "insane"
+   ],
+   "duration_s": 45.87,
+   "first_line": "Um, I mean, being a CEO is not the same as being a top salesperson.",
+   "last_line": "But I have to give you sick days ahead of time in an employee contract.",
+   "votes": 1,
+   "planner_penalty": 0.9,
+   "recommendation": "publish_candidate_with_flags",
+   "flags": [
+    {
+     "code": "reviewer_opening_unclear",
+     "text": "being a CEO is not the same as being a top salesperson",
+     "support": "unverified"
+    }
+   ],
+   "mandatory": [],
+   "original_verdict": "reject",
+   "original_reason": "",
+   "rank_penalty": 0.05
+  },
+  {
+   "candidate_id": 4,
+   "path": "story",
+   "start_k": 718,
+   "end_k": 725,
+   "payoff_k": 720,
+   "headline": "I'd rather regret the things I did",
+   "emphasis": [
+    "regret the things I did"
+   ],
+   "duration_s": 26.19,
+   "first_line": "To see where are you going to fit the most, everyone should do that for three years.",
+   "last_line": "that you went on to build.",
+   "votes": 0,
+   "planner_penalty": 1.23,
+   "recommendation": "publish_candidate_with_flags",
+   "flags": [
+    {
+     "code": "reviewer_opening_unclear",
+     "text": "To see where are you going to fit the most",
+     "support": "unverified"
+    }
+   ],
+   "mandatory": [],
+   "original_verdict": "reject",
+   "original_reason": "",
+   "rank_penalty": 0.05
+  },
+  {
+   "candidate_id": 3,
+   "path": "v3",
+   "start_k": 561,
+   "end_k": 570,
+   "payoff_k": 561,
+   "headline": "CEO decisions get harder and harder",
+   "emphasis": [
+    "CEO level",
+    "harder and harder"
+   ],
+   "duration_s": 51.6,
+   "first_line": "At CEO level, the decisions become harder and harder and harder.",
+   "last_line": "hard lesson to learn",
+   "votes": 0,
+   "planner_penalty": 1.5,
+   "recommendation": "publish_candidate_with_flags",
+   "flags": [
+    {
+     "code": "reviewer_ending_incomplete",
+     "text": "a concrete example or a specific story illustrating the 'hard lesson' mentioned in the final line",
+     "support": "unverified"
+    }
+   ],
+   "mandatory": [],
+   "original_verdict": "reject",
+   "original_reason": "",
+   "rank_penalty": 0.05
+  },
+  {
+   "candidate_id": 12,
+   "path": "v3",
+   "start_k": 430,
+   "end_k": 434,
+   "payoff_k": 433,
+   "headline": "YouTube video led to $14M sale",
+   "emphasis": [
+    "YouTube video",
+    "$14 million",
+    "buyer"
+   ],
+   "duration_s": 17.35,
+   "first_line": "He saved it.",
+   "last_line": "And she never would have known about it, had her 13-year-old not seen it on YouTube.",
+   "votes": 1,
+   "planner_penalty": 2.0,
+   "recommendation": "publish_candidate_with_flags",
+   "flags": [
+    {
+     "code": "reviewer_opening_unclear",
+     "text": "He saved it. And when things pop up, she gets an automated alert, but he's not actually doing the work of a great salesperson",
+     "support": "unverified"
+    }
+   ],
+   "mandatory": [],
+   "original_verdict": "reject",
+   "original_reason": "",
+   "rank_penalty": 0.05
+  },
+  {
+   "candidate_id": 5,
+   "path": "v3",
+   "start_k": 48,
+   "end_k": 57,
+   "payoff_k": 56,
+   "headline": "deal died after market crash",
+   "emphasis": [
+    "deal died",
+    "market takes a dive",
+    "10,000 points"
+   ],
+   "duration_s": 16.39,
+   "first_line": "It was going to be the biggest transaction I had ever done.",
+   "last_line": "And I think about that one every day.",
+   "votes": 0,
+   "planner_penalty": 4.25,
+   "recommendation": "publish_candidate_with_flags",
+   "flags": [
+    {
+     "code": "reviewer_opening_unclear",
+     "text": "It was going to be the biggest transaction I had ever done",
+     "support": "unverified"
+    }
+   ],
+   "mandatory": [],
+   "original_verdict": "reject",
+   "original_reason": "",
+   "rank_penalty": 0.05
+  },
+  {
+   "candidate_id": 24,
+   "path": "story",
+   "start_k": 629,
+   "end_k": 631,
+   "payoff_k": 629,
+   "headline": "Serhant's AI media beats tech.",
+   "emphasis": [],
+   "duration_s": 18.25,
+   "first_line": "You know, I think where Compass was tech for real estate, Serhant is AI and real estate with all the other bells and whistles on the media side.",
+   "last_line": "And I think people are discovering real estate now more than they're searching for it.",
+   "votes": 2,
+   "planner_penalty": 0.0,
+   "recommendation": "publish_candidate_with_flags",
+   "flags": [
+    {
+     "code": "reviewer_headline_not_delivered",
+     "text": "The headline promises a comparison where Serhant's AI media 'beats tech,' but the transcript only describes Serhant as having 'bells and whistles on the media s",
+     "support": "unverified"
+    },
+    {
+     "code": "reviewer_ending_incomplete",
+     "text": "The final line introduces a new concept ('people are discovering real estate') that feels like the start of an explanation or example which is cut off immediate",
+     "support": "unverified"
+    }
+   ],
+   "mandatory": [],
+   "original_verdict": "reject",
+   "original_reason": "",
+   "rank_penalty": 0.1
+  },
+  {
+   "candidate_id": 10,
+   "path": "v3",
+   "start_k": 676,
+   "end_k": 681,
+   "payoff_k": 677,
+   "headline": "Park City median home price $4.1M",
+   "emphasis": [
+    "Park City",
+    "$4.1 million"
+   ],
+   "duration_s": 18.23,
+   "first_line": "We have a lot of sell it members in Wyoming, but it is relatively low.",
+   "last_line": "Utah did $5 billion in residential transactions in the last 12 months.",
+   "votes": 1,
+   "planner_penalty": 0.0,
+   "recommendation": "publish_candidate_with_flags",
+   "flags": [
+    {
+     "code": "reviewer_opening_unclear",
+     "text": "We have a lot of sell it members in Wyoming",
+     "support": "unverified"
+    },
+    {
+     "code": "reviewer_ending_incomplete",
+     "text": "The viewer is left with an incomplete thought after Speaker A mentions the $5 billion figure without context or conclusion.",
+     "support": "unverified"
+    }
+   ],
+   "mandatory": [],
+   "original_verdict": "reject",
+   "original_reason": "",
+   "rank_penalty": 0.1
+  },
+  {
+   "candidate_id": 14,
+   "path": "v3",
+   "start_k": 261,
+   "end_k": 271,
+   "payoff_k": 263,
+   "headline": "No investor, no boss",
+   "emphasis": [
+    "investor capital"
+   ],
+   "duration_s": 26.33,
+   "first_line": "And why did you eventually decide to kind of bring outside venture money to expand?",
+   "last_line": "I want to be the master and commander of my own universe.",
+   "votes": 1,
+   "planner_penalty": 0.0,
+   "recommendation": "publish_candidate_with_flags",
+   "flags": [
+    {
+     "code": "reviewer_opening_unclear",
+     "text": "And why did you eventually decide to kind of bring outside venture money to expand?",
+     "support": "unverified"
+    },
+    {
+     "code": "reviewer_ending_incomplete",
+     "text": "The viewer is waiting for the speaker to explain *why* they eventually decided to bring in outside money, which contradicts or complicates their previous statem",
+     "support": "unverified"
+    }
+   ],
+   "mandatory": [],
+   "original_verdict": "reject",
+   "original_reason": "",
+   "rank_penalty": 0.1
+  }
+ ],
+ "fix_required": [
+  {
+   "candidate_id": 19,
+   "path": "v3",
+   "start_k": 167,
+   "end_k": 174,
+   "payoff_k": 174,
+   "headline": "Simple 2.0 is a total game changer",
+   "emphasis": [
+    "Simple 2.0",
+    "total game changer",
+    "listing presentations"
+   ],
+   "duration_s": 61.35,
+   "first_line": "never be able to do at any other company?",
+   "last_line": "anymore without simple doing it for me i don't know how to create listing presentations set up literally everything I used to do manually is nuts now.",
+   "votes": 2,
+   "planner_penalty": 0.0,
+   "recommendation": "fix_required",
+   "flags": [
+    {
+     "code": "reviewer_opening_unclear",
+     "text": "never be able to do at any other company? because at every other company they'd still have to use all the tools",
+     "support": "unverified"
+    }
+   ],
+   "mandatory": [
+    {
+     "code": "starts_mid_sentence",
+     "detail": "the first line starts on a lowercase fragment: 'never be able to do at any other company'"
+    }
+   ],
+   "original_verdict": "reject",
+   "original_reason": "",
+   "rank_penalty": 0.05
+  },
+  {
+   "candidate_id": 4,
+   "path": "v3",
+   "start_k": 730,
+   "end_k": 738,
+   "payoff_k": 733,
+   "headline": "AI pioneer jobs for you",
+   "emphasis": [
+    "AI pioneer",
+    "jobs for you"
+   ],
+   "duration_s": 47.08,
+   "first_line": "prompting for sure be a great prompter understand the tools don't be people like i don't think my mom knows how to use excel i know how to use excel",
+   "last_line": "And I think judgment will become incredibly expensive.",
+   "votes": 0,
+   "planner_penalty": 5.21,
+   "recommendation": "fix_required",
+   "flags": [
+    {
+     "code": "reviewer_opening_unclear",
+     "text": "prompting for sure be a great prompter understand the tools don't be people like i don't think my mom knows how to use excel",
+     "support": "unverified"
+    }
+   ],
+   "mandatory": [
+    {
+     "code": "starts_mid_sentence",
+     "detail": "the first line starts on a lowercase fragment: 'prompting for sure be a great prompter u'"
+    }
+   ],
+   "original_verdict": "reject",
+   "original_reason": "",
+   "rank_penalty": 0.05
+  }
+ ],
+ "excluded": [],
+ "infrastructure": [
+  {
+   "candidate_id": 18,
+   "why": "the planner's answer was cut off at its length limit: an infrastructure failure, not a judgement about the moment"
+  },
+  {
+   "candidate_id": 5,
+   "why": "the planner's answer was cut off at its length limit: an infrastructure failure, not a judgement about the moment"
+  }
+ ],
+ "deferred": 0,
+ "note": "11 flagged near miss(es) offered, 2 need a boundary fix first"
+}

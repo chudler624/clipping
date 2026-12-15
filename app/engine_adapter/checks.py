@@ -114,6 +114,11 @@ def build_checks(m: dict, expected: dict, prefs: dict) -> dict:
     camp = next((f for f in findings if f["kind"] == "campaign_rule"), None)
     if prefs.get("campaign_duration_s"):
         out.append(_c("duration.campaign", "Within the campaign's stated length", "mandatory", "fail" if camp else "pass", camp["text"] if camp else f"{dur:.1f} s"))
+    disc = expected.get("discovery")
+    if disc:                                                    # a near miss: the engine's reviewer vetoed this cut; its objections stay visible, advisory only (mandatory checks above still block)
+        for i, f in enumerate(disc.get("flags") or []):
+            out.append(_c(f"discovery.{f.get('code', 'flag')}" + (f".{i}" if i else ""), "The engine's reviewer objected to this cut", "advisory", "warn",
+                          str(f.get("detail") or disc.get("original_reason") or "the reviewer vetoed this cut")[:300], {"path": disc.get("path"), "original_verdict": disc.get("original_verdict")}))
     mand = [c for c in out if c["severity"] == "mandatory" and c["status"] == "fail"]
     summary = {"mandatory_failed": len(mand), "advisory_flags": sum(1 for c in out if c["severity"] == "advisory" and c["status"] == "warn"),
                "unchecked": sum(1 for c in out if c["status"] == "unchecked"), "approvable": not mand}

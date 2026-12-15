@@ -28,6 +28,14 @@ if a.command == "produce-stage":
         res["evaluated"], res["pool_size"], res["skipped"] = 6, 30, []
         none = prof_file is not None and prof_file.exists() and "NO_CLIPS" in prof_file.read_text()
         res["rejected"] = [{"candidate_id": 1, "reason": "the opening begins in the middle of a thought"}, {"candidate_id": 2, "reason": "no ending that leaves a finished thought"}]
+        near = prof_file is not None and prof_file.exists() and "NEAR_MISS" in prof_file.read_text()
+        if near:
+            none = True
+            cand = lambda i, rec: {"candidate_id": 20 + i, "path": "v3", "start_k": 6 * i, "end_k": 6 * i + 3, "payoff_k": 6 * i + 3, "headline": f"Near miss number {i}", "emphasis": [], "duration_s": 30.0,
+                                   "first_line": "first", "last_line": "last.", "votes": 3, "recommendation": rec, "mandatory": [], "original_verdict": "reject", "original_reason": "opening is weak",
+                                   "rank_penalty": 1.0 + i, "flags": [{"code": "reviewer_opening", "severity": "advisory", "detail": "the opening is weak"}] if rec != "fix_required" else []}
+            res["near_misses"] = {"candidates": [cand(0, "publish_candidate_with_flags"), cand(1, "publish_candidate_with_flags")], "fix_required": [{**cand(2, "fix_required"), "mandatory": [{"code": "starts_mid_sentence"}]}],
+                                  "excluded": [], "infrastructure": [], "deferred": 0, "note": "2 flagged near misses offered"}
         res["clips"] = [] if none else [{"candidate_id": 10 + i, "start_k": 5 * i, "end_k": 5 * i + 3, "payoff_k": 5 * i + 3, "headline": f"Clip number {i} headline", "emphasis": [], "votes": 3, "rank_score": 0.9, "reason": "r", "issues": []} for i in range(5)]
     emit({"event": "result", **res}); sys.exit(0)
 if a.command == "render-version":

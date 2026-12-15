@@ -145,7 +145,7 @@ class Worker:
                    "mp4": str(version_dir / res["mp4"]), "engine_dir": str(version_dir / res["engine_dir"]), "out_file": str(version_dir / "verification.json"),
                    "expected": {"duration_s": res["duration_s"], "headline": res["headline"], "start_k": plan["start_k"], "end_k": plan["end_k"], "first_line": plan["first_line"],
                                 "last_line": plan["last_line"], "plan_start": plan["start"], "plan_end": plan["end"],
-                                "speech_clipped": plan.get("speech_clipped"), "caption_fixes": p["spec"].get("caption_fixes") or []},
+                                "speech_clipped": plan.get("speech_clipped"), "caption_fixes": p["spec"].get("caption_fixes") or [], **({"discovery": p["discovery"]} if p.get("discovery") else {})},
                    "prefs": self.settings.owner_prefs}
         vres = self.run_adapter("verify-version", ver_req, job.id, f"{job.id}-verify")
         if vres.get("status") != "verified":

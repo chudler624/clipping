@@ -1,0 +1,3402 @@
+{
+ "source": "app/data-e2e-prod/productions/run_0f401c2dd6/engine/plan.json (run_0f401c2dd6: the app's real Serhant discovery run, 0 accepted of 20 evaluated), trimmed to the fields near-miss triage reads",
+ "evaluated": 20,
+ "pool_size": 30,
+ "chosen": [],
+ "records": [
+  {
+   "candidate_id": 1,
+   "votes": 4,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: the editor model found no ending that leaves a finished thought: None of the options end with a complete, satisfying payoff or resolution of the central idea. Each ending cuts off a sentence or leaves | story-first planner: the complete story is 4.0s; the campaign minimum is 15s and no r"
+   },
+   "v3": {
+    "status": "rejected",
+    "plan": null,
+    "headline": null,
+    "emphasis": null,
+    "payoff_sentence": 11,
+    "rank_score": null,
+    "headline_problems": null
+   },
+   "v3_review": null,
+   "story": {
+    "cut": {
+     "status": "rejected",
+     "plan": {
+      "start": 0.02,
+      "end": 4.05,
+      "duration": 4.03,
+      "first_line": "I'd rather regret the things I did than the things I never tried.",
+      "last_line": "That is my best advice to anyone.",
+      "payoff_line": "I'd rather regret the things I did than the things I never tried.",
+      "time_to_payoff_s": -0.02,
+      "payoff_reveal_s": 2.24,
+      "penalties": {
+       "payoff_after_half": 1.0,
+       "too_short": 3.0
+      },
+      "penalty_total": 4.0,
+      "start_k": 0,
+      "end_k": 1,
+      "payoff_k": 0,
+      "start_reason": "story-first: the opening the planner needs for a cold viewer",
+      "end_reason": "story-first: the story's stated conclusion, at a natural boundary (complete sentence, next words change topic (shift 0.80))",
+      "score": 0.0,
+      "resolve_k": 1,
+      "ending": {
+       "i": 19,
+       "t": 3.9,
+       "gap": 0.2,
+       "introduces_topic": false,
+       "terminal": true,
+       "turn": false,
+       "next_question": false,
+       "dangling": false,
+       "continues": false,
+       "topic_shift": 0.8,
+       "strength": 1.6,
+       "hard_ok": true,
+       "off_speaker": false,
+       "crossed": 0
+      },
+      "opening": {
+       "turns_8s": 0,
+       "fillers": 0,
+       "repeats": 0,
+       "long_pauses": 0,
+       "hesitation": 0.0,
+       "first_words": "I'd rather regret the things I did than"
+      },
+      "post_payoff_s": 1.64,
+      "campaign_duration_s": [
+       15.0,
+       90.0
+      ],
+      "status": "ok"
+     },
+     "reject_reason": "the complete story is 4.0s; the campaign minimum is 15s and no relevant context extends it without padding. Kept as a candidate for a campaign with a shorter range."
+    },
+    "review": {
+     "ok": true,
+     "answer": {
+      "summary": "Speaker A states their personal philosophy that they would prefer to regret actions taken over inaction, declaring this as their best advice.",
+      "headline_delivered": true,
+      "headline_gap": "",
+      "cold_open_clear": true,
+      "unclear_phrase": "",
+      "ending_complete": false,
+      "still_waiting_for": "The viewer is waiting for the speaker to explain *what* specific risks they are referring to or provide examples of how to apply this advice, as the clip ends immediately after stating the philosophy without elaboration.",
+      "unrelated_tail": false,
+      "tail_lines": [],
+      "padding_lines": [],
+      "verdict": "reject",
+      "reason": "While the headline is addressed and the opening is clear, the clip cuts off abruptly before delivering any actionable advice or examples, leaving the viewer waiting for the substance of the 'best advice' promised in the headline."
+     },
+     "attempts": [
+      {
+       "answer": {
+        "summary": "Speaker A states their personal philosophy that they would prefer to regret actions taken over inaction, declaring this as their best advice.",
+        "headline_delivered": true,
+        "headline_gap": "",
+        "cold_open_clear": true,
+        "unclear_phrase": "",
+        "ending_complete": false,
+        "still_waiting_for": "The viewer is waiting for the speaker to explain *what* specific risks they are referring to or provide examples of how to apply this advice, as the clip ends immediately after stating the philosophy without elaboration.",
+        "unrelated_tail": false,
+        "tail_lines": [],
+        "padding_lines": [],
+        "verdict": "reject",
+        "reason": "While the headline is addressed and the opening is clear, the clip cuts off abruptly before delivering any actionable advice or examples, leaving the viewer waiting for the substance of the 'best advice' promised in the headline."
+       },
+       "problems": []
+      }
+     ]
+    },
+    "headline": {
+     "planner": "Take risks, avoid regret",
+     "planner_problems": [],
+     "final": "Take risks, avoid regret"
+    },
+    "story": {
+     "answer": {
+      "emphasis_words": [
+       "regret the things I did"
+      ],
+      "payoff_sentence": 0
+     }
+    }
+   }
+  },
+  {
+   "candidate_id": 2,
+   "votes": 3,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: the opening begins in the middle of a thought and no earlier clean opening is within reach | story-first planner: payoff arrives 56s in (more than 2.2 x the 10s setup this speaker's pace allows): the story needs more set-up than a clip can carry"
+   },
+   "v3": {
+    "status": "rejected",
+    "plan": null,
+    "headline": null,
+    "emphasis": null,
+    "payoff_sentence": 570,
+    "rank_score": null,
+    "headline_problems": null
+   },
+   "v3_review": null,
+   "story": {
+    "cut": {
+     "status": "rejected",
+     "plan": {
+      "start": 2325.46,
+      "end": 2388.96,
+      "duration": 63.5,
+      "first_line": "Do we take this listing or do we not?",
+      "last_line": "hard lesson to learn",
+      "payoff_line": "right choice make the choice and then do everything possible to make that the right one and that's a",
+      "time_to_payoff_s": 56.29,
+      "payoff_reveal_s": 61.09,
+      "penalties": {
+       "mid_thought_end": 3.0,
+       "long_setup": 16.43,
+       "payoff_after_half": 1.0
+      },
+      "penalty_total": 20.43,
+      "start_k": 554,
+      "end_k": 570,
+      "payoff_k": 569,
+      "start_reason": "story-first: the opening the planner needs for a cold viewer",
+      "end_reason": "story-first: the story's stated conclusion, at a natural boundary (pause of 0.0s, the speaker's turn ends, a new question follows, next words change topic (shift 1.00))",
+      "score": 0.0,
+      "resolve_k": 570,
+      "ending": {
+       "i": 7509,
+       "t": 2389.01,
+       "gap": 0.0,
+       "introduces_topic": false,
+       "terminal": false,
+       "turn": true,
+       "next_question": true,
+       "dangling": false,
+       "continues": false,
+       "topic_shift": 1.0,
+       "strength": 1.9,
+       "hard_ok": true,
+       "off_speaker": false,
+       "crossed": 0
+      },
+      "opening": {
+       "turns_8s": 0,
+       "fillers": 0,
+       "repeats": 0,
+       "long_pauses": 0,
+       "hesitation": 0.0,
+       "first_words": "Do we take this listing or do we"
+      },
+      "post_payoff_s": 0.76,
+      "campaign_duration_s": [
+       15.0,
+       90.0
+      ],
+      "status": "ok",
+      "setup_allowance_s": 10.0,
+      "delivery": {
+       "words": 179,
+       "wpm": 194.1,
+       "avg_pause_s": 0.47,
+       "long_pauses": 0,
+       "fillers": 2,
+       "repeats": 2,
+       "mean_sentence_words": 16.6,
+       "hesitation_index": 0.11,
+       "pace_factor": 1.0,
+       "turns": 2
+      }
+     },
+     "reject_reason": "payoff arrives 56s in (more than 2.2 x the 10s setup this speaker's pace allows): the story needs more set-up than a clip can carry"
+    },
+    "review": null,
+    "headline": {
+     "planner": "Make the decision, then make it right.",
+     "planner_problems": [],
+     "final": "Make the decision, then make it right."
+    },
+    "story": {
+     "answer": {
+      "emphasis_words": [
+       "make the decision"
+      ],
+      "payoff_sentence": 569
+     }
+    }
+   }
+  },
+  {
+   "candidate_id": 19,
+   "votes": 2,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"never be able to do at any other company? because at every other company they'd still have to use all the tools\") | story-first planner: no natural boundary (a finished sentence at a pause or turn) at or just after the stat"
+   },
+   "v3": {
+    "status": "ok",
+    "plan": {
+     "start": 701.63,
+     "end": 762.98,
+     "duration": 61.35,
+     "first_line": "never be able to do at any other company?",
+     "last_line": "anymore without simple doing it for me i don't know how to create listing presentations set up literally everything I used to do manually is nuts now.",
+     "payoff_line": "what we built and it's called simple we rolled it out i guess in 2023 um into 2024 simple 2.0 came",
+     "time_to_payoff_s": 6.28,
+     "payoff_reveal_s": 10.06,
+     "penalties": {},
+     "penalty_total": 0,
+     "start_k": 167,
+     "end_k": 174,
+     "payoff_k": 169,
+     "resolve_k": 174,
+     "score": 1.88,
+     "hook_bonus": 0.0,
+     "options_tried": 10,
+     "context_ignored": false,
+     "start_reason": "starts on a self-contained statement that sets up the payoff",
+     "end_reason": "resolution: complete sentence, next words change topic (shift 1.00)",
+     "ending": {
+      "i": 2422,
+      "t": 762.81,
+      "gap": 0.22,
+      "introduces_topic": false,
+      "terminal": true,
+      "turn": false,
+      "next_question": false,
+      "dangling": false,
+      "continues": false,
+      "topic_shift": 1.0,
+      "strength": 1.75,
+      "hard_ok": true,
+      "off_speaker": false,
+      "crossed": 0
+     },
+     "opening": {
+      "turns_8s": 0,
+      "fillers": 0,
+      "repeats": 0,
+      "long_pauses": 0,
+      "hesitation": 0.0,
+      "first_words": "never be able to do at any other"
+     },
+     "delivery": {
+      "words": 289,
+      "wpm": 165.6,
+      "avg_pause_s": 0.66,
+      "long_pauses": 3,
+      "fillers": 3,
+      "repeats": 2,
+      "mean_sentence_words": 14.1,
+      "hesitation_index": 0.14,
+      "pace_factor": 1.0,
+      "turns": 2
+     },
+     "setup_allowance_s": 10.0,
+     "post_payoff_s": 0.0,
+     "cost": {
+      "end": -1.75,
+      "duration": 3.135,
+      "context": 0.0,
+      "opening": 0.0
+     },
+     "campaign_duration_s": [
+      15.0,
+      90.0
+     ],
+     "status": "ok"
+    },
+    "headline": "Simple 2.0 is a total game changer",
+    "emphasis": [
+     "Simple 2.0",
+     "total game changer",
+     "listing presentations"
+    ],
+    "payoff_sentence": 174,
+    "rank_score": 5.18,
+    "headline_problems": []
+   },
+   "v3_review": {
+    "ok": true,
+    "answer": {
+     "summary": "The speaker explains that Simple 2.0, launched in October 2024, is an AI agent orchestration tool for real estate that automates tasks like pricing and listing presentations while ensuring compliance, calling it a total game changer.",
+     "headline_delivered": true,
+     "headline_gap": "",
+     "cold_open_clear": false,
+     "unclear_phrase": "never be able to do at any other company? because at every other company they'd still have to use all the tools",
+     "ending_complete": true,
+     "still_waiting_for": "",
+     "unrelated_tail": false,
+     "tail_lines": [],
+     "padding_lines": [
+      168
+     ],
+     "verdict": "reject",
+     "reason": "The clip fails the cold_open_clear check because it starts mid-sentence with a fragment ('never be able to do...') that relies on unexplained context about 'other companies' and previous tools, making it impossible for a new viewer to understand the initial comparison."
+    },
+    "vetoes": [
+     "opening unclear to a cold viewer (relies on \"never be able to do at any other company? because at every other company they'd still have to use all the tools\")"
+    ]
+   },
+   "story": {
+    "cut": {
+     "status": "rejected",
+     "plan": null,
+     "reject_reason": "no natural boundary (a finished sentence at a pause or turn) at or just after the stated conclusion"
+    },
+    "review": null,
+    "headline": null,
+    "story": {
+     "answer": {
+      "emphasis_words": [
+       "total game changer"
+      ],
+      "payoff_sentence": 173
+     }
+    }
+   }
+  },
+  {
+   "candidate_id": 22,
+   "votes": 2,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: editorial pass failed verification twice: headline does not fit on two lines of 22 characters; shorten it | story-first planner: the opening begins in the middle of a thought; payoff arrives 42s in (more than 2.2 x the 10s setup this speaker's pace allows): the story needs more set-up th"
+   },
+   "v3": {
+    "status": "rejected",
+    "plan": null,
+    "headline": null,
+    "emphasis": null,
+    "payoff_sentence": null,
+    "rank_score": null,
+    "headline_problems": null
+   },
+   "v3_review": null,
+   "story": {
+    "cut": {
+     "status": "rejected",
+     "plan": {
+      "start": 1957.38,
+      "end": 2001.11,
+      "duration": 43.73,
+      "first_line": "And so if you have 10 million people following you or seeing anything, your reach is tenfold.",
+      "last_line": "other agent said they were going to get.",
+      "payoff_line": "other agent said they were going to get.",
+      "time_to_payoff_s": 42.4,
+      "payoff_reveal_s": 43.48,
+      "penalties": {
+       "connective_opening": 1.0,
+       "long_setup": 11.8,
+       "payoff_after_half": 1.0
+      },
+      "penalty_total": 13.8,
+      "start_k": 476,
+      "end_k": 486,
+      "payoff_k": 486,
+      "start_reason": "story-first: the opening the planner needs for a cold viewer",
+      "end_reason": "story-first: the story's stated conclusion, at a natural boundary (complete sentence, next words change topic (shift 1.00))",
+      "score": 0.0,
+      "resolve_k": 486,
+      "ending": {
+       "i": 6362,
+       "t": 2000.86,
+       "gap": 0.7,
+       "introduces_topic": false,
+       "terminal": true,
+       "turn": false,
+       "next_question": false,
+       "dangling": false,
+       "continues": true,
+       "topic_shift": 1.0,
+       "strength": 1.0,
+       "hard_ok": false,
+       "off_speaker": false,
+       "crossed": 0
+      },
+      "opening": {
+       "turns_8s": 0,
+       "fillers": 0,
+       "repeats": 0,
+       "long_pauses": 0,
+       "hesitation": 0.0,
+       "first_words": "And so if you have 10 million people"
+      },
+      "post_payoff_s": 0.0,
+      "campaign_duration_s": [
+       15.0,
+       90.0
+      ],
+      "status": "ok",
+      "setup_allowance_s": 10.0,
+      "delivery": {
+       "words": 186,
+       "wpm": 226.2,
+       "avg_pause_s": 0.52,
+       "long_pauses": 0,
+       "fillers": 0,
+       "repeats": 1,
+       "mean_sentence_words": 18.8,
+       "hesitation_index": 0.03,
+       "pace_factor": 1.0,
+       "turns": 2
+      }
+     },
+     "reject_reason": "the opening begins in the middle of a thought; payoff arrives 42s in (more than 2.2 x the 10s setup this speaker's pace allows): the story needs more set-up than a clip can carry"
+    },
+    "review": null,
+    "headline": {
+     "planner": "Kid becomes valuable, boosts house sales 20% higher",
+     "planner_problems": [
+      "headline does not fit on two lines of 22 characters; shorten it"
+     ],
+     "final": "Sell 20% higher than other agents",
+     "regenerated": {
+      "ok": true,
+      "answer": {
+       "payoff_sentence": 486,
+       "context_sentence": 485,
+       "self_contained": false,
+       "headline": "Sell 20% higher than other agents",
+       "headline_basis": [
+        485,
+        486
+       ],
+       "emphasis_words": [
+        "20% higher",
+        "other agent",
+        "sell"
+       ],
+       "reason": "It works because it promises a 20% higher sale price than what other agents said they'd get.",
+       "editorial_score": 5,
+       "issues": [
+        "Payoff line incomplete without context"
+       ]
+      },
+      "problems": [],
+      "attempts": [
+       {
+        "answer": {
+         "payoff_sentence": 486,
+         "context_sentence": 485,
+         "self_contained": false,
+         "headline": "Sell 20% higher than other agents",
+         "headline_basis": [
+          485,
+          486
+         ],
+         "emphasis_words": [
+          "20% higher",
+          "other agent",
+          "sell"
+         ],
+         "reason": "It works because it promises a 20% higher sale price than what other agents said they'd get.",
+         "editorial_score": 5,
+         "issues": [
+          "Payoff line incomplete without context"
+         ]
+        },
+        "problems": []
+       }
+      ],
+      "dropped_emphasis": [],
+      "reason_rejected": []
+     }
+    },
+    "story": {
+     "answer": {
+      "emphasis_words": [
+       "20% higher",
+       "other agent",
+       "sell"
+      ],
+      "payoff_sentence": 486
+     }
+    }
+   }
+  },
+  {
+   "candidate_id": 24,
+   "votes": 2,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"what do you think you did? do you think it was just the platform that you've, do you provide with all the?\"); ending leaves the viewer  | story-first planner: headline not delivered: The headline promises a comparison where"
+   },
+   "v3": {
+    "status": "ok",
+    "plan": {
+     "start": 2610.46,
+     "end": 2644.67,
+     "duration": 34.21,
+     "first_line": "What do you think you did?",
+     "last_line": "And I think people are discovering real estate now more than they're searching for it.",
+     "payoff_line": "You know, I think where Compass was tech for real estate, Serhant is AI and real estate with all the other bells and whistles on the media side.",
+     "time_to_payoff_s": 16.08,
+     "payoff_reveal_s": 25.0,
+     "penalties": {
+      "long_setup": 3.03,
+      "payoff_after_half": 1.0
+     },
+     "penalty_total": 4.03,
+     "start_k": 625,
+     "end_k": 631,
+     "payoff_k": 629,
+     "resolve_k": 629,
+     "score": 4.32,
+     "hook_bonus": 0.0,
+     "options_tried": 7,
+     "context_ignored": false,
+     "start_reason": "starts on the interviewer's question that the payoff answers",
+     "end_reason": "resolution: complete sentence, next words change topic (shift 1.00)",
+     "ending": {
+      "i": 8312,
+      "t": 2644.42,
+      "gap": 0.3,
+      "introduces_topic": false,
+      "terminal": true,
+      "turn": false,
+      "next_question": false,
+      "dangling": false,
+      "continues": false,
+      "topic_shift": 1.0,
+      "strength": 1.75,
+      "hard_ok": true,
+      "off_speaker": false,
+      "crossed": 0
+     },
+     "opening": {
+      "turns_8s": 1,
+      "fillers": 0,
+      "repeats": 0,
+      "long_pauses": 0,
+      "hesitation": 0.0,
+      "first_words": "What do you think you did? Do you"
+     },
+     "delivery": {
+      "words": 200,
+      "wpm": 204.4,
+      "avg_pause_s": 0.49,
+      "long_pauses": 1,
+      "fillers": 0,
+      "repeats": 0,
+      "mean_sentence_words": 14.2,
+      "hesitation_index": 0.03,
+      "pace_factor": 1.0,
+      "turns": 2
+     },
+     "setup_allowance_s": 10.0,
+     "post_payoff_s": 8.96,
+     "cost": {
+      "end": -0.67,
+      "duration": 0.46,
+      "context": 0.0,
+      "opening": 0.0
+     },
+     "campaign_duration_s": [
+      15.0,
+      90.0
+     ],
+     "status": "ok"
+    },
+    "headline": "Serhant: AI + real estate + media bells",
+    "emphasis": [
+     "AI",
+     "real estate",
+     "media",
+     "bells and whistles"
+    ],
+    "payoff_sentence": 629,
+    "rank_score": 2.8,
+    "headline_problems": []
+   },
+   "v3_review": {
+    "ok": true,
+    "answer": {
+     "summary": "Speaker B argues that their platform combines AI and media capabilities to meet the needs of modern agents, contrasting it with Compass's tech focus.",
+     "headline_delivered": true,
+     "headline_gap": "",
+     "cold_open_clear": false,
+     "unclear_phrase": "What do you think you did? Do you think it was just the platform that you've, do you provide with all the?",
+     "ending_complete": false,
+     "still_waiting_for": "a concrete conclusion or a specific example to support the claim about people discovering real estate rather than searching for it",
+     "unrelated_tail": false,
+     "tail_lines": [],
+     "padding_lines": [],
+     "verdict": "reject",
+     "reason": "The clip fails because the opening lines are an incomplete question relying on unexplained context ('the platform'), and the ending trails off without finishing the thought about how people are discovering properties."
+    },
+    "vetoes": [
+     "opening unclear to a cold viewer (relies on \"what do you think you did? do you think it was just the platform that you've, do you provide with all the?\")",
+     "ending leaves the viewer waiting for: a concrete conclusion or a specific example to support the claim about people discovering real estate rather than search"
+    ]
+   },
+   "story": {
+    "cut": {
+     "status": "ok",
+     "plan": {
+      "start": 2626.42,
+      "end": 2644.67,
+      "duration": 18.25,
+      "first_line": "You know, I think where Compass was tech for real estate, Serhant is AI and real estate with all the other bells and whistles on the media side.",
+      "last_line": "And I think people are discovering real estate now more than they're searching for it.",
+      "payoff_line": "You know, I think where Compass was tech for real estate, Serhant is AI and real estate with all the other bells and whistles on the media side.",
+      "time_to_payoff_s": 0.12,
+      "payoff_reveal_s": 9.04,
+      "penalties": {},
+      "penalty_total": 0,
+      "start_k": 629,
+      "end_k": 631,
+      "payoff_k": 629,
+      "start_reason": "story-first: the opening the planner needs for a cold viewer",
+      "end_reason": "story-first: the story's stated conclusion, at a natural boundary (complete sentence, next words change topic (shift 1.00))",
+      "score": 0.0,
+      "resolve_k": 631,
+      "ending": {
+       "i": 8312,
+       "t": 2644.42,
+       "gap": 0.3,
+       "introduces_topic": false,
+       "terminal": true,
+       "turn": false,
+       "next_question": false,
+       "dangling": false,
+       "continues": false,
+       "topic_shift": 1.0,
+       "strength": 1.75,
+       "hard_ok": true,
+       "off_speaker": false,
+       "crossed": 0
+      },
+      "opening": {
+       "turns_8s": 0,
+       "fillers": 0,
+       "repeats": 0,
+       "long_pauses": 0,
+       "hesitation": 0.0,
+       "first_words": "You know, I think where Compass was tech"
+      },
+      "post_payoff_s": 8.96,
+      "campaign_duration_s": [
+       15.0,
+       90.0
+      ],
+      "status": "ok",
+      "setup_allowance_s": 10.0,
+      "delivery": {
+       "words": 200,
+       "wpm": 204.4,
+       "avg_pause_s": 0.49,
+       "long_pauses": 1,
+       "fillers": 0,
+       "repeats": 0,
+       "mean_sentence_words": 14.2,
+       "hesitation_index": 0.03,
+       "pace_factor": 1.0,
+       "turns": 2
+      }
+     },
+     "reject_reason": "None"
+    },
+    "review": {
+     "ok": true,
+     "answer": {
+      "summary": "The clip claims Serhant's media presence is an AI-driven evolution of Compass, arguing that loud self-promotion is necessary because people are now 'discovering' real estate rather than actively searching for it.",
+      "headline_delivered": false,
+      "headline_gap": "The headline promises a comparison where Serhant's AI media 'beats tech,' but the transcript only describes Serhant as having 'bells and whistles on the media side' without providing any evidence of an actual victory, specific AI capabilities, or a direct comparison to tech competitors.",
+      "cold_open_clear": true,
+      "unclear_phrase": "",
+      "ending_complete": false,
+      "still_waiting_for": "The final line introduces a new concept ('people are discovering real estate') that feels like the start of an explanation or example which is cut off immediately.",
+      "unrelated_tail": false,
+      "tail_lines": [],
+      "padding_lines": [
+       630
+      ],
+      "verdict": "reject",
+      "reason": "The clip fails to deliver on the headline's promise of a 'beat' by offering only vague descriptions rather than evidence of success, and it ends abruptly mid-thought regarding how people are discovering real estate."
+     },
+     "attempts": [
+      {
+       "answer": {
+        "summary": "The clip claims Serhant's media presence is an AI-driven evolution of Compass, arguing that loud self-promotion is necessary because people are now 'discovering' real estate rather than actively searching for it.",
+        "headline_delivered": false,
+        "headline_gap": "The headline promises a comparison where Serhant's AI media 'beats tech,' but the transcript only describes Serhant as having 'bells and whistles on the media side' without providing any evidence of an actual victory, specific AI capabilities, or a direct comparison to tech competitors.",
+        "cold_open_clear": true,
+        "unclear_phrase": "",
+        "ending_complete": false,
+        "still_waiting_for": "The final line introduces a new concept ('people are discovering real estate') that feels like the start of an explanation or example which is cut off immediately.",
+        "unrelated_tail": false,
+        "tail_lines": [],
+        "padding_lines": [
+         630
+        ],
+        "verdict": "reject",
+        "reason": "The clip fails to deliver on the headline's promise of a 'beat' by offering only vague descriptions rather than evidence of success, and it ends abruptly mid-thought regarding how people are discovering real estate."
+       },
+       "problems": []
+      }
+     ]
+    },
+    "headline": {
+     "planner": "Serhant's AI media beats tech.",
+     "planner_problems": [],
+     "final": "Serhant's AI media beats tech."
+    },
+    "story": {
+     "answer": {
+      "emphasis_words": [],
+      "payoff_sentence": 629
+     }
+    }
+   }
+  },
+  {
+   "candidate_id": 28,
+   "votes": 2,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"and this is only for agents at serhant though, right?\") | story-first planner: ending leaves the viewer waiting for: a specific metric or a stronger concluding statement about the 'lot of business' mentioned, as the clip en"
+   },
+   "v3": {
+    "status": "ok",
+    "plan": {
+     "start": 878.15,
+     "end": 908.32,
+     "duration": 30.17,
+     "first_line": "And this is only for agents at Serhant though, right?",
+     "last_line": "It's Compass, Keller Williams, Engel and Volkers, every mom and pop brokerage around the world.",
+     "payoff_line": "SellIt.com is our sales platform that teaches sales training, has lives, events, courses, webinars, anything you could ever do",
+     "time_to_payoff_s": 9.58,
+     "payoff_reveal_s": 17.98,
+     "penalties": {
+      "payoff_after_half": 1.0
+     },
+     "penalty_total": 1.0,
+     "start_k": 203,
+     "end_k": 209,
+     "payoff_k": 206,
+     "resolve_k": 206,
+     "score": 1.34,
+     "hook_bonus": 0.0,
+     "options_tried": 8,
+     "context_ignored": false,
+     "start_reason": "starts on the interviewer's question that the payoff answers",
+     "end_reason": "resolution: pause of 0.5s, next words change topic (shift 0.80)",
+     "ending": {
+      "i": 2861,
+      "t": 908.07,
+      "gap": 0.5,
+      "introduces_topic": false,
+      "terminal": false,
+      "turn": false,
+      "next_question": false,
+      "dangling": false,
+      "continues": false,
+      "topic_shift": 0.8,
+      "strength": 1.85,
+      "hard_ok": true,
+      "off_speaker": false,
+      "crossed": 0
+     },
+     "opening": {
+      "turns_8s": 2,
+      "fillers": 0,
+      "repeats": 0,
+      "long_pauses": 0,
+      "hesitation": 0.0,
+      "first_words": "And this is only for agents at Serhant"
+     },
+     "delivery": {
+      "words": 178,
+      "wpm": 183.4,
+      "avg_pause_s": 0.48,
+      "long_pauses": 2,
+      "fillers": 0,
+      "repeats": 0,
+      "mean_sentence_words": 11.5,
+      "hesitation_index": 0.06,
+      "pace_factor": 1.0,
+      "turns": 4
+     },
+     "setup_allowance_s": 10.0,
+     "post_payoff_s": 11.94,
+     "cost": {
+      "end": -0.42,
+      "duration": 0.259,
+      "context": 0.0,
+      "opening": 0.0
+     },
+     "campaign_duration_s": [
+      15.0,
+      90.0
+     ],
+     "status": "ok"
+    },
+    "headline": "SellIt.com is our sales platform",
+    "emphasis": [
+     "SellIt.com",
+     "sales platform",
+     "138 countries"
+    ],
+    "payoff_sentence": 206,
+    "rank_score": 5.8,
+    "headline_problems": []
+   },
+   "v3_review": {
+    "ok": true,
+    "answer": {
+     "summary": "The clip explains that SellIt.com is a global sales training platform available to agents from many different brokerages, not just Serhant.",
+     "headline_delivered": true,
+     "headline_gap": "",
+     "cold_open_clear": false,
+     "unclear_phrase": "And this is only for agents at Serhant though, right?",
+     "ending_complete": true,
+     "still_waiting_for": "",
+     "unrelated_tail": false,
+     "tail_lines": [],
+     "padding_lines": [
+      203
+     ],
+     "verdict": "reject",
+     "reason": "The clip fails the cold_open_clear requirement because the first line references 'Serhant' without context, making it unclear to a viewer who has not heard the prior conversation."
+    },
+    "vetoes": [
+     "opening unclear to a cold viewer (relies on \"and this is only for agents at serhant though, right?\")"
+    ]
+   },
+   "story": {
+    "cut": {
+     "status": "ok",
+     "plan": {
+      "start": 887.61,
+      "end": 927.21,
+      "duration": 39.6,
+      "first_line": "SellIt.com is our sales platform that teaches sales training, has lives, events, courses, webinars, anything you could ever do",
+      "last_line": "it's created a lot of business for people.",
+      "payoff_line": "SellIt.com is our sales platform that teaches sales training, has lives, events, courses, webinars, anything you could ever do",
+      "time_to_payoff_s": 0.12,
+      "payoff_reveal_s": 8.52,
+      "penalties": {},
+      "penalty_total": 0,
+      "start_k": 206,
+      "end_k": 213,
+      "payoff_k": 206,
+      "start_reason": "story-first: the opening the planner needs for a cold viewer",
+      "end_reason": "story-first: the story's stated conclusion, at a natural boundary (complete sentence, the speaker's turn ends, next words change topic (shift 1.00))",
+      "score": 0.0,
+      "resolve_k": 213,
+      "ending": {
+       "i": 2929,
+       "t": 926.96,
+       "gap": 0.3,
+       "introduces_topic": false,
+       "terminal": true,
+       "turn": true,
+       "next_question": false,
+       "dangling": false,
+       "continues": false,
+       "topic_shift": 1.0,
+       "strength": 2.25,
+       "hard_ok": true,
+       "off_speaker": false,
+       "crossed": 0
+      },
+      "opening": {
+       "turns_8s": 0,
+       "fillers": 0,
+       "repeats": 0,
+       "long_pauses": 0,
+       "hesitation": 0.0,
+       "first_words": "SellIt .com is our sales platform that teaches"
+      },
+      "post_payoff_s": 30.83,
+      "campaign_duration_s": [
+       15.0,
+       90.0
+      ],
+      "status": "ok",
+      "setup_allowance_s": 10.0,
+      "delivery": {
+       "words": 178,
+       "wpm": 183.4,
+       "avg_pause_s": 0.48,
+       "long_pauses": 2,
+       "fillers": 0,
+       "repeats": 0,
+       "mean_sentence_words": 11.5,
+       "hesitation_index": 0.06,
+       "pace_factor": 1.0,
+       "turns": 4
+      }
+     },
+     "reject_reason": "None"
+    },
+    "review": {
+     "ok": true,
+     "answer": {
+      "summary": "The clip explains that SellIt.com is a sales platform operating in 138 countries that supports various brokerages and specializes in referral deals to help clients move internationally.",
+      "headline_delivered": true,
+      "headline_gap": "",
+      "cold_open_clear": true,
+      "unclear_phrase": "",
+      "ending_complete": false,
+      "still_waiting_for": "a specific metric or a stronger concluding statement about the 'lot of business' mentioned, as the clip ends on a vague claim without data.",
+      "unrelated_tail": false,
+      "tail_lines": [],
+      "padding_lines": [
+       208,
+       209
+      ],
+      "verdict": "reject",
+      "reason": "While the headline is addressed and the opening is clear, the clip ends abruptly after a vague claim ('created a lot of business') without providing the supporting evidence or specific figures implied by the 'SellIt' branding, leaving the viewer waiting for concrete proof."
+     },
+     "attempts": [
+      {
+       "answer": {
+        "summary": "The clip explains that SellIt.com is a sales platform operating in 138 countries that supports various brokerages and specializes in referral deals to help clients move internationally.",
+        "headline_delivered": true,
+        "headline_gap": "",
+        "cold_open_clear": true,
+        "unclear_phrase": "",
+        "ending_complete": false,
+        "still_waiting_for": "a specific metric or a stronger concluding statement about the 'lot of business' mentioned, as the clip ends on a vague claim without data.",
+        "unrelated_tail": false,
+        "tail_lines": [],
+        "padding_lines": [
+         208,
+         209
+        ],
+        "verdict": "reject",
+        "reason": "While the headline is addressed and the opening is clear, the clip ends abruptly after a vague claim ('created a lot of business') without providing the supporting evidence or specific figures implied by the 'SellIt' branding, leaving the viewer waiting for concrete proof."
+       },
+       "problems": []
+      }
+     ]
+    },
+    "headline": {
+     "planner": "SellIt: 138-Country Sales Platform",
+     "planner_problems": [],
+     "final": "SellIt: 138-Country Sales Platform"
+    },
+    "story": {
+     "answer": {
+      "emphasis_words": [
+       "138 countries"
+      ],
+      "payoff_sentence": 206
+     }
+    }
+   }
+  },
+  {
+   "candidate_id": 6,
+   "votes": 1,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"i guess that's what they're there for. and so we did.\") | story-first planner: payoff arrives 75s in (more than 2.2 x the 10s setup this speaker's pace allows): the story needs more set-up than a clip can carry"
+   },
+   "v3": {
+    "status": "ok",
+    "plan": {
+     "start": 1389.42,
+     "end": 1404.83,
+     "duration": 15.41,
+     "first_line": "I guess that's what they're there for.",
+     "last_line": "I think we're in 21 now.",
+     "payoff_line": "So we raised $45 million in December of 2024 as a seed round.",
+     "time_to_payoff_s": 2.34,
+     "payoff_reveal_s": 3.58,
+     "penalties": {},
+     "penalty_total": 0,
+     "start_k": 330,
+     "end_k": 335,
+     "payoff_k": 332,
+     "resolve_k": 332,
+     "score": -2.14,
+     "hook_bonus": 0.5,
+     "options_tried": 12,
+     "context_ignored": true,
+     "start_reason": "starts on a self-contained statement that sets up the payoff",
+     "end_reason": "resolution: complete sentence, next words change topic (shift 1.00)",
+     "ending": {
+      "i": 4423,
+      "t": 1404.58,
+      "gap": 0.58,
+      "introduces_topic": false,
+      "terminal": true,
+      "turn": false,
+      "next_question": false,
+      "dangling": false,
+      "continues": false,
+      "topic_shift": 1.0,
+      "strength": 2.5,
+      "hard_ok": true,
+      "off_speaker": false,
+      "crossed": 0
+     },
+     "opening": {
+      "turns_8s": 0,
+      "fillers": 0,
+      "repeats": 0,
+      "long_pauses": 0,
+      "hesitation": 0.0,
+      "first_words": "I guess that's what they're there for. And"
+     },
+     "delivery": {
+      "words": 162,
+      "wpm": 176.4,
+      "avg_pause_s": 0.63,
+      "long_pauses": 4,
+      "fillers": 0,
+      "repeats": 1,
+      "mean_sentence_words": 8.5,
+      "hesitation_index": 0.15,
+      "pace_factor": 1.0,
+      "turns": 4
+     },
+     "setup_allowance_s": 10.0,
+     "post_payoff_s": 7.2,
+     "cost": {
+      "end": -1.64,
+      "duration": 0.0,
+      "context": 0.0,
+      "opening": 0.0
+     },
+     "campaign_duration_s": [
+      15.0,
+      90.0
+     ],
+     "status": "ok"
+    },
+    "headline": "raised $45M seed round",
+    "emphasis": [
+     "$45 million",
+     "seed round"
+    ],
+    "payoff_sentence": 332,
+    "rank_score": 8.76,
+    "headline_problems": []
+   },
+   "v3_review": {
+    "ok": true,
+    "answer": {
+     "summary": "The speaker confirms they raised a $45 million seed round in December 2024 and uses that momentum to describe expanding into multiple states.",
+     "headline_delivered": true,
+     "headline_gap": "",
+     "cold_open_clear": false,
+     "unclear_phrase": "I guess that's what they're there for. And so we did.",
+     "ending_complete": true,
+     "still_waiting_for": "",
+     "unrelated_tail": false,
+     "tail_lines": [],
+     "padding_lines": [
+      330,
+      331
+     ],
+     "verdict": "reject",
+     "reason": "The clip fails the cold_open_clear requirement because the first two lines rely on unexplained context ('they', 'that') that makes no sense to a viewer with no prior knowledge of the podcast."
+    },
+    "vetoes": [
+     "opening unclear to a cold viewer (relies on \"i guess that's what they're there for. and so we did.\")"
+    ]
+   },
+   "story": {
+    "cut": {
+     "status": "rejected",
+     "plan": {
+      "start": 1317.15,
+      "end": 1402.69,
+      "duration": 85.54,
+      "first_line": "I think I can build something that'll probably change the way people buy and sell homes.",
+      "last_line": "I opened 11 states this year.",
+      "payoff_line": "So we raised $45 million in December of 2024 as a seed round.",
+      "time_to_payoff_s": 74.61,
+      "payoff_reveal_s": 75.85,
+      "penalties": {
+       "long_setup": 22.54,
+       "payoff_after_half": 1.0
+      },
+      "penalty_total": 23.54,
+      "start_k": 309,
+      "end_k": 334,
+      "payoff_k": 332,
+      "start_reason": "story-first: the opening the planner needs for a cold viewer",
+      "end_reason": "story-first: the story's stated conclusion, at a natural boundary (complete sentence, next words change topic (shift 1.00))",
+      "score": 0.0,
+      "resolve_k": 333,
+      "ending": {
+       "i": 4417,
+       "t": 1402.54,
+       "gap": 0.2,
+       "introduces_topic": false,
+       "terminal": true,
+       "turn": false,
+       "next_question": false,
+       "dangling": false,
+       "continues": false,
+       "topic_shift": 1.0,
+       "strength": 1.75,
+       "hard_ok": true,
+       "off_speaker": false,
+       "crossed": 0
+      },
+      "opening": {
+       "turns_8s": 0,
+       "fillers": 0,
+       "repeats": 0,
+       "long_pauses": 0,
+       "hesitation": 0.0,
+       "first_words": "I think I can build something that'll probably"
+      },
+      "post_payoff_s": 5.16,
+      "campaign_duration_s": [
+       15.0,
+       90.0
+      ],
+      "status": "ok",
+      "setup_allowance_s": 10.0,
+      "delivery": {
+       "words": 162,
+       "wpm": 176.4,
+       "avg_pause_s": 0.63,
+       "long_pauses": 4,
+       "fillers": 0,
+       "repeats": 1,
+       "mean_sentence_words": 8.5,
+       "hesitation_index": 0.15,
+       "pace_factor": 1.0,
+       "turns": 4
+      }
+     },
+     "reject_reason": "payoff arrives 75s in (more than 2.2 x the 10s setup this speaker's pace allows): the story needs more set-up than a clip can carry"
+    },
+    "review": null,
+    "headline": {
+     "planner": "Seed round raised $45 million.",
+     "planner_problems": [],
+     "final": "Seed round raised $45 million."
+    },
+    "story": {
+     "answer": {
+      "emphasis_words": [
+       "seed round"
+      ],
+      "payoff_sentence": 332
+     }
+    }
+   }
+  },
+  {
+   "candidate_id": 10,
+   "votes": 1,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"we have a lot of sell it members in wyoming\"); ending leaves the viewer waiting for: The viewer is left with an incomplete thought afte | story-first planner: the opening begins in the middle of a thought"
+   },
+   "v3": {
+    "status": "ok",
+    "plan": {
+     "start": 2819.98,
+     "end": 2838.21,
+     "duration": 18.23,
+     "first_line": "We have a lot of sell it members in Wyoming, but it is relatively low.",
+     "last_line": "Utah did $5 billion in residential transactions in the last 12 months.",
+     "payoff_line": "But like Park City, Utah, for example, the median price of a home in Park City, Utah is $4.1 million.",
+     "time_to_payoff_s": 3.88,
+     "payoff_reveal_s": 8.6,
+     "penalties": {},
+     "penalty_total": 0,
+     "start_k": 676,
+     "end_k": 681,
+     "payoff_k": 677,
+     "resolve_k": 677,
+     "score": -2.45,
+     "hook_bonus": 0.5,
+     "options_tried": 14,
+     "context_ignored": false,
+     "start_reason": "starts on a self-contained statement that sets up the payoff",
+     "end_reason": "resolution: complete sentence, the speaker's turn ends, next words change topic (shift 1.00)",
+     "ending": {
+      "i": 8865,
+      "t": 2837.96,
+      "gap": 0.36,
+      "introduces_topic": false,
+      "terminal": true,
+      "turn": true,
+      "next_question": false,
+      "dangling": false,
+      "continues": false,
+      "topic_shift": 1.0,
+      "strength": 3.0,
+      "hard_ok": true,
+      "off_speaker": false,
+      "crossed": 0
+     },
+     "opening": {
+      "turns_8s": 0,
+      "fillers": 0,
+      "repeats": 0,
+      "long_pauses": 0,
+      "hesitation": 0.0,
+      "first_words": "We have a lot of sell it members"
+     },
+     "delivery": {
+      "words": 162,
+      "wpm": 177.7,
+      "avg_pause_s": 0.55,
+      "long_pauses": 2,
+      "fillers": 1,
+      "repeats": 4,
+      "mean_sentence_words": 5.5,
+      "hesitation_index": 0.22,
+      "pace_factor": 1.0,
+      "turns": 6
+     },
+     "setup_allowance_s": 10.0,
+     "post_payoff_s": 8.76,
+     "cost": {
+      "end": -1.95,
+      "duration": 0.0,
+      "context": 0.0,
+      "opening": 0.0
+     },
+     "campaign_duration_s": [
+      15.0,
+      90.0
+     ],
+     "status": "ok"
+    },
+    "headline": "Park City median home price $4.1M",
+    "emphasis": [
+     "Park City",
+     "$4.1 million"
+    ],
+    "payoff_sentence": 677,
+    "rank_score": 7.09,
+    "headline_problems": []
+   },
+   "v3_review": {
+    "ok": true,
+    "answer": {
+     "summary": "The clip contrasts low home prices in Wyoming with the $4.1M median price in Park City, Utah, and notes that Park City generated $5 billion in residential transactions.",
+     "headline_delivered": true,
+     "headline_gap": "",
+     "cold_open_clear": false,
+     "unclear_phrase": "We have a lot of sell it members in Wyoming",
+     "ending_complete": false,
+     "still_waiting_for": "The viewer is left with an incomplete thought after Speaker A mentions the $5 billion figure without context or conclusion.",
+     "unrelated_tail": false,
+     "tail_lines": [],
+     "padding_lines": [
+      676
+     ],
+     "verdict": "reject",
+     "reason": "The clip fails because it starts mid-conversation with an unclear reference to 'sell it members' in Wyoming, and the ending is abrupt, cutting off after a statistic without resolving the initial comparison or providing a clear conclusion."
+    },
+    "vetoes": [
+     "opening unclear to a cold viewer (relies on \"we have a lot of sell it members in wyoming\")",
+     "ending leaves the viewer waiting for: The viewer is left with an incomplete thought after Speaker A mentions the $5 billion figure without context or conclusi"
+    ]
+   },
+   "story": {
+    "cut": {
+     "status": "rejected",
+     "plan": {
+      "start": 2823.78,
+      "end": 2840.65,
+      "duration": 16.87,
+      "first_line": "But like Park City, Utah, for example, the median price of a home in Park City, Utah is $4.1 million.",
+      "last_line": "Gary's building a huge project there.",
+      "payoff_line": "Utah did $5 billion in residential transactions in the last 12 months.",
+      "time_to_payoff_s": 8.96,
+      "payoff_reveal_s": 10.8,
+      "penalties": {
+       "connective_opening": 1.0,
+       "payoff_after_half": 1.0
+      },
+      "penalty_total": 2.0,
+      "start_k": 677,
+      "end_k": 683,
+      "payoff_k": 681,
+      "start_reason": "story-first: the opening the planner needs for a cold viewer",
+      "end_reason": "story-first: the story's stated conclusion, at a natural boundary (complete sentence, the speaker's turn ends, next words change topic (shift 1.00))",
+      "score": 0.0,
+      "resolve_k": 682,
+      "ending": {
+       "i": 8873,
+       "t": 2840.4,
+       "gap": 0.54,
+       "introduces_topic": false,
+       "terminal": true,
+       "turn": true,
+       "next_question": false,
+       "dangling": false,
+       "continues": false,
+       "topic_shift": 1.0,
+       "strength": 3.0,
+       "hard_ok": true,
+       "off_speaker": false,
+       "crossed": 0
+      },
+      "opening": {
+       "turns_8s": 1,
+       "fillers": 0,
+       "repeats": 0,
+       "long_pauses": 0,
+       "hesitation": 0.0,
+       "first_words": "But like Park City, Utah, for example, the"
+      },
+      "post_payoff_s": 2.44,
+      "campaign_duration_s": [
+       15.0,
+       90.0
+      ],
+      "status": "ok",
+      "setup_allowance_s": 10.0,
+      "delivery": {
+       "words": 163,
+       "wpm": 178.5,
+       "avg_pause_s": 0.49,
+       "long_pauses": 2,
+       "fillers": 1,
+       "repeats": 5,
+       "mean_sentence_words": 5.5,
+       "hesitation_index": 0.25,
+       "pace_factor": 1.0,
+       "turns": 5
+      }
+     },
+     "reject_reason": "the opening begins in the middle of a thought"
+    },
+    "review": null,
+    "headline": {
+     "planner": "Park City sales hit $5B",
+     "planner_problems": [],
+     "final": "Park City sales hit $5B"
+    },
+    "story": {
+     "answer": {
+      "emphasis_words": [
+       "residential transactions"
+      ],
+      "payoff_sentence": 681
+     }
+    }
+   }
+  },
+  {
+   "candidate_id": 12,
+   "votes": 1,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"he saved it. and when things pop up, she gets an automated alert, but he's not actually doing the work of a great salesperson\") | story-first planner: the complete story is 7.9s; the campaign minimum is 15s and no relevant "
+   },
+   "v3": {
+    "status": "ok",
+    "plan": {
+     "start": 1784.44,
+     "end": 1801.79,
+     "duration": 17.35,
+     "first_line": "He saved it.",
+     "last_line": "And she never would have known about it, had her 13-year-old not seen it on YouTube.",
+     "payoff_line": "And our YouTube video found that buyer and she paid $14 million for that house.",
+     "time_to_payoff_s": 9.6,
+     "payoff_reveal_s": 12.96,
+     "penalties": {
+      "connective_opening": 1.0,
+      "payoff_after_half": 1.0
+     },
+     "penalty_total": 2.0,
+     "start_k": 430,
+     "end_k": 434,
+     "payoff_k": 433,
+     "resolve_k": 433,
+     "score": -0.11,
+     "hook_bonus": 0.0,
+     "options_tried": 12,
+     "context_ignored": false,
+     "start_reason": "starts on a self-contained statement that sets up the payoff",
+     "end_reason": "resolution: complete sentence, next words change topic (shift 1.00)",
+     "ending": {
+      "i": 5731,
+      "t": 1801.54,
+      "gap": 0.46,
+      "introduces_topic": false,
+      "terminal": true,
+      "turn": false,
+      "next_question": false,
+      "dangling": false,
+      "continues": false,
+      "topic_shift": 1.0,
+      "strength": 2.5,
+      "hard_ok": true,
+      "off_speaker": false,
+      "crossed": 0
+     },
+     "opening": {
+      "turns_8s": 0,
+      "fillers": 0,
+      "repeats": 0,
+      "long_pauses": 0,
+      "hesitation": 0.0,
+      "first_words": "He saved it. And when things pop up,"
+     },
+     "delivery": {
+      "words": 200,
+      "wpm": 222.3,
+      "avg_pause_s": 0.47,
+      "long_pauses": 0,
+      "fillers": 0,
+      "repeats": 0,
+      "mean_sentence_words": 9.9,
+      "hesitation_index": 0.0,
+      "pace_factor": 1.0,
+      "turns": 0
+     },
+     "setup_allowance_s": 10.0,
+     "post_payoff_s": 3.22,
+     "cost": {
+      "end": -2.11,
+      "duration": 0.0,
+      "context": 0.0,
+      "opening": 0.0
+     },
+     "campaign_duration_s": [
+      15.0,
+      90.0
+     ],
+     "status": "ok"
+    },
+    "headline": "YouTube video led to $14M sale",
+    "emphasis": [
+     "YouTube video",
+     "$14 million",
+     "buyer"
+    ],
+    "payoff_sentence": 433,
+    "rank_score": 5.72,
+    "headline_problems": []
+   },
+   "v3_review": {
+    "ok": true,
+    "answer": {
+     "summary": "The clip explains that a 13-year-old saw a YouTube video which led to a buyer finding a house and paying $14 million for it.",
+     "headline_delivered": true,
+     "headline_gap": "",
+     "cold_open_clear": false,
+     "unclear_phrase": "He saved it. And when things pop up, she gets an automated alert, but he's not actually doing the work of a great salesperson",
+     "ending_complete": true,
+     "still_waiting_for": "",
+     "unrelated_tail": false,
+     "tail_lines": [],
+     "padding_lines": [
+      430,
+      431
+     ],
+     "verdict": "reject",
+     "reason": "The clip fails the cold open test because the first lines rely on undefined subjects ('He', 'she', 'it') and context that is never explained within the transcript."
+    },
+    "vetoes": [
+     "opening unclear to a cold viewer (relies on \"he saved it. and when things pop up, she gets an automated alert, but he's not actually doing the work of a great salesperson\")"
+    ]
+   },
+   "story": {
+    "cut": {
+     "status": "rejected",
+     "plan": {
+      "start": 1793.92,
+      "end": 1801.79,
+      "duration": 7.87,
+      "first_line": "And our YouTube video found that buyer and she paid $14 million for that house.",
+      "last_line": "And she never would have known about it, had her 13-year-old not seen it on YouTube.",
+      "payoff_line": "And our YouTube video found that buyer and she paid $14 million for that house.",
+      "time_to_payoff_s": 0.12,
+      "payoff_reveal_s": 3.48,
+      "penalties": {
+       "connective_opening": 1.0,
+       "too_short": 3.0
+      },
+      "penalty_total": 4.0,
+      "start_k": 433,
+      "end_k": 434,
+      "payoff_k": 433,
+      "start_reason": "story-first: the opening the planner needs for a cold viewer",
+      "end_reason": "story-first: the story's stated conclusion, at a natural boundary (complete sentence, next words change topic (shift 1.00))",
+      "score": 0.0,
+      "resolve_k": 434,
+      "ending": {
+       "i": 5731,
+       "t": 1801.54,
+       "gap": 0.46,
+       "introduces_topic": false,
+       "terminal": true,
+       "turn": false,
+       "next_question": false,
+       "dangling": false,
+       "continues": false,
+       "topic_shift": 1.0,
+       "strength": 2.5,
+       "hard_ok": true,
+       "off_speaker": false,
+       "crossed": 0
+      },
+      "opening": {
+       "turns_8s": 0,
+       "fillers": 0,
+       "repeats": 0,
+       "long_pauses": 0,
+       "hesitation": 0.0,
+       "first_words": "And our YouTube video found that buyer and"
+      },
+      "post_payoff_s": 3.22,
+      "campaign_duration_s": [
+       15.0,
+       90.0
+      ],
+      "status": "ok"
+     },
+     "reject_reason": "the complete story is 7.9s; the campaign minimum is 15s and no relevant context extends it without padding. Kept as a candidate for a campaign with a shorter range."
+    },
+    "review": {
+     "ok": true,
+     "answer": {
+      "summary": "The speaker explains that a specific YouTube video led to the purchase of a $14 million house by a buyer who otherwise would not have found it.",
+      "headline_delivered": true,
+      "headline_gap": "",
+      "cold_open_clear": true,
+      "unclear_phrase": "",
+      "ending_complete": false,
+      "still_waiting_for": "the reaction or consequence of this event",
+      "unrelated_tail": false,
+      "tail_lines": [],
+      "padding_lines": [],
+      "verdict": "reject",
+      "reason": "The clip cuts off mid-thought without resolving the narrative arc; after stating the buyer never would have known about the house, the viewer is left waiting for the speaker's conclusion or the next logical step in the story."
+     },
+     "attempts": [
+      {
+       "answer": {
+        "summary": "The speaker explains that a specific YouTube video led to the purchase of a $14 million house by a buyer who otherwise would not have found it.",
+        "headline_delivered": true,
+        "headline_gap": "",
+        "cold_open_clear": true,
+        "unclear_phrase": "",
+        "ending_complete": false,
+        "still_waiting_for": "the reaction or consequence of this event",
+        "unrelated_tail": false,
+        "tail_lines": [],
+        "padding_lines": [],
+        "verdict": "reject",
+        "reason": "The clip cuts off mid-thought without resolving the narrative arc; after stating the buyer never would have known about the house, the viewer is left waiting for the speaker's conclusion or the next logical step in the story."
+       },
+       "problems": []
+      }
+     ]
+    },
+    "headline": {
+     "planner": "YouTube video leads to $14M house sale",
+     "planner_problems": [],
+     "final": "YouTube video leads to $14M house sale"
+    },
+    "story": {
+     "answer": {
+      "emphasis_words": [
+       "paid $14 million"
+      ],
+      "payoff_sentence": 433
+     }
+    }
+   }
+  },
+  {
+   "candidate_id": 13,
+   "votes": 1,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"being a ceo is not the same as being a top salesperson\") | story-first planner: no natural boundary (a finished sentence at a pause or turn) at or just after the stated conclusion"
+   },
+   "v3": {
+    "status": "ok",
+    "plan": {
+     "start": 946.64,
+     "end": 992.51,
+     "duration": 45.87,
+     "first_line": "Um, I mean, being a CEO is not the same as being a top salesperson.",
+     "last_line": "But I have to give you sick days ahead of time in an employee contract.",
+     "payoff_line": "managing salespeople is not the same as managing paid employees took me a honestly the biggest thing for me was trying to understand what pto was i was like what's pto what does paid time",
+     "time_to_payoff_s": 5.86,
+     "payoff_reveal_s": 19.18,
+     "penalties": {
+      "hesitant_opening": 0.9
+     },
+     "penalty_total": 0.9,
+     "start_k": 217,
+     "end_k": 223,
+     "payoff_k": 219,
+     "resolve_k": 219,
+     "score": 3.3,
+     "hook_bonus": 0.5,
+     "options_tried": 6,
+     "context_ignored": false,
+     "start_reason": "starts on a self-contained statement that sets up the payoff",
+     "end_reason": "resolution: complete sentence, next words change topic (shift 0.57)",
+     "ending": {
+      "i": 3121,
+      "t": 992.26,
+      "gap": 0.84,
+      "introduces_topic": false,
+      "terminal": true,
+      "turn": false,
+      "next_question": false,
+      "dangling": false,
+      "continues": false,
+      "topic_shift": 0.571,
+      "strength": 1.857,
+      "hard_ok": true,
+      "off_speaker": false,
+      "crossed": 0
+     },
+     "opening": {
+      "turns_8s": 0,
+      "fillers": 1,
+      "repeats": 0,
+      "long_pauses": 0,
+      "hesitation": 0.9,
+      "first_words": "Um, I mean, being a CEO is not"
+     },
+     "delivery": {
+      "words": 187,
+      "wpm": 178.4,
+      "avg_pause_s": 0.82,
+      "long_pauses": 2,
+      "fillers": 2,
+      "repeats": 0,
+      "mean_sentence_words": 18.6,
+      "hesitation_index": 0.11,
+      "pace_factor": 1.0,
+      "turns": 1
+     },
+     "setup_allowance_s": 10.0,
+     "post_payoff_s": 26.44,
+     "cost": {
+      "end": 1.32,
+      "duration": 1.587,
+      "context": 0.0,
+      "opening": 0.9
+     },
+     "campaign_duration_s": [
+      15.0,
+      90.0
+     ],
+     "status": "ok"
+    },
+    "headline": "PTO was insane",
+    "emphasis": [
+     "PTO",
+     "insane"
+    ],
+    "payoff_sentence": 219,
+    "rank_score": 2.38,
+    "headline_problems": []
+   },
+   "v3_review": {
+    "ok": true,
+    "answer": {
+     "summary": "The speaker recounts their initial confusion and disbelief upon learning that employees are paid to not work (PTO) and must be contracted for sick days, contrasting this with their previous belief that one should simply stop working if sick.",
+     "headline_delivered": true,
+     "headline_gap": "",
+     "cold_open_clear": false,
+     "unclear_phrase": "being a CEO is not the same as being a top salesperson",
+     "ending_complete": true,
+     "still_waiting_for": "",
+     "unrelated_tail": false,
+     "tail_lines": [],
+     "padding_lines": [
+      217,
+      218
+     ],
+     "verdict": "reject",
+     "reason": "The clip fails the cold_open_clear requirement because the first line references 'CEO' and 'top salesperson' without context, making it unclear to a viewer who has not heard the prior conversation."
+    },
+    "vetoes": [
+     "opening unclear to a cold viewer (relies on \"being a ceo is not the same as being a top salesperson\")"
+    ]
+   },
+   "story": {
+    "cut": {
+     "status": "rejected",
+     "plan": null,
+     "reject_reason": "no natural boundary (a finished sentence at a pause or turn) at or just after the stated conclusion"
+    },
+    "review": null,
+    "headline": null,
+    "story": {
+     "answer": {
+      "emphasis_words": [
+       "paid employees",
+       "paid time off",
+       "PTO"
+      ],
+      "payoff_sentence": 219
+     }
+    }
+   }
+  },
+  {
+   "candidate_id": 14,
+   "votes": 1,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"and why did you eventually decide to kind of bring outside venture money to expand?\"); ending leaves the viewer waiting for: The viewer | story-first planner: headline not delivered: The headline 'No investor capital, no bo"
+   },
+   "v3": {
+    "status": "ok",
+    "plan": {
+     "start": 1146.38,
+     "end": 1172.71,
+     "duration": 26.33,
+     "first_line": "And why did you eventually decide to kind of bring outside venture money to expand?",
+     "last_line": "I want to be the master and commander of my own universe.",
+     "payoff_line": "didn't take on investor capital at first because I didn't want to have a boss.",
+     "time_to_payoff_s": 7.66,
+     "payoff_reveal_s": 11.46,
+     "penalties": {},
+     "penalty_total": 0,
+     "start_k": 261,
+     "end_k": 271,
+     "payoff_k": 263,
+     "resolve_k": 263,
+     "score": 0.07,
+     "hook_bonus": 0.0,
+     "options_tried": 10,
+     "context_ignored": false,
+     "start_reason": "starts on the interviewer's question that the payoff answers",
+     "end_reason": "resolution: complete sentence, next words change topic (shift 0.83)",
+     "ending": {
+      "i": 3691,
+      "t": 1172.46,
+      "gap": 0.46,
+      "introduces_topic": false,
+      "terminal": true,
+      "turn": false,
+      "next_question": false,
+      "dangling": false,
+      "continues": false,
+      "topic_shift": 0.833,
+      "strength": 2.249,
+      "hard_ok": true,
+      "off_speaker": false,
+      "crossed": 0
+     },
+     "opening": {
+      "turns_8s": 1,
+      "fillers": 0,
+      "repeats": 0,
+      "long_pauses": 0,
+      "hesitation": 0.0,
+      "first_words": "And why did you eventually decide to kind"
+     },
+     "delivery": {
+      "words": 164,
+      "wpm": 186.2,
+      "avg_pause_s": 0.46,
+      "long_pauses": 1,
+      "fillers": 0,
+      "repeats": 0,
+      "mean_sentence_words": 7.3,
+      "hesitation_index": 0.03,
+      "pace_factor": 1.0,
+      "turns": 2
+     },
+     "setup_allowance_s": 10.0,
+     "post_payoff_s": 14.62,
+     "cost": {
+      "end": -0.49,
+      "duration": 0.066,
+      "context": 0.0,
+      "opening": 0.0
+     },
+     "campaign_duration_s": [
+      15.0,
+      90.0
+     ],
+     "status": "ok"
+    },
+    "headline": "No investor, no boss",
+    "emphasis": [
+     "investor capital"
+    ],
+    "payoff_sentence": 263,
+    "rank_score": 6.51,
+    "headline_problems": []
+   },
+   "v3_review": {
+    "ok": true,
+    "answer": {
+     "summary": "The speaker explains their initial refusal to take venture capital because they did not want an investor boss, debt, or ownership by anyone else.",
+     "headline_delivered": true,
+     "headline_gap": "",
+     "cold_open_clear": false,
+     "unclear_phrase": "And why did you eventually decide to kind of bring outside venture money to expand?",
+     "ending_complete": false,
+     "still_waiting_for": "The viewer is waiting for the speaker to explain *why* they eventually decided to bring in outside money, which contradicts or complicates their previous statement about never wanting investors.",
+     "unrelated_tail": false,
+     "tail_lines": [],
+     "padding_lines": [
+      262
+     ],
+     "verdict": "reject",
+     "reason": "The clip fails the cold open because the first line references 'outside venture money' without context, and it fails the ending complete check because the speaker's initial refusal to take investors is never resolved with an explanation of their eventual decision."
+    },
+    "vetoes": [
+     "opening unclear to a cold viewer (relies on \"and why did you eventually decide to kind of bring outside venture money to expand?\")",
+     "ending leaves the viewer waiting for: The viewer is waiting for the speaker to explain *why* they eventually decided to bring in outside money, which contradi"
+    ]
+   },
+   "story": {
+    "cut": {
+     "status": "ok",
+     "plan": {
+      "start": 1139.53,
+      "end": 1160.39,
+      "duration": 20.86,
+      "first_line": "So you bootstrapped the company for the first four years, was it?",
+      "last_line": "I just wanted to do it 100% by myself.",
+      "payoff_line": "didn't take on investor capital at first because I didn't want to have a boss.",
+      "time_to_payoff_s": 14.51,
+      "payoff_reveal_s": 18.31,
+      "penalties": {
+       "long_setup": 2.5,
+       "payoff_after_half": 1.0
+      },
+      "penalty_total": 3.5,
+      "start_k": 258,
+      "end_k": 264,
+      "payoff_k": 263,
+      "start_reason": "story-first: the opening the planner needs for a cold viewer",
+      "end_reason": "story-first: the story's stated conclusion, at a natural boundary (complete sentence, next words change topic (shift 0.80))",
+      "score": 0.0,
+      "resolve_k": 264,
+      "ending": {
+       "i": 3643,
+       "t": 1160.24,
+       "gap": 0.2,
+       "introduces_topic": false,
+       "terminal": true,
+       "turn": false,
+       "next_question": false,
+       "dangling": false,
+       "continues": false,
+       "topic_shift": 0.8,
+       "strength": 1.6,
+       "hard_ok": true,
+       "off_speaker": false,
+       "crossed": 0
+      },
+      "opening": {
+       "turns_8s": 0,
+       "fillers": 0,
+       "repeats": 0,
+       "long_pauses": 0,
+       "hesitation": 0.0,
+       "first_words": "So you bootstrapped the company for the first"
+      },
+      "post_payoff_s": 2.4,
+      "campaign_duration_s": [
+       15.0,
+       90.0
+      ],
+      "status": "ok",
+      "setup_allowance_s": 10.0,
+      "delivery": {
+       "words": 164,
+       "wpm": 186.2,
+       "avg_pause_s": 0.46,
+       "long_pauses": 1,
+       "fillers": 0,
+       "repeats": 0,
+       "mean_sentence_words": 7.3,
+       "hesitation_index": 0.03,
+       "pace_factor": 1.0,
+       "turns": 2
+      }
+     },
+     "reject_reason": "None"
+    },
+    "review": {
+     "ok": true,
+     "answer": {
+      "summary": "The clip confirms the founder bootstrapped for four years to avoid having a boss and doing things alone, then asks why they later sought venture capital but cuts off before an answer is given.",
+      "headline_delivered": false,
+      "headline_gap": "The headline 'No investor capital, no boss' implies a discussion about the consequences or current state of having no capital/boss, but the clip ends with the founder explaining their initial motivation without addressing whether they still have no capital or no boss now, nor does it explain what happened after they decided to bring outside money.",
+      "cold_open_clear": true,
+      "unclear_phrase": "",
+      "ending_complete": false,
+      "still_waiting_for": "an answer to the question asked in line 261 ('And why did you eventually decide to kind of bring outside venture money to expand?') and a resolution to the headline's implication.",
+      "unrelated_tail": false,
+      "tail_lines": [],
+      "padding_lines": [
+       259
+      ],
+      "verdict": "reject",
+      "reason": "The clip fails to deliver on the headline because it ends mid-thought after asking why the founder sought venture capital, leaving the viewer without the promised context of their current situation regarding capital or bosses. Additionally, line 259 ('Yep.') is unnecessary padding that adds no new information."
+     },
+     "attempts": [
+      {
+       "answer": {
+        "summary": "The clip confirms the founder bootstrapped for four years to avoid having a boss and doing things alone, then asks why they later sought venture capital but cuts off before an answer is given.",
+        "headline_delivered": false,
+        "headline_gap": "The headline 'No investor capital, no boss' implies a discussion about the consequences or current state of having no capital/boss, but the clip ends with the founder explaining their initial motivation without addressing whether they still have no capital or no boss now, nor does it explain what happened after they decided to bring outside money.",
+        "cold_open_clear": true,
+        "unclear_phrase": "",
+        "ending_complete": false,
+        "still_waiting_for": "an answer to the question asked in line 261 ('And why did you eventually decide to kind of bring outside venture money to expand?') and a resolution to the headline's implication.",
+        "unrelated_tail": false,
+        "tail_lines": [],
+        "padding_lines": [
+         259
+        ],
+        "verdict": "reject",
+        "reason": "The clip fails to deliver on the headline because it ends mid-thought after asking why the founder sought venture capital, leaving the viewer without the promised context of their current situation regarding capital or bosses. Additionally, line 259 ('Yep.') is unnecessary padding that adds no new information."
+       },
+       "problems": []
+      }
+     ]
+    },
+    "headline": {
+     "planner": "Ryan Serhant Avoided Investors Early On",
+     "planner_problems": [
+      "headline: name 'Serhant' does not appear in the source (lines [263, 264])",
+      "headline: name 'Avoided' does not appear in the source (lines [263, 264])",
+      "headline: name 'Investors' does not appear in the source (lines [263, 264])",
+      "headline: name 'Early' does not appear in the source (lines [263, 264])",
+      "name 'Serhant' does not appear in the source",
+      "name 'Avoided' does not appear in the source",
+      "name 'Investors' does not appear in the source",
+      "name 'Early' does not appear in the source"
+     ],
+     "final": "No investor capital, no boss",
+     "regenerated": {
+      "ok": true,
+      "answer": {
+       "payoff_sentence": 263,
+       "context_sentence": 263,
+       "self_contained": true,
+       "headline": "No investor capital, no boss",
+       "headline_basis": [
+        263
+       ],
+       "emphasis_words": [
+        "investor capital",
+        "have a boss",
+        "didn't take on"
+       ],
+       "reason": "",
+       "editorial_score": 6,
+       "issues": []
+      },
+      "problems": [],
+      "attempts": [
+       {
+        "answer": {
+         "payoff_sentence": 263,
+         "context_sentence": 263,
+         "self_contained": true,
+         "headline": "No investor capital, no boss",
+         "headline_basis": [
+          263
+         ],
+         "emphasis_words": [
+          "investor capital",
+          "have a boss",
+          "didn't take on"
+         ],
+         "reason": "Ryan Serhant says he avoided investor capital early because he didn't want to have a boss, highlighting his desire for full control.",
+         "editorial_score": 6,
+         "issues": []
+        },
+        "problems": []
+       }
+      ],
+      "dropped_emphasis": [],
+      "reason_rejected": [
+       "reason: name 'Serhant' does not appear in the source"
+      ]
+     }
+    },
+    "story": {
+     "answer": {
+      "emphasis_words": [
+       "investor capital",
+       "have a boss",
+       "didn't take on"
+      ],
+      "payoff_sentence": 263
+     }
+    }
+   }
+  },
+  {
+   "candidate_id": 15,
+   "votes": 1,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: the opening begins in the middle of a thought and no earlier clean opening is within reach | story-first planner: payoff arrives 40s in (more than 2.2 x the 10s setup this speaker's pace allows): the story needs more set-up than a clip can carry"
+   },
+   "v3": {
+    "status": "rejected",
+    "plan": null,
+    "headline": null,
+    "emphasis": null,
+    "payoff_sentence": 611,
+    "rank_score": null,
+    "headline_problems": null
+   },
+   "v3_review": null,
+   "story": {
+    "cut": {
+     "status": "rejected",
+     "plan": {
+      "start": 2469.62,
+      "end": 2510.87,
+      "duration": 41.25,
+      "first_line": "So we spend a lot of time in playgrounds, going to playgrounds you've never been to before and going and meeting kids we don't know and figuring out which kids are mean",
+      "last_line": "And so that's my job.",
+      "payoff_line": "And so that's my job.",
+      "time_to_payoff_s": 39.6,
+      "payoff_reveal_s": 41.14,
+      "penalties": {
+       "connective_opening": 1.0,
+       "long_setup": 10.87,
+       "payoff_after_half": 1.0
+      },
+      "penalty_total": 12.87,
+      "start_k": 590,
+      "end_k": 601,
+      "payoff_k": 601,
+      "start_reason": "story-first: the opening the planner needs for a cold viewer",
+      "end_reason": "story-first: the story's stated conclusion, at a natural boundary (complete sentence, next words change topic (shift 1.00))",
+      "score": 0.0,
+      "resolve_k": 601,
+      "ending": {
+       "i": 7869,
+       "t": 2510.76,
+       "gap": 0.16,
+       "introduces_topic": false,
+       "terminal": true,
+       "turn": false,
+       "next_question": false,
+       "dangling": false,
+       "continues": false,
+       "topic_shift": 1.0,
+       "strength": 1.75,
+       "hard_ok": true,
+       "off_speaker": false,
+       "crossed": 0
+      },
+      "opening": {
+       "turns_8s": 0,
+       "fillers": 0,
+       "repeats": 0,
+       "long_pauses": 0,
+       "hesitation": 0.0,
+       "first_words": "So we spend a lot of time in"
+      },
+      "post_payoff_s": 0.0,
+      "campaign_duration_s": [
+       15.0,
+       90.0
+      ],
+      "status": "ok",
+      "setup_allowance_s": 10.0,
+      "delivery": {
+       "words": 189,
+       "wpm": 221.0,
+       "avg_pause_s": 0.51,
+       "long_pauses": 1,
+       "fillers": 0,
+       "repeats": 0,
+       "mean_sentence_words": 13.6,
+       "hesitation_index": 0.03,
+       "pace_factor": 1.0,
+       "turns": 2
+      }
+     },
+     "reject_reason": "payoff arrives 40s in (more than 2.2 x the 10s setup this speaker's pace allows): the story needs more set-up than a clip can carry"
+    },
+    "review": null,
+    "headline": {
+     "planner": "Build kids' confidence outside bubble",
+     "planner_problems": [],
+     "final": "Build kids' confidence outside bubble"
+    },
+    "story": {
+     "answer": {
+      "emphasis_words": [],
+      "payoff_sentence": 601
+     }
+    }
+   }
+  },
+  {
+   "candidate_id": 18,
+   "votes": 1,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: editorial pass failed verification twice: headline does not fit on two lines of 22 characters; shorten it | story-first planner: OutputTruncated: gpt-oss:20b: the answer was cut off at the length limit (num_ctx 16384, max_output 4096); raise them."
+   },
+   "v3": {
+    "status": "rejected",
+    "plan": null,
+    "headline": null,
+    "emphasis": null,
+    "payoff_sentence": null,
+    "rank_score": null,
+    "headline_problems": null
+   },
+   "v3_review": null,
+   "story": {
+    "cut": {
+     "status": null,
+     "plan": null,
+     "reject_reason": "None"
+    },
+    "review": null,
+    "headline": null,
+    "story": {
+     "answer": {
+      "emphasis_words": null,
+      "payoff_sentence": null
+     }
+    }
+   }
+  },
+  {
+   "candidate_id": 23,
+   "votes": 1,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: the editor model found no ending that leaves a finished thought: None of the options end with a complete thought or payoff; each cuts off before the speaker\u2019s central idea is fully expressed. | story-first planner: the complete story is 5.0s; the campaign minimum is 15s and no relevant c"
+   },
+   "v3": {
+    "status": "rejected",
+    "plan": null,
+    "headline": null,
+    "emphasis": null,
+    "payoff_sentence": 290,
+    "rank_score": null,
+    "headline_problems": null
+   },
+   "v3_review": null,
+   "story": {
+    "cut": {
+     "status": "rejected",
+     "plan": {
+      "start": 1170.62,
+      "end": 1175.67,
+      "duration": 5.05,
+      "first_line": "I want to be the master and commander of my own universe.",
+      "last_line": "I don't like taking other people's money ever.",
+      "payoff_line": "I don't like taking other people's money ever.",
+      "time_to_payoff_s": 2.3,
+      "payoff_reveal_s": 4.8,
+      "penalties": {
+       "mid_thought_end": 3.0,
+       "payoff_after_half": 1.0,
+       "too_short": 3.0
+      },
+      "penalty_total": 7.0,
+      "start_k": 271,
+      "end_k": 272,
+      "payoff_k": 272,
+      "start_reason": "story-first: the opening plus relevant context the planner identified",
+      "end_reason": "story-first: the story's stated conclusion, at a natural boundary (complete sentence, next words change topic (shift 0.75))",
+      "score": 0.0,
+      "resolve_k": 272,
+      "ending": {
+       "i": 3699,
+       "t": 1175.42,
+       "gap": 0.52,
+       "introduces_topic": false,
+       "terminal": true,
+       "turn": false,
+       "next_question": false,
+       "dangling": false,
+       "continues": true,
+       "topic_shift": 0.75,
+       "strength": 0.625,
+       "hard_ok": false,
+       "off_speaker": false,
+       "crossed": 0
+      },
+      "opening": {
+       "turns_8s": 0,
+       "fillers": 0,
+       "repeats": 0,
+       "long_pauses": 0,
+       "hesitation": 0.0,
+       "first_words": "I want to be the master and commander"
+      },
+      "post_payoff_s": 0.0,
+      "campaign_duration_s": [
+       15.0,
+       90.0
+      ],
+      "status": "ok"
+     },
+     "reject_reason": "the complete story is 5.0s; the campaign minimum is 15s and no relevant context extends it without padding. Kept as a candidate for a campaign with a shorter range."
+    },
+    "review": {
+     "ok": true,
+     "answer": {
+      "summary": "The clip features a speaker stating their desire for independence and refusal to accept outside money.",
+      "headline_delivered": true,
+      "headline_gap": "",
+      "cold_open_clear": true,
+      "unclear_phrase": "",
+      "ending_complete": false,
+      "still_waiting_for": "the explanation of how this refusal translates into the specific action or context promised by the headline (e.g., refusing a specific offer or explaining the 'independence' in a concrete situation)",
+      "unrelated_tail": false,
+      "tail_lines": [],
+      "padding_lines": [],
+      "verdict": "reject",
+      "reason": "Although the transcript contains the sentiment of the headline, the clip ends abruptly without providing the specific context or 'outside money' incident that the headline implies. The viewer is left waiting for the concrete example or consequence that justifies the strong claim in the headline."
+     },
+     "attempts": [
+      {
+       "answer": {
+        "summary": "The clip features a speaker stating their desire for independence and refusal to accept outside money.",
+        "headline_delivered": true,
+        "headline_gap": "",
+        "cold_open_clear": true,
+        "unclear_phrase": "",
+        "ending_complete": false,
+        "still_waiting_for": "the explanation of how this refusal translates into the specific action or context promised by the headline (e.g., refusing a specific offer or explaining the 'independence' in a concrete situation)",
+        "unrelated_tail": false,
+        "tail_lines": [],
+        "padding_lines": [],
+        "verdict": "reject",
+        "reason": "Although the transcript contains the sentiment of the headline, the clip ends abruptly without providing the specific context or 'outside money' incident that the headline implies. The viewer is left waiting for the concrete example or consequence that justifies the strong claim in the headline."
+       },
+       "problems": []
+      }
+     ]
+    },
+    "headline": {
+     "planner": "I refuse outside money to stay independent",
+     "planner_problems": [],
+     "final": "I refuse outside money to stay independent"
+    },
+    "story": {
+     "answer": {
+      "emphasis_words": [
+       "other people's money"
+      ],
+      "payoff_sentence": 272
+     }
+    }
+   }
+  },
+  {
+   "candidate_id": 26,
+   "votes": 1,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: the editor model found no ending that leaves a finished thought: None of the options end with a complete, satisfying conclusion to the speaker\u2019s point about the shift to video and the company\u2019s rise.  | story-first planner: ending leaves the viewer waiting for: the conclusion of the thou"
+   },
+   "v3": {
+    "status": "rejected",
+    "plan": null,
+    "headline": null,
+    "emphasis": null,
+    "payoff_sentence": 449,
+    "rank_score": null,
+    "headline_problems": null
+   },
+   "v3_review": null,
+   "story": {
+    "cut": {
+     "status": "ok",
+     "plan": {
+      "start": 1832.12,
+      "end": 1870.35,
+      "duration": 38.23,
+      "first_line": "You know, we did a property tour in LA and 20 million people watched it.",
+      "last_line": "because people had to buy things sight unseen.",
+      "payoff_line": "You know, we did a property tour in LA and 20 million people watched it.",
+      "time_to_payoff_s": 0.12,
+      "payoff_reveal_s": 3.6,
+      "penalties": {},
+      "penalty_total": 0,
+      "start_k": 449,
+      "end_k": 456,
+      "payoff_k": 449,
+      "start_reason": "story-first: the opening the planner needs for a cold viewer",
+      "end_reason": "story-first: the story's stated conclusion, at a natural boundary (complete sentence, next words change topic (shift 1.00))",
+      "score": 0.0,
+      "resolve_k": 456,
+      "ending": {
+       "i": 5955,
+       "t": 1870.12,
+       "gap": 0.28,
+       "introduces_topic": false,
+       "terminal": true,
+       "turn": false,
+       "next_question": false,
+       "dangling": false,
+       "continues": false,
+       "topic_shift": 1.0,
+       "strength": 1.75,
+       "hard_ok": true,
+       "off_speaker": false,
+       "crossed": 0
+      },
+      "opening": {
+       "turns_8s": 0,
+       "fillers": 0,
+       "repeats": 0,
+       "long_pauses": 0,
+       "hesitation": 0.0,
+       "first_words": "You know, we did a property tour in"
+      },
+      "post_payoff_s": 33.42,
+      "campaign_duration_s": [
+       15.0,
+       90.0
+      ],
+      "status": "ok",
+      "setup_allowance_s": 10.0,
+      "delivery": {
+       "words": 165,
+       "wpm": 183.7,
+       "avg_pause_s": 0.68,
+       "long_pauses": 3,
+       "fillers": 0,
+       "repeats": 0,
+       "mean_sentence_words": 9.9,
+       "hesitation_index": 0.09,
+       "pace_factor": 1.0,
+       "turns": 0
+      }
+     },
+     "reject_reason": "None"
+    },
+    "review": {
+     "ok": true,
+     "answer": {
+      "summary": "The speaker recounts how their company became the go-to for real estate video production in New York after a massive LA property tour, driven by market shifts and the need to sell properties sight-unseen.",
+      "headline_delivered": true,
+      "headline_gap": "",
+      "cold_open_clear": true,
+      "unclear_phrase": "",
+      "ending_complete": false,
+      "still_waiting_for": "the conclusion of the thought or a final wrap-up statement",
+      "unrelated_tail": false,
+      "tail_lines": [],
+      "padding_lines": [
+       453
+      ],
+      "verdict": "reject",
+      "reason": "The clip ends mid-thought without resolving the narrative arc established by the headline's claim of success; specifically, line 456 feels like an incomplete explanation rather than a finished conclusion."
+     },
+     "attempts": [
+      {
+       "answer": {
+        "summary": "The speaker recounts how their company became the go-to for real estate video production in New York after a massive LA property tour, driven by market shifts and the need to sell properties sight-unseen.",
+        "headline_delivered": true,
+        "headline_gap": "",
+        "cold_open_clear": true,
+        "unclear_phrase": "",
+        "ending_complete": false,
+        "still_waiting_for": "the conclusion of the thought or a final wrap-up statement",
+        "unrelated_tail": false,
+        "tail_lines": [],
+        "padding_lines": [
+         453
+        ],
+        "verdict": "reject",
+        "reason": "The clip ends mid-thought without resolving the narrative arc established by the headline's claim of success; specifically, line 456 feels like an incomplete explanation rather than a finished conclusion."
+       },
+       "problems": []
+      }
+     ]
+    },
+    "headline": {
+     "planner": "20 million watched our LA property tour",
+     "planner_problems": [],
+     "final": "20 million watched our LA property tour"
+    },
+    "story": {
+     "answer": {
+      "emphasis_words": [
+       "20 million people watched"
+      ],
+      "payoff_sentence": 449
+     }
+    }
+   }
+  },
+  {
+   "candidate_id": 29,
+   "votes": 1,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: independent review: ending leaves the viewer waiting for: The speaker ends with a hyperbolic statement ('is nuts now') that feels like the conclusion of a thought rather than a r | story-first planner: no natural boundary (a finished sentence at a pause or turn) at or just after the stat"
+   },
+   "v3": {
+    "status": "ok",
+    "plan": {
+     "start": 693.01,
+     "end": 759.1,
+     "duration": 66.09,
+     "first_line": "What does brokerage 3.0 look like?",
+     "last_line": "anymore without simple doing it for me i don't know how to create listing presentations set up literally everything I used to do manually is nuts now.",
+     "payoff_line": "never be able to do at any other company?",
+     "time_to_payoff_s": 8.6,
+     "payoff_reveal_s": 10.3,
+     "penalties": {},
+     "penalty_total": 0,
+     "start_k": 165,
+     "end_k": 174,
+     "payoff_k": 167,
+     "resolve_k": 167,
+     "score": 8.6,
+     "hook_bonus": 0.0,
+     "options_tried": 8,
+     "context_ignored": false,
+     "start_reason": "starts on a self-contained statement that sets up the payoff",
+     "end_reason": "resolution: pause of 0.5s, next words change topic (shift 1.00)",
+     "ending": {
+      "i": 2412,
+      "t": 758.85,
+      "gap": 0.54,
+      "introduces_topic": false,
+      "terminal": false,
+      "turn": false,
+      "next_question": false,
+      "dangling": false,
+      "continues": false,
+      "topic_shift": 1.0,
+      "strength": 2.174,
+      "hard_ok": true,
+      "off_speaker": false,
+      "crossed": 0
+     },
+     "opening": {
+      "turns_8s": 0,
+      "fillers": 0,
+      "repeats": 0,
+      "long_pauses": 0,
+      "hesitation": 0.0,
+      "first_words": "What does brokerage 3 .0 look like? How"
+     },
+     "delivery": {
+      "words": 159,
+      "wpm": 185.9,
+      "avg_pause_s": 0.6,
+      "long_pauses": 1,
+      "fillers": 2,
+      "repeats": 0,
+      "mean_sentence_words": 14.3,
+      "hesitation_index": 0.09,
+      "pace_factor": 1.0,
+      "turns": 0
+     },
+     "setup_allowance_s": 10.0,
+     "post_payoff_s": 55.54,
+     "cost": {
+      "end": 4.49,
+      "duration": 3.609,
+      "context": 0.0,
+      "opening": 0.0
+     },
+     "campaign_duration_s": [
+      15.0,
+      90.0
+     ],
+     "status": "ok"
+    },
+    "headline": "Agents can do more at Serhant than elsewhere",
+    "emphasis": [
+     "more work done",
+     "Serhant",
+     "any other company"
+    ],
+    "payoff_sentence": 167,
+    "rank_score": -1.96,
+    "headline_problems": []
+   },
+   "v3_review": {
+    "ok": true,
+    "answer": {
+     "summary": "The speaker explains that Serhant's 'Simple' platform acts as an AI harness for real estate agents, automating tasks like pricing and creating listings which were previously done manually.",
+     "headline_delivered": true,
+     "headline_gap": "",
+     "cold_open_clear": true,
+     "unclear_phrase": "",
+     "ending_complete": false,
+     "still_waiting_for": "The speaker ends with a hyperbolic statement ('is nuts now') that feels like the conclusion of a thought rather than a resolved point, leaving the viewer without a clear closing statement or transition to a new topic.",
+     "unrelated_tail": false,
+     "tail_lines": [],
+     "padding_lines": [],
+     "verdict": "reject",
+     "reason": "The clip fails the ending_complete requirement because the final line is an abrupt, unpolished exclamation that leaves the thought hanging rather than providing a definitive conclusion or summary of the 'game changer' claim."
+    },
+    "vetoes": [
+     "ending leaves the viewer waiting for: The speaker ends with a hyperbolic statement ('is nuts now') that feels like the conclusion of a thought rather than a r"
+    ]
+   },
+   "story": {
+    "cut": {
+     "status": "rejected",
+     "plan": null,
+     "reject_reason": "no natural boundary (a finished sentence at a pause or turn) at or just after the stated conclusion"
+    },
+    "review": null,
+    "headline": null,
+    "story": {
+     "answer": {
+      "emphasis_words": [
+       "never",
+       "be",
+       "able",
+       "to",
+       "do"
+      ],
+      "payoff_sentence": 167
+     }
+    }
+   }
+  },
+  {
+   "candidate_id": 3,
+   "votes": 0,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: independent review: ending leaves the viewer waiting for: a concrete example or a specific story illustrating the 'hard lesson' mentioned in the final line | story-first planner: the opening begins in the middle of a thought; payoff arrives 23s in (more than 2.2 x the 10s setup this spea"
+   },
+   "v3": {
+    "status": "ok",
+    "plan": {
+     "start": 2337.36,
+     "end": 2388.96,
+     "duration": 51.6,
+     "first_line": "At CEO level, the decisions become harder and harder and harder.",
+     "last_line": "hard lesson to learn",
+     "payoff_line": "At CEO level, the decisions become harder and harder and harder.",
+     "time_to_payoff_s": 0.12,
+     "payoff_reveal_s": 2.86,
+     "penalties": {
+      "low_information_ending": 1.5
+     },
+     "penalty_total": 1.5,
+     "start_k": 561,
+     "end_k": 570,
+     "payoff_k": 561,
+     "resolve_k": 561,
+     "score": 7.11,
+     "hook_bonus": 0.5,
+     "options_tried": 11,
+     "context_ignored": true,
+     "start_reason": "starts on the payoff sentence itself (self-contained)",
+     "end_reason": "resolution: pause of 0.0s, the speaker's turn ends, a new question follows, next words change topic (shift 1.00)",
+     "ending": {
+      "i": 7509,
+      "t": 2389.01,
+      "gap": 0.0,
+      "introduces_topic": false,
+      "terminal": false,
+      "turn": true,
+      "next_question": true,
+      "dangling": false,
+      "continues": false,
+      "topic_shift": 1.0,
+      "strength": 1.9,
+      "hard_ok": true,
+      "off_speaker": false,
+      "crossed": 0
+     },
+     "opening": {
+      "turns_8s": 0,
+      "fillers": 0,
+      "repeats": 0,
+      "long_pauses": 0,
+      "hesitation": 0.0,
+      "first_words": "At CEO level, the decisions become harder and"
+     },
+     "delivery": {
+      "words": 193,
+      "wpm": 222.4,
+      "avg_pause_s": 0.5,
+      "long_pauses": 1,
+      "fillers": 1,
+      "repeats": 0,
+      "mean_sentence_words": 13.1,
+      "hesitation_index": 0.05,
+      "pace_factor": 1.0,
+      "turns": 0
+     },
+     "setup_allowance_s": 10.0,
+     "post_payoff_s": 48.79,
+     "cost": {
+      "end": 3.95,
+      "duration": 2.16,
+      "context": 0.0,
+      "opening": 0.0
+     },
+     "campaign_duration_s": [
+      15.0,
+      90.0
+     ],
+     "status": "ok"
+    },
+    "headline": "CEO decisions get harder and harder",
+    "emphasis": [
+     "CEO level",
+     "harder and harder"
+    ],
+    "payoff_sentence": 561,
+    "rank_score": -1.83,
+    "headline_problems": []
+   },
+   "v3_review": {
+    "ok": true,
+    "answer": {
+     "summary": "The speaker describes how CEO-level decisions have become increasingly difficult, citing high-stakes examples like hiring and state operations, and concludes with a personal lesson on the necessity of making immediate choices rather than waiting for perfect information.",
+     "headline_delivered": true,
+     "headline_gap": "",
+     "cold_open_clear": true,
+     "unclear_phrase": "",
+     "ending_complete": false,
+     "still_waiting_for": "a concrete example or a specific story illustrating the 'hard lesson' mentioned in the final line",
+     "unrelated_tail": false,
+     "tail_lines": [],
+     "padding_lines": [],
+     "verdict": "reject",
+     "reason": "While the headline is addressed and the opening is clear, the clip ends on a vague reflection ('hard lesson to learn') without providing the specific example or resolution promised by the narrative arc, leaving the viewer waiting for the 'lesson' to be fully explained."
+    },
+    "vetoes": [
+     "ending leaves the viewer waiting for: a concrete example or a specific story illustrating the 'hard lesson' mentioned in the final line"
+    ]
+   },
+   "story": {
+    "cut": {
+     "status": "rejected",
+     "plan": {
+      "start": 2314.52,
+      "end": 2340.47,
+      "duration": 25.95,
+      "first_line": "actually had as a ceo to go back to your question before from going from like real estate agent to",
+      "last_line": "At CEO level, the decisions become harder and harder and harder.",
+      "payoff_line": "At CEO level, the decisions become harder and harder and harder.",
+      "time_to_payoff_s": 22.96,
+      "payoff_reveal_s": 25.7,
+      "penalties": {
+       "mid_thought_end": 3.0,
+       "long_setup": 5.32,
+       "payoff_after_half": 1.0
+      },
+      "penalty_total": 9.32,
+      "start_k": 552,
+      "end_k": 561,
+      "payoff_k": 561,
+      "start_reason": "story-first: the opening the planner needs for a cold viewer",
+      "end_reason": "story-first: the story's stated conclusion, at a natural boundary (complete sentence, next words change topic (shift 0.75))",
+      "score": 0.0,
+      "resolve_k": 561,
+      "ending": {
+       "i": 7343,
+       "t": 2340.22,
+       "gap": 0.4,
+       "introduces_topic": false,
+       "terminal": true,
+       "turn": false,
+       "next_question": false,
+       "dangling": false,
+       "continues": true,
+       "topic_shift": 0.75,
+       "strength": 0.625,
+       "hard_ok": false,
+       "off_speaker": false,
+       "crossed": 0
+      },
+      "opening": {
+       "turns_8s": 0,
+       "fillers": 0,
+       "repeats": 0,
+       "long_pauses": 0,
+       "hesitation": 0.0,
+       "first_words": "actually had as a ceo to go back"
+      },
+      "post_payoff_s": 0.0,
+      "campaign_duration_s": [
+       15.0,
+       90.0
+      ],
+      "status": "ok",
+      "setup_allowance_s": 10.0,
+      "delivery": {
+       "words": 193,
+       "wpm": 222.4,
+       "avg_pause_s": 0.5,
+       "long_pauses": 1,
+       "fillers": 1,
+       "repeats": 0,
+       "mean_sentence_words": 13.1,
+       "hesitation_index": 0.05,
+       "pace_factor": 1.0,
+       "turns": 0
+      }
+     },
+     "reject_reason": "the opening begins in the middle of a thought; payoff arrives 23s in (more than 2.2 x the 10s setup this speaker's pace allows): the story needs more set-up than a clip can carry"
+    },
+    "review": null,
+    "headline": {
+     "planner": "CEO decisions get harder and harder.",
+     "planner_problems": [],
+     "final": "CEO decisions get harder and harder."
+    },
+    "story": {
+     "answer": {
+      "emphasis_words": [
+       "harder and harder"
+      ],
+      "payoff_sentence": 561
+     }
+    }
+   }
+  },
+  {
+   "candidate_id": 4,
+   "votes": 0,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"prompting for sure be a great prompter understand the tools don't be people like i don't think my mom knows how to use excel\") | story-first planner: opening unclear to a cold viewer (relies on \"to see where are you going t"
+   },
+   "v3": {
+    "status": "ok",
+    "plan": {
+     "start": 2995.08,
+     "end": 3042.16,
+     "duration": 47.08,
+     "first_line": "prompting for sure be a great prompter understand the tools don't be people like i don't think my mom knows how to use excel i know how to use excel",
+     "last_line": "And I think judgment will become incredibly expensive.",
+     "payoff_line": "an AI pioneer using the tools that are readily available, there's jobs for you.",
+     "time_to_payoff_s": 19.62,
+     "payoff_reveal_s": 25.82,
+     "penalties": {
+      "long_setup": 4.21,
+      "payoff_after_half": 1.0
+     },
+     "penalty_total": 5.21,
+     "start_k": 730,
+     "end_k": 738,
+     "payoff_k": 733,
+     "resolve_k": 733,
+     "score": 5.94,
+     "hook_bonus": 0.5,
+     "options_tried": 4,
+     "context_ignored": false,
+     "start_reason": "starts on a self-contained statement that sets up the payoff",
+     "end_reason": "resolution: complete sentence, the speaker's turn ends, next words change topic (shift 1.00)",
+     "ending": {
+      "i": 9483,
+      "t": 3041.91,
+      "gap": 1.05,
+      "introduces_topic": false,
+      "terminal": true,
+      "turn": true,
+      "next_question": false,
+      "dangling": false,
+      "continues": false,
+      "topic_shift": 1.0,
+      "strength": 3.0,
+      "hard_ok": true,
+      "off_speaker": false,
+      "crossed": 0
+     },
+     "opening": {
+      "turns_8s": 0,
+      "fillers": 0,
+      "repeats": 0,
+      "long_pauses": 0,
+      "hesitation": 0.0,
+      "first_words": "prompting for sure be a great prompter understand"
+     },
+     "delivery": {
+      "words": 153,
+      "wpm": 164.5,
+      "avg_pause_s": 0.59,
+      "long_pauses": 3,
+      "fillers": 0,
+      "repeats": 3,
+      "mean_sentence_words": 12.0,
+      "hesitation_index": 0.2,
+      "pace_factor": 1.0,
+      "turns": 4
+     },
+     "setup_allowance_s": 10.0,
+     "post_payoff_s": 21.01,
+     "cost": {
+      "end": -0.48,
+      "duration": 1.708,
+      "context": 0.0,
+      "opening": 0.0
+     },
+     "campaign_duration_s": [
+      15.0,
+      90.0
+     ],
+     "status": "ok"
+    },
+    "headline": "AI pioneer jobs for you",
+    "emphasis": [
+     "AI pioneer",
+     "jobs for you"
+    ],
+    "payoff_sentence": 733,
+    "rank_score": 0.27,
+    "headline_problems": []
+   },
+   "v3_review": {
+    "ok": true,
+    "answer": {
+     "summary": "The clip features a speaker arguing that while AI tools make technical proficiency less critical for older generations, young people can secure jobs by using these tools to automate others, though interpersonal skills and judgment remain essential and valuable.",
+     "headline_delivered": true,
+     "headline_gap": "",
+     "cold_open_clear": false,
+     "unclear_phrase": "prompting for sure be a great prompter understand the tools don't be people like i don't think my mom knows how to use excel",
+     "ending_complete": true,
+     "still_waiting_for": "",
+     "unrelated_tail": false,
+     "tail_lines": [],
+     "padding_lines": [
+      731
+     ],
+     "verdict": "reject",
+     "reason": "The clip fails the cold_open_clear requirement because the first line is incoherent and relies on unexplained context ('prompter', 'don't be people'), making it impossible for a new viewer to understand the subject immediately."
+    },
+    "vetoes": [
+     "opening unclear to a cold viewer (relies on \"prompting for sure be a great prompter understand the tools don't be people like i don't think my mom knows how to use excel\")"
+    ]
+   },
+   "story": {
+    "cut": {
+     "status": "ok",
+     "plan": {
+      "start": 2948.09,
+      "end": 2974.28,
+      "duration": 26.19,
+      "first_line": "To see where are you going to fit the most, everyone should do that for three years.",
+      "last_line": "that you went on to build.",
+      "payoff_line": "I'd rather regret the things I did than the things I never tried.",
+      "time_to_payoff_s": 10.68,
+      "payoff_reveal_s": 13.08,
+      "penalties": {
+       "long_setup": 1.23
+      },
+      "penalty_total": 1.23,
+      "start_k": 718,
+      "end_k": 725,
+      "payoff_k": 720,
+      "start_reason": "story-first: the opening the planner needs for a cold viewer",
+      "end_reason": "story-first: the story's stated conclusion, at a natural boundary (complete sentence, the speaker's turn ends, next words change topic (shift 0.50))",
+      "score": 0.0,
+      "resolve_k": 725,
+      "ending": {
+       "i": 9291,
+       "t": 2974.25,
+       "gap": 0.08,
+       "introduces_topic": false,
+       "terminal": true,
+       "turn": true,
+       "next_question": false,
+       "dangling": false,
+       "continues": false,
+       "topic_shift": 0.5,
+       "strength": 1.875,
+       "hard_ok": true,
+       "off_speaker": false,
+       "crossed": 0
+      },
+      "opening": {
+       "turns_8s": 0,
+       "fillers": 0,
+       "repeats": 0,
+       "long_pauses": 0,
+       "hesitation": 0.0,
+       "first_words": "To see where are you going to fit"
+      },
+      "post_payoff_s": 13.08,
+      "campaign_duration_s": [
+       15.0,
+       90.0
+      ],
+      "status": "ok",
+      "setup_allowance_s": 10.0,
+      "delivery": {
+       "words": 174,
+       "wpm": 199.6,
+       "avg_pause_s": 0.51,
+       "long_pauses": 2,
+       "fillers": 0,
+       "repeats": 0,
+       "mean_sentence_words": 10.5,
+       "hesitation_index": 0.06,
+       "pace_factor": 1.0,
+       "turns": 1
+      }
+     },
+     "reject_reason": "None"
+    },
+    "review": {
+     "ok": true,
+     "answer": {
+      "summary": "The clip delivers a monologue advising young people to try various career paths for three years because regretting missed opportunities is worse than regretting actions taken, as early career choices won't matter in the long run.",
+      "headline_delivered": true,
+      "headline_gap": "",
+      "cold_open_clear": false,
+      "unclear_phrase": "To see where are you going to fit the most",
+      "ending_complete": true,
+      "still_waiting_for": "",
+      "unrelated_tail": false,
+      "tail_lines": [],
+      "padding_lines": [
+       722,
+       723
+      ],
+      "verdict": "reject",
+      "reason": "The clip fails the cold_open_clear check because the first line relies on an unexplained context ('fit the most') that makes no sense to a viewer with no prior knowledge of the interview topic."
+     },
+     "attempts": [
+      {
+       "answer": {
+        "summary": "The clip delivers a monologue advising young people to try various career paths for three years because regretting missed opportunities is worse than regretting actions taken, as early career choices won't matter in the long run.",
+        "headline_delivered": true,
+        "headline_gap": "",
+        "cold_open_clear": false,
+        "unclear_phrase": "To see where are you going to fit the most",
+        "ending_complete": true,
+        "still_waiting_for": "",
+        "unrelated_tail": false,
+        "tail_lines": [],
+        "padding_lines": [
+         722,
+         723
+        ],
+        "verdict": "reject",
+        "reason": "The clip fails the cold_open_clear check because the first line relies on an unexplained context ('fit the most') that makes no sense to a viewer with no prior knowledge of the interview topic."
+       },
+       "problems": []
+      }
+     ]
+    },
+    "headline": {
+     "planner": "Explore Three Years in 20s for Career",
+     "planner_problems": [
+      "headline: name 'Career' does not appear in the source (lines [718, 719, 726, 727])",
+      "headline: 'Career' is tied to 3 (plain) but no source sentence says so",
+      "name 'Career' does not appear in the source"
+     ],
+     "final": "I'd rather regret the things I did",
+     "regenerated": {
+      "ok": true,
+      "answer": {
+       "payoff_sentence": 720,
+       "context_sentence": 720,
+       "self_contained": true,
+       "headline": "I'd rather regret the things I did",
+       "headline_basis": [
+        720
+       ],
+       "emphasis_words": [
+        "regret the things I did"
+       ],
+       "reason": "Speaker A's candid advice that he'd rather regret the things he did than the things he never tried resonates as a bold, personal mantra.",
+       "editorial_score": 5,
+       "issues": [
+        "Generic advice, lacks specific context."
+       ]
+      },
+      "problems": [],
+      "attempts": [
+       {
+        "answer": {
+         "payoff_sentence": 720,
+         "context_sentence": 720,
+         "self_contained": true,
+         "headline": "I'd rather regret the things I did",
+         "headline_basis": [
+          720
+         ],
+         "emphasis_words": [
+          "regret the things I did"
+         ],
+         "reason": "Speaker A's candid advice that he'd rather regret the things he did than the things he never tried resonates as a bold, personal mantra.",
+         "editorial_score": 5,
+         "issues": [
+          "Generic advice, lacks specific context."
+         ]
+        },
+        "problems": []
+       }
+      ],
+      "dropped_emphasis": [],
+      "reason_rejected": []
+     }
+    },
+    "story": {
+     "answer": {
+      "emphasis_words": [
+       "regret the things I did"
+      ],
+      "payoff_sentence": 720
+     }
+    }
+   }
+  },
+  {
+   "candidate_id": 5,
+   "votes": 0,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"it was going to be the biggest transaction i had ever done\") | story-first planner: OutputTruncated: gpt-oss:20b: the answer was cut off at the length limit (num_ctx 16384, max_output 4096); raise them."
+   },
+   "v3": {
+    "status": "ok",
+    "plan": {
+     "start": 230.36,
+     "end": 246.75,
+     "duration": 16.39,
+     "first_line": "It was going to be the biggest transaction I had ever done.",
+     "last_line": "And I think about that one every day.",
+     "payoff_line": "And that deal died.",
+     "time_to_payoff_s": 13.74,
+     "payoff_reveal_s": 14.84,
+     "penalties": {
+      "connective_opening": 1.0,
+      "long_setup": 2.25,
+      "payoff_after_half": 1.0
+     },
+     "penalty_total": 4.25,
+     "start_k": 48,
+     "end_k": 57,
+     "payoff_k": 56,
+     "resolve_k": 56,
+     "score": 1.41,
+     "hook_bonus": 0.0,
+     "options_tried": 13,
+     "context_ignored": false,
+     "start_reason": "starts on a self-contained statement that sets up the payoff",
+     "end_reason": "resolution: complete sentence, the speaker's turn ends, next words change topic (shift 1.00)",
+     "ending": {
+      "i": 757,
+      "t": 246.5,
+      "gap": 1.49,
+      "introduces_topic": false,
+      "terminal": true,
+      "turn": true,
+      "next_question": false,
+      "dangling": false,
+      "continues": false,
+      "topic_shift": 1.0,
+      "strength": 3.0,
+      "hard_ok": true,
+      "off_speaker": false,
+      "crossed": 0
+     },
+     "opening": {
+      "turns_8s": 0,
+      "fillers": 0,
+      "repeats": 0,
+      "long_pauses": 0,
+      "hesitation": 0.0,
+      "first_words": "It was going to be the biggest transaction"
+     },
+     "delivery": {
+      "words": 187,
+      "wpm": 222.0,
+      "avg_pause_s": 0.79,
+      "long_pauses": 3,
+      "fillers": 2,
+      "repeats": 6,
+      "mean_sentence_words": 9.5,
+      "hesitation_index": 0.29,
+      "pace_factor": 1.0,
+      "turns": 2
+     },
+     "setup_allowance_s": 10.0,
+     "post_payoff_s": 1.3,
+     "cost": {
+      "end": -2.84,
+      "duration": 0.0,
+      "context": 0.0,
+      "opening": 0.0
+     },
+     "campaign_duration_s": [
+      15.0,
+      90.0
+     ],
+     "status": "ok"
+    },
+    "headline": "deal died after market crash",
+    "emphasis": [
+     "deal died",
+     "market takes a dive",
+     "10,000 points"
+    ],
+    "payoff_sentence": 56,
+    "rank_score": 4.64,
+    "headline_problems": []
+   },
+   "v3_review": {
+    "ok": true,
+    "answer": {
+     "summary": "The speaker recounts how a massive real estate deal they were involved in stalled and ultimately failed due to the market crash triggered by the April 2020 oil price plunge.",
+     "headline_delivered": true,
+     "headline_gap": "",
+     "cold_open_clear": false,
+     "unclear_phrase": "It was going to be the biggest transaction I had ever done",
+     "ending_complete": true,
+     "still_waiting_for": "",
+     "unrelated_tail": false,
+     "tail_lines": [],
+     "padding_lines": [
+      49,
+      50
+     ],
+     "verdict": "reject",
+     "reason": "The clip fails the cold_open_clear requirement because the first line references 'the biggest transaction' without identifying what it is, leaving a viewer who has seen no prior context unable to understand the subject. Additionally, lines 49-50 are unnecessary padding that interrupts the narrative flow before the core story of the deal's failure begins."
+    },
+    "vetoes": [
+     "opening unclear to a cold viewer (relies on \"it was going to be the biggest transaction i had ever done\")"
+    ]
+   },
+   "story": {
+    "cut": {
+     "status": null,
+     "plan": null,
+     "reject_reason": "None"
+    },
+    "review": null,
+    "headline": null,
+    "story": {
+     "answer": {
+      "emphasis_words": null,
+      "payoff_sentence": null
+     }
+    }
+   }
+  },
+  {
+   "candidate_id": 7,
+   "votes": 0,
+   "final": {
+    "status": "rejected",
+    "reject_reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"i guess that's what they're there for. and so we did.\") | story-first planner: the opening begins in the middle of a thought; payoff arrives 33s in (more than 2.2 x the 10s setup this speaker's pace allows): the story needs"
+   },
+   "v3": {
+    "status": "ok",
+    "plan": {
+     "start": 1389.42,
+     "end": 1404.83,
+     "duration": 15.41,
+     "first_line": "I guess that's what they're there for.",
+     "last_line": "I think we're in 21 now.",
+     "payoff_line": "I opened 11 states this year.",
+     "time_to_payoff_s": 11.22,
+     "payoff_reveal_s": 11.82,
+     "penalties": {
+      "long_setup": 1.41,
+      "payoff_after_half": 1.0
+     },
+     "penalty_total": 2.41,
+     "start_k": 330,
+     "end_k": 335,
+     "payoff_k": 334,
+     "resolve_k": 334,
+     "score": -0.35,
+     "hook_bonus": 0.5,
+     "options_tried": 11,
+     "context_ignored": false,
+     "start_reason": "starts on a self-contained statement that sets up the payoff",
+     "end_reason": "resolution: complete sentence, next words change topic (shift 1.00)",
+     "ending": {
+      "i": 4423,
+      "t": 1404.58,
+      "gap": 0.58,
+      "introduces_topic": false,
+      "terminal": true,
+      "turn": false,
+      "next_question": false,
+      "dangling": false,
+      "continues": false,
+      "topic_shift": 1.0,
+      "strength": 2.5,
+      "hard_ok": true,
+      "off_speaker": false,
+      "crossed": 0
+     },
+     "opening": {
+      "turns_8s": 0,
+      "fillers": 0,
+      "repeats": 0,
+      "long_pauses": 0,
+      "hesitation": 0.0,
+      "first_words": "I guess that's what they're there for. And"
+     },
+     "delivery": {
+      "words": 140,
+      "wpm": 163.1,
+      "avg_pause_s": 0.75,
+      "long_pauses": 5,
+      "fillers": 0,
+      "repeats": 0,
+      "mean_sentence_words": 8.4,
+      "hesitation_index": 0.18,
+      "pace_factor": 1.0,
+      "turns": 4
+     },
+     "setup_allowance_s": 10.0,
+     "post_payoff_s": 2.04,
+     "cost": {
+      "end": -2.26,
+      "duration": 0.0,
+      "context": 0.0,
+      "opening": 0.0
+     },
+     "campaign_duration_s": [
+      15.0,
+      90.0
+     ],
+     "status": "ok"
+    },
+    "headline": "Opened 11 states this year",
+    "emphasis": [
+     "opened 11 states",
+     "this year"
+    ],
+    "payoff_sentence": 334,
+    "rank_score": 4.48,
+    "headline_problems": []
+   },
+   "v3_review": {
+    "ok": true,
+    "answer": {
+     "summary": "The speaker confirms a recent seed round and claims to have opened operations in 11 states this year, bringing their total to 21.",
+     "headline_delivered": true,
+     "headline_gap": "",
+     "cold_open_clear": false,
+     "unclear_phrase": "I guess that's what they're there for. And so we did.",
+     "ending_complete": true,
+     "still_waiting_for": "",
+     "unrelated_tail": false,
+     "tail_lines": [],
+     "padding_lines": [
+      330,
+      331
+     ],
+     "verdict": "reject",
+     "reason": "The clip fails the cold_open_clear check because the first two lines rely on unexplained context ('they', 'that') that makes no sense to a viewer who has not heard the prior conversation."
+    },
+    "vetoes": [
+     "opening unclear to a cold viewer (relies on \"i guess that's what they're there for. and so we did.\")"
+    ]
+   },
+   "story": {
+    "cut": {
+     "status": "rejected",
+     "plan": {
+      "start": 1433.93,
+      "end": 1472.79,
+      "duration": 38.86,
+      "first_line": "So our farm team was Sell It.",
+      "last_line": "real estate like literally the only ones there were some other real estate influencers out there but they weren't doing business.",
+      "payoff_line": "real estate like literally the only ones there were some other real estate influencers out there but they weren't doing business.",
+      "time_to_payoff_s": 33.11,
+      "payoff_reveal_s": 38.71,
+      "penalties": {
+       "connective_opening": 1.0,
+       "mid_thought_end": 3.0,
+       "long_setup": 8.7,
+       "payoff_after_half": 1.0
+      },
+      "penalty_total": 13.7,
+      "start_k": 343,
+      "end_k": 350,
+      "payoff_k": 350,
+      "start_reason": "story-first: the opening the planner needs for a cold viewer",
+      "end_reason": "story-first: the story's stated conclusion, at a natural boundary (complete sentence, next words change topic (shift 1.00))",
+      "score": 0.0,
+      "resolve_k": 350,
+      "ending": {
+       "i": 4631,
+       "t": 1472.64,
+       "gap": 0.2,
+       "introduces_topic": false,
+       "terminal": true,
+       "turn": false,
+       "next_question": false,
+       "dangling": false,
+       "continues": true,
+       "topic_shift": 1.0,
+       "strength": 0.25,
+       "hard_ok": false,
+       "off_speaker": false,
+       "crossed": 0
+      },
+      "opening": {
+       "turns_8s": 0,
+       "fillers": 0,
+       "repeats": 0,
+       "long_pauses": 0,
+       "hesitation": 0.0,
+       "first_words": "So our farm team was Sell It. So"
+      },
+      "post_payoff_s": 0.0,
+      "campaign_duration_s": [
+       15.0,
+       90.0
+      ],
+      "status": "ok",
+      "setup_allowance_s": 10.0,
+      "delivery": {
+       "words": 195,
+       "wpm": 212.1,
+       "avg_pause_s": 0.52,
+       "long_pauses": 0,
+       "fillers": 1,
+       "repeats": 1,
+       "mean_sentence_words": 17.6,
+       "hesitation_index": 0.05,
+       "pace_factor": 1.0,
+       "turns": 0
+      }
+     },
+     "reject_reason": "the opening begins in the middle of a thought; payoff arrives 33s in (more than 2.2 x the 10s setup this speaker's pace allows): the story needs more set-up than a clip can carry"
+    },
+    "review": null,
+    "headline": {
+     "planner": "First real estate content commerce",
+     "planner_problems": [],
+     "final": "First real estate content commerce"
+    },
+    "story": {
+     "answer": {
+      "emphasis_words": [
+       "only ones doing it"
+      ],
+      "payoff_sentence": 350
+     }
+    }
+   }
+  }
+ ]
+}

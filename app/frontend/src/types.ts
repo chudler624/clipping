@@ -75,11 +75,12 @@ export type Requirements = { version: number | null; version_id: string | null; 
 export type SourceRow = { id: string; title: string; path: string; duration_s: number | null; width: number | null; height: number | null; sha256: string | null; origin: string | null; origin_url: string | null; authorized: boolean; authorization_note: string | null; authorized_at: string | null };
 export type Readiness = { can_start: boolean; missing: string[]; source_id?: string | null; cached_transcript?: boolean; cached_note?: string | null; note?: string };
 export type RunStage = { id: string; label: string; status: string; started_at: string | null; elapsed_s: number | null; note?: string | null; error?: { message?: string } | null };
-export type RunClip = { clip_id: string; code: string; job_id: string; version_id?: string | null; status: string; error?: { message?: string } | null; has_headline_options: boolean; headline?: string };
+export type RunClip = { clip_id: string; code: string; job_id: string; version_id?: string | null; status: string; error?: { message?: string } | null; has_headline_options: boolean; headline?: string; near_miss?: { path?: string; recommendation?: string; flags?: { code: string; detail?: string }[]; original_reason?: string } | null };
 export type ProductionRunView = {
   id: string; campaign_id: string; status: string; stage: string | null; label: string; config: Record<string, unknown>; created_at: string; finished_at: string | null;
   prepared_reused: boolean; prepared_note: string | null; stages: RunStage[]; clips: RunClip[]; skipped: { candidate_id?: number; reason?: string; detail?: string }[];
-  error: { code?: string; message?: string; stage?: string } | null; source: SourceRow; plan: { evaluated: number | null; pool_size: number | null; rejected: { candidate_id: number; reason: string }[] }; outcome: "no_clips" | null;
+  error: { code?: string; message?: string; stage?: string } | null; source: SourceRow; plan: { evaluated: number | null; pool_size: number | null; rejected: { candidate_id: number; reason: string }[] }; outcome: "no_clips" | "near_misses_only" | null;
+  near_misses?: { offered: number; rendered: number; deferred: number; excluded: number; note: string; fix_required: { candidate_id: number; headline: string; mandatory: { code: string; detail?: string }[] }[]; infrastructure: { candidate_id: number; why: string }[] } | null;
 };
 
 export type StoryEdit = {
@@ -94,11 +95,22 @@ export type StoryPlan = {
   plan_id: string; created_at: string; target_version_id: string; catalog_version: string; duration_s: number; planner: { kind: string; model?: string };
   edits: StoryEdit[]; dropped: { technique_id: string; quote: string; reason: string }[]; audio: StoryAudio; absence: { reason: string } | null;
   validation: { ok: boolean; problems: string[]; warnings: string[] };
+  revision?: { from_plan_id: string; instruction: string; state: string; applied: number; report: RevisionRow[] };
+  preferences?: { version: string; applied: { kind: string; scope: string; scope_key: string; effect: string }[] };
 };
-export type StoryRender = Job & { plan_id: string; variant: "visuals" | "visuals_audio"; version_id: string };
-export type StoryPlans = { plans: StoryPlan[]; job: Job | null; renders: StoryRender[] };
+export type RevisionRow = { op: string; args: Record<string, unknown>; status: "applied" | "refused"; reason: string };
+export type StoryOp = { op: string; [k: string]: unknown };
+export type ReviseResult = {
+  interpretation: { operations: StoryOp[]; routed: { kind: string; clause: string; note?: string }[]; unmapped: { clause: string; why: string }[]; questions: { clause: string; question: string }[]; interpreter: string };
+  report: RevisionRow[]; applied: number; validation: { ok: boolean; problems: string[]; warnings: string[] }; state: string; plan_id: string | null; preview?: boolean; plan?: StoryPlan | null;
+  proposed_preferences: StoryPref[];
+};
+export type StoryPref = { id: string; scope: string; scope_key: string; kind: string; label: string; value: number | boolean; text: string; status: "proposed" | "confirmed" | "declined" | "retired"; basis: string; signal_count: number };
+export type StoryPrefs = { preferences: StoryPref[]; scopes: string[]; kinds: Record<string, string>; version: string; note: string };
+export type StoryRender = Job & { plan_id: string; variant: "visuals" | "audio" | "visuals_audio"; version_id: string };
+export type StoryPlans = { plans: StoryPlan[]; job: Job | null; renders: StoryRender[]; category: string | null; preferences: { version: string; kinds: Record<string, { value: number | boolean; pref_id: string; scope: string; scope_key: string }> } };
 export type StoryVersion = {
-  plan_id: string; variant: "visuals" | "visuals_audio"; catalog_version: string; applied_edits: StoryEdit[]; music_used: { asset_id: string; title: string; rights_state?: string }[]; sfx_used: unknown[];
-  audio_measurement: Record<string, unknown> | null; rights_log: unknown[]; verification: unknown;
+  plan_id: string; variant: "visuals" | "audio" | "visuals_audio"; catalog_version: string; applied_edits: (Partial<StoryEdit> & { edit_id: string; technique_id: string; verified?: boolean | null; verification_reason?: string })[]; music_used: { asset_id: string; title: string; rights_state?: string }[]; sfx_used: unknown[];
+  audio_measurement: Record<string, unknown> | null; rights_log: unknown[]; verification: { method: string; all_verified: boolean | null; edits: { edit_id: string; verified: boolean | null; reason: string }[] } | null;
 };
 export type Technique = { id: string; name: string; status: string; purpose: string };

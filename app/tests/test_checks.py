@@ -138,3 +138,13 @@ def test_a_clip_that_starts_at_the_very_beginning_of_the_episode_is_not_failed_f
     assert by_id(r)["change.source_range"]["status"] == "pass"
     r = C.build_checks({**GOOD, "moments": {"start": 3.0, "end": 17.69}}, {**EXPECTED, "plan_start": -0.10, "plan_end": 17.69}, PREFS)
     assert by_id(r)["change.source_range"]["status"] == "fail"                        # a real mismatch still fails
+
+
+def test_a_near_miss_carries_the_reviewers_objections_as_advisory_checks_that_never_block():
+    disc = {"path": "v3", "recommendation": "publish_candidate_with_flags", "original_verdict": "reject", "original_reason": "the ending trails off",
+            "flags": [{"code": "reviewer_ending", "severity": "advisory", "detail": "the ending trails off"}]}
+    r = C.build_checks(GOOD, {**EXPECTED, "discovery": disc}, PREFS)
+    d = [c for c in r["checks"] if c["id"].startswith("discovery.")]
+    assert d and all(c["severity"] == "advisory" and c["status"] == "warn" for c in d)
+    assert "ending trails off" in d[0]["detail"] and r["summary"]["approvable"] is True
+    assert not [c for c in C.build_checks(GOOD, EXPECTED, PREFS)["checks"] if c["id"].startswith("discovery.")]

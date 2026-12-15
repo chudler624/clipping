@@ -166,8 +166,12 @@ def clean_config(session, campaign_id: str, raw: dict) -> dict:
     if mn is None and mx is None:
         cmn, cmx = R.confirmed(session, campaign_id, "duration_min_s"), R.confirmed(session, campaign_id, "duration_max_s")
         mn, mx = (float(cmn) if cmn else None), (float(cmx) if cmx else None)
+    nmm = raw.get("near_miss_max", 3)
+    if isinstance(nmm, bool) or not isinstance(nmm, int) or not (0 <= nmm <= 6):
+        raise ProductionError("bad_config", "The most near misses to render must be a whole number from 0 to 6.")
     direction = re.sub(r"[\x00-\x1f\x7f]", " ", str(raw.get("direction") or "")).strip()[:300]
     return {"target_count": t, "duration_min_s": mn, "duration_max_s": mx, "direction": direction, "headline_options": bool(raw.get("headline_options", True)),
+            "include_near_misses": bool(raw.get("include_near_misses", True)), "near_miss_max": nmm,
             "label": re.sub(r"[\x00-\x1f\x7f]", " ", str(raw.get("label") or "")).strip()[:40]}
 
 
@@ -272,7 +276,7 @@ def stage_done(session, settings: Settings, run_id: str, stage: str, result: dic
         run.result_json = canon(res)
     if stage == "plan":
         res = json.loads(run.result_json or "{}")
-        res["plan"] = {k: result.get(k) for k in ("evaluated", "pool_size", "clips", "skipped", "rejected")}
+        res["plan"] = {k: result.get(k) for k in ("evaluated", "pool_size", "clips", "skipped", "rejected", "near_misses")}
         run.result_json = canon(res)
     nxt = NEXT.get(stage)
     if nxt:
@@ -313,23 +317,38 @@ def register_plan(session, settings: Settings, run_id: str, lines: list[dict]) -
     plan = json.loads(run.result_json or "{}").get("plan", {})
     existing = {(json.loads(v.spec_json)["start_k"], json.loads(v.spec_json)["end_k"]) for cl in session.execute(select(M.Clip).where(M.Clip.source_id == src.id)).scalars() for v in cl.versions}
     made, skipped = [], []
-    for ch in (plan.get("clips") or [])[: cfg["target_count"]]:
+    chosen = [(ch, None) for ch in (plan.get("clips") or [])[: cfg["target_count"]]]
+    nm = plan.get("near_misses") or {}
+    nm_rendered = nm_deferred = 0
+    if not chosen and cfg.get("include_near_misses", True):
+        # The engine accepted nothing. Cuts its own rule planner accepted but its reviewer vetoed on SUBJECTIVE grounds only are rendered, flagged, up to near_miss_max. They are never approved, and a
+        # mandatory defect (fix_required) is listed but not rendered. This changes what reaches the owner's queue, not what is approved or posted.
+        offered = list(nm.get("candidates") or [])
+        cap = int(cfg.get("near_miss_max", 3))
+        nm_deferred = max(0, len(offered) - cap) + int(nm.get("deferred") or 0)
+        chosen = [(ch, {"path": ch.get("path"), "recommendation": ch.get("recommendation"), "flags": ch.get("flags") or [], "original_verdict": ch.get("original_verdict"),
+                        "original_reason": ch.get("original_reason"), "rank_penalty": ch.get("rank_penalty")}) for ch in offered[:cap]]
+    for ch, disc in chosen:
         key = (ch["start_k"], ch["end_k"])
         if key in existing:
             skipped.append({"candidate_id": ch["candidate_id"], "reason": "this moment was already produced from this source"})
             continue
-        clip = M.Clip(id=new_id("clp"), campaign_id=run.campaign_id, source_id=src.id, code=next_code(session, run.campaign_id), role="main", note=f"Production {run.id}: {ch.get('reason', '')}"[:300])
+        clip = M.Clip(id=new_id("clp"), campaign_id=run.campaign_id, source_id=src.id, code=next_code(session, run.campaign_id), role="main", note=(f"Near miss, flagged: the engine's reviewer vetoed this cut ({(ch.get('original_reason') or 'subjective objection')[:140]}). Production {run.id}" if disc else f"Production {run.id}: {ch.get('reason', '')}")[:300])
         session.add(clip)
         session.flush()
         vid = new_id("ver")
         spec = {"start_k": ch["start_k"], "end_k": ch["end_k"], "payoff_k": ch.get("payoff_k"), "headline": ch["headline"], "emphasis": ch.get("emphasis") or []}
         j = enqueue_job(session, kind="render_revision", resource="gpu", key=f"produce-render:{run.id}:{ch['candidate_id']}", subject=("clip", clip.id), priority=10, max_attempts=1,
                         payload={"production_id": run.id, "clip_id": clip.id, "version_id": vid, "base_version_id": None, "profile": run.id, "preset": "serhant-v4", "spec": spec, "kind": "production",
-                                 "operations": [], "headline_options": cfg["headline_options"]})
-        made.append({"clip_id": clip.id, "code": clip.code, "version_id": vid, "job_id": j.id, "headline": ch["headline"]})
+                                 "operations": [], "headline_options": cfg["headline_options"], **({"discovery": disc} if disc else {})})
+        made.append({"clip_id": clip.id, "code": clip.code, "version_id": vid, "job_id": j.id, "headline": ch["headline"], **({"near_miss": disc} if disc else {})})
+        nm_rendered += 1 if disc else 0
     run.stage = "render"
     res = json.loads(run.result_json or "{}")
     res["clips"], res["skipped"] = made, skipped
+    if nm:
+        res["near_miss_summary"] = {"offered": len(nm.get("candidates") or []), "rendered": nm_rendered, "deferred": nm_deferred, "fix_required": nm.get("fix_required") or [],
+                                    "infrastructure": nm.get("infrastructure") or [], "excluded": len(nm.get("excluded") or []), "note": nm.get("note", "")}
     run.result_json = canon(res)
     audit(session, "production.planned", "production", run_id, {"clips": [m["code"] for m in made], "skipped": skipped})
     if not made:
@@ -417,4 +436,5 @@ def run_view(session, run: M.ProductionRun) -> dict:
             "finished_at": run.finished_at.isoformat() if run.finished_at else None, "prepared_reused": bool(run.prepared_reused), "prepared_note": run.prepared_note, "stages": stages, "clips": clips,
             "skipped": res.get("skipped", []), "error": json.loads(run.error_json) if run.error_json else None, "source": source_dict(src),
             "plan": {"evaluated": (res.get("plan") or {}).get("evaluated"), "pool_size": (res.get("plan") or {}).get("pool_size"), "rejected": (res.get("plan") or {}).get("rejected") or []},
-            "outcome": "no_clips" if run.status == "completed" and not clips else None}
+            "near_misses": res.get("near_miss_summary"),
+            "outcome": ("no_clips" if not clips else "near_misses_only" if all(c.get("near_miss") for c in clips) else None) if run.status == "completed" else None}
