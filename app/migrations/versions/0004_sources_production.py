@@ -13,9 +13,15 @@ depends_on = None
 
 
 def upgrade() -> None:
+    # Idempotent: a start-up that crashed part-way (or raced another) must not leave the database unable to finish.
+    insp = sa.inspect(op.get_bind())
+    have = {c['name'] for c in insp.get_columns('source')}
     for name, ty in (('title', sa.String()), ('origin', sa.String()), ('origin_url', sa.String()), ('sha256', sa.String()), ('width', sa.Integer()), ('height', sa.Integer()),
                      ('authorized', sa.Boolean()), ('authorization_note', sa.Text()), ('authorized_at', sa.DateTime())):
-        op.add_column('source', sa.Column(name, ty, nullable=True))
+        if name not in have:
+            op.add_column('source', sa.Column(name, ty, nullable=True))
+    if 'production_run' in insp.get_table_names():
+        return
     op.create_table('production_run',
         sa.Column('id', sa.String(), nullable=False),
         sa.Column('campaign_id', sa.String(), nullable=False),
