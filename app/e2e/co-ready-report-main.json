@@ -1,0 +1,143 @@
+{
+ "results": [
+  {
+   "name": "1 Campaigns workspace lists the Serhant campaign with a safe external link",
+   "ok": true,
+   "secs": 0.2,
+   "detail": ""
+  },
+  {
+   "name": "2 Pasting the Serhant link finds the existing campaign (no duplicate, no network)",
+   "ok": true,
+   "secs": 0.7,
+   "detail": ""
+  },
+  {
+   "name": "3 A pasted brief is unconfirmed until the owner confirms one field",
+   "ok": true,
+   "secs": 0.4,
+   "detail": ""
+  },
+  {
+   "name": "4 Open the clip in Review; Prepare is not offered before approval",
+   "ok": true,
+   "secs": 0.2,
+   "detail": ""
+  },
+  {
+   "name": "5 Approve v1 as a labelled TEST approval; Prepare for posting appears",
+   "ok": true,
+   "secs": 1.2,
+   "detail": ""
+  },
+  {
+   "name": "6 Prepare an Instagram package from Review (TikTok/YouTube explained as unavailable)",
+   "ok": true,
+   "secs": 0.5,
+   "detail": ""
+  },
+  {
+   "name": "7 The exact approved video plays in the inspector",
+   "ok": true,
+   "secs": 0,
+   "detail": "duration 39.0 s"
+  },
+  {
+   "name": "8 Hash verify: the file on disk matches the approved sha256",
+   "ok": true,
+   "secs": 0.1,
+   "detail": ""
+  },
+  {
+   "name": "9 Copy caption and copy posting instructions reach the clipboard",
+   "ok": true,
+   "secs": 0.1,
+   "detail": ""
+  },
+  {
+   "name": "10 Checks are split into measured and owner-checked, with states and reasons",
+   "ok": true,
+   "secs": 0.1,
+   "detail": "export.platform_matches=passed watermark.present=passed caption.required_hashtags=passed caption.credit=passed disclosure.wording=passed disclosure.platform_allowed=passed caption.disclosure_prefix=passed video.disclosure_overlay=requires_attention campaign.duration=unknown file.hash_matches=passed approval.exact_version=passed verify.media.format=passed verify.file.gate=passed verify.duration.matches=passed verify.engine.qa=passed verify.duration.actual=passed verify.av_sync=unknown audio.assets_cleared=passed campaign.draft_preapproval=unknown campaign.requirements_current=passed manual.source_authorized=unchecked manual.account_eligible=unchecked manual.watermark_correct=unchecked manual.caption_reviewed=unchecked manual.disclosure_native=unchecked manual.disclosure_spoken=unchecked"
+  },
+  {
+   "name": "11 Posting is blocked before the owner checks are resolved; the reason is shown",
+   "ok": true,
+   "secs": 0.2,
+   "detail": ""
+  },
+  {
+   "name": "12 'It fails' needs a reason and blocks posting; then it can be corrected",
+   "ok": true,
+   "secs": 0.2,
+   "detail": ""
+  },
+  {
+   "name": "13 Confirm the remaining owner checks; the handoff is ready",
+   "ok": true,
+   "secs": 2,
+   "detail": ""
+  },
+  {
+   "name": "14 Record a FAKE live link and a test posting time; state becomes Posted; window is unknown",
+   "ok": true,
+   "secs": 0.3,
+   "detail": ""
+  },
+  {
+   "name": "15 Confirm a 30-minute window (TEST source); an additional copy gets a running countdown",
+   "ok": true,
+   "secs": 3.8,
+   "detail": ""
+  },
+  {
+   "name": "16 Publish summary shows the due-soon banner and counts; then a past deadline shows overdue",
+   "ok": true,
+   "secs": 0.6,
+   "detail": ""
+  },
+  {
+   "name": "17 Withdraw the second test package with a reason; it leaves the active queues",
+   "ok": true,
+   "secs": 0.3,
+   "detail": ""
+  },
+  {
+   "name": "18 Submit (test), then reject: reason is required and the state is Rejected",
+   "ok": true,
+   "secs": 0.7,
+   "detail": ""
+  },
+  {
+   "name": "19 Accepted is not paid; record the approved amount, then money received (TEST)",
+   "ok": true,
+   "secs": 0.5,
+   "detail": ""
+  },
+  {
+   "name": "20 Hands-on minutes saved; views kept apart (empty is not zero)",
+   "ok": true,
+   "secs": 0.6,
+   "detail": ""
+  },
+  {
+   "name": "21 Money: test records are excluded from real totals and labelled; no profit is invented",
+   "ok": true,
+   "secs": 0.1,
+   "detail": "{\"totals\":{\"public_views\":null,\"eligible_views\":null,\"estimated_cents\":null,\"approved_cents\":null,\"settled_cents\":null},\"realized_revenue_cents\":0,\"costs_cents\":0,\"profit_cents\":0,\"active_minutes\":null,\"recorded_minutes_publications\":null,\"recorded_minutes_other\":null,\"recorded_minutes_total\":null,\"profit_per_active_hour_cents\":null,\"revenue_per_recorded_hour_cents\":null,\"revenue_per_hour_note\":\"R"
+  },
+  {
+   "name": "22 CSV export: ledger columns, test flag, no formula injection",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  },
+  {
+   "name": "no console errors",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  }
+ ],
+ "errors": []
+}
