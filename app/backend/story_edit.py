@@ -468,7 +468,7 @@ def applied_edits(plan: dict, include: set[str]) -> list[dict]:
              "clearance": "ok", "verified": None, "params": e.get("params", {})} for e in plan["edits"]]
 
 
-def resolve_story_for_render(session, settings: Settings, story: dict, campaign_id: str) -> tuple[dict, list[dict]]:
+def resolve_story_for_render(session, settings: Settings, story: dict, campaign_id: str, *, platform: str | None = None) -> tuple[dict, list[dict]]:
     """Turn a stored story (asset ids + hashes) into an adapter request: paths, titles and rights_state, after re-evaluating rights NOW.
     Raises AssetError when anything is not usable. Returns (adapter_story, rights_log)."""
     out = {k: v for k, v in story.items() if k in ("zooms", "graphics")}
@@ -491,6 +491,8 @@ def resolve_story_for_render(session, settings: Settings, story: dict, campaign_
 
         def one(item: dict, kind: str) -> dict:
             a = AST.require_renderable(session, settings, item["asset_id"], campaign_id, purpose="preview")
+            if problem := AST.platform_problem(a, platform):
+                raise AST.AssetError("asset_platform_blocked", f"{a.title}: {problem}.")
             if item.get("sha256") != a.sha256:
                 raise AST.AssetError("asset_blocked", f"{a.title}: the library file changed since the plan was made")
             ev = AST.evaluate(a, AST.current_clearance(session, a.id, campaign_id), settings)

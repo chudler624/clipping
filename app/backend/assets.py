@@ -12,6 +12,16 @@ from sqlalchemy import select
 from . import models as M, services as S
 from .settings import PROJECT_ROOT, Settings
 
+META_SOUND_ORIGIN = "meta_sound_collection"
+META_DESTINATIONS = {"instagram", "facebook"}
+
+
+def platform_problem(a, platform):
+    if a.origin == META_SOUND_ORIGIN and (platform or "").strip().lower() not in META_DESTINATIONS:
+        return "Meta Sound Collection permits only a known Instagram or Facebook destination"
+    return None
+
+
 ASSET_TYPES = ("music", "sfx", "photo", "broll", "graphic", "overlay", "reaction", "campaign_asset", "watermark")
 AUDIO_EXT = {".mp3", ".wav", ".m4a", ".flac", ".ogg"}
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp"}
@@ -154,6 +164,8 @@ def register_asset(session, settings: Settings, *, type: str, title: str, path: 
     su = f.get("source_url") or ""
     if su and any((urlparse(su).hostname or "").endswith(h) for h in PLATFORM_HOSTS) and not f.get("allow_platform_source"):
         raise AssetError("platform_source", "Media taken from a social platform page cannot be registered as an asset. Add it as a trend reference instead.")
+    if f.get("origin") == META_SOUND_ORIGIN and not f.get("allow_platform_source"):
+        raise AssetError("invalid", "Use the dedicated Meta Sound Collection import.")
     p = Path(path)
     if not p.is_file():
         raise AssetError("missing_file", f"No file at {path}.")
@@ -165,7 +177,7 @@ def register_asset(session, settings: Settings, *, type: str, title: str, path: 
     dup = session.execute(select(M.Asset).where(M.Asset.sha256 == h)).scalars().first()
     if dup:
         return dup, False
-    a = M.Asset(id=S.new_id("ast"), type=type, title=title.strip()[:160], file_path=str(p.resolve()), sha256=h, bytes=p.stat().st_size, format=ext.lstrip("."), duration_s=ffprobe_duration(p) if type in ("music", "sfx", "broll", "reaction") else None,
+    a = M.Asset(id=S.new_id("ast"), type=type, title=title.strip()[:160], file_path=str(p.resolve()), sha256=h, bytes=p.stat().st_size, format=ext.lstrip("."), duration_s=f.get("verified_duration") or (ffprobe_duration(p) if type in ("music", "sfx", "broll", "reaction") else None),
                 creator=f.get("creator"), source_url=su or None, source_ref=f.get("source_ref"), acquired_at=f.get("acquired_at") or date.today().isoformat(), origin=f.get("origin", "third_party"),
                 creation_method=f.get("creation_method"), license_name=f.get("license_name"), license_source=f.get("license_source"), license_evidence=f.get("license_evidence"),
                 commercial_use=_yn(f.get("commercial_use"), "commercial_use"), sync_permission=_yn(f.get("sync_permission"), "sync_permission"),
@@ -466,10 +478,14 @@ def audio_handoff(session, version: M.ClipVersion, campaign_id: str, settings: S
         if not a:
             baked.append({"asset_id": m["asset_id"], "title": m.get("title", "unknown asset"), "state": "not_cleared", "problems": ["the asset record no longer exists"], "recorded_sha256": m.get("sha256")})
             continue
+        from .packages import export_platform
         ev = evaluate(a, current_clearance(session, a.id, campaign_id), settings)
+        scope_problem = platform_problem(a, export_platform(version))
         unchanged = (m.get("sha256") in (None, a.sha256))
         probs = list(ev["license_problems"]) + list(ev["publication_problems"]) + ([] if unchanged else ["the asset recorded at render time has a different hash than the library entry"])
-        state = "baked_in" if (ev["publication_ok"] and unchanged) else ("needs_rights_confirmation" if ev["render_allowed"] and ev["campaign_status"] == "unknown" and unchanged else "not_cleared")
+        if scope_problem:
+            probs.append(scope_problem)
+        state = "baked_in" if (ev["publication_ok"] and unchanged and not scope_problem) else ("needs_rights_confirmation" if ev["render_allowed"] and ev["campaign_status"] == "unknown" and unchanged and not scope_problem else "not_cleared")
         baked.append({"asset_id": a.id, "title": a.title, "type": a.type, "state": state, "problems": probs if state != "baked_in" else [], "rights": ev, "recorded_sha256": m.get("sha256"),
                       "attribution_required": a.attribution_required, "attribution_text": a.attribution_text})
     refs = [{"id": r["id"], "treatment": r["treatment"], "state": r["treatment"], "note": r["note"], "trend": r["trend"]} for r in audio_references(session, version.id)]

@@ -88,6 +88,44 @@ function AssetCard({ a, campaign, campaigns, reload }: { a: AssetRow; campaign: 
   );
 }
 
+function ImportMetaTrack({ reload }: { reload: () => void }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [title, setTitle] = useState(""), [creator, setCreator] = useState(""), [track, setTrack] = useState("");
+  const [optedIn, setOptedIn] = useState(false), [instrumental, setInstrumental] = useState(false);
+  const [busy, setBusy] = useState(false), [msg, setMsg] = useState("");
+  const id = track.trim().match(/^\d{5,24}$/)?.[0] ?? track.trim().match(/^https:\/\/lookaside\.facebook\.com\/sound\/download\/\?audio_resource_id=(\d{5,24})$/)?.[1];
+  const submit = async () => {
+    if (!file || !id || busy || !optedIn) return;
+    if (file.size > 32 * 1024 * 1024) { setMsg("Choose an audio file smaller than 32 MiB."); return; }
+    setBusy(true); setMsg("");
+    try {
+      const metadata = { filename: file.name, title: title.trim(), creator: creator.trim(), track_id: id, opted_in: optedIn, instrumental };
+      const response = await fetch("/api/assets/import-meta-track", {
+        method: "POST", credentials: "same-origin", body: file,
+        headers: { "Content-Type": "application/octet-stream", "X-ClipOps": "1", "X-ClipOps-Track": encodeURIComponent(JSON.stringify(metadata)) },
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error?.message ?? "The track could not be imported.");
+      setMsg(result.created ? "Track imported. Campaign clearance is still required before posting." : "This exact track is already in the library.");
+      reload();
+    } catch (err) { setMsg(err instanceof Error ? err.message : String(err)); }
+    finally { setBusy(false); }
+  };
+  return <details className="card">
+    <summary style={{ cursor: "pointer" }}>Import a Meta Sound Collection track</summary>
+    <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
+      <p className="muted">Download the official file from <a href="https://www.facebook.com/sound/collection/" target="_blank" rel="noreferrer">Meta Sound Collection</a>, then choose it here. This imports the music, not just a reference. For Instagram and Facebook only; not TikTok or YouTube. This app does not fetch audio from links.</p>
+      <label>Downloaded music file<input className="field" type="file" accept=".mp3,.wav,.m4a,.flac,.ogg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
+      <label>Track title<input className="field" maxLength={160} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+      <label>Artist<input className="field" maxLength={160} value={creator} onChange={(e) => setCreator(e.target.value)} /></label>
+      <label>Official download link or track ID<input className="field" maxLength={300} value={track} onChange={(e) => setTrack(e.target.value)} /></label>
+      <label><input type="checkbox" checked={optedIn} onChange={(e) => setOptedIn(e.target.checked)} /> This is the official download and I accepted <a href="https://www.facebook.com/sound/collection/terms" target="_blank" rel="noreferrer">Meta’s terms</a>.</label>
+      <label><input type="checkbox" checked={instrumental} onChange={(e) => setInstrumental(e.target.checked)} /> This is the instrumental recording (no lyrics).</label>
+      <div className="row2"><button className="btn primary" disabled={!file || !id || !title.trim() || !creator.trim() || !optedIn || busy} onClick={submit}>{busy ? "Importing…" : "Import track"}</button>{msg && <span role="status">{msg}</span>}</div>
+    </div>
+  </details>;
+}
+
 function AddAsset({ reload }: { reload: () => void }) {
   const [f, setF] = useState<Record<string, string>>({ type: "music", commercial_use: "unknown", sync_permission: "unknown", modification_permission: "unknown", attribution_required: "unknown" });
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -204,6 +242,7 @@ export function AssetsPage() {
             <button className="btn" onClick={() => post<{ added: number; skipped: number; problems: string[] }>("/api/assets/seed").then((r) => { setMsg(`Imported ${r.added} project file${r.added === 1 ? "" : "s"}${r.skipped ? `; ${r.skipped} already there` : ""}${r.problems.length ? `; ${r.problems.length} problem${r.problems.length === 1 ? "" : "s"}: ${r.problems[0]}` : ""}.`); load(); })}>Import project audio and footage</button>
             {msg && <span role="status" className="muted" style={{ fontSize: 12.5 }}>{msg}</span>}
           </div>
+          {tab === "music" && <ImportMetaTrack reload={load} />}
           <AddAsset reload={load} />
           {shown.length === 0 ? <div className="card"><p>{rows.length === 0 && archivedCount > 0 && arch === "hide" ? `Everything here is archived (${archivedCount}). Import the project's current audio, or choose “Show archived too”.` : rows.length === 0 ? "The library is empty. Import the project's own audio and authorised footage, or add a file you are licensed to use." : "Nothing matches these filters."}</p></div> : (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 14 }}>{shown.map((a) => <AssetCard key={a.id} a={a} campaign={campaign} campaigns={campaigns} reload={load} />)}</div>)}

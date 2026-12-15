@@ -36,7 +36,10 @@ RUN_PROFILE = re.compile(r"^run_[0-9a-f]{10}$")
 
 
 def export_platform(version: M.ClipVersion) -> str | None:
-    prof = (version.spec or {}).get("profile", "")
+    return platform_for_profile((version.spec or {}).get("profile", ""))
+
+
+def platform_for_profile(prof: str) -> str | None:
     if RUN_PROFILE.match(prof):          # a production the app started: the engine's render path writes the Instagram-watermarked file
         return "Instagram"
     return PROFILE_EXPORT.get(prof)
