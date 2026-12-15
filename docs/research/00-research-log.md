@@ -248,3 +248,9 @@ architecture were done by Opus in the main session.
 - Found by browser test and fixed: focused scrubber moved 0.01 s per arrow key. Side effect disclosed: early exploratory `SR.setup()` rewrote `runs/v33/serhant/serhant-run-spec.json` with identical content (mtime only).
 - Cost $0; nothing uploaded, published, submitted, joined, approved for the owner or pushed. Not built: caption overrides (P7), feedback UI, campaigns, publishing, money.
 
+## 2026-12-14 (app) - Operational MVP (branch `app-operational-mvp`)
+- Report [../../app/docs/operational-mvp-report.md](../../app/docs/operational-mvp-report.md); evidence in `app/docs/operational-mvp-checklist.md`. Local commits only; nothing pushed, uploaded, published, submitted or joined; cost $0.
+- VERIFIED (execution): suites app 401, project 459, fork 469+1 skipped (fork HEAD a4e547e = baseline); interpreter gold 48/48 rules-only. Browser workflows A/B/D/E pass on isolated data with real renders ('trim .25 seconds at the end' 39.03 -> 38.77 s).
+- VERIFIED (real engine, UI-started, integration test on authorised Serhant footage): prepare reused the cached transcript; select 786 s; plan 2796 s over 20 candidates; **0 clips accepted** (strict planner; original frozen run accepted 1/30). The v35 clips came from the near-miss path (docs 28/29), not wired into the app. Continuation of the one accepted moment through register/render/verify/headlines/Library/package passed.
+- Found by real runs and fixed test-first: worker could not import clipcore; production clips had no export platform; version-less clip crashed Today; source_range at episode start; start-up migration race (API + worker) left the owner DB half-migrated at 0003 (file lock + idempotent 0004; DB backed up; owner approvals intact).
+- UNKNOWN: rendering for a campaign other than Serhant; owner active time (90/10 is a target); local-model interpreter gold not re-run.

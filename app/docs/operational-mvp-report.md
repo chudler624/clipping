@@ -34,7 +34,7 @@ Packages pinned to the exact approved file hash, platform export, handle, captio
 - Suites: app 401, project 459, fork 469 + 1 skipped; gold 48/48 (rules); baseline files unchanged; fork HEAD equals baseline.
 - Browser workflows A, B, D, E pass on isolated data with real renders; laptop resolutions and console errors clean.
 - Production C (real engine, UI-started, labelled integration test): UI gating, authorisation and duplicate prevention pass; select 786 s; plan 2796 s; **0 clips**, shown with reasons. Continuation of the one accepted original-plan moment through register -> render -> verify -> headlines -> Library -> package: pass.
-- Bugs found only by real runs, all fixed test-first: worker could not import `clipcore`; production clips had no export platform; version-less clip crashed Today; source-range check at episode start; three interpreter regressions; concurrent start-up migrations left the owner DB half-migrated (found when restarting the owner instance; fixed with a file lock and idempotent migration; DB backed up first, owner's 6 approvals and 1 defer intact).
+- Bugs found only by real runs, all fixed test-first: worker could not import `clipcore`; production clips had no export platform; version-less clip crashed Today; source-range check at episode start; three interpreter regressions; concurrent start-up migrations left the owner DB half-migrated (found when restarting the owner instance; fixed with a file lock and idempotent migration; DB backed up first, owner's approvals intact: 5 clips approved, 1 deferred).
 - Not verified: a campaign other than Serhant rendered for real; local-model interpreter gold re-run; owner active time.
 
 ## 9. Operating the app

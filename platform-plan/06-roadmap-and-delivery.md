@@ -207,3 +207,6 @@ P0 = MVP-0 critical, P1 = MVP-1, P2 = later.
 
 This is the project convention: Opus for architecture and reviews, Sonnet for implementation, local models only where parity
 is measured.
+
+## 10. Status update 2026-12-14 (operational MVP)
+Built on `app-operational-mvp` beyond M0/M2: campaign intake and requirement versions, source authorization, production orchestration (real engine, UI-started), headline options, natural-language revisions, Library, packages, manual publication lifecycle, payout ledger, feedback capture. Open: production yield (wire the near-miss/review-policy planning path), second-campaign render kit, owner active-time instrumentation. See `app/docs/operational-mvp-report.md`.
