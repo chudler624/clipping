@@ -248,3 +248,8 @@ app/data-backups/
 app/data-e2e-*/
 app/data-controls/
 app/data-owner-*/
+app/data-e2e-co/
+app/data-rehearsal-co/
+app/e2e/co-*.log
+app/e2e/co-*-state.json
+app/e2e/shots-co-*/

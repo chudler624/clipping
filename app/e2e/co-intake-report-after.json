@@ -1,0 +1,29 @@
+{
+ "results": [
+  {
+   "name": "I13 After a real restart: reads, status, confirmed values and the cleared flag persist",
+   "ok": true,
+   "secs": 0.3,
+   "detail": ""
+  },
+  {
+   "name": "I14 Laptop resolutions: the campaign workspace does not scroll sideways",
+   "ok": true,
+   "secs": 2,
+   "detail": ""
+  },
+  {
+   "name": "I15 Keyboard: the refresh and policy buttons are reachable by Tab and show focus",
+   "ok": true,
+   "secs": 0.2,
+   "detail": ""
+  },
+  {
+   "name": "no console errors",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  }
+ ],
+ "errors": []
+}

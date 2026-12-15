@@ -10,7 +10,7 @@ from html.parser import HTMLParser
 from http.client import HTTPSConnection
 from urllib.parse import urljoin, urlsplit
 from sqlalchemy import select
-from . import campaigns as CA, models as M, requirements as R
+from . import campaigns as CA, listing as LS, models as M, requirements as R
 from .services import audit
 
 ALLOWED = {"contentrewards.com": "Content Rewards", "www.contentrewards.com": "Content Rewards"}
@@ -148,7 +148,7 @@ def extract_fields(text: str, state: str, source: str) -> dict:
         out[field] = {"value": value, "state": state, "source": source}
     m = re.search(_USD + r"\s*(?:per|/)\s*1,?000(?:\s+(?:valid\s+)?views)?", t, re.I)
     if m: put("pay_rate_per_1k_usd", _num(m.group(1)))
-    m = re.search(r"(?:max(?:imum)?\s+payout|payout\s+cap|up to)[^$\d]{0,40}" + _USD, t, re.I)
+    m = re.search(r"(?:max(?:imum)?\s+payout|payout\s+cap)[^$\d]{0,40}" + _USD, t, re.I)       # never "up to $X": that is a rate ceiling, not a payout cap
     if m: put("max_payout_usd", _num(m.group(1)))
     m = re.search(r"min(?:imum)?(?:\s+qualifying|\s+valid)?\s+views[^\d]{0,15}(\d[\d,]*)|min(?:imum)?\s+(?:of\s+)?(\d[\d,]*)\s+(?:qualifying\s+|valid\s+)?views", t, re.I)
     if m: put("min_views", int(_num(m.group(1) or m.group(2))))
@@ -189,22 +189,37 @@ def import_url(session, url: str, fetcher=default_fetcher) -> dict:
     c = M.Campaign(id="cmp_" + mid[:10].replace("-", ""), key=f"contentrewards-{mid[:8]}", name=name[:120], marketplace=marketplace, platforms_json="[]", url=canonical(mid), notes="Imported from the public campaign page; values are unconfirmed until you confirm them.")
     session.add(c)
     session.flush()
-    fields = extract_fields(text, "public_listing", f"public campaign page, read by the app on {_today()}")
+    src = f"public campaign page, read by the app on {_today()}"
+    obs = LS.record(session, c.id, url=canonical(mid), ok=True, title=title, text=text)
+    fields = {**extract_fields(text, "public_listing", src), **LS.listing_fields(obs["listing"], "public_listing", src)}
     rv, conflicts = R.add_version(session, c.id, fields, actor="import", brief_text=text, reason="first import of the public page")
     audit(session, "campaign.imported", "campaign", c.id, {"marketplace": marketplace, "external_id": mid})
-    return {"campaign_id": c.id, "existing": False, "conflicts": conflicts, "fields": len(fields)}
+    return {"campaign_id": c.id, "existing": False, "conflicts": conflicts, "fields": len(fields), "observation_id": obs["id"]}
 
 
 def refresh(session, campaign_id: str, fetcher=default_fetcher) -> dict:
+    """One owner-triggered read of the campaign's public page. The attempt is recorded either way. Confirmed values are never overwritten (they are reported as conflicts) and the owner's
+    pasted brief is kept: the page text is stored in the observation, not over the brief."""
     c = session.get(M.Campaign, campaign_id)
     if not c or not c.url:
         raise IntakeError("This campaign has no recorded marketplace link to refresh from. Paste the updated brief instead.", "no_url")
     _m, mid = parse_url(c.url)
-    title, text = fetch_public(canonical(mid), fetcher)
-    fields = extract_fields(text, "public_listing", f"public campaign page, re-read by the app on {_today()}")
-    rv, conflicts = R.add_version(session, c.id, fields, actor="refresh", brief_text=text, reason="owner-triggered refresh of the public page")
-    audit(session, "campaign.refreshed", "campaign", c.id, {"version": rv.number, "conflicts": conflicts})
-    return {"campaign_id": c.id, "version": rv.number, "conflicts": conflicts}
+    try:
+        title, text = fetch_public(canonical(mid), fetcher)
+    except IntakeError as e:
+        o = LS.record(session, c.id, url=canonical(mid), ok=False, error_code=e.code, error=e.message)
+        audit(session, "campaign.refresh_failed", "campaign", c.id, {"code": e.code})
+        return {"ok": False, "campaign_id": c.id, "error_code": e.code, "message": e.message, "observation_id": o["id"], "changes": [], "requirement_changes": [], "conflicts": [], "health": []}
+    src = f"public campaign page, re-read by the app on {_today()}"
+    obs = LS.record(session, c.id, url=canonical(mid), ok=True, title=title, text=text)
+    fields = {**extract_fields(text, "public_listing", src), **LS.listing_fields(obs["listing"], "public_listing", src)}
+    prev = R.current(session, c.id)
+    before, was = (prev.number if prev else 0), (R.fields_of(prev) if prev else {})
+    rv, conflicts = R.add_version(session, c.id, fields, actor="refresh", brief_text=None, reason="owner-triggered refresh of the public page")
+    now_f = R.fields_of(rv)
+    changed = [{"field": k, "old": (was.get(k) or {}).get("value"), "new": v["value"], "state": v["state"]} for k, v in now_f.items() if k in fields and (was.get(k) or {}).get("value") != v["value"]]
+    audit(session, "campaign.refreshed", "campaign", c.id, {"version": rv.number, "conflicts": conflicts, "changes": [x["field"] for x in obs["changes"]]})
+    return {"ok": True, "campaign_id": c.id, "version": rv.number, "new_version": rv.number != before, "conflicts": conflicts, "changes": obs["changes"], "requirement_changes": changed, "observation_id": obs["id"], "health": LS.health(obs["listing"])}
 
 
 def paste_brief(session, campaign_id: str, text: str) -> dict:

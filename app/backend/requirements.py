@@ -25,7 +25,23 @@ FIELDS = {
     "disclosure_wording": "Paid-promotion wording (your choice)",
     "platform_rates": "Rate and limits per platform", "pay_by_country": "Pay by viewer country", "draft_preapproval_required": "Draft must be preapproved before posting",
 }
+STANDARD_WINDOW_MINUTES = 30
+STANDARD_WINDOW_SOURCE = ("Content Rewards standard submission window, stated by the owner (app/docs/content-ops/content-rewards-policy.md); the owner applied it to this campaign. "
+                          "The app has not verified it against a Content Rewards document; a campaign's own brief overrides it.")
 IMPORTANT_UNKNOWNS = ("duration_min_s", "duration_max_s", "submission_window_minutes", "headline_required", "music_allowed")
+
+
+def _norm(v):
+    """400 and 400.0 are the same value; compare numbers that way (stored forms are untouched)."""
+    if isinstance(v, bool): return v
+    if isinstance(v, float) and v.is_integer(): return int(v)
+    if isinstance(v, dict): return {k: _norm(x) for k, x in v.items()}
+    if isinstance(v, list): return [_norm(x) for x in v]
+    return v
+
+
+def _same(a, b) -> bool:
+    return _canon(_norm(a)) == _canon(_norm(b))
 
 
 def _canon(v) -> str:
@@ -72,10 +88,10 @@ def add_version(session, campaign_id: str, changes: dict, *, actor: str, brief_t
     for k, v in changes.items():
         old = merged.get(k)
         if actor != "owner" and old and old["state"] in {"owner_confirmed", "owner_preference"}:
-            if _canon(old["value"]) != _canon(v["value"]) and v["state"] != "unknown":
+            if not _same(old["value"], v["value"]) and v["state"] != "unknown":
                 conflicts.append({"field": k, "kept": old["value"], "observed": v["value"]})
             continue
-        if old and _canon(old["value"]) == _canon(v["value"]) and old["state"] == v["state"]:
+        if old and _same(old["value"], v["value"]) and old["state"] == v["state"]:
             continue
         merged[k] = {"value": v["value"], "state": v["state"], "source": v.get("source", ""), "at": _now()}
         changed = True

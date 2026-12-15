@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 import { ApiError, get, post, put } from "./api";
+import { CampaignActivity } from "./CampaignActivity";
 import { CampaignLink } from "./Campaigns";
 import { DisclosureCard } from "./Disclosure";
 import { useLive, useNow } from "./hooks";
@@ -21,9 +22,9 @@ function RequirementsCard({ id }: { id: string }) {
   const load = useCallback(() => { get<Requirements>(`/api/campaigns/${id}/requirements`).then(setRq).catch(() => setRq(null)); }, [id]);
   useEffect(load, [load]);
   const save = async (field: string, value: unknown, state: string) => { setErr(null); try { await put(`/api/campaigns/${id}/requirements/${field}`, { value, state, source: "owner" }); setEditing(null); load(); } catch (e) { setErr(errText(e)); } };
-  const act = async (fn: () => Promise<{ conflicts?: unknown[]; version?: number }>, done: string) => {
+  const act = async (fn: () => Promise<{ conflicts?: unknown[]; version?: number; ok?: boolean; message?: string }>, done: string) => {
     setBusy(true); setErr(null); setMsg(null);
-    try { const r = await fn(); setMsg(done + (r.conflicts && r.conflicts.length ? ` ${r.conflicts.length} value(s) differ from what you confirmed; your confirmed values were kept.` : "")); load(); } catch (e) { setErr(errText(e)); } finally { setBusy(false); }
+    try { const r = await fn(); if (r.ok === false) { setErr(r.message ?? "The page could not be read. Nothing was changed."); return; } setMsg(done + (r.conflicts && r.conflicts.length ? ` ${r.conflicts.length} value(s) differ from what you confirmed; your confirmed values were kept.` : "")); load(); } catch (e) { setErr(errText(e)); } finally { setBusy(false); }
   };
   if (!rq) return <div className="card"><h2>Requirements</h2><p className="muted">Loading…</p></div>;
   return (
@@ -278,6 +279,7 @@ export function CampaignWorkspace({ id, go }: { id: string; go: (h: string) => v
       <div><button className="btn sm" onClick={() => go("/campaigns")}><ArrowLeft size={13} aria-hidden />All campaigns</button>
         <h1 style={{ marginTop: 8 }}>{c.name}</h1>
         <div className="row2" style={{ marginTop: 6 }}><span className="ink2">{c.marketplace ?? "Marketplace not recorded"} · {c.clips} clip{c.clips === 1 ? "" : "s"}</span><CampaignLink c={c} onSaved={load} /></div></div>
+      <CampaignActivity id={id} marketplace={c.marketplace ?? null} go={go} />
       <ProductionCard id={id} sources={sources} go={go} />
       <IntakeCard id={id} reload={load} />
       <SourcesCard id={id} sources={sources} reload={load} />

@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from starlette.concurrency import run_in_threadpool
 
-from . import disclosure as DS, sourcing as SRC, assessments as AS, assets as AST, story_catalog as SCAT, story_edit as SE, story_prefs as PF, story_verify as SV, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
+from . import activity as ACT, listing as LS, disclosure as DS, sourcing as SRC, assessments as AS, assets as AST, story_catalog as SCAT, story_edit as SE, story_prefs as PF, story_verify as SV, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
 from . import music_import as MI, meta_downloads as MD
 from .db import make_engine, make_session_factory
 from .migrate import upgrade
@@ -706,6 +706,23 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
         if not s.get(M.Campaign, campaign_id):
             return JSONResponse({"error": {"code": "not_found", "message": "No such campaign."}}, status_code=404)
         return IN.refresh(s, campaign_id, fetcher=app.state.fetcher)
+
+    @app.get("/api/campaigns/{campaign_id}/activity")
+    def campaign_activity(campaign_id: str, s=Depends(db)):
+        if not s.get(M.Campaign, campaign_id):
+            return JSONResponse({"error": {"code": "not_found", "message": "No such campaign."}}, status_code=404)
+        return {**ACT.campaign_activity(s, campaign_id), "history": LS.observations(s, campaign_id, 10)}
+
+    @app.post("/api/campaigns/{campaign_id}/standard-window")
+    def standard_window(campaign_id: str, s=Depends(db)):
+        """The owner applies the documented Content Rewards standard submission window (docs/content-ops/content-rewards-policy.md). Saved as owner-confirmed with that source; nothing is assumed otherwise."""
+        c = s.get(M.Campaign, campaign_id)
+        if not c:
+            return JSONResponse({"error": {"code": "not_found", "message": "No such campaign."}}, status_code=404)
+        if (c.marketplace or "") != "Content Rewards" and "contentrewards.com" not in (c.url or ""):
+            return JSONResponse({"error": {"code": "not_content_rewards", "message": "The documented standard window applies to Content Rewards campaigns only. Confirm this campaign's own rule instead."}}, status_code=409)
+        RQ.add_version(s, campaign_id, {"submission_window_minutes": {"value": RQ.STANDARD_WINDOW_MINUTES, "state": "owner_confirmed", "source": RQ.STANDARD_WINDOW_SOURCE}}, actor="owner", reason="owner applied the documented Content Rewards standard submission window")
+        return RQ.summary(s, campaign_id)
 
     @app.post("/api/campaigns/{campaign_id}/brief")
     def paste_brief(campaign_id: str, body: BriefIn, s=Depends(db)):

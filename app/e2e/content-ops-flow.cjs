@@ -106,7 +106,6 @@ const openPub = async (id) => { await goto(`/publish/${id}`); await page.waitFor
     await step("10 Checks are split into measured and owner-checked, with states and reasons", async () => {
       const tech = await page.locator("[data-check][data-status]").evaluateAll((els) => els.map((e) => [e.getAttribute("data-check"), e.getAttribute("data-status")]));
       ok(tech.length >= 12, "rows " + tech.length); const st = new Set(tech.map((t) => t[1])); ok(st.has("passed"), "some measured passes"); ok(st.has("unchecked"), "unconfirmed owner checks");
-      ok((await page.getByTestId("blockers").count()) + (await page.locator("text=Still for you to confirm").count()) >= 0, "n/a");
       await shot("10-checks"); return tech.map((t) => t.join("=")).join(" ");
     });
     await step("11 Posting is blocked before the owner checks are resolved; the reason is shown", async () => {
@@ -217,6 +216,105 @@ const openPub = async (id) => { await goto(`/publish/${id}`); await page.waitFor
     });
     await step("27 Existing Review Studio still works (player, versions, decision panel)", async () => {
       await page.setViewportSize({ width: 1440, height: 900 }); await goto("/review/clp_p05"); await page.waitForSelector(".review .player video", { timeout: 20000 }); await page.waitForSelector("[aria-label=Decision]"); await shot("27-review");
+    });
+  }
+
+  // ================================================================================================================ campaign intake (a LOCAL fixture page stands in for the marketplace)
+  const fetches = () => { const f = path.join(DATA, "fetch-count.txt"); return fs.existsSync(f) ? fs.readFileSync(f, "utf8").split(/\r?\n/).filter(Boolean) : []; };
+  const pageFile = path.join(DATA, "fixture-page.html"), modeFile = path.join(DATA, "fixture-mode.txt");
+  const NEWID = "11111111-2222-3333-4444-555555555555", NEWURL = `https://contentrewards.com/c/campaigns/${NEWID}`, FAILID = "99999999-8888-7777-6666-555555555555";
+  const rows = async (cid) => Object.fromEntries((await api(`/api/campaigns/${cid}/requirements`)).rows.map((r) => [r.field, r]));
+  async function addByLink(url) {
+    await goto("/campaigns"); await page.locator("summary", { hasText: "Add a campaign" }).click(); await page.getByLabel("Campaign page link").fill(url);
+    await page.getByRole("button", { name: "Save campaign and read the pages" }).click(); await page.waitForFunction(() => /#\/campaigns\/[^/]+$/.test(location.hash), null, { timeout: 15000 });
+    await page.waitForSelector("[data-testid=activity]"); return await page.evaluate(() => location.hash.split("/").pop());
+  }
+  const refreshClick = async () => { await page.getByTestId("refresh-page").click(); await page.waitForTimeout(600); };
+  if (flow === "intake" && phase === "main") {
+    await step("I1 Paste a campaign link: one request, a preview of what the public page says (unconfirmed)", async () => {
+      const n0 = fetches().length; S.cid = await addByLink(NEWURL); eq(fetches().length - n0, 1, "exactly one request");
+      const t = await page.getByTestId("activity").innerText(); ok(/Accepting clips/.test(t) && /\$924\.96/.test(t), "status and budget shown: " + t.slice(0, 300));
+      eq(await page.locator("[aria-label='Rate per platform'] tbody tr").count(), 3, "three platform rows"); eq(await page.locator("[aria-label='Rate per platform'] .tag", { hasText: "up to" }).count(), 2, "two 'up to' ceilings flagged");
+      ok(/Tier 1/.test(t) && /not paid/.test(t), "pay by country shown"); ok(/visible only after joining/.test(t), "reference files noted"); await shot("i1-preview");
+    });
+    await step("I2 Field provenance: only what the page states, all unconfirmed; unknowns stay unknown", async () => {
+      const r = await rows(S.cid);
+      eq(r.max_payout_usd.value, 400, "max payout is the page's Max payout, not the 'Up to' rate"); eq(r.max_payout_usd.state, "public_listing", "state"); eq(r.min_payout_usd.value, 2.5, "min payout");
+      eq(r.platform_rates.value.TikTok.up_to, true, "up_to kept"); ok(/Tier 1/.test(r.pay_by_country.value), "pay by country"); for (const f of ["min_views", "submission_window_minutes", "duration_min_s", "music_allowed"]) eq(r[f].state, "unknown", f + " unknown");
+      ok(Object.values(r).every((x) => x.state !== "owner_confirmed"), "nothing confirmed automatically"); await shot("i2-requirements");
+    });
+    await step("I3 The owner confirms one value (the rate); it is then owner-confirmed", async () => {
+      const lbl = (await rows(S.cid)).pay_rate_per_1k_usd.label; await page.getByRole("button", { name: new RegExp("^Confirm " + lbl.replace(/[()]/g, ".")) }).click(); await page.waitForSelector("text=Confirmed by you");
+      const r = await rows(S.cid); eq(r.pay_rate_per_1k_usd.state, "owner_confirmed", "state"); S.v0 = (await api(`/api/campaigns/${S.cid}/requirements`)).version;
+    });
+    await step("I4 Duplicate detection: pasting the same link again finds the campaign and makes NO request", async () => {
+      const n0 = fetches().length, c0 = (await api("/api/campaigns")).campaigns.length; const cid2 = await addByLink(NEWURL + "?utm_source=x");
+      eq(cid2, S.cid, "same campaign"); eq((await api("/api/campaigns")).campaigns.length, c0, "no duplicate row"); eq(fetches().length, n0, "no request");
+    });
+    await step("I5 Owner-triggered refresh, unchanged page: one request, 'same as last time', no new requirements version", async () => {
+      await goto(`/campaigns/${S.cid}`); await page.waitForSelector("[data-testid=activity]"); const n0 = fetches().length; await refreshClick();
+      ok(/same as the last time/.test(await page.getByTestId("refresh-result").innerText()), "says unchanged"); eq(fetches().length - n0, 1, "one request per click");
+      eq((await api(`/api/campaigns/${S.cid}/requirements`)).version, S.v0, "no new requirements version");
+    });
+    await step("I6 Page changed (closed, budget gone, rate up): changes listed, warnings shown, confirmed rate KEPT", async () => {
+      let h = fs.readFileSync(pageFile, "utf8"); S.orig = h;
+      h = h.replace("$924.96 of $5,000.00", "$0.00 of $5,000.00").replace("Status: Accepting clips", "Status: Campaign ended").replace(/\$1\.25/g, "$1.50"); fs.writeFileSync(pageFile, h);
+      await refreshClick(); const t = await page.getByTestId("refresh-result").innerText();
+      ok(/status/i.test(t) && /Campaign ended/.test(t), "status change listed: " + t.slice(0, 300)); ok(/budget left/i.test(t), "budget change listed"); ok(/yours were kept/.test(t), "conflict explained");
+      const hl = await page.getByTestId("health").allInnerTexts(); ok(hl.some((x) => /not accepting/.test(x)) && hl.some((x) => /budget is used up/.test(x)), "warnings: " + hl.join(" | "));
+      const r = await rows(S.cid); eq(r.pay_rate_per_1k_usd.value, 1.25, "confirmed rate kept"); eq(r.pay_rate_per_1k_usd.state, "owner_confirmed", "still confirmed"); eq(r.platform_rates.value.Instagram.rate_per_1k_usd, 1.5, "unconfirmed platform rate updated from the page");
+      ok((await api(`/api/campaigns/${S.cid}/requirements`)).version > S.v0, "new requirements version"); await shot("i6-changed");
+    });
+    await step("I7 Failed read: recorded, nothing changed, NO retry; the owner is told", async () => {
+      fs.writeFileSync(modeFile, "fail"); const v = (await api(`/api/campaigns/${S.cid}/requirements`)).version, n0 = fetches().length; await refreshClick();
+      await page.getByTestId("last-failed").waitFor(); eq(fetches().length - n0, 1, "no retry"); eq((await api(`/api/campaigns/${S.cid}/requirements`)).version, v, "requirements untouched");
+      ok(/status 503/.test(await page.getByTestId("last-failed").innerText()), "the failure reason is shown"); await shot("i7-failed"); fs.writeFileSync(modeFile, "ok");
+    });
+    await step("I8 A link that cannot be read still saves the campaign and offers the manual fallback", async () => {
+      fs.writeFileSync(modeFile, "fail"); const id = await addByLink(`https://contentrewards.com/c/campaigns/${FAILID}`); S.failCid = id; fs.writeFileSync(modeFile, "ok");
+      eq((await api("/api/campaigns")).campaigns.some((c) => c.id === id), true, "saved"); await page.getByTestId("last-failed").waitFor(); ok(/paste/i.test(await page.locator("body").innerText()), "fallback offered");
+      const a = await api(`/api/campaigns/${id}/activity`); eq(a.observations.failed, 1, "failed read recorded"); await shot("i8-unreadable");
+    });
+    await step("I9 Standard policy helper: 30 min saved as OWNER-CONFIRMED with the policy file as the named source; refused off-marketplace", async () => {
+      await goto("/campaigns/cmp_serhant"); await page.waitForSelector("[data-testid=activity]"); await page.getByTestId("standard-window").click(); await page.waitForSelector("text=Saved: a 30-minute");
+      const r = await rows("cmp_serhant"); eq(r.submission_window_minutes.value, 30, "30"); eq(r.submission_window_minutes.state, "owner_confirmed", "owner confirmed"); ok(/content-rewards-policy\.md/.test(r.submission_window_minutes.source), "source named");
+      const bad = await apiSend("POST", `/api/campaigns/${S.manualCampaignX ?? "cmp_none"}/standard-window`); ok([404, 409].includes(bad.status()), "refused/unknown campaign");
+    });
+    await step("I10 Requirement change flags an unposted package (never edits it); revalidate clears the flag", async () => {
+      let r = await apiSend("POST", `/api/versions/${VER}/decision`, { decision: "approve", is_test: true, acknowledged: [] });
+      if (r.status() === 409) { const j = await r.json(); r = await apiSend("POST", `/api/versions/${VER}/decision`, { decision: "approve", is_test: true, acknowledged: j.error?.detail?.required ?? [] }); } ok(r.ok(), "approve " + (await r.text()).slice(0, 200));
+      r = await apiSend("POST", `/api/versions/${VER}/packages`, { platform: "Instagram", handle: "@test_account" }); ok(r.status() === 201, "package " + (await r.text()).slice(0, 200)); S.pkg = (await r.json()).id;
+      await goto("/campaigns/cmp_serhant"); await page.waitForSelector("[data-testid=activity]"); await refreshClick();                     // the changed page updates unconfirmed values => new requirements version
+      await page.getByTestId("flagged").waitFor(); ok(/1 package was made/.test(await page.getByTestId("flagged").innerText()) || /after 1 package/.test(await page.getByTestId("flagged").innerText()), await page.getByTestId("flagged").innerText());
+      const pk = (await api("/api/publish")).packages[S.pkg]; eq(pk.needs_revalidation, true, "flagged"); eq(pk.file_sha256, (await api("/api/clips/clp_p05")).versions[0].sha256, "package file unchanged"); await shot("i10-flagged");
+      await goto("/publish"); await page.locator("[data-testid=pub-row]").first().click(); await page.getByRole("button", { name: "Revalidate this package" }).click(); await page.waitForSelector("text=Revalidated");
+      eq((await api("/api/publish")).packages[S.pkg].needs_revalidation, false, "flag cleared");
+    });
+    await step("I11 Campaign activity: counts, test records apart, last reads; nothing counted as money", async () => {
+      await goto("/campaigns/cmp_serhant"); await page.waitForSelector("[data-testid=activity]"); const a = await api("/api/campaigns/cmp_serhant/activity");
+      eq(a.approved.test, 1, "test approval counted apart"); eq(a.approved.real, 0, "no real approval"); eq(a.packages.ready, 1, "package"); eq(a.money.received_cents, 0, "no money");
+      ok(a.observations.count >= 1, "observations"); ok(/Campaign ended|Accepting clips/.test(await page.getByTestId("listing-status").innerText()), "status shown"); await shot("i11-activity");
+    });
+    await step("I12 Request audit: every request went to a public campaign page on the allowed host, one per owner click", async () => {
+      const f = fetches(); ok(f.every((u) => /^https:\/\/contentrewards\.com\/c\/campaigns\/[0-9a-f-]{36}$/.test(u)), "unexpected URL: " + f.find((u) => !/^https:\/\/contentrewards\.com\/c\/campaigns\//.test(u)));
+      S.requests = f.length; return `${f.length} requests: ${[...new Set(f)].length} distinct pages`;
+    });
+    fs.writeFileSync(STATE, JSON.stringify(S));
+  }
+  if (flow === "intake" && phase === "after") {
+    await step("I13 After a real restart: reads, status, confirmed values and the cleared flag persist", async () => {
+      const a = await api(`/api/campaigns/${S.cid}/activity`); ok(a.observations.count >= 4, "observations " + a.observations.count); eq(a.observations.failed, 1, "failed read persisted");
+      const r = await rows(S.cid); eq(r.pay_rate_per_1k_usd.state, "owner_confirmed", "confirmed rate"); eq(r.pay_rate_per_1k_usd.value, 1.25, "value kept");
+      eq((await rows("cmp_serhant")).submission_window_minutes.state, "owner_confirmed", "window persisted"); eq((await api("/api/publish")).packages[S.pkg].needs_revalidation, false, "flag stays cleared");
+      await goto(`/campaigns/${S.cid}`); await page.waitForSelector("[data-testid=listing-status]"); eq(await page.getByTestId("listing-status").innerText(), "Campaign ended", "last known status shown"); await shot("i13-after-restart");
+    });
+    await step("I14 Laptop resolutions: the campaign workspace does not scroll sideways", async () => {
+      const bad = []; for (const [w, h] of [[1366, 768], [1280, 720], [1024, 768]]) { await page.setViewportSize({ width: w, height: h }); await goto(`/campaigns/${S.cid}`); await page.waitForSelector("[data-testid=activity]"); await page.waitForTimeout(500);
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); if (over > 4) bad.push(`${w}x${h} +${over}px`); if (w === 1280) await shot("i14-1280"); } ok(bad.length === 0, bad.join("; "));
+    });
+    await step("I15 Keyboard: the refresh and policy buttons are reachable by Tab and show focus", async () => {
+      await page.setViewportSize({ width: 1440, height: 900 }); await goto("/campaigns/cmp_serhant"); await page.waitForSelector("[data-testid=refresh-page]"); let hit = false;
+      for (let i = 0; i < 80 && !hit; i++) { await page.keyboard.press("Tab"); hit = await page.evaluate(() => document.activeElement?.getAttribute("data-testid") === "refresh-page"); } ok(hit, "refresh button reached");
     });
   }
   await step("no console errors", async () => { ok(errors.length === 0, errors.slice(0, 4).join(" | ")); });

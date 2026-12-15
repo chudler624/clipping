@@ -14,7 +14,7 @@ import hashlib, html, json, re, ssl
 from pathlib import Path
 from urllib.parse import parse_qs, urljoin, urlsplit
 from sqlalchemy import select
-from . import campaigns as CA, intake as IN, models as M, requirements as R
+from . import campaigns as CA, intake as IN, listing as LS, models as M, requirements as R
 from .services import audit, new_id
 
 PAGE_HOSTS = {"contentrewards.com": "campaign_page", "www.contentrewards.com": "campaign_page", "reachclipping.com": "brief_page", "www.reachclipping.com": "brief_page"}
@@ -279,8 +279,11 @@ def intake(session, *, campaign_url: str = "", requirements_url: str = "", sourc
         elif c["kind"] == "shared_file":
             found["shared"].append(c)
     reads = {}
+    known = IN._find_existing(session, found["campaign_page"]["marketplace_id"]) if found["campaign_page"] and found["campaign_page"].get("marketplace_id") else None
     for slot in ("campaign_page", "brief_page"):
         if found[slot]:
+            if slot == "campaign_page" and known:
+                continue                      # already tracked: no request is made for a link we know; the owner's "Read the public page again" does that on purpose
             reads[slot] = read_page(found[slot]["url"], fetcher)
     cp, bp = reads.get("campaign_page"), reads.get("brief_page")
     suggestion = None
@@ -296,8 +299,8 @@ def intake(session, *, campaign_url: str = "", requirements_url: str = "", sourc
         for c in session.execute(select(M.Campaign).where(M.Campaign.notes.like("%" + found["brief_page"]["url"] + "%"))).scalars():
             existing = c
             break
-    name = None
-    for rd in (bp, cp):
+    name = LS.parse_listing(cp.get("title", ""), cp["text"])["title"] if cp and cp["state"] == "ok" else None      # a marketplace page's own heading beats its search-engine title
+    for rd in ((bp, cp) if not name else ()):
         if rd and rd["state"] == "ok":
             name = _name_from(rd.get("title", ""), rd.get("h1", ""), "")
             if name:
@@ -366,6 +369,14 @@ def intake(session, *, campaign_url: str = "", requirements_url: str = "", sourc
     listed = [c for c in chans if c["platform"] in ("YouTube", "Kick", "TikTok", "Instagram")]
     if listed and "source_links" not in fields:
         fields["source_links"] = {"value": [c["url"] for c in listed], "state": "extracted", "source": f"channels the campaign page(s) list as the content to clip, read by the app on {today}"}
+    if cp and found["campaign_page"] and found["campaign_page"].get("marketplace_id"):          # keep a dated record of what the public page said (and of a failed read)
+        if cp["state"] == "ok":
+            obs = LS.record(session, camp.id, url=found["campaign_page"]["url"], ok=True, title=cp.get("title", ""), text=cp["text"])
+            for k, v in LS.listing_fields(obs["listing"], "public_listing", f"public campaign page, read by the app on {today}").items():
+                if k not in fields or fields[k]["state"] == "public_listing":
+                    fields[k] = v
+        else:
+            LS.record(session, camp.id, url=found["campaign_page"]["url"], ok=False, error_code=cp["state"], error=cp.get("detail", ""))
     if fields:
         rv, conflicts = R.add_version(session, camp.id, fields, actor="import", brief_text="\n\n".join(brief_all) if brief_all else None, reason="intake from pasted links")
     third = other_creators_clips(cp.get("raw", "")) if cp and cp["state"] == "ok" else 0
