@@ -20,6 +20,8 @@ FIELDS = {
     "duration_min_s": "Minimum clip length (s)", "duration_max_s": "Maximum clip length (s)", "submission_window_minutes": "Submission window after posting (min)",
     "headline_required": "On-screen headline required", "music_allowed": "Music or sound effects allowed", "caption_style_required": "Caption style required",
     "budget_total_usd": "Campaign budget (USD)", "budget_left_usd": "Budget left (USD, as last seen)",
+    "source_scope": "What may be clipped", "must_feature": "Videos must feature", "logos_allowed": "Logos allowed on the video", "ai_generated_allowed": "AI-generated content allowed",
+    "audience_rule": "Audience rule", "thumbnail_rules": "Thumbnail rules",
 }
 IMPORTANT_UNKNOWNS = ("duration_min_s", "duration_max_s", "submission_window_minutes", "headline_required", "music_allowed")
 
@@ -43,6 +45,12 @@ def fields_of(rv: M.RequirementVersion | None) -> dict:
 def confirmed(session, campaign_id: str, field: str):
     f = fields_of(current(session, campaign_id)).get(field)
     return f["value"] if f and f["state"] == "owner_confirmed" and f["value"] is not None else None
+
+
+def stated(session, campaign_id: str, field: str):
+    """The value the campaign's rules state, in any provenance state except unknown (used only for restrictions: a rule read from the brief is applied even before the owner confirms it)."""
+    f = fields_of(current(session, campaign_id)).get(field)
+    return f["value"] if f and f.get("state") != "unknown" else None
 
 
 def add_version(session, campaign_id: str, changes: dict, *, actor: str, brief_text: str | None = None, reason: str = ""):

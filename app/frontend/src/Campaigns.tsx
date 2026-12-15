@@ -24,7 +24,7 @@ export function CampaignLink({ c, onSaved }: { c: CampaignRow; onSaved: () => vo
 }
 
 function AddCampaign({ go, onDone }: { go: (h: string) => void; onDone: () => void }) {
-  const [mode, setMode] = useState<"url" | "manual">("url"), [url, setUrl] = useState(""), [name, setName] = useState(""), [mkt, setMkt] = useState(""), [brief, setBrief] = useState("");
+  const [mode, setMode] = useState<"url" | "manual">("url"), [url, setUrl] = useState(""), [req, setReq] = useState(""), [srcUrl, setSrcUrl] = useState(""), [name, setName] = useState(""), [mkt, setMkt] = useState(""), [brief, setBrief] = useState("");
   const [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null), [note, setNote] = useState<string | null>(null);
   const run = async (fn: () => Promise<{ campaign_id: string; existing?: boolean }>) => {
     setBusy(true); setErr(null); setNote(null);
@@ -34,15 +34,21 @@ function AddCampaign({ go, onDone }: { go: (h: string) => void; onDone: () => vo
     <details className="card" open={false}>
       <summary><b>Add a campaign</b></summary>
       <div className="seg" role="tablist" aria-label="How to add" style={{ marginTop: 10 }}>
-        <button role="tab" aria-selected={mode === "url"} className={mode === "url" ? "on" : ""} onClick={() => setMode("url")}>From a campaign link</button>
+        <button role="tab" aria-selected={mode === "url"} className={mode === "url" ? "on" : ""} onClick={() => setMode("url")}>From campaign links</button>
         <button role="tab" aria-selected={mode === "manual"} className={mode === "manual" ? "on" : ""} onClick={() => setMode("manual")}>By hand</button>
       </div>
       {mode === "url" ? (
         <div style={{ display: "grid", gap: 8, marginTop: 10, maxWidth: 620 }}>
           <label className="lbl" htmlFor="imp-url">Campaign page link</label>
-          <input id="imp-url" className="field" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.contentrewards.com/c/campaigns/…" />
-          <p className="muted" style={{ fontSize: 12 }}>The app reads that one public page once and shows what it found as unconfirmed. It does not log in, join, or download anything.</p>
-          <div><button className="btn primary" disabled={busy || !url.trim()} onClick={() => run(() => post("/api/campaigns/import", { url }))}>Read the campaign page</button></div>
+          <input id="imp-url" className="field" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://contentrewards.com/c/campaigns/…" />
+          <label className="lbl" htmlFor="imp-req">Requirements page link (optional)</label>
+          <input id="imp-req" className="field" value={req} onChange={(e) => setReq(e.target.value)} placeholder="https://reachclipping.com/…" />
+          <label className="lbl" htmlFor="imp-src">A specific video or media file link (optional)</label>
+          <input id="imp-src" className="field" value={srcUrl} onChange={(e) => setSrcUrl(e.target.value)} placeholder="Only if you already have one exact video" />
+          <details><summary className="muted">The requirements page needs a login? Paste its text instead</summary>
+            <textarea id="imp-brief" className="field" rows={4} aria-label="Requirements text" value={brief} onChange={(e) => setBrief(e.target.value)} style={{ marginTop: 6 }} /></details>
+          <p className="muted" style={{ fontSize: 12 }}>The app reads each public page once, like opening it in a browser, and shows what it found as unconfirmed. The campaign is saved even if a page cannot be read. It never logs in, joins a campaign, or downloads from a video platform.</p>
+          <div><button className="btn primary" disabled={busy || !(url.trim() || req.trim() || srcUrl.trim() || brief.trim())} onClick={() => run(() => post("/api/campaigns/intake", { campaign_url: url, requirements_url: req, source_url: srcUrl, brief_text: brief }))}>Save campaign and read the pages</button></div>
         </div>
       ) : (
         <div style={{ display: "grid", gap: 8, marginTop: 10, maxWidth: 620 }}>

@@ -119,3 +119,10 @@ export type StoryVersion = {
   audio_measurement: Record<string, unknown> | null; rights_log: unknown[]; verification: { method: string; all_verified: boolean | null; edits: { edit_id: string; verified: boolean | null; reason: string }[] } | null;
 };
 export type Technique = { id: string; name: string; status: string; purpose: string };
+
+export type SourceLeadRow = { id: string; kind: "channel" | "video" | "direct_asset" | "shared_file" | "profile"; platform: string | null; url: string; label: string | null; status: string; eligibility: string | null; detail: Record<string, unknown>; found_in: string | null; source_id: string | null };
+export type IntakeReport = {
+  campaign: { id: string; name: string; url: string | null }; pages: Record<string, { url: string; state: string; detail: string } | null>; requested: Record<string, boolean>; suggest_requirements_url: string | null;
+  rules: { field: string; label: string; value: unknown; state: string; source: string }[]; requirement_version: number | null; leads: SourceLeadRow[]; sources: { id: string; title: string; authorized: boolean }[];
+  third_party_clips_seen: number; reference_materials: { count: number; visible: boolean } | null; conflicts: unknown[]; problems: { url: string; message: string }[]; next: { code: string; text: string }; notes: string[]; has_intake?: boolean; at?: string | null;
+};

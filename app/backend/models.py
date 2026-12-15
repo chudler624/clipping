@@ -550,3 +550,32 @@ for _cls in (ClipVersion, Approval, AuditEvent, CheckResult, RequirementVersion,
 
 
 Index("ux_package_ready", PostingPackage.version_id, PostingPackage.platform, PostingPackage.handle, unique=True, sqlite_where=(PostingPackage.status == "ready"))
+
+
+class SourceLead(Base):
+    """Something a campaign points to as a place or piece of footage to clip. kind: channel | video | direct_asset | shared_file | profile | excluded_third_party.
+    A channel is a LEAD, not footage ready for production. status: lead | candidate | needs_file | acquired | rejected | excluded. Nothing here is authorised: a Source row and the owner's
+    note are what make footage usable."""
+    __tablename__ = "source_lead"
+    id = Column(String, primary_key=True)
+    campaign_id = Column(String, ForeignKey("campaign.id"), nullable=False, index=True)
+    kind = Column(String, nullable=False)
+    platform = Column(String)
+    url = Column(String, nullable=False)
+    label = Column(String)
+    status = Column(String, nullable=False, default="lead")
+    eligibility = Column(String)                       # listed_channel | not_listed | unverified | campaign_supplied | unknown
+    detail_json = Column(Text, default="{}")
+    found_in = Column(String)                          # which page or paste it came from
+    source_id = Column(String, ForeignKey("source.id"))
+    created_at = Column(DateTime, default=now)
+    __table_args__ = (UniqueConstraint("campaign_id", "url", name="uq_source_lead_url"),)
+
+
+class CampaignIntake(Base):
+    """What the app found when links were pasted: insert-only report, newest wins."""
+    __tablename__ = "campaign_intake"
+    id = Column(String, primary_key=True)
+    campaign_id = Column(String, ForeignKey("campaign.id"), nullable=False, index=True)
+    report_json = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=now)

@@ -117,13 +117,20 @@ def readiness(session, settings: Settings, campaign_id: str, source_id: str | No
     sources = list(session.execute(select(M.Source).where(M.Source.campaign_id == campaign_id)).scalars())
     src = session.get(M.Source, source_id) if source_id else next((s for s in sources if s.authorized), sources[0] if sources else None)
     if not src:
-        missing.append("No source footage is registered for this campaign. Register a video file you are authorised to use.")
+        chans = session.execute(select(M.SourceLead).where(M.SourceLead.campaign_id == campaign_id, M.SourceLead.kind == "channel")).scalars().all()
+        if chans:
+            missing.append("No source footage is registered yet. The campaign lists channels, which are places to look and not footage: paste one exact video link, or enter the path of a file you are authorised to use (Source footage, below).")
+        else:
+            missing.append("No source footage is registered for this campaign. Register a video file you are authorised to use, or paste the campaign and requirements links so the app can find where the campaign says to look.")
     elif not src.authorized:
         missing.append(f"“{src.title or Path(src.path).stem}” is not confirmed as authorised footage. Confirm where it came from first.")
     elif not Path(src.path).is_file():
         missing.append("The registered source file is no longer at its path.")
     k = kit(session, c)
-    missing += k["missing"]
+    if R.stated(session, campaign_id, "logos_allowed") is False:
+        missing.append("The campaign's rules say logos of any kind are not allowed. The renderer always burns a platform watermark into its export, and a watermark is a logo, so nothing is rendered for this campaign until a no-watermark export exists.")
+    else:
+        missing += k["missing"]
     if not Path(settings.engine_python).exists() and not settings.adapter_cmd:
         missing.append("The rendering engine's Python environment was not found.")
     models = installed_models

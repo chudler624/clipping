@@ -1,0 +1,57 @@
+{
+ "at": "2026-12-15T16:24:41.906Z",
+ "results": [
+  {
+   "name": "I1 two pasted links save the TJR campaign and show its rules and channel leads (real pages)",
+   "ok": true,
+   "secs": 1,
+   "detail": {
+    "name": "TJR $100,000 Clipping Campaign",
+    "next": "Next step: Paste one exact video link from a listed channel (or choose a file you are authorised to use). A channel is where to look; it is not a video the app ",
+    "rules": "Logos Not allowed AI-generated content Not allowed Required hashtags #TJR What may be clipped Content may be sourced from any video/stream/clip featuring TJR. Must feature Submitted videos must feature TJR. Minimum qualifying views 5000 Platforms TikTok, Insta"
+   }
+  },
+  {
+   "name": "I2 production readiness names the real blockers: a channel is not footage; logos are not allowed",
+   "ok": true,
+   "secs": 0.1,
+   "detail": "No source footage is registered yet. The campaign lists channels, which are places to look and not footage: paste one exact video link, or enter the path of a file you are authorised to use (Source footage, below). | The campaign's rules say logos of any kind are not allowed. The renderer always burns a platform watermark into its export, and a watermark is a logo, so nothing is rendered for this "
+  },
+  {
+   "name": "I3 a specific video from a listed channel is a candidate, checked publicly, never downloaded",
+   "ok": true,
+   "secs": 0.2,
+   "detail": "Next step: The app does not download from video platforms or drive links. Save a copy you are permitted to use, then enter its file path here."
+  },
+  {
+   "name": "I4 a video from someone else's channel (another clipper's upload) is flagged, not accepted as listed",
+   "ok": true,
+   "secs": 0.2,
+   "detail": "flagged: not on a listed channel"
+  },
+  {
+   "name": "I5 the same two links pasted again update the same campaign (no duplicate)",
+   "ok": true,
+   "secs": 0.9,
+   "detail": "still one TJR campaign"
+  },
+  {
+   "name": "I6 a gated requirements page keeps the campaign and offers the paste fallback; pasting fills the rules",
+   "ok": true,
+   "secs": 0.4,
+   "detail": "campaign kept; pasted text filled: Logos Not allowed Required hashtags #Acme What may be clipped Content may be sourced from any video featuring Acme. Not allowed Logos of any kind"
+  },
+  {
+   "name": "I7 a direct-asset campaign: fetch needs the owner's statement, then registers an UNAUTHORISED source (real HTTPS fetch of a small public sample file)",
+   "ok": true,
+   "secs": 0.6,
+   "detail": "registered flower.mp4 5.055s sha 0cd83d944a6c authorized=false"
+  },
+  {
+   "name": "I8 no console errors",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  }
+ ]
+}

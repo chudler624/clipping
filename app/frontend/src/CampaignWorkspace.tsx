@@ -3,7 +3,7 @@ import { ArrowLeft, RefreshCw } from "lucide-react";
 import { ApiError, get, post, put } from "./api";
 import { CampaignLink } from "./Campaigns";
 import { useLive, useNow } from "./hooks";
-import type { CampaignRow, ProductionRunView, Readiness, Requirements, SourceRow } from "./types";
+import type { CampaignRow, IntakeReport, ProductionRunView, Readiness, Requirements, SourceLeadRow, SourceRow } from "./types";
 import { elapsed } from "./util";
 
 const STATE_LABEL: Record<string, string> = { public_listing: "Public listing", extracted: "Read from text, not confirmed", owner_confirmed: "Confirmed by you", owner_preference: "Your preference", unknown: "Unknown" };
@@ -77,6 +77,67 @@ function BriefLinks({ id }: { id: string }) {
   );
 }
 
+
+const LEAD_KIND: Record<string, string> = { channel: "Channel (a place to look)", video: "One video", direct_asset: "Direct media link", shared_file: "Shared file link", profile: "Profile" };
+const LEAD_STATUS: Record<string, string> = { lead: "Lead: not footage", candidate: "Candidate", needs_file: "Needs a file from you", acquired: "File registered", rejected: "Rejected", excluded: "Excluded" };
+const ELIG: Record<string, string> = { listed_channel: "On a channel the campaign lists", not_listed: "Not on a listed channel", unverified: "Could not be checked", campaign_supplied: "Campaign-supplied (you confirmed)", unknown: "" };
+const PAGE_STATE: Record<string, string> = { ok: "Read", gated: "Needs a login or blocks automated reading", not_found: "Not found", unreachable: "Could not be reached", empty: "No readable text", not_allowed: "Not a page the app reads", http_error: "The site returned an error" };
+
+function IntakeCard({ id, reload }: { id: string; reload: () => void }) {
+  const [rep, setRep] = useState<IntakeReport | null>(null), [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState(false), [url, setUrl] = useState(""), [text, setText] = useState("");
+  const [fileFor, setFileFor] = useState<string | null>(null), [path, setPath] = useState(""), [confirm, setConfirm] = useState<Record<string, boolean>>({});
+  const load = useCallback(() => { get<IntakeReport>(`/api/campaigns/${id}/intake`).then(setRep).catch(() => setRep(null)); }, [id]);
+  useEffect(load, [load]);
+  const act = async (fn: () => Promise<unknown>) => { setBusy(true); setErr(null); try { await fn(); load(); reload(); } catch (e) { setErr(errText(e)); } finally { setBusy(false); } };
+  if (!rep) return null;
+  const pages = Object.entries(rep.pages).filter(([, v]) => v) as [string, { url: string; state: string; detail: string }][];
+  const unread = pages.filter(([, v]) => v.state !== "ok");
+  return (
+    <div className="card" aria-labelledby="intake-h" data-testid="intake-card">
+      <h2 id="intake-h">What the app found</h2>
+      <div className="callout" role="note" data-testid="intake-next"><b>Next step:</b> {rep.next.text}</div>
+      {pages.length > 0 && <ul className="list" style={{ marginTop: 8 }}>{pages.map(([k, v]) => (
+        <li key={k}><b>{k === "campaign_page" ? "Campaign page" : "Requirements page"}</b>: <span className={`tag ${v.state === "ok" ? "human" : "flag"}`}>{PAGE_STATE[v.state] ?? v.state}</span> <a href={v.url} target="_blank" rel="noopener noreferrer">{v.url}</a>{v.state !== "ok" && <div className="muted" style={{ fontSize: 12.5 }}>{v.detail}</div>}</li>))}</ul>}
+      {rep.suggest_requirements_url && <div className="callout" role="note" style={{ marginTop: 8 }}>The campaign page links a requirements page: <a href={rep.suggest_requirements_url} target="_blank" rel="noopener noreferrer">{rep.suggest_requirements_url}</a>{" "}
+        <button className="btn sm primary" disabled={busy} onClick={() => act(() => post("/api/campaigns/intake", { campaign_url: rep.campaign.url ?? "", requirements_url: rep.suggest_requirements_url }))}>Read it too</button></div>}
+      {unread.length > 0 && <div className="callout" role="note" style={{ marginTop: 8 }}>The campaign is saved. To fill in its rules, paste the requirements text here (nothing is signed in to or bypassed).
+        <textarea className="field" aria-label="Requirements text" rows={4} value={text} onChange={(e) => setText(e.target.value)} style={{ marginTop: 6 }} />
+        <div style={{ marginTop: 6 }}><button className="btn sm primary" disabled={busy || !text.trim()} onClick={() => act(async () => { await post(`/api/campaigns/${id}/brief`, { text }); setText(""); })}>Use this text</button></div></div>}
+      {rep.rules.length > 0 && <><h3 style={{ marginTop: 12 }}>Rules the app read</h3><p className="muted" style={{ fontSize: 12.5 }}>Read from the page, not yet confirmed by you. Confirm or edit them in Requirements below.</p>
+        <table className="table" data-testid="intake-rules"><tbody>{rep.rules.map((r) => <tr key={r.field}><td><b>{r.label}</b></td><td>{show(r.value)}</td></tr>)}</tbody></table></>}
+      <h3 style={{ marginTop: 12 }}>Where to find footage</h3>
+      {rep.leads.length === 0 ? <p className="muted">No channels or links found yet.</p> : (
+        <div style={{ display: "grid", gap: 8 }} data-testid="intake-leads">{rep.leads.map((l: SourceLeadRow) => (
+          <div key={l.id} style={{ borderTop: "1px solid var(--line)", paddingTop: 8 }}>
+            <div className="row2" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div style={{ minWidth: 0 }}><b style={{ overflowWrap: "anywhere" }}>{l.label || l.url}</b> <span className="tag plain">{LEAD_KIND[l.kind] ?? l.kind}</span> <span className={`tag ${l.status === "acquired" ? "human" : "flag"}`}>{LEAD_STATUS[l.status] ?? l.status}</span>
+                {ELIG[l.eligibility ?? "unknown"] && <span className="tag plain">{ELIG[l.eligibility ?? "unknown"]}</span>}
+                <div className="muted" style={{ fontSize: 12, overflowWrap: "anywhere" }}><a href={l.url} target="_blank" rel="noopener noreferrer">{l.url}</a>{typeof l.detail.channel === "string" ? ` · channel ${l.detail.channel}` : ""}</div></div>
+              <div className="row2">
+                {l.kind === "direct_asset" && l.status !== "acquired" && <>
+                  <label style={{ fontSize: 12.5 }}><input type="checkbox" checked={!!confirm[l.id]} onChange={(e) => setConfirm({ ...confirm, [l.id]: e.target.checked })} /> The campaign supplied this file for clipping</label>
+                  <button className="btn sm primary" disabled={busy || !confirm[l.id]} onClick={() => act(() => post(`/api/source-leads/${l.id}/acquire`, { confirm_campaign_supplied: true }))}>Fetch it once</button></>}
+                {(l.kind === "video" || l.kind === "shared_file" || l.kind === "direct_asset") && l.status !== "acquired" && <button className="btn sm" onClick={() => { setFileFor(l.id); setPath(""); }}>I have the file…</button>}
+              </div>
+            </div>
+            {l.kind === "channel" && <div className="muted" style={{ fontSize: 12.5 }}>A channel is where to look. Paste one exact video link from it below.</div>}
+            {l.kind === "video" && l.status !== "acquired" && <div className="muted" style={{ fontSize: 12.5 }}>The app does not download from video platforms. Save a copy you are permitted to use and enter its path.</div>}
+            {fileFor === l.id && <div style={{ display: "grid", gap: 6, marginTop: 6 }}><label className="lbl" htmlFor={`lf-${l.id}`}>Full path of the file on this computer</label>
+              <input id={`lf-${l.id}`} className="field" value={path} onChange={(e) => setPath(e.target.value)} placeholder="C:\\Users\\you\\Videos\\episode.mp4" />
+              <div className="row2"><button className="btn sm primary" disabled={busy || !path.trim()} onClick={() => act(async () => { await post(`/api/source-leads/${l.id}/register-file`, { path }); setFileFor(null); })}>Register this file</button><button className="btn sm" onClick={() => setFileFor(null)}>Cancel</button></div></div>}
+          </div>))}</div>)}
+      <div style={{ display: "grid", gap: 6, marginTop: 12 }}>
+        <label className="lbl" htmlFor="lead-url">Paste one exact video link, or a direct link to a media file</label>
+        <div className="row2"><input id="lead-url" className="field" style={{ flex: 1 }} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" />
+          <button className="btn" disabled={busy || !url.trim()} onClick={() => act(async () => { await post(`/api/campaigns/${id}/source-leads`, { url }); setUrl(""); })}>Add</button></div>
+      </div>
+      {err && <div className="callout block" role="alert" style={{ marginTop: 8 }}>{err}</div>}
+      {rep.problems.length > 0 && <ul className="list" style={{ marginTop: 8 }}>{rep.problems.map((p, i) => <li key={i} className="muted">{p.url}: {p.message}</li>)}</ul>}
+      <ul className="list muted" style={{ fontSize: 12.5, marginTop: 8 }}>{rep.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>
+    </div>
+  );
+}
+
 function SourcesCard({ id, sources, reload }: { id: string; sources: SourceRow[]; reload: () => void }) {
   const [path, setPath] = useState(""), [title, setTitle] = useState(""), [err, setErr] = useState<string | null>(null), [open, setOpen] = useState<string | null>(null), [note, setNote] = useState("");
   const add = async () => { setErr(null); try { await post(`/api/campaigns/${id}/sources`, { path, title }); setPath(""); setTitle(""); reload(); } catch (e) { setErr(errText(e)); } };
@@ -84,7 +145,7 @@ function SourcesCard({ id, sources, reload }: { id: string; sources: SourceRow[]
   return (
     <div className="card" aria-labelledby="src-h">
       <h2 id="src-h">Source footage</h2>
-      <p className="ink2" style={{ margin: "4px 0 10px" }}>Register the full video the campaign says you may use. The app never downloads anything: put the file on this computer first. You decide whether it is authorised; the AI does not.</p>
+      <p className="ink2" style={{ margin: "4px 0 10px" }}>Register the full video the campaign says you may use. The app does not download from video platforms or drive links: save the file on this computer first. It fetches a direct media link once, only after you confirm the campaign supplied it. You decide whether footage is authorised; the AI does not.</p>
       <BriefLinks id={id} />
       {sources.length === 0 ? <p className="muted">No footage registered yet.</p> : (
         <div style={{ display: "grid", gap: 8 }}>{sources.map((s) => (
@@ -217,6 +278,7 @@ export function CampaignWorkspace({ id, go }: { id: string; go: (h: string) => v
         <h1 style={{ marginTop: 8 }}>{c.name}</h1>
         <div className="row2" style={{ marginTop: 6 }}><span className="ink2">{c.marketplace ?? "Marketplace not recorded"} · {c.clips} clip{c.clips === 1 ? "" : "s"}</span><CampaignLink c={c} onSaved={load} /></div></div>
       <ProductionCard id={id} sources={sources} go={go} />
+      <IntakeCard id={id} reload={load} />
       <SourcesCard id={id} sources={sources} reload={load} />
       <RequirementsCard id={id} />
     </div>

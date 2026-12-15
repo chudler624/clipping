@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from starlette.concurrency import run_in_threadpool
 
-from . import assessments as AS, assets as AST, story_catalog as SCAT, story_edit as SE, story_prefs as PF, story_verify as SV, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
+from . import sourcing as SRC, assessments as AS, assets as AST, story_catalog as SCAT, story_edit as SE, story_prefs as PF, story_verify as SV, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
 from .db import make_engine, make_session_factory
 from .migrate import upgrade
 from .security import COOKIE, SecurityMiddleware, load_or_create_token
@@ -180,6 +180,25 @@ class FeedbackIn(BaseModel):
 
 class ImportIn(BaseModel):
     url: str = Field(max_length=500)
+
+
+class IntakeIn(BaseModel):
+    campaign_url: str = Field(default="", max_length=500)
+    requirements_url: str = Field(default="", max_length=500)
+    source_url: str = Field(default="", max_length=500)
+    brief_text: str = Field(default="", max_length=60000)
+
+
+class LeadIn(BaseModel):
+    url: str = Field(max_length=500)
+
+
+class AcquireIn(BaseModel):
+    confirm_campaign_supplied: bool = False
+
+
+class LeadFileIn(BaseModel):
+    path: str = Field(max_length=500)
 
 
 class ManualCampaignIn(BaseModel):
@@ -592,6 +611,37 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
     @app.post("/api/campaigns/import", status_code=201)
     def import_campaign(body: ImportIn, s=Depends(db)):
         return IN.import_url(s, body.url, fetcher=app.state.fetcher)
+
+    @app.post("/api/campaigns/intake", status_code=201)
+    def intake_campaign(body: IntakeIn, s=Depends(db)):
+        """Two pasted links (the campaign page and its requirements page) are enough to save a campaign and show its rules and source leads. Nothing here signs in, joins or downloads."""
+        return SRC.intake(s, campaign_url=body.campaign_url, requirements_url=body.requirements_url, source_url=body.source_url, brief_text=body.brief_text, fetcher=app.state.fetcher)
+
+    @app.get("/api/campaigns/{campaign_id}/intake")
+    def campaign_intake(campaign_id: str, s=Depends(db)):
+        r = SRC.latest_report(s, campaign_id)
+        return r if r is not None else no_campaign()
+
+    @app.post("/api/campaigns/{campaign_id}/source-leads", status_code=201)
+    def add_source_lead(campaign_id: str, body: LeadIn, s=Depends(db)):
+        lead = SRC.add_lead_url(s, campaign_id, body.url, fetcher=app.state.fetcher)
+        s.flush()
+        return {"lead": SRC.lead_dict(lead), "report": SRC.latest_report(s, campaign_id)}
+
+    @app.post("/api/source-leads/{lead_id}/acquire", status_code=201)
+    def acquire_lead(lead_id: str, body: AcquireIn, s=Depends(db)):
+        src = SRC.acquire_direct_asset(s, settings, lead_id, body.confirm_campaign_supplied, stream=getattr(app.state, "asset_stream", None), prober=app.state.prober)
+        return PR.source_dict(src)
+
+    @app.post("/api/source-leads/{lead_id}/register-file", status_code=201)
+    def lead_register_file(lead_id: str, body: LeadFileIn, s=Depends(db)):
+        lead = s.get(M.SourceLead, lead_id)
+        if not lead:
+            return JSONResponse({"error": {"code": "not_found", "message": "No such lead."}}, status_code=404)
+        src = PR.register_source(s, lead.campaign_id, body.path, title=lead.label or "", origin_url=lead.url, prober=app.state.prober)
+        lead.status, lead.source_id = "acquired", src.id
+        s.flush()
+        return PR.source_dict(src)
 
     @app.post("/api/campaigns", status_code=201)
     def create_campaign(body: ManualCampaignIn, s=Depends(db)):

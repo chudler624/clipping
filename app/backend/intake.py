@@ -156,8 +156,8 @@ def extract_fields(text: str, state: str, source: str) -> dict:
     if m: put("min_payout_usd", _num(m.group(1)))
     m = re.search(r"min(?:imum)?\s+engagement(?:\s+rate)?[^\d]{0,15}(\d+(?:\.\d+)?)\s*%", t, re.I)
     if m: put("min_engagement_pct", _num(m.group(1)))
-    m = re.search(r"(?:total\s+)?budget[^$\d]{0,20}" + _USD, t, re.I)
-    if m: put("budget_total_usd", _num(m.group(1)))
+    m = re.search(r"(?:total\s+)?budget[^$\d]{0,20}" + _USD + r"(?:\s*/\s*" + _USD + r")?", t, re.I)
+    if m: put("budget_total_usd", _num(m.group(2) or m.group(1)))      # "$ 75,226 / $100,000" is spent / total
     tags = list(dict.fromkeys(re.findall(r"#[A-Za-z][A-Za-z0-9_]{1,40}", t)))
     if tags and re.search(r"(?:caption|hashtag)", t, re.I): put("required_hashtags", tags)
     m = re.search(r"within\s+(\d{1,4})\s*(minutes?|mins?|hours?|hrs?)\s+(?:of|after)\s+(?:posting|publishing|you post)", t, re.I)
@@ -215,7 +215,8 @@ def paste_brief(session, campaign_id: str, text: str) -> dict:
         raise IntakeError(f"That is longer than {MAX_BRIEF:,} characters. Paste the rules section only.", "too_long")
     if not session.get(M.Campaign, campaign_id):
         raise IntakeError("No such campaign.", "not_found")
-    fields = extract_fields(t, "extracted", f"brief pasted by the owner on {_today()}; read by rules, not yet confirmed")
+    from . import sourcing
+    fields = sourcing.extract_rules(t, "extracted", f"brief pasted by the owner on {_today()}; read by rules, not yet confirmed")
     rv, conflicts = R.add_version(session, campaign_id, fields, actor="import", brief_text=t, reason="owner pasted the brief")
     audit(session, "campaign.brief_pasted", "campaign", campaign_id, {"version": rv.number, "fields": len(fields)})
     return {"campaign_id": campaign_id, "version": rv.number, "conflicts": conflicts, "fields": sorted(fields)}
