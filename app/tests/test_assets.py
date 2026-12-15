@@ -380,3 +380,43 @@ def test_meta_destination_is_enforced_for_renderer_and_handoff(session, settings
         assert any("Meta Sound Collection" in b for b in A.audio_handoff(session, v, "cmp_1")["blockers"])
     monkeypatch.setattr(PK, "export_platform", lambda version: "Instagram")
     assert not A.audio_handoff(session, v, "cmp_1")["blockers"]
+
+
+def test_meta_download_watch_imports_new_marked_files_only(client, settings, tmp_path, monkeypatch):
+    from backend import meta_downloads as MD
+    d = tmp_path / "Downloads"
+    d.mkdir()
+    monkeypatch.setenv("CLIPOPS_DOWNLOADS_DIR", str(d))
+    now = [100.0]
+    monkeypatch.setattr(MD, "monotonic", lambda: now[0])
+    def mark(f, origin):
+        with open(str(f) + ":Zone.Identifier", "w", encoding="utf-8") as stream:
+            stream.write("[ZoneTransfer]\nZoneId=3\nHostUrl=" + origin + "\n")
+    official = "https://lookaside.facebook.com/sound/download/?audio_resource_id=2542121732836270"
+    old = wav(d / "old.wav", freq=100)
+    mark(old, official)
+    start = client.post("/api/assets/meta-download-watch/start?kind=sfx", headers=H).json()
+    good_file = wav(d / "Click.wav", freq=200)
+    mark(good_file, official)
+    mark(wav(d / "Spoof.wav", freq=300), "https://lookaside.facebook.com.bad.test/sound/download/?audio_resource_id=123456")
+    wav(d / "Unknown.wav", freq=400)
+    def poll(token=start["token"]):
+        return client.post("/api/assets/meta-download-watch/poll", params={"token":token}, headers=H).json()
+    assert poll("something-else")["active"] is False
+    assert poll()["added"] == []
+    now[0] += 4
+    result = poll()
+    assert [a["title"] for a in result["added"]] == ["Click"], result
+    asset_id = result["added"][0]["id"]
+    assets = client.get("/api/assets").json()["assets"]
+    assert [a["id"] for a in assets] == [asset_id]
+    assert assets[0]["type"] == "sfx"
+    now[0] += 4
+    assert poll()["added"] == []
+    assert client.delete("/api/assets/" + asset_id, headers=H).json()["removed"]
+    assert client.get("/api/assets?archived=include").json()["assets"] == []
+    assert client.get("/api/assets/" + asset_id).status_code == 200
+    assert client.get(assets[0]["media_url"]).status_code == 200
+    assert good_file.exists()
+    now[0] += MD.WINDOW_SECONDS
+    assert not poll()["active"]

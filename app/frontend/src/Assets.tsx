@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Search } from "lucide-react";
-import { ApiError, get, post } from "./api";
+import { ApiError, del, get, post } from "./api";
 import type { Library as Lib } from "./types";
 
 type Rights = { state: "blocked" | "local_preview_only" | "publication_ok"; label: string; license_problems: string[]; publication_problems: string[]; hash_ok: boolean | null; campaign_status: string };
@@ -9,7 +9,7 @@ type AssetRow = {
   id: string; type: string; title: string; creator: string | null; mood: string | null; purposes: string[]; duration_s: number | null; format: string; origin: string; sha256: string;
   license_name: string | null; use_scope: string; owner_confirmed: boolean; rights: Rights; clearance: { status: string; evidence: string; at: string | null }; media_url: string | null;
   license_evidence?: string; license_source?: string; source_url?: string; creation_method?: string; commercial_use?: string; sync_permission?: string; modification_permission?: string;
-  attribution_required?: string; content_id_info?: string; notes?: string; last_verified_at?: string | null; acquired_at?: string;
+  has_lyrics?: string; attribution_required?: string; content_id_info?: string; notes?: string; last_verified_at?: string | null; acquired_at?: string;
   clearances?: { campaign_id: string; status: string; evidence: string; at: string }[]; by_campaign?: { campaign_id: string; campaign: string; rights: Rights }[];
 };
 type Trend = { id: string; title: string; artist: string | null; url: string | null; platform: string; date_spotted: string | null; mood: string | null; suggested_use: string | null; evidence_kind: string; evidence_label: string;
@@ -22,6 +22,7 @@ const YN = ["unknown", "yes", "no"];
 
 function AssetCard({ a, campaign, campaigns, reload }: { a: AssetRow; campaign: string; campaigns: Camp[]; reload: () => void }) {
   const [open, setOpen] = useState(false), [d, setD] = useState<AssetRow | null>(null), [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [cc, setCc] = useState(campaign), [st, setSt] = useState("cleared"), [ev, setEv] = useState("");
   useEffect(() => { setCc(campaign); }, [campaign]);
   const loadDetail = useCallback(() => get<AssetRow>(`/api/assets/${a.id}${campaign ? `?campaign_id=${campaign}` : ""}`).then(setD), [a.id, campaign]);
@@ -51,6 +52,15 @@ function AssetCard({ a, campaign, campaigns, reload }: { a: AssetRow; campaign: 
           ? <button className="btn sm" onClick={() => act(() => post(`/api/assets/${a.id}/archive`, { archived: false }), "Restored: it is offered again.")}>Restore</button>
           : <button className="btn sm" onClick={() => act(() => post(`/api/assets/${a.id}/archive`, { archived: true, reason: "Archived by you from the library" }), "Archived: hidden from browsing and recommendations. Nothing was deleted.")}>Archive</button>}
       </div>
+      <div className="row2">
+        {deleting ? <>
+          <span>Remove this item from the library? Your files and existing clips stay intact.</span>
+          <button className="btn sm" onClick={() => setDeleting(false)}>Cancel</button>
+          <button className="btn sm" onClick={async () => { try {
+            await del("/api/assets/" + a.id); reload();
+          } catch (e) { setDeleting(false); setMsg({ ok: false, text: e instanceof Error ? e.message : String(e) }); } }}>Delete from library</button>
+        </> : <button className="btn sm" onClick={() => setDeleting(true)}>Delete</button>}
+      </div>
       {msg && <div role="status" className={msg.ok ? "tag ok" : "tag flag"} style={{ whiteSpace: "normal", justifySelf: "start" }}>{msg.text}</div>}
       {open && d && (
         <div style={{ display: "grid", gap: 8, fontSize: 13 }}>
@@ -67,6 +77,11 @@ function AssetCard({ a, campaign, campaigns, reload }: { a: AssetRow; campaign: 
           </tbody></table>
           {d.notes && <div className="muted" style={{ fontSize: 12.5 }}>{d.notes}</div>}
           <div className="row2">
+            {a.type === "music" && d.origin === "meta_sound_collection" && d.has_lyrics !== "no" &&
+              <button className="btn sm" onClick={() => act(() => fetch("/api/assets/" + a.id, {
+                method: "PATCH", headers: { "Content-Type": "application/json", "X-ClipOps": "1" },
+                body: JSON.stringify({ has_lyrics: "no" }),
+              }).then(r => { if (!r.ok) throw new Error("Could not save."); }), "Marked as instrumental.")}>I confirm this is instrumental</button>}
             <button className="btn sm" onClick={() => act(() => post(`/api/assets/${a.id}/verify`).then((r) => { if (!(r as { hash_ok: boolean }).hash_ok) throw new Error("The file no longer matches its recorded hash."); }), "File matches its recorded hash.")}>Verify file</button>
             <button className="btn sm" onClick={() => act(() => fetch(`/api/assets/${a.id}`, { method: "PATCH", headers: { "Content-Type": "application/json", "X-ClipOps": "1" }, body: JSON.stringify({ owner_confirmed: !d.owner_confirmed }) }).then((r) => { if (!r.ok) throw new Error("Could not save."); }), d.owner_confirmed ? "Confirmation removed." : "Marked as confirmed by you.")}>{d.owner_confirmed ? "Remove my confirmation" : "I confirm this record"}</button>
             <button className="btn sm" onClick={() => act(() => fetch(`/api/assets/${a.id}`, { method: "PATCH", headers: { "Content-Type": "application/json", "X-ClipOps": "1" }, body: JSON.stringify({ use_scope: d.use_scope === "publication" ? "experiment" : "publication" }) }).then((r) => { if (!r.ok) throw new Error("Could not save."); }), "Scope changed.")}>{d.use_scope === "publication" ? "Limit to experiments" : "Mark fit for posts"}</button>
@@ -86,6 +101,74 @@ function AssetCard({ a, campaign, campaigns, reload }: { a: AssetRow; campaign: 
       )}
     </article>
   );
+}
+
+type Watch = { token: string; kind: "music" | "sfx" };
+const WATCH_KEY = "clipops-meta-watch";
+const META_CATALOG = "https://www.facebook.com/sound/collection/";
+
+function SoundCollectionDownload({ kind, reload }: { kind: "music" | "sfx"; reload: () => void }) {
+  const [watch, setWatch] = useState<Watch | null>(() => {
+    try { return JSON.parse(sessionStorage.getItem(WATCH_KEY) ?? "null"); } catch { return null; }
+  });
+  const [msg, setMsg] = useState(""), [opening, setOpening] = useState(false);
+  const setSession = (next: Watch | null) => {
+    setWatch(next);
+    if (next) sessionStorage.setItem(WATCH_KEY, JSON.stringify(next)); else sessionStorage.removeItem(WATCH_KEY);
+  };
+  useEffect(() => {
+    if (!watch) return;
+    let busy = false, gone = false;
+    const check = async () => {
+      if (busy || gone) return;
+      busy = true;
+      try {
+        const r = await post<{active: boolean; added: {title: string; type: string}[]; problem: string}>(
+          "/api/assets/meta-download-watch/poll?token=" + encodeURIComponent(watch.token)
+        );
+        if (gone) return;
+        if (!r.active) {
+          setSession(null);
+          setMsg(r.problem || "Download listening ended. Open Sound Collection again to start another session.");
+        } else if (r.added.length) {
+          setMsg("Added to " + (watch.kind === "music" ? "Music" : "Sound effects") + ": " + r.added.map(a => a.title).join(", ") + ".");
+          reload();
+        } else if (r.problem) setMsg(r.problem);
+      } catch {
+        if (!gone) setMsg("Could not check Downloads. The app will try again while Assets is open.");
+      } finally { busy = false; }
+    };
+    const timer = window.setInterval(() => { void check(); }, 3500);
+    const onFocus = () => { if (!document.hidden) void check(); };
+    document.addEventListener("visibilitychange", onFocus);
+    void check();
+    return () => { gone = true; window.clearInterval(timer); document.removeEventListener("visibilitychange", onFocus); };
+  }, [watch, reload]);
+
+  const start = async () => {
+    const tab = window.open("about:blank", "_blank");
+    if (!tab) { setMsg("Allow pop-ups for the local app to open Sound Collection."); return; }
+    tab.opener = null;
+    setOpening(true);
+    try {
+      const next = await post<Watch>("/api/assets/meta-download-watch/start?kind=" + kind);
+      setSession(next); setMsg("");
+      tab.location.replace(META_CATALOG);
+    } catch (error) { tab.close(); setMsg(error instanceof Error ? error.message : String(error)); }
+    finally { setOpening(false); }
+  };
+
+  return <div className="card" style={{ display: "grid", gap: 8 }}>
+    <div className="row2">
+      <button className="btn primary" disabled={opening} onClick={start}>Open Sound Collection ↗</button>
+      {watch && <button className="btn sm" onClick={() => { setSession(null); setMsg("Stopped checking Downloads."); }}>Stop listening</button>}
+    </div>
+    <div className="muted" style={{ fontSize: 12.5 }}>
+      {watch ? "Listening for new official " + (watch.kind === "music" ? "music" : "sound effect") + " downloads. Return here after clicking Download in Meta."
+        : "Opens Meta in a new tab and listens in your default Downloads folder for 15 minutes. Start in Music for songs or Sound effects for effects. Files without a verified Meta download mark are not imported automatically."}
+    </div>
+    {msg && <span role="status">{msg}</span>}
+  </div>;
 }
 
 function ImportMetaTrack({ reload }: { reload: () => void }) {
@@ -242,6 +325,7 @@ export function AssetsPage() {
             <button className="btn" onClick={() => post<{ added: number; skipped: number; problems: string[] }>("/api/assets/seed").then((r) => { setMsg(`Imported ${r.added} project file${r.added === 1 ? "" : "s"}${r.skipped ? `; ${r.skipped} already there` : ""}${r.problems.length ? `; ${r.problems.length} problem${r.problems.length === 1 ? "" : "s"}: ${r.problems[0]}` : ""}.`); load(); })}>Import project audio and footage</button>
             {msg && <span role="status" className="muted" style={{ fontSize: 12.5 }}>{msg}</span>}
           </div>
+          {(tab === "music" || tab === "sfx") && <SoundCollectionDownload kind={tab} reload={load} />}
           {tab === "music" && <ImportMetaTrack reload={load} />}
           <AddAsset reload={load} />
           {shown.length === 0 ? <div className="card"><p>{rows.length === 0 && archivedCount > 0 && arch === "hide" ? `Everything here is archived (${archivedCount}). Import the project's current audio, or choose “Show archived too”.` : rows.length === 0 ? "The library is empty. Import the project's own audio and authorised footage, or add a file you are licensed to use." : "Nothing matches these filters."}</p></div> : (

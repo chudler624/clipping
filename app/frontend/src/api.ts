@@ -19,3 +19,5 @@ async function call<T>(method: string, url: string, body?: unknown): Promise<T> 
 export const get = <T,>(u: string) => call<T>("GET", u);
 export const post = <T,>(u: string, b?: unknown) => call<T>("POST", u, b ?? {});
 export const put = <T,>(u: string, b?: unknown) => call<T>("PUT", u, b ?? {});
+
+export const del = <T,>(u: string) => call<T>("DELETE", u);

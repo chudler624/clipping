@@ -9,12 +9,13 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "clipops-meta-"));
   const file = path.join(dir, "test-tone.wav");
+  const downloads = path.join(dir, "Downloads"); fs.mkdirSync(downloads);
   execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=1", file], {windowsHide: true});
   const port = process.env.E2E_PORT || "8787";
   const base = "http://127.0.0.1:" + port;
   const server = spawn(process.env.APP_PYTHON || "python", ["-c",
     "import uvicorn; from backend.main import create_app; from backend.settings import Settings; s=Settings(); uvicorn.run(create_app(s),host=s.host,port=s.port,log_level='warning')"
-  ], { cwd: path.join(__dirname, ".."), env: {...process.env, CLIPOPS_DATA_DIR: dir, CLIPOPS_PORT: port}, stdio: "inherit", windowsHide: true });
+  ], { cwd: path.join(__dirname, ".."), env: {...process.env, CLIPOPS_DATA_DIR: dir, CLIPOPS_PORT: port, CLIPOPS_DOWNLOADS_DIR: downloads}, stdio: "inherit", windowsHide: true });
   let browser;
   try {
     let ok = false;
@@ -50,7 +51,27 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
     assert(Number.isFinite(duration) && duration > 0);
     await page.reload();
     await page.getByText("Browser test tone", {exact:true}).waitFor();
+    const context = page.context();
+    await context.route("https://www.facebook.com/sound/collection/", route => route.fulfill({body:"Simulated official catalog"}));
+    const popupReady = context.waitForEvent("page");
+    await page.getByRole("button",{name:/Open Sound Collection/}).click();
+    const popup = await popupReady;
+    await popup.waitForURL("https://www.facebook.com/sound/collection/");
+    const added = path.join(downloads,"Watch test.wav");
+    execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "sine=frequency=660:duration=1", added], {windowsHide: true});
+    fs.writeFileSync(added + ":Zone.Identifier", "[ZoneTransfer]\nZoneId=3\nHostUrl=https://lookaside.facebook.com/sound/download/?audio_resource_id=2542121732836270\n");
+    await page.getByText("Watch test", {exact:true}).waitFor({timeout:16000});
+    const card = page.getByRole("article",{name:"Watch test",exact:true});
+    const autoPlayer=card.locator("audio");
+    assert(await autoPlayer.evaluate(async a => { await a.play(); return a.duration > 0; }));
+    await card.getByRole("button",{name:"Delete",exact:true}).click();
+    await card.getByRole("button",{name:"Delete from library",exact:true}).click();
+    await card.waitFor({state:"detached"});
+    await page.reload();
+    assert.equal(await page.getByText("Watch test",{exact:true}).count(),0);
+    assert(fs.existsSync(added));
     assert.equal(pageErrors.length, 0, pageErrors.join("; "));
+    console.log("PASS opens Meta tab, imports browser-marked download automatically, plays it, and removes only its library entry");
     console.log("PASS file picker, terms confirmation, local import, browser playback, persistence on reload");
   } finally {
     if (browser) await browser.close();
