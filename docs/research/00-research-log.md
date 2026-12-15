@@ -277,3 +277,12 @@ architecture were done by Opus in the main session.
 - VERIFIED (execution): contextual B-roll run by the app itself on :8765 (4 proposed per clip, none used; source not authorised on that record so not searched) and on an isolated copy with simulated authorisation (episode searched: P03 6 shots/0 person-free, P05 21/1; all rejected with reasons). Footage branch proven only with synthetic fixtures.
 - VERIFIED (disk + DB): no third authorised episode exists (`app/docs/story-edit/new-episode-inventory.md`).
 - UNKNOWN: how the mix sounds (never listened); whether any edit helps a clip. Suites: see `app/docs/story-edit/final-report.md`.
+
+## 2026-12-15 (revision 3: intake, disclosure, editorial defaults, audio)
+- VERIFIED (real pages): reachclipping.com/TJR and the Content Rewards TJR campaign page are public; rules imported (no logos, no AI content, #TJR, 5,000 min views); reference materials gated until join; YouTube channel listing/RSS unavailable unauthenticated; oEmbed works. Other clippers' clips on the campaign page are never source.
+- VERIFIED (source reading): Content Rewards FTC guide (contentrewards.com/ftc-compliance) read 2026-12-15 and encoded: overlay, caption-top, native control, spoken (conditional), thumbnail (YouTube, conditional). Accepted/refused wordings recorded in `app/backend/disclosure.py`.
+- VERIFIED (execution + frames): measured defect on real P03 clean export: disclosure box overlapped headline box (286 vs 268 px); fixed by derived preset; corrected P03 `ver_6a8ffa8d26` frames viewed; face-box measurements INFERRED.
+- VERIFIED (execution): live owner migration 0008→0010 after backup (sha256 86b982f9…d1d739), rehearsal on copy, snapshot compare (7 approvals, 21 version hashes identical).
+- VERIFIED (files/decode/browser): 5 beds + 4 SFX synthesised with numpy, play in the app. UNKNOWN: how they sound (never heard).
+- UNKNOWN: platform native paid-partnership menus today; commercial use of Momentrix / Voice Tap sounds (references only).
+- Suites on final code: app 693 passed, fork 523 passed/1 skipped, project 459 passed.

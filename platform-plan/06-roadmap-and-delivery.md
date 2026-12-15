@@ -220,3 +220,6 @@ Owner instance (8765) now runs `app-story-edit` after a verified backup and rehe
 
 ## 13. Status update 2026-12-15 (Story Edit completion)
 Stage E (human controls), F (near-miss in production), G (catalog 1.4.0, wide view render-proven), section 33 (Clean/Story at production start) and contextual B-roll are built on `app-story-edit` (local only). Owner instance 8765 is on migration 0008 with revision-2 P03/P05 versions. Blocked on the owner: listening test, Serhant source authorisation record, clearance of music/footage, and a second authorised episode (official brief + source link + authorisation note) for independent proof of discovery, the production chain and the footage B-roll branch. See `app/docs/story-edit/final-report.md`.
+
+## Revision 3 delivered (2026-12-15)
+Campaign intake from pasted links (brief / channel / video / direct asset kept apart), per-campaign disclosure plan with blocking unknowns, owner-retired editorial techniques (floating chip, blurred wide view), archived asset library with five new original audition beds, one corrected P03 version. Open: exact TJR source from Casey, no-watermark export decision (frozen engine), TJR disclosure wording, audition of beds. See `app/docs/story-edit/revision-3-report.md`.
