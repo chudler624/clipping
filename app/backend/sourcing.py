@@ -223,6 +223,15 @@ def _name_from(page_title: str, h1: str, fallback: str) -> str:
     return fallback
 
 
+SEO_NAME = re.compile(r"(Views Before Fees|^Reach Clipping Campaign\b|\|\s*Content Rewards\s*$)", re.I)
+
+
+def _auto_name(current: str, page_titles: list[str]) -> bool:
+    """True when a campaign's saved name is a page's search-engine title (an earlier import's guess), never a name the owner typed."""
+    cur = (current or "").strip()
+    return bool(cur) and (cur in {t.strip() for t in page_titles if t} or bool(SEO_NAME.search(cur)))
+
+
 def _fresh_key(session, name: str) -> str:
     base = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40] or "campaign"
     key, n = base, 1
@@ -310,6 +319,9 @@ def intake(session, *, campaign_url: str = "", requirements_url: str = "", sourc
         created = True
     if existing and not existing.url and found["campaign_page"]:
         existing.url = found["campaign_page"]["url"]
+    if existing and name and existing.name != name and _auto_name(existing.name, [rd.get("title", "") for rd in (cp, bp) if rd]):
+        audit(session, "campaign.renamed", "campaign", existing.id, {"from": existing.name, "to": name, "why": "the earlier name was a page's search-engine title, not the campaign's own heading"})
+        existing.name = name[:120]
     today = IN._today()
     texts = []
     if cp and cp["state"] == "ok":

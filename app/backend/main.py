@@ -631,7 +631,9 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
     @app.get("/api/campaigns/{campaign_id}/intake")
     def campaign_intake(campaign_id: str, s=Depends(db)):
         r = SRC.latest_report(s, campaign_id)
-        return r if r is not None else no_campaign()
+        if r is not None:
+            return r
+        return {"report": None} if s.get(M.Campaign, campaign_id) else no_campaign()          # a campaign added another way has no report yet: not an error
 
     @app.post("/api/campaigns/{campaign_id}/source-leads", status_code=201)
     def add_source_lead(campaign_id: str, body: LeadIn, s=Depends(db)):

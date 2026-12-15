@@ -87,7 +87,7 @@ const PAGE_STATE: Record<string, string> = { ok: "Read", gated: "Needs a login o
 function IntakeCard({ id, reload }: { id: string; reload: () => void }) {
   const [rep, setRep] = useState<IntakeReport | null>(null), [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState(false), [url, setUrl] = useState(""), [text, setText] = useState("");
   const [fileFor, setFileFor] = useState<string | null>(null), [path, setPath] = useState(""), [confirm, setConfirm] = useState<Record<string, boolean>>({});
-  const load = useCallback(() => { get<IntakeReport>(`/api/campaigns/${id}/intake`).then(setRep).catch(() => setRep(null)); }, [id]);
+  const load = useCallback(() => { get<IntakeReport | { report: null }>(`/api/campaigns/${id}/intake`).then((r) => setRep("campaign" in r ? r : null)).catch(() => setRep(null)); }, [id]);
   useEffect(load, [load]);
   const act = async (fn: () => Promise<unknown>) => { setBusy(true); setErr(null); try { await fn(); load(); reload(); } catch (e) { setErr(errText(e)); } finally { setBusy(false); } };
   if (!rep) return null;

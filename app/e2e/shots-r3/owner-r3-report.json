@@ -1,0 +1,88 @@
+{
+ "results": [
+  {
+   "name": "R1 paste the two TJR links in the normal app: campaign saved, rules imported, channels listed as places to look",
+   "ok": true,
+   "secs": 1,
+   "detail": {
+    "campaigns_before": 2,
+    "name": "TJR $100,000 Clipping Campaign",
+    "next": "Next step: Paste one exact video link from a listed channel (or choose a file you are authorised to use). A channel is where to look; it is not a video the app can produce from."
+   }
+  },
+  {
+   "name": "R2 the exact production blockers for TJR: a channel is not footage, logos are not allowed, no disclosure wording is guessed",
+   "ok": true,
+   "secs": 0,
+   "detail": "No source footage is registered yet. The campaign lists channels, which are places to look and not footage: paste one exact video link, or enter the path of a file you are authorised to use (Source footage, below). | The campaign's rules say logos of any kind are not allowed. The renderer always burns a platform watermark into its export, and a watermark is a logo, so nothing is rendered for this campaign until a no-watermark export exists. | Choose the paid-promotion wording for this campaign first (Campaign page, Paid-promotion disclosure). It is burned into the opening of every render, and the brief does not state one, so the app will not guess."
+  },
+  {
+   "name": "R3 the disclosure card for TJR: wording unset blocks, five requirements are kept apart on each platform",
+   "ok": true,
+   "secs": 0.5,
+   "detail": {
+    "unset": "No disclosure wording has been chosen for this campaign. The campaign's brief does not state one, so the app will not guess."
+   }
+  },
+  {
+   "name": "R4 Serhant keeps its earlier default, labelled as not a campaign rule",
+   "ok": true,
+   "secs": 0.1,
+   "detail": "Chosen: #ad earlier project default, not a campaign rule · overlay 3 s"
+  },
+  {
+   "name": "R5 audio library: every earlier item is archived from default browsing (kept, not deleted); new beds and effects are playable",
+   "ok": true,
+   "secs": 1.4,
+   "detail": {
+    "hidden": "21 archived items hidden",
+    "beds": [
+     "Preview Dark Trap: 40.0 s",
+     "Preview Night Drive: 40.0 s",
+     "Preview Pluck Stroll: 40.0 s",
+     "Preview Pocket Funk: 40.0 s",
+     "Preview Soft Hop: 40.0 s"
+    ],
+    "sfx": [
+     "Preview Double Pop: 0.35 s",
+     "Preview Short Riser: 1.60 s",
+     "Preview Soft Whoosh: 0.90 s",
+     "Preview Sub Drop: 1.20 s"
+    ],
+    "archived_sfx_view": 11,
+    "archived_music_view": 7
+   }
+  },
+  {
+   "name": "R6 rights: the new audio is local preview only and cannot go to Ready to Post",
+   "ok": true,
+   "secs": 0,
+   "detail": {
+    "states": [
+     "local_preview_only"
+    ],
+    "publication_check": 409
+   }
+  },
+  {
+   "name": "R7 packaging on a rehearsal copy: the disclosure plan with manual posting instructions",
+   "ok": true,
+   "secs": 0.3,
+   "detail": {
+    "disclosure_checks": [
+     "Disclosure wording chosen (accepted by the guide) Passed Chosen wording: “#ad” (this campaign's earlier project default; choose a wording on the campaign page to replace it). Accepted by the",
+     "Caption starts with the chosen disclosure Passed The caption starts with “#ad”, before the headline and the hashtags.",
+     "On-screen disclosure (measured) Not checked added by the render preset; not measured by this verifier. Check it in the player before posting.",
+     "Spoken disclosure, if you appear or speakI confirm"
+    ]
+   }
+  },
+  {
+   "name": "R8 no console errors",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  }
+ ],
+ "errors": []
+}

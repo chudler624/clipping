@@ -245,3 +245,25 @@ def test_api_two_links_then_a_video_then_a_file_then_authorise(settings, tmp_pat
     assert reg.json()["authorized"] is False and reg.json()["origin_url"] == lead["url"]
     assert c.get(f"/api/campaigns/{cid}/intake").json()["next"]["code"] == "authorise"
     assert c.post(f"/api/source-leads/{lead['id']}/acquire", headers=H, json={"confirm_campaign_supplied": True}).status_code == 400    # a video lead is not a direct asset
+
+
+from backend import sourcing as SRC
+
+
+def test_an_earlier_imports_search_engine_title_is_replaced_by_the_pages_own_heading_and_audited(session, settings):
+    from backend import intake as IN, models as M2
+    # what the OLD import saved: the page's SEO title as the campaign name
+    r0 = SRC.intake(session, campaign_url=CP, requirements_url=None, source_url=None, brief_text=None, fetcher=Fake({CP: ok(CAMPAIGN_HTML)}))
+    camp = session.get(M2.Campaign, r0["campaign_id"]); camp.name = "Reach Clipping Campaign: $0.50/1K Views Before Fees"; session.commit()
+    r = SRC.intake(session, campaign_url=CP, requirements_url=BP, source_url=None, brief_text=None, fetcher=Fake({CP: ok(CAMPAIGN_HTML), BP: ok(BRIEF_HTML)}))
+    assert r["campaign_id"] == camp.id and session.get(M2.Campaign, camp.id).name == "TJR $100,000 Clipping Campaign"
+    ev = [e for e in session.query(M2.AuditEvent).filter(M2.AuditEvent.action == "campaign.renamed")]
+    assert len(ev) == 1 and "Views Before Fees" in ev[0].data_json
+
+
+def test_a_name_the_owner_chose_is_never_replaced(session, settings):
+    from backend import models as M2
+    r0 = SRC.intake(session, campaign_url=CP, requirements_url=None, source_url=None, brief_text=None, fetcher=Fake({CP: ok(CAMPAIGN_HTML)}))
+    session.get(M2.Campaign, r0["campaign_id"]).name = "My TJR test"; session.commit()
+    SRC.intake(session, campaign_url=CP, requirements_url=BP, source_url=None, brief_text=None, fetcher=Fake({CP: ok(CAMPAIGN_HTML), BP: ok(BRIEF_HTML)}))
+    assert session.get(M2.Campaign, r0["campaign_id"]).name == "My TJR test"
