@@ -397,7 +397,7 @@ def test_meta_download_watch_imports_new_marked_files_only(client, settings, tmp
     mark(old, official)
     start = client.post("/api/assets/meta-download-watch/start?kind=sfx", headers=H).json()
     good_file = wav(d / "Click.wav", freq=200)
-    mark(good_file, official)
+    mark(good_file, official + chr(0))
     mark(wav(d / "Spoof.wav", freq=300), "https://lookaside.facebook.com.bad.test/sound/download/?audio_resource_id=123456")
     wav(d / "Unknown.wav", freq=400)
     def poll(token=start["token"]):

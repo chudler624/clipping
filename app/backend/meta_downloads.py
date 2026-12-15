@@ -38,7 +38,11 @@ def from_zone(path: Path) -> tuple[str, str | None] | None:
     try:
         with open(str(path) + ":Zone.Identifier", encoding="utf-8-sig", errors="replace") as file:
             tags = dict(line.strip().split("=", 1) for line in file.read(8192).splitlines() if "=" in line)
-        host, ref = (urlsplit(tags.get(k, "")) for k in ("HostUrl", "ReferrerUrl"))
+        # Edge can terminate the last Zone.Identifier value with a NUL.
+        values = [tags.get(k, "").strip().rstrip(chr(0)).strip() for k in ("HostUrl", "ReferrerUrl")]
+        if any(chr(0) in value for value in values):
+            return None
+        host, ref = (urlsplit(value) for value in values)
     except (OSError, ValueError):
         return None
     if host.scheme != "https" or host.username or host.password or host.netloc != host.hostname:
