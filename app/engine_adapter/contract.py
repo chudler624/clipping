@@ -3,13 +3,14 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from . import CONTRACT
+from . import story as ST
 from .profiles import PROFILES, PROJECT_ROOT, PROTECTED_DIRS, get_profile, known
 
 __all__ = ["ContractError", "validate_render_request", "validate_verify_request", "PROJECT_ROOT", "CONTRACT"]
 
 ID_RX = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 RENDER_FIELDS = {"contract", "command", "request_id", "profile", "preset", "out_dir", "spec"}
-SPEC_FIELDS = {"start_k", "end_k", "payoff_k", "headline", "emphasis", "headline_layout", "trim_start_s", "trim_end_s", "caption_fixes", "style"}
+SPEC_FIELDS = {"start_k", "end_k", "payoff_k", "headline", "emphasis", "headline_layout", "trim_start_s", "trim_end_s", "caption_fixes", "style", "story"}
 STYLE_BOUNDS = {"headline_y": (-3, 1), "caption_y": (-4, 1), "headline_size": (-3, 2), "caption_size": (-3, 2)}      # steps from the preset; mirrors backend.interpret
 PLAIN = re.compile(r"[^\x00-\x1f\x7f<>]{1,40}")
 VERIFY_FIELDS = {"contract", "command", "request_id", "profile", "mp4", "engine_dir", "out_file", "expected", "prefs"}
@@ -105,6 +106,11 @@ def validate_render_request(req: dict, storage_root: Path) -> dict:
         if not isinstance(st, dict) or any(k not in STYLE_BOUNDS or isinstance(v, bool) or not isinstance(v, int) or not (STYLE_BOUNDS[k][0] <= v <= STYLE_BOUNDS[k][1]) for k, v in st.items()):
             raise ContractError("style", f"style keys must be among {sorted(STYLE_BOUNDS)} with whole-number steps inside the safe range")
         out["spec"]["style"] = dict(st)
+    if spec.get("story") is not None:
+        try:
+            out["spec"]["story"] = ST.validate_story(spec["story"], Path(storage_root))
+        except ST.StoryError as e:
+            raise ContractError(e.code, e.message)
     out["out_dir"] = _safe_path(req.get("out_dir"), Path(storage_root), "out_dir", must_not_exist=True)
     return out
 

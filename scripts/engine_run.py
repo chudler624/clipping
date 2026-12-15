@@ -145,6 +145,8 @@ def render(out: Path, prepared: Path, chosen: list[dict], words: list[dict], ali
                         "keywords": kw})
         if d.get("headline_layout"):       # fork patch 8: a position/size chosen by the headline placement check
             moments[-1]["headline_layout"] = d["headline_layout"]
+        if d.get("story"):                 # fork patch 11: Story Edit zooms and graphics (explicit clip times; validated by the fork)
+            moments[-1]["story"] = d["story"]
     jdump(work / "moments.json", moments)
     shutil.copyfile(yaml_path, out / "clipper.yaml")
     R._unload_loaded()

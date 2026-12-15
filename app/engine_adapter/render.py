@@ -7,7 +7,7 @@ the engine's runtime-spec file, which the production script writes into runs/v33
 from __future__ import annotations
 import contextlib, hashlib, json, shutil, subprocess, sys, threading, time
 from pathlib import Path
-from . import CONTRACT, cut, style as ST
+from . import CONTRACT, cut, story as SE, style as ST
 from .profiles import PROFILES, PROJECT_ROOT, CLIPSMITH_ROOT, get_profile
 
 
@@ -87,6 +87,10 @@ def render_version(req: dict, emit) -> dict:
             plan["start_reason"] = plan["end_reason"] = f"app revision {req['request_id']}"
             dec = mods["DR"].decision_of({"plan": plan, "headline": s["headline"], "emphasis": s["emphasis"], "candidate_id": 0,
                                           "render_key": "v"}, sents, aliases, rules3)
+            story = s.get("story") or None
+            engine_story = SE.to_engine(story) if story else None
+            if engine_story:
+                dec["story"] = engine_story                   # picked up by scripts/engine_run.render and passed to the fork (patch 11)
             preset_path = prof["presets"][req["preset"]]
             applied_style = {}
             if s.get("style"):
@@ -120,7 +124,25 @@ def render_version(req: dict, emit) -> dict:
     if not src_mp4.exists():
         raise AdapterFailure("no_output", f"the engine reported success but {src_mp4} does not exist", stage)
     dst = out_dir / "clip.mp4"
-    shutil.copyfile(src_mp4, dst)
+    story_report = None
+    if story and story.get("audio"):
+        stage = "story_audio"
+        emit({"event": "stage", "stage": "story_audio", "percent": 96})
+        try:
+            audio_meas = SE.mix(src_mp4, dst, story["audio"], float(card["duration_render_s"]))
+        except SE.StoryError as e:
+            raise AdapterFailure(e.code, e.message, stage)
+        if audio_meas["video_md5_before"] != audio_meas["video_md5_after"]:
+            raise AdapterFailure("story_audio_video_changed", "the audio step changed the video stream, which it must only copy", stage)
+    else:
+        audio_meas = None
+        shutil.copyfile(src_mp4, dst)
+    if story:
+        ass_files = sorted((out_dir / "engine" / "render" / "v" / "ep" / "work").glob("*.story.ass"))
+        story_report = {"requested": {k: story.get(k) for k in ("zooms", "graphics")}, "audio_requested": bool(story.get("audio")), "audio_measurement": audio_meas,
+                        "renderer_story_ass": _rel(out_dir, ass_files[0]) if ass_files else None, "renderer_story_ass_sha256": sha256_file(ass_files[0]) if ass_files else None,
+                        "music_used": [{k: story["audio"]["music"][k] for k in ("asset_id", "title", "sha256", "rights_state")}] if story.get("audio") and story["audio"].get("music") else [],
+                        "sfx_used": [{k: e[k] for k in ("asset_id", "title", "sha256", "t", "db")} for e in (story.get("audio") or {}).get("sfx", [])]}
     erd = out_dir / "engine" / "render" / "v"
     preset = preset_path
     result = {
@@ -136,6 +158,8 @@ def render_version(req: dict, emit) -> dict:
                       "srt": _rel(out_dir, card.get("srt")), "ass": _rel(out_dir, card.get("ass"))},
         "wall_s": round(time.perf_counter() - t0, 1),
     }
+    if story_report:
+        result["story_edit"] = story_report
     (out_dir / "result.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
     emit({"event": "stage", "stage": "done", "percent": 100})
     return result

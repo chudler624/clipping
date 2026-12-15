@@ -1,0 +1,149 @@
+"""Story Edit in the adapter: strict request validation, hash-pinned audio, and the dialogue-first mix measured on the file it writes (real ffmpeg)."""
+import hashlib, json, math, shutil, struct, subprocess, wave
+from pathlib import Path
+import pytest
+from engine_adapter import story as SE, contract as C
+from engine_adapter.profiles import PROJECT_ROOT
+
+pytestmark = pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg needed")
+
+
+def sha(p):
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def tone(path, freq, seconds, amp=0.3, sr=48000):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+        w.writeframes(b"".join(struct.pack("<h", int(32767 * amp * math.sin(2 * math.pi * freq * i / sr))) for i in range(int(sr * seconds))))
+    return path
+
+
+@pytest.fixture
+def storage(tmp_path):
+    return tmp_path / "storage"
+
+
+def audio_req(storage, **over):
+    a = tone(storage / "assets" / "bed.wav", 220, 6)
+    s = tone(storage / "assets" / "hit.wav", 880, 0.3)
+    base = {"music": {"asset_id": "ast_bed", "title": "Bed", "path": str(a), "sha256": sha(a), "rights_state": "local_preview_only", "start_s": 0, "level_db_under_dialogue": -17},
+            "sfx": [{"asset_id": "ast_hit", "title": "Hit", "path": str(s), "sha256": sha(s), "t": 2.0, "db": -12, "why": "figure"}]}
+    base.update(over)
+    return base
+
+
+def test_empty_and_picture_only_stories_validate(storage):
+    assert SE.validate_story({}, storage) == {"zooms": [], "graphics": []}
+    z = {"start": 1, "end": 2.5, "zoom": 1.1}
+    g = {"kind": "stat", "start": 2, "end": 4, "figure": "$20M"}
+    out = SE.validate_story({"zooms": [z], "graphics": [g]}, storage)
+    assert out["zooms"][0]["zoom"] == 1.1 and out["graphics"][0]["figure"] == "$20M" and "audio" not in out
+    assert SE.to_engine(out) == {"zooms": out["zooms"], "graphics": out["graphics"]}
+    assert SE.to_engine({"zooms": [], "graphics": []}) is None
+
+
+@pytest.mark.parametrize("bad", [
+    {"zooms": [{"start": 1, "zoom": 1.1}]}, {"zooms": [{"start": 1, "end": 2, "zoom": 1.1, "x": 1}]}, {"graphics": [{"kind": "video", "start": 1, "end": 2}]},
+    {"graphics": [{"kind": "stat", "start": 1, "end": 2, "figure": "a\x00b"}]}, {"extra": 1}, {"zooms": [{"start": 1, "end": 2, "zoom": True}]},
+    {"zooms": [{"start": 0, "end": 1, "zoom": 1.1}] * 13}])
+def test_malformed_stories_are_refused(storage, bad):
+    with pytest.raises(SE.StoryError):
+        SE.validate_story(bad, storage)
+
+
+def test_audio_files_must_be_inside_the_asset_library_and_hash_pinned(storage, tmp_path):
+    outside = tone(tmp_path / "elsewhere" / "x.wav", 300, 2)
+    m = {"asset_id": "a", "title": "x", "path": str(outside), "sha256": sha(outside)}
+    with pytest.raises(SE.StoryError) as e:
+        SE.validate_story({"audio": {"music": m}}, storage)
+    assert e.value.code == "story_audio_path"
+    inside = tone(storage / "assets" / "ok.wav", 300, 2)
+    with pytest.raises(SE.StoryError) as e:
+        SE.validate_story({"audio": {"music": {**m, "path": str(inside), "sha256": "nothex"}}}, storage)
+    assert e.value.code == "story_audio_hash"
+    with pytest.raises(SE.StoryError):
+        SE.validate_story({"audio": {"music": {**m, "path": str(storage / "assets" / ".." / ".." / "elsewhere" / "x.wav")}}}, storage)
+
+
+def test_contract_accepts_a_story_field_and_rejects_a_bad_one(storage):
+    base = {"contract": "engine-adapter/1", "command": "render-version", "request_id": "r1", "profile": "serhant-v35", "preset": "serhant-v4", "out_dir": str(storage / "out" / "v1"),
+            "spec": {"start_k": 1, "end_k": 3, "payoff_k": 2, "headline": "A grounded headline", "emphasis": [], "story": {"zooms": [{"start": 1, "end": 2.5, "zoom": 1.1}]}}}
+    (storage / "out").mkdir(parents=True)
+    ok = C.validate_render_request(base, storage)
+    assert ok["spec"]["story"]["zooms"][0]["end"] == 2.5
+    base["spec"]["story"] = {"zooms": [{"start": 1, "end": 2.5, "zoom": 1.1, "evil": 1}]}
+    with pytest.raises(C.ContractError):
+        C.validate_render_request(base, storage)
+
+
+@pytest.fixture
+def dialogue(tmp_path):
+    """A 6 s 'rendered clip': testsrc video + a speech-like amplitude-modulated tone, loudness near the engine's -16 LUFS."""
+    out = tmp_path / "clip.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=320x568:rate=30:duration=6", "-f", "lavfi", "-i", "sine=frequency=300:sample_rate=48000:duration=6",
+                    "-af", "tremolo=f=4:d=0.9,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000", "-c:v", "libx264", "-crf", "20", "-c:a", "aac", "-b:a", "160k", "-t", "6", str(out)], check=True)
+    return out
+
+
+def test_mix_keeps_video_untouched_matches_loudness_and_reports_what_it_wrote(storage, dialogue, tmp_path):
+    au = SE.validate_story({"audio": audio_req(storage)}, storage)["audio"]
+    out = tmp_path / "mixed.mp4"
+    m = SE.mix(dialogue, out, au, 6.0)
+    assert m["video_md5_before"] == m["video_md5_after"]                      # the video stream was copied bit-for-bit
+    assert abs(m["final_lufs"] - m["dialogue_only_lufs"]) <= 0.35, m          # not simply louder than the dialogue-only control
+    assert m["final_true_peak_dbtp"] <= -1.0, m                               # limited, no clipping
+    assert m["audio_packets"]["ok"], m["audio_packets"]
+    assert m["music_gain_db"] is not None and m["sfx_placed"] == [{"t": 2.0, "db": -12.0, "asset_id": "ast_hit"}]
+    probe = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", str(out)], capture_output=True, text=True).stdout)
+    assert abs(float(probe["format"]["duration"]) - 6.0) < 0.1
+
+
+def test_music_is_ducked_under_speech_and_recovers_in_the_gaps(storage, tmp_path):
+    """Dialogue for the first 3 s, silence for the last 3 s. Ducking must lower the mix during speech and leave the gap alone, compared with the same mix without ducking."""
+    clip = tmp_path / "d.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=320x568:rate=30:duration=6", "-f", "lavfi", "-i", "sine=frequency=300:sample_rate=48000:duration=6",
+                    "-af", "tremolo=f=4:d=0.9,volume=enable='gt(t,3)':volume=0,aresample=48000", "-c:v", "libx264", "-c:a", "aac", "-t", "6", str(clip)], check=True)
+    music = audio_req(storage)["music"]
+    music["level_db_under_dialogue"] = -6                       # a loud bed so ducking is clearly measurable
+    def render(name, duck):
+        au = SE.validate_story({"audio": {"music": music, "ducking": duck}}, storage)["audio"]
+        out = tmp_path / name
+        SE.mix(clip, out, au, 6.0)
+        return out
+    import re
+
+    def lufs(f, a, b):
+        r = subprocess.run(["ffmpeg", "-nostats", "-i", str(f), "-af", f"atrim={a}:{b},ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+        return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1])
+    ducked = render("ducked.mp4", {"threshold": 0.02, "ratio": 8, "attack_ms": 10, "release_ms": 150})
+    flat = render("flat.mp4", {"threshold": 1.0, "ratio": 1, "attack_ms": 10, "release_ms": 150})
+    # mix() loudness-matches each whole file to the dialogue control. With ducking the bed contributes less during speech, so the speech window is quieter relative to the music-only gap
+    speech_minus_gap_ducked = lufs(ducked, 0.6, 2.6) - lufs(ducked, 3.6, 5.8)
+    speech_minus_gap_flat = lufs(flat, 0.6, 2.6) - lufs(flat, 3.6, 5.8)
+    assert speech_minus_gap_ducked < speech_minus_gap_flat - 0.3, (speech_minus_gap_ducked, speech_minus_gap_flat)
+
+
+def test_hash_mismatch_refuses_to_mix(storage, dialogue, tmp_path):
+    req = audio_req(storage)
+    Path(req["music"]["path"]).write_bytes(Path(req["music"]["path"]).read_bytes() + b"\0\0")      # the cleared file changed after clearance
+    au = SE.validate_story({"audio": req}, storage)["audio"]
+    with pytest.raises(SE.StoryError) as e:
+        SE.mix(dialogue, tmp_path / "x.mp4", au, 6.0)
+    assert e.value.code == "story_audio_files" and "hash" in e.value.message
+    assert not (tmp_path / "x.mp4").exists()
+
+
+def test_sfx_only_mix_has_no_music_and_keeps_dialogue(storage, dialogue, tmp_path):
+    req = audio_req(storage); req.pop("music")
+    au = SE.validate_story({"audio": req}, storage)["audio"]
+    m = SE.mix(dialogue, tmp_path / "s.mp4", au, 6.0)
+    assert m["music_gain_db"] is None and m["ducking"] is None and m["video_md5_before"] == m["video_md5_after"] and abs(m["lufs_delta"]) <= 0.35
+
+
+def test_engine_run_hands_the_story_to_the_fork():
+    src = (PROJECT_ROOT / "scripts" / "engine_run.py").read_text(encoding="utf-8")
+    assert 'moments[-1]["story"] = d["story"]' in src
+    rsrc = (PROJECT_ROOT / "app" / "engine_adapter" / "render.py").read_text(encoding="utf-8")
+    assert 'dec["story"] = engine_story' in rsrc
