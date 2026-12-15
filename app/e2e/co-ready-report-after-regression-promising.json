@@ -1,0 +1,41 @@
+{
+ "results": [
+  {
+   "name": "23 After a real restart: publications, money, checks and the confirmed field persist",
+   "ok": true,
+   "secs": 0.1,
+   "detail": ""
+  },
+  {
+   "name": "24 Persisted inspector shows the history, posted caption and hash",
+   "ok": true,
+   "secs": 0.3,
+   "detail": ""
+  },
+  {
+   "name": "25 Keyboard: every control in the inspector is reachable and focus is visible",
+   "ok": true,
+   "secs": 0.2,
+   "detail": ""
+  },
+  {
+   "name": "26 Laptop resolutions: no horizontal scrolling on any workspace",
+   "ok": true,
+   "secs": 18.3,
+   "detail": ""
+  },
+  {
+   "name": "27 Existing Review Studio still works (player, versions, decision panel)",
+   "ok": true,
+   "secs": 0.3,
+   "detail": ""
+  },
+  {
+   "name": "no console errors",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  }
+ ],
+ "errors": []
+}

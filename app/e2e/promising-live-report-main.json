@@ -1,0 +1,98 @@
+{
+ "phase": "main",
+ "base": "http://127.0.0.1:8765",
+ "real_links": true,
+ "results": [
+  {
+   "name": "1 Today opens and shows the Promising Campaigns section without waiting for a marketplace",
+   "ok": true,
+   "secs": 0.3,
+   "detail": "loaded in 208 ms"
+  },
+  {
+   "name": "2 A refresh brings real recommendations (or the saved ones are already there)",
+   "ok": true,
+   "secs": 18.1,
+   "detail": "12 cards"
+  },
+  {
+   "name": "3 Each card says why, what it pays, when it was checked, and what is unknown",
+   "ok": true,
+   "secs": 0,
+   "detail": "Clipping Culture · Content Rewards · Entertainment | Spyro A Realm Beyond - Reveal Clipping | Confirmed open |  | Why it is on this list: Pays $2.00 per 1,000 views; $34,908 of $41,000 budget left; listed about 4d ago. |  | Rate $2.00 per 1,000 views | Budget left $34,908 of $41,000 (read on its page)"
+  },
+  {
+   "name": "4 Confirmed-open and merely-listed campaigns are told apart",
+   "ok": true,
+   "secs": 0,
+   "detail": "8 confirmed open, 4 listed only"
+  },
+  {
+   "name": "5 Unknown values stay unknown (nothing invented)",
+   "ok": true,
+   "secs": 0,
+   "detail": "12 cards list unknowns"
+  },
+  {
+   "name": "6 Inspect shows score components and provenance",
+   "ok": true,
+   "secs": 0.1,
+   "detail": ""
+  },
+  {
+   "name": "7 Open original listing opens a NEW tab on the exact campaign page, safely",
+   "ok": true,
+   "secs": 4.1,
+   "detail": "https://contentrewards.com/c/campaigns/c984f91a-b831-4be3-a2f6-fb50def82e1c -> popup https://contentrewards.com/c/campaigns/c984f91a-b831-4be3-a2f6-fb50def82e1c title: Clipping Culture Clipping Campaign: Up to $2.00/1K Views Before Fees"
+  },
+  {
+   "name": "8 Refresh is polite: a second click inside ten minutes is declined and nothing is duplicated",
+   "ok": true,
+   "secs": 1.6,
+   "detail": "total 56"
+  },
+  {
+   "name": "9 Dismiss removes a card, survives a reload, and can be restored",
+   "ok": true,
+   "secs": 0.2,
+   "detail": "opp_8a66e503aa"
+  },
+  {
+   "name": "10 Restore brings it back",
+   "ok": true,
+   "secs": 0.1,
+   "detail": ""
+  },
+  {
+   "name": "11 Importing creates a campaign through the normal intake and never joins",
+   "ok": true,
+   "secs": 0.9,
+   "detail": "Spyro A Realm Beyond - Reveal Clipping: Imported “Spyro A Realm Beyond - Reveal Clipping” into Campaigns. You have not joined it; open the campaign to review its rules."
+  },
+  {
+   "name": "12 The imported card now offers Open in Campaigns and no second import",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  },
+  {
+   "name": "13 Marketplace sources: checked vs manual vs restricted vs unsupported are distinguished",
+   "ok": true,
+   "secs": 0.1,
+   "detail": ""
+  },
+  {
+   "name": "14 The page made no request to the marketplace on its own (only the owner's click did)",
+   "ok": true,
+   "secs": 0,
+   "detail": "requests seen by the browser to contentrewards.com: 118 (the popup from step 7)"
+  },
+  {
+   "name": "0 No browser errors on the page",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  }
+ ],
+ "errors": []
+}

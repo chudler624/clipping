@@ -1,0 +1,83 @@
+{
+ "results": [
+  {
+   "name": "I1 Paste a campaign link: one request, a preview of what the public page says (unconfirmed)",
+   "ok": true,
+   "secs": 0.4,
+   "detail": ""
+  },
+  {
+   "name": "I2 Field provenance: only what the page states, all unconfirmed; unknowns stay unknown",
+   "ok": true,
+   "secs": 0.1,
+   "detail": ""
+  },
+  {
+   "name": "I3 The owner confirms one value (the rate); it is then owner-confirmed",
+   "ok": true,
+   "secs": 0.1,
+   "detail": ""
+  },
+  {
+   "name": "I4 Duplicate detection: pasting the same link again finds the campaign and makes NO request",
+   "ok": true,
+   "secs": 0.2,
+   "detail": ""
+  },
+  {
+   "name": "I5 Owner-triggered refresh, unchanged page: one request, 'same as last time', no new requirements version",
+   "ok": true,
+   "secs": 0.7,
+   "detail": ""
+  },
+  {
+   "name": "I6 Page changed (closed, budget gone, rate up): changes listed, warnings shown, confirmed rate KEPT",
+   "ok": true,
+   "secs": 0.7,
+   "detail": ""
+  },
+  {
+   "name": "I7 Failed read: recorded, nothing changed, NO retry; the owner is told",
+   "ok": true,
+   "secs": 0.7,
+   "detail": ""
+  },
+  {
+   "name": "I8 A link that cannot be read still saves the campaign and offers the manual fallback",
+   "ok": true,
+   "secs": 0.2,
+   "detail": ""
+  },
+  {
+   "name": "I9 Standard policy helper: 30 min saved as OWNER-CONFIRMED with the policy file as the named source; refused off-marketplace",
+   "ok": true,
+   "secs": 0.2,
+   "detail": ""
+  },
+  {
+   "name": "I10 Requirement change flags an unposted package (never edits it); revalidate clears the flag",
+   "ok": true,
+   "secs": 1.3,
+   "detail": ""
+  },
+  {
+   "name": "I11 Campaign activity: counts, test records apart, last reads; nothing counted as money",
+   "ok": true,
+   "secs": 0.2,
+   "detail": ""
+  },
+  {
+   "name": "I12 Request audit: every request went to a public campaign page on the allowed host, one per owner click",
+   "ok": true,
+   "secs": 0,
+   "detail": "6 requests: 3 distinct pages"
+  },
+  {
+   "name": "no console errors",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  }
+ ],
+ "errors": []
+}

@@ -1,0 +1,20 @@
+{
+ "phase": "after",
+ "base": "http://127.0.0.1:8765",
+ "real_links": true,
+ "results": [
+  {
+   "name": "15 After a restart the saved recommendations and the import are still there",
+   "ok": true,
+   "secs": 0.3,
+   "detail": "12 cards"
+  },
+  {
+   "name": "0 No browser errors on the page",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  }
+ ],
+ "errors": []
+}

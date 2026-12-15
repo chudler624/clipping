@@ -1,0 +1,51 @@
+{
+ "base": "http://127.0.0.1:8765",
+ "results": [
+  {
+   "name": "1 The app loads and 8765 serves the intended build",
+   "ok": true,
+   "detail": "{\"commit\":\"a930956\",\"frontend_assets\":[\"index-DsHIU0mg.css\",\"index-eB5LSmPe.js\"],\"db_revision\":\"0012\"}"
+  },
+  {
+   "name": "2 Campaigns are intact (Serhant, TJR, Reddit, Samsung) and Serhant still has its confirmed watermark rule, assets and platform mappings",
+   "ok": true,
+   "detail": "Serhant: required, confirmed, 3 platform assets on file"
+  },
+  {
+   "name": "3 Clips and approvals are intact; Serhant media plays; P05 and an approved clip download with the recorded hash",
+   "ok": true,
+   "detail": "ver_481962c84b d060559211f2; ver_p06_v35 cd85c1319a5c"
+  },
+  {
+   "name": "4 Serhant's approved versions are unchanged and still read as watermark-required and satisfied",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "5 Samsung: source available, no PNG demand, warnings (not blockers), draft present and unapproved",
+   "ok": true,
+   "detail": "vid 1"
+  },
+  {
+   "name": "6 Ready to Post safeguards: the Samsung draft cannot be packaged while the rule and disclosure are unsettled",
+   "ok": true,
+   "detail": "409 not_approved: Only an approved version can be prepared for posting. Approve this exact version first."
+  },
+  {
+   "name": "7 Today: Promising Campaigns shows real saved data and does not block the page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "8 Test finance is excluded: the real money view has no test records and no estimate presented as income",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 No browser errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "errors": []
+}
