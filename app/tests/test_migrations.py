@@ -4,10 +4,14 @@ re-run over partial work, and concurrent start-ups must serialise."""
 import os, sqlite3, subprocess, sys, tempfile
 from pathlib import Path
 
-from backend.migrate import upgrade
+from alembic.script import ScriptDirectory
+from backend.migrate import config_for, upgrade
 from backend.settings import Settings
 
 APP = Path(__file__).resolve().parents[1]
+
+
+def _head(s): return ScriptDirectory.from_config(config_for(s)).get_current_head()
 
 
 def _cols(path, table): 
@@ -21,7 +25,7 @@ def test_0004_survives_a_half_applied_earlier_run(tmp_path):
     con.execute("ALTER TABLE source ADD COLUMN title VARCHAR"); con.execute("ALTER TABLE source ADD COLUMN origin VARCHAR"); con.commit(); con.close()   # what a crashed run leaves behind
     upgrade(s)
     assert "authorized" in _cols(s.db_path, "source") and "production_run" in [r[0] for r in sqlite3.connect(s.db_path).execute("select name from sqlite_master")]
-    con = sqlite3.connect(s.db_path); assert con.execute("select version_num from alembic_version").fetchone()[0] == "0004"; con.close()
+    con = sqlite3.connect(s.db_path); assert con.execute("select version_num from alembic_version").fetchone()[0] == _head(s); con.close()
 
 
 def test_concurrent_startups_both_succeed(tmp_path):
@@ -32,4 +36,4 @@ def test_concurrent_startups_both_succeed(tmp_path):
     procs = [subprocess.Popen([sys.executable, "-c", code, str(tmp_path)], cwd=APP, env=env, stderr=subprocess.PIPE, text=True) for _ in range(4)]
     errs = [p.communicate()[1] for p in procs]
     assert [p.returncode for p in procs] == [0, 0, 0, 0], "\n".join(e[-300:] for e in errs)
-    con = sqlite3.connect(s.db_path); assert con.execute("select version_num from alembic_version").fetchone()[0] == "0004"; con.close()
+    con = sqlite3.connect(s.db_path); assert con.execute("select version_num from alembic_version").fetchone()[0] == _head(s); con.close()

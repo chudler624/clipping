@@ -304,6 +304,11 @@ def enqueue_headline_job(session, *, clip_id: str, direction: str = "", revision
                        payload={"clip_id": clip_id, "version_id": v.id, "direction": (direction or "")[:120], "revision_id": revision_id})
 
 
+def enqueue_assessment_job(session, *, version_id: str) -> M.Job:
+    v = session.get(M.ClipVersion, version_id)
+    return enqueue_job(session, kind="assess", resource="gpu", key=f"assess:{version_id}:{new_id('a')}", subject=("clip", v.clip_id), max_attempts=1, priority=0, payload={"version_id": version_id})
+
+
 def store_headline_set(session, *, clip_id: str, version_id: str, direction: str, result: dict, job_id: str | None, revision_id: str | None) -> M.HeadlineSet:
     hs = M.HeadlineSet(id=new_id("hls"), clip_id=clip_id, version_id=version_id, direction=direction or "", model=result.get("model"), status=result["status"],
                        payoff=result.get("payoff", ""), message=result.get("message", ""), rejected_json=canon(result.get("rejected", [])), job_id=job_id, revision_id=revision_id)

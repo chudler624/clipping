@@ -376,6 +376,28 @@ class CostEntry(Base):
     at = Column(DateTime, default=now)
 
 
+class Assessment(Base):
+    """One editorial assessment of one exact version (file hash) under one rubric version. Insert-only: a reassessment or an owner check adds a row, history is kept."""
+    __tablename__ = "assessment"
+    id = Column(String, primary_key=True)
+    clip_id = Column(String, ForeignKey("clip.id"), nullable=False, index=True)
+    version_id = Column(String, ForeignKey("clip_version.id"), nullable=False, index=True)
+    file_sha256 = Column(String, nullable=False)
+    rubric_version = Column(String, nullable=False)
+    source = Column(String, nullable=False)            # auto | owner_check
+    method = Column(String, nullable=False)            # e.g. "rules + local model gpt-oss:20b"
+    awarded = Column(Float, nullable=False)
+    assessed_max = Column(Float, nullable=False)
+    coverage = Column(Float, nullable=False)
+    status = Column(String, nullable=False)            # complete | provisional | unscored
+    normalized = Column(Float)                         # provisional estimate only; never presented as a complete score
+    criteria_json = Column(Text, nullable=False)       # criterion -> aspect breakdown with evidence
+    missing_json = Column(Text, default="[]")
+    flags_json = Column(Text, default="{}")            # editorial flags (advisory checks) and measurements used
+    supersedes_id = Column(String)
+    created_at = Column(DateTime, default=now)
+
+
 Index("ix_job_status_resource", Job.status, Job.resource)
 
 
@@ -386,7 +408,7 @@ def _forbid(kind):
     return f
 
 
-for _cls in (ClipVersion, Approval, AuditEvent, CheckResult, RequirementVersion, PackageCheck, PublicationEvent):
+for _cls in (ClipVersion, Approval, AuditEvent, CheckResult, RequirementVersion, PackageCheck, PublicationEvent, Assessment):
     event.listen(_cls, "before_update", _forbid("update"))
     event.listen(_cls, "before_delete", _forbid("delete"))
 

@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from starlette.concurrency import run_in_threadpool
 
-from . import campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
+from . import assessments as AS, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
 from .db import make_engine, make_session_factory
 from .migrate import upgrade
 from .security import COOKIE, SecurityMiddleware, load_or_create_token
@@ -22,6 +22,11 @@ class CommentIn(BaseModel):
     t_start: float
     t_end: float | None = None
     body: str = Field(min_length=1, max_length=2000)
+
+
+class OwnerCheckIn(BaseModel):
+    caption_accuracy: str
+    intelligibility: str
 
 
 class RevisionIn(BaseModel):
@@ -280,20 +285,81 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
                 "interpreter": settings.interpreter_model or "rules", "data_dir": str(settings.data_dir)}
 
     # ---------------------------------------------------------------- reads
+    SORTS = ("score_desc", "score_asc", "newest", "oldest", "campaign", "recently_revised", "unscored", "attention")
+
+    def clip_row(s, c: M.Clip) -> dict:
+        st = clip_state(s, c)
+        cur = st["current"]
+        summary = S.check_summary(S.latest_checks(s, cur.id))
+        rows = S.latest_checks(s, cur.id)
+        mand = [{"id": r.check_id, "title": r.title, "detail": r.detail} for r in rows if r.severity == "mandatory" and r.status == "fail"]
+        asm = AS.view(AS.latest(s, cur.id), detail=False)
+        flags = [r.check_id for r in rows if r.severity == "advisory" and r.status == "warn"]
+        return {"id": c.id, "code": c.code, "role": c.role, "campaign_id": c.campaign_id, "headline": cur.headline, "duration_s": cur.duration_s,
+                "version_number": cur.number, "version_count": len(c.versions), "state": st["state"], "summary": summary,
+                "current_version_id": cur.id, "approval_is_test": st["approval"]["is_test"], "thumb": f"/media/versions/{cur.id}",
+                "assessment": asm, "blocked": bool(mand), "blocked_reasons": mand, "creative_flags": flags, "created_at": c.created_at.isoformat() if c.created_at else "",
+                "revised_at": cur.created_at.isoformat() if cur.number > 1 else None}
+
+    def sort_clips(out: list[dict], sort: str) -> list[dict]:
+        if sort == "score_asc":
+            return sorted(out, key=lambda x: (x["blocked"], x["assessment"] is None, (x["assessment"] or {}).get("awarded", 0), x["code"]))
+        if sort == "newest":
+            return sorted(out, key=lambda x: x["created_at"], reverse=True)
+        if sort == "oldest":
+            return sorted(out, key=lambda x: x["created_at"])
+        if sort == "campaign":
+            return sorted(out, key=lambda x: (x["campaign_id"], AS.rank_key(x)))
+        if sort == "recently_revised":
+            return sorted(out, key=lambda x: x["revised_at"] or "", reverse=True)
+        if sort == "unscored":
+            return sorted(out, key=lambda x: (x["assessment"] is not None, x["code"]))
+        if sort == "attention":                                    # blocked first, then provisional / flagged, so what needs a person is on top
+            return sorted(out, key=lambda x: (not x["blocked"], -len(x["creative_flags"]), x["assessment"] is not None and x["assessment"]["status"] == "complete", x["code"]))
+        return sorted(out, key=AS.rank_key)                          # score_desc: reviewable by points, then unscored, then blocked (all visible)
+
     @app.get("/api/clips")
-    def clips(s=Depends(db)):
-        out = []
-        for c in s.execute(select(M.Clip).order_by(M.Clip.code)).scalars():
-            if not c.versions:                                   # a production clip whose first render has not finished yet is not reviewable
-                continue
-            st = clip_state(s, c)
-            cur = st["current"]
-            out.append({"id": c.id, "code": c.code, "role": c.role, "campaign_id": c.campaign_id, "headline": cur.headline, "duration_s": cur.duration_s,
-                        "version_number": cur.number, "version_count": len(c.versions), "state": st["state"], "summary": S.check_summary(S.latest_checks(s, cur.id)),
-                        "current_version_id": cur.id, "approval_is_test": st["approval"]["is_test"], "thumb": f"/media/versions/{cur.id}"})
-        order = {"revising": 0, "needs_review": 1, "deferred": 2, "rejected": 3, "approved": 4}
-        out.sort(key=lambda x: (order.get(x["state"], 9), x["code"]))
-        return {"clips": out}
+    def clips(sort: str = "score_desc", s=Depends(db)):
+        out = [clip_row(s, c) for c in s.execute(select(M.Clip).order_by(M.Clip.code)).scalars() if c.versions]   # a production clip whose first render has not finished is not reviewable
+        sort = sort if sort in SORTS else "score_desc"
+        return {"clips": sort_clips(out, sort), "sort": sort, "sorts": list(SORTS), "rubric_version": SC.RUBRIC_VERSION,
+                "policy": "Ranked by points earned out of 100. Points that could not be assessed count as 0 for ordering only. Clips without a score follow; clips blocked by a mandatory check are listed last and cannot be posted."}
+
+    @app.get("/api/versions/{version_id}/assessment")
+    def version_assessment(version_id: str, s=Depends(db)):
+        v = s.get(M.ClipVersion, version_id)
+        if not v:
+            return JSONResponse({"error": {"code": "not_found", "message": "No such version."}}, status_code=404)
+        hist = [AS.view(a, detail=False) for a in AS.history(s, v.clip_id) if a.version_id == version_id]
+        return {"assessment": AS.view(AS.latest(s, version_id)), "history": hist, "rubric": {k: {"label": lab, "max": sum(m for _, _, m, _ in asp)} for k, (lab, asp) in SC.RUBRIC.items()},
+                "disclaimer": "An editorial score helps you decide what to review first. It does not predict views, virality, revenue or acceptance, and it never overrides a mandatory check."}
+
+    @app.post("/api/versions/{version_id}/assess")
+    def assess_version(version_id: str, s=Depends(db)):
+        if not s.get(M.ClipVersion, version_id):
+            return JSONResponse({"error": {"code": "not_found", "message": "No such version."}}, status_code=404)
+        j = S.enqueue_assessment_job(s, version_id=version_id); s.commit()
+        return {"job_id": j.id}
+
+    @app.post("/api/assessments/assess-all")
+    def assess_all(s=Depends(db)):
+        """Owner action: score every clip's current version that has no assessment yet (local model, $0)."""
+        n = 0
+        for c in s.execute(select(M.Clip)).scalars():
+            cur = S.current_version(s, c.id) if c.versions else None
+            if cur and not AS.latest(s, cur.id):
+                S.enqueue_assessment_job(s, version_id=cur.id); n += 1
+        s.commit()
+        return {"queued": n}
+
+    @app.post("/api/versions/{version_id}/owner-check")
+    def owner_check(version_id: str, body: OwnerCheckIn, s=Depends(db)):
+        try:
+            a = AS.record_owner_check(s, settings, version_id, body.caption_accuracy, body.intelligibility)
+        except ValueError as e:
+            return JSONResponse({"error": {"code": "invalid", "message": str(e)}}, status_code=400)
+        s.commit()
+        return {"assessment": AS.view(a)}
 
     @app.get("/api/clips/{clip_id}")
     def clip_detail(clip_id: str, s=Depends(db)):
@@ -311,6 +377,7 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
                 "checks": {v.id: [check_dict(r) for r in S.latest_checks(s, v.id)] for v in c.versions},
                 "comments": [{"id": x.id, "version_id": x.version_id, "t_start": x.t_start, "t_end": x.t_end, "body": x.body, "created_at": x.created_at.isoformat()} for x in S.list_comments(s, clip_id)],
                 "revisions": [revision_dict(s, r) for r in revs],
+                "assessments": {v.id: AS.view(AS.latest(s, v.id)) for v in c.versions}, "assessment_history": [AS.view(a, detail=False) for a in AS.history(s, c.id)],
                 "transcript": sents[lo:hi + 1], "owner_prefs": settings.owner_prefs, "headlines": S.headline_sets(s, clip_id),
                 "headline_job": next((job_dict(s, j) for j in s.execute(select(M.Job).where(M.Job.kind == "headlines", M.Job.subject_id == clip_id, M.Job.status.in_(["queued", "running"]))).scalars()), None)}
 

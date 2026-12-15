@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { get } from "../api";
+import { get, post } from "../api";
 import { useLive } from "../hooks";
 import type { ClipDetail, ClipSummary } from "../types";
 import { STATE_LABEL, tc } from "../util";
 import Decision from "./Decision";
 import Inspector from "./Inspector";
+import { ScoreChip } from "./Score";
 import Stage, { type CompareMode, type StageApi } from "./Stage";
 
 export default function Review({ clipId, go }: { clipId?: string; go: (h: string) => void }) {
@@ -15,11 +16,12 @@ export default function Review({ clipId, go }: { clipId?: string; go: (h: string
   const [mode, setMode] = useState<CompareMode>("openings");
   const [tab, setTab] = useState("notes");
   const [time, setTime] = useState(0);
-  const [filter, setFilter] = useState<"all" | "needs_review">("all");
+  const [filter, setFilter] = useState<"all" | "needs_review" | "blocked" | "unscored">("all");
+  const [sort, setSort] = useState("score_desc"), [policy, setPolicy] = useState(""), [scoring, setScoring] = useState<string | null>(null);
   const stage = useRef<StageApi>(null), noteRef = useRef<HTMLTextAreaElement>(null), revRef = useRef<HTMLTextAreaElement>(null);
   const sel = clipId ?? clips?.[0]?.id;
 
-  const loadList = useCallback(() => get<{ clips: ClipSummary[] }>("/api/clips").then((r) => setClips(r.clips)), []);
+  const loadList = useCallback(() => get<{ clips: ClipSummary[]; policy: string }>(`/api/clips?sort=${sort}`).then((r) => { setClips(r.clips); setPolicy(r.policy); }), [sort]);
   const loadDetail = useCallback(() => { if (sel) get<ClipDetail>(`/api/clips/${sel}`).then(setDetail).catch(() => setDetail(null)); }, [sel]);
   const refresh = useCallback(() => { void loadList(); loadDetail(); }, [loadList, loadDetail]);
   useEffect(() => { void loadList(); }, [loadList]);
@@ -40,7 +42,9 @@ export default function Review({ clipId, go }: { clipId?: string; go: (h: string
   }, [detail]);
   useEffect(() => { lastCount.current = 0; }, [sel]);
 
-  const list = useMemo(() => (clips ?? []).filter((c) => filter === "all" || c.state === "needs_review"), [clips, filter]);
+  const list = useMemo(() => (clips ?? []).filter((c) => filter === "all" || (filter === "needs_review" && c.state === "needs_review") || (filter === "blocked" && c.blocked) || (filter === "unscored" && !c.assessment)), [clips, filter]);
+  const scoreAll = async () => { setScoring("Scoring… the local model reads each clip (about 10 s each)."); try { const r = await post<{ queued: number }>("/api/assessments/assess-all", {}); setScoring(r.queued ? `${r.queued} clip(s) queued for scoring.` : "Every clip already has a score."); } catch { setScoring("Could not start scoring."); } };
+  const group = (c: ClipSummary) => (c.blocked ? "Blocked by a mandatory check" : !c.assessment ? "Not scored yet" : c.assessment.status === "complete" ? "Ranked: fully assessed" : "Ranked: provisional scores");
   const move = useCallback((d: number) => { if (!clips || !sel) return; const i = clips.findIndex((c) => c.id === sel); const n = clips[Math.min(clips.length - 1, Math.max(0, i + d))]; if (n) go(`/review/${n.id}`); }, [clips, sel, go]);
 
   useEffect(() => {
@@ -75,16 +79,26 @@ export default function Review({ clipId, go }: { clipId?: string; go: (h: string
           <div className="seg" style={{ marginTop: 10 }} role="group" aria-label="Filter">
             <button aria-pressed={filter === "all"} onClick={() => setFilter("all")}>All {clips?.length ?? ""}</button>
             <button aria-pressed={filter === "needs_review"} onClick={() => setFilter("needs_review")}>Need review</button>
+            <button aria-pressed={filter === "blocked"} onClick={() => setFilter("blocked")}>Blocked</button>
+            <button aria-pressed={filter === "unscored"} onClick={() => setFilter("unscored")}>Unscored</button>
           </div>
+          <label className="muted" htmlFor="q-sort" style={{ display: "block", marginTop: 8, fontSize: 12 }}>Order by</label>
+          <select id="q-sort" className="field" value={sort} onChange={(e) => setSort(e.target.value)} style={{ width: "100%" }}>
+            {[["score_desc", "Highest score"], ["score_asc", "Lowest score"], ["newest", "Newest"], ["oldest", "Oldest"], ["campaign", "Campaign"], ["recently_revised", "Recently revised"], ["unscored", "Unscored first"], ["attention", "Requires attention"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+          <div style={{ marginTop: 8 }}><button className="btn sm" onClick={scoreAll}>Score unscored clips</button></div>
+          {scoring && <p className="muted" role="status" style={{ fontSize: 12, marginTop: 4 }}>{scoring}</p>}
+          {policy && sort === "score_desc" && <p className="muted" style={{ fontSize: 11.5, marginTop: 6 }}>{policy}</p>}
         </header>
         <ul aria-label="Clips">
-          {list.map((c) => (
+          {list.map((c, i) => (
             <li key={c.id}>
+              {sort === "score_desc" && (i === 0 || group(list[i - 1]) !== group(c)) && <h2 className="muted" style={{ fontSize: 11.5, fontWeight: 600, margin: "10px 8px 4px" }}>{group(c)}</h2>}
               <button className="qi" aria-selected={c.id === sel} aria-label={`${c.code}: ${c.headline}. ${STATE_LABEL[c.state] ?? c.state}`} onClick={() => go(`/review/${c.id}`)}>
                 <video src={`/media/versions/${c.current_version_id}#t=1`} preload="metadata" muted playsInline tabIndex={-1} aria-hidden />
                 <span><span className="t">{c.headline}</span>
-                  <span className="m"><span className={`sdot s-${c.state}`} aria-hidden /><span>{c.code} · v{c.version_number}</span><span className="num">{tc(c.duration_s)}</span></span>
-                  <span className="m"><span>{STATE_LABEL[c.state] ?? c.state}{c.approval_is_test ? " (test)" : ""}</span>{c.summary.verified && c.summary.advisory_flags ? <span className="tag flag">{c.summary.advisory_flags} flag{c.summary.advisory_flags > 1 ? "s" : ""}</span> : null}{c.summary.verified && c.summary.mandatory_failed ? <span className="tag fail">check failed</span> : null}{!c.summary.verified ? <span className="tag plain">unverified</span> : null}</span>
+                  <span className="m"><span className={`sdot s-${c.state}`} aria-hidden /><span>{c.code} · v{c.version_number}</span><span className="num">{tc(c.duration_s)}</span><ScoreChip a={c.assessment} blocked={c.blocked} /></span>
+                  <span className="m"><span>{STATE_LABEL[c.state] ?? c.state}{c.approval_is_test ? " (test)" : ""}</span>{c.blocked ? <span className="tag fail">blocked</span> : null}{c.summary.verified && c.summary.advisory_flags ? <span className="tag flag">{c.summary.advisory_flags} flag{c.summary.advisory_flags > 1 ? "s" : ""}</span> : null}{c.summary.verified && c.summary.mandatory_failed ? <span className="tag fail">check failed</span> : null}{!c.summary.verified ? <span className="tag plain">unverified</span> : null}</span>
                 </span>
               </button>
             </li>

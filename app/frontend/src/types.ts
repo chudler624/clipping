@@ -22,10 +22,13 @@ export type HeadlineSet = { id: string; status: "ok" | "partial" | "failed" | "m
 export type Revision = { headline_set?: HeadlineSet | null; id: string; base_version_id: string; instruction: string; status: string; interpreter: string; interpretation: Interpretation | null; result_version_id: string | null; error: { code: string; message: string } | null; created_at: string; job: Job | null };
 export type Comment = { id: string; version_id: string; t_start: number; t_end: number | null; body: string; created_at: string };
 export type Line = { k: number; start: number; end: number; speaker: string; text: string };
-export type ClipSummary = { id: string; code: string; role: string; headline: string; duration_s: number; version_number: number; version_count: number; state: string; summary: Summary; current_version_id: string; approval_is_test: boolean };
+export type AspectView = { key: string; label: string; max: number; awarded: number | null; status: "assessed" | "not_assessed" | "requires_human_review"; method: string; evidence: string[]; explanation: string; deductions: string[]; confidence: string };
+export type CriterionView = { key: string; label: string; max: number; awarded: number | null; assessed_max: number; status: string; aspects: AspectView[] };
+export type AssessmentView = { id: string; version_id: string; file_sha256: string; rubric_version: string; source: string; method: string; awarded: number; assessed_max: number; coverage: number; status: "complete" | "provisional" | "unscored"; normalized_estimate: number | null; created_at: string; label: string; criteria?: CriterionView[]; missing?: { criterion: string; aspect: string; status: string; reason: string; max: number }[]; flags?: { advisory_flags?: string[]; mandatory_failed?: string[]; model_note?: string } };
+export type ClipSummary = { assessment: AssessmentView | null; blocked: boolean; blocked_reasons: { id: string; title: string; detail: string }[]; creative_flags: string[]; id: string; code: string; role: string; headline: string; duration_s: number; version_number: number; version_count: number; state: string; summary: Summary; current_version_id: string; approval_is_test: boolean };
 export type ClipDetail = {
   clip: { id: string; code: string; role: string; note: string; state: string; current_version_id: string; campaign: { id: string; name: string; marketplace: string | null; url: string | null } };
-  versions: Version[]; checks: Record<string, Check[]>; comments: Comment[]; revisions: Revision[]; transcript: Line[]; owner_prefs: { owner_duration_s: [number, number] | null }; headlines: HeadlineSet[]; headline_job: Job | null;
+  versions: Version[]; assessments?: Record<string, AssessmentView | null>; assessment_history?: AssessmentView[]; checks: Record<string, Check[]>; comments: Comment[]; revisions: Revision[]; transcript: Line[]; owner_prefs: { owner_duration_s: [number, number] | null }; headlines: HeadlineSet[]; headline_job: Job | null;
 };
 export type Today = {
   counts: Record<string, number>; total_clips: number; owner_approved: number; active_jobs: Job[]; recent_failures: Job[];

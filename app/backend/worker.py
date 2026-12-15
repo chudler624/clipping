@@ -7,7 +7,7 @@ from __future__ import annotations
 import json, os, shutil, subprocess, sys, threading, time, uuid
 from pathlib import Path
 from sqlalchemy import select
-from . import headlines as HL, models as M, ollama as O, production as PR, services as S
+from . import assessments as AS, scoring as SC, headlines as HL, models as M, ollama as O, production as PR, services as S
 from .db import make_engine, make_session_factory, session_scope
 from .settings import Settings, PROJECT_ROOT, APP_DIR
 
@@ -65,6 +65,8 @@ class Worker:
                 self.verify_version(job, payload)
             elif job.kind == "headlines":
                 self.headlines(job, payload)
+            elif job.kind == "assess":
+                self.assess(job, payload)
             elif job.kind == "produce_stage":
                 self.produce_stage(job, payload)
             elif job.kind == "produce_import":
@@ -152,6 +154,7 @@ class Worker:
                 return
             S.record_checks(s, v.id, vres["checks"], sha256=res["sha256"])
             S.succeed_job(s, job.id, {"version_id": v.id, "summary": vres["summary"]}, v.id)
+            S.enqueue_assessment_job(s, version_id=v.id)                    # every new version is assessed on its own; nothing is inherited from its parent
             if p.get("kind") == "production" and p.get("headline_options", True):
                 S.enqueue_headline_job(s, clip_id=p["clip_id"], version_id=v.id)      # three options are waiting when the owner opens the clip; nothing is rendered or approved
 
@@ -180,6 +183,18 @@ class Worker:
         with session_scope(self.factory) as s:
             hs = S.store_headline_set(s, clip_id=p["clip_id"], version_id=p["version_id"], direction=p.get("direction", ""), result=result, job_id=job.id, revision_id=p.get("revision_id"))
             S.succeed_job(s, job.id, {"set_id": hs.id, "status": result["status"], "options": len(result["options"])}, None)
+
+    def assess(self, job: M.Job, p: dict) -> None:
+        """Editorial assessment of one exact version: rules measure what they can, the local model judges the rest (quotes verified), results are stored as a new row."""
+        model = self.settings.assessment_model
+        judge = None
+        if model:
+            chat = self.ask or (lambda m, system, user, schema, **k: O.chat_json(m, system, user, schema, **k))
+            judge = SC.make_judge(model, chat)
+        with session_scope(self.factory) as s:
+            S.add_job_event(s, job.id, "stage", {"stage": "assessing the clip"})
+            a = AS.assess_version(s, self.settings, p["version_id"], judge=judge)
+            S.succeed_job(s, job.id, {"assessment_id": a.id, "status": a.status, "awarded": a.awarded, "coverage": a.coverage}, None)
 
     def verify_version(self, job: M.Job, p: dict) -> None:
         with session_scope(self.factory) as s:

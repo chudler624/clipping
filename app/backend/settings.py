@@ -17,6 +17,7 @@ class Settings:
     ollama_url: str = os.environ.get("CLIPOPS_OLLAMA_URL", "http://127.0.0.1:11434")
     interpreter_model: str = os.environ.get("CLIPOPS_INTERPRETER_MODEL", "qwen3.5:9b")   # reads what the precise rules cannot; empty = rules only (local, $0)
     headline_model: str = os.environ.get("CLIPOPS_HEADLINE_MODEL", "gpt-oss:20b")       # Headline Intelligence; empty = headlines unavailable (nothing is invented)
+    assessment_model: str = os.environ.get("CLIPOPS_ASSESSMENT_MODEL", "qwen3.5:9b")      # judges hook / payoff / headline aspects of the editorial score; empty = those aspects stay unassessed
     headline_fallback_model: str = os.environ.get("CLIPOPS_HEADLINE_FALLBACK_MODEL", "qwen3.5:9b")   # used only when the primary model cannot be reached
     owner_prefs: dict = field(default_factory=lambda: {"owner_duration_s": [30, 45], "campaign_duration_s": None})
     lease_seconds: int = 90

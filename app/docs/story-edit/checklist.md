@@ -1,0 +1,17 @@
+# Story Edit: durable implementation checklist and progress log
+
+Brief: "Professional Editing Intelligence, Asset Library, Trending Audio and Ranked Review" (46 sections; owner-approved). Work branch `app-story-edit` (local only), started from `app-operational-mvp` @ `67a9b4b`.
+Evidence labels: VERIFIED (command/test/measurement), INFERRED, ASSUMPTION, UNKNOWN, NOT FOUND. Continue in a fresh session by reading this file first, then `stage-a-baseline.md`.
+
+## Stage status
+| Stage | Scope | Status |
+|---|---|---|
+| A | Baseline, asset inventory, references, Meta research, checklist | in progress |
+| B | Versioned scoring, ranked Review, calibration | not started |
+| C | Trend references, asset library, music/SFX | not started |
+| D | Technique catalog, Story Edit plan, render proof (P03 + contrast), 3-version comparison | not started |
+| E | Human editing controls, NL revisions, preferences | not started |
+| F | Discovery gap investigation and integration | not started |
+| G | Repertoire expansion | not started |
+
+Rules carried over: $0; no uploads, publishing, submissions, joins, pushes, ripping audio, private endpoints; owner approvals and original MP4 hashes never altered; frozen benchmarks untouched; renderer extended, not rewritten (fork patches narrow, tested, listed in `C:\dev\clipsmith\PATCHES.md`); owner instance on :8765 uses `app/data` (never write experiments there; use `CLIPOPS_DATA_DIR` isolated dirs, git-ignored `app/data-e2e-*`).
