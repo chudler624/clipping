@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from starlette.concurrency import run_in_threadpool
 
-from . import assessments as AS, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
+from . import assessments as AS, assets as AST, scoring as SC, campaigns as CA, intake as IN, library as LIB, models as M, packages as PK, production as PR, publications as PB, requirements as RQ, services as S
 from .db import make_engine, make_session_factory
 from .migrate import upgrade
 from .security import COOKIE, SecurityMiddleware, load_or_create_token
@@ -15,6 +15,67 @@ from .settings import PROJECT_ROOT, Settings
 
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))     # clipcore (stdlib-only library) for headline grounding and text checks
+
+
+class AssetIn(BaseModel):
+    type: str
+    title: str = Field(max_length=160)
+    path: str = Field(max_length=500)
+    creator: str | None = None
+    source_url: str | None = None
+    origin: str = "third_party"
+    creation_method: str | None = None
+    license_name: str | None = None
+    license_source: str | None = None
+    license_evidence: str | None = None
+    commercial_use: str | None = None
+    sync_permission: str | None = None
+    modification_permission: str | None = None
+    attribution_required: str | None = None
+    attribution_text: str | None = None
+    platform_scope: str | None = None
+    expires_at: str | None = None
+    mood: str | None = None
+    purposes: list[str] = []
+    notes: str = ""
+
+
+class AssetPatchIn(BaseModel):
+    model_config = {"extra": "allow"}
+
+
+class ClearanceIn(BaseModel):
+    campaign_id: str
+    status: str
+    evidence: str = Field(default="", max_length=1000)
+
+
+class TrendIn(BaseModel):
+    title: str = Field(max_length=200)
+    artist: str | None = None
+    url: str | None = Field(default=None, max_length=500)
+    platform: str | None = None
+    date_spotted: str | None = None
+    date_checked: str | None = None
+    mood: str | None = None
+    suggested_use: str | None = None
+    evidence_kind: str | None = None
+    evidence_note: str | None = None
+    popularity_evidence: str | None = None
+    owner_note: str | None = None
+    rights_status: str | None = None
+    campaign_ids: list[str] = []
+    notes: str = ""
+
+
+class TrendPatchIn(BaseModel):
+    model_config = {"extra": "allow"}
+
+
+class AudioRefIn(BaseModel):
+    trend_id: str
+    treatment: str
+    note: str = Field(default="", max_length=500)
 
 
 class CommentIn(BaseModel):
@@ -212,6 +273,9 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
 
     @app.exception_handler(PK.PackageError)
     async def _pe(_, e): return JSONResponse({"error": {"code": e.code, "message": e.message, "detail": e.detail}}, status_code=404 if e.code == "not_found" else 409)
+
+    @app.exception_handler(AST.AssetError)
+    async def _ae(_, e): return JSONResponse({"error": {"code": e.code, "message": e.message, "detail": e.detail}}, status_code=404 if e.code == "not_found" else 409 if e.code in {"asset_blocked", "asset_not_cleared"} else 400)
 
     @app.exception_handler(PB.PublicationError)
     async def _pu(_, e): return JSONResponse({"error": {"code": e.code, "message": e.message, "detail": e.detail}}, status_code=404 if e.code == "not_found" else 409 if e.code in {"wrong_state", "file_changed", "not_ready", "manual_checks_pending"} else 400)
@@ -708,6 +772,94 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
         if p.suffix.lower() != ".mp4" or not any(p.is_relative_to(r) for r in settings.media_roots()) or not p.is_file():
             return JSONResponse({"error": {"code": "not_found", "message": "That file is not available."}}, status_code=404)
         return FileResponse(p, media_type="video/mp4", headers={"Cache-Control": "private, max-age=3600", "Content-Disposition": f'inline; filename="{v.id}.mp4"'})
+
+
+    # ---------------------------------------------------------------- asset library and trend references
+    @app.get("/api/assets")
+    def list_assets(q: str | None = None, type: str | None = None, mood: str | None = None, purpose: str | None = None, rights: str | None = None, campaign_id: str | None = None,
+                    platform: str | None = None, s=Depends(db)):
+        rows = AST.search(s, settings, q=q, type=type, mood=mood, purpose=purpose, rights=rights, campaign_id=campaign_id, platform=platform)
+        return {"assets": rows, "count": len(rows), "note": "Rights are evaluated per campaign. 'Local preview only' assets may be heard in experiments but cannot go to Ready to Post."}
+
+    @app.post("/api/assets", status_code=201)
+    def add_asset(body: AssetIn, s=Depends(db)):
+        d = body.model_dump()
+        a, created = AST.register_asset(s, settings, type=d.pop("type"), title=d.pop("title"), path=d.pop("path"), **d)
+        return {"created": created, "asset": AST.asset_dict(s, settings, a, detail=True)}
+
+    @app.post("/api/assets/seed")
+    def seed_assets(s=Depends(db)):
+        return AST.seed_existing(s, settings)
+
+    @app.get("/api/assets/{asset_id}")
+    def get_asset(asset_id: str, campaign_id: str | None = None, s=Depends(db)):
+        a = s.get(M.Asset, asset_id)
+        if not a:
+            raise AST.AssetError("not_found", "No such asset.")
+        d = AST.asset_dict(s, settings, a, campaign_id, detail=True)
+        d["by_campaign"] = [{"campaign_id": c.id, "campaign": c.name, "rights": AST.evaluate(a, AST.current_clearance(s, a.id, c.id), settings)} for c in s.execute(select(M.Campaign)).scalars()]
+        return d
+
+    @app.patch("/api/assets/{asset_id}")
+    def patch_asset(asset_id: str, body: AssetPatchIn, s=Depends(db)):
+        a = AST.update_asset(s, asset_id, body.model_dump())
+        return AST.asset_dict(s, settings, a, detail=True)
+
+    @app.post("/api/assets/{asset_id}/clearance")
+    def clear_asset(asset_id: str, body: ClearanceIn, s=Depends(db)):
+        AST.set_clearance(s, asset_id, body.campaign_id, body.status, body.evidence)
+        return AST.asset_dict(s, settings, s.get(M.Asset, asset_id), body.campaign_id, detail=True)
+
+    @app.post("/api/assets/{asset_id}/verify")
+    def verify_asset(asset_id: str, s=Depends(db)):
+        if not s.get(M.Asset, asset_id):
+            raise AST.AssetError("not_found", "No such asset.")
+        return AST.verify_asset(s, settings, asset_id)
+
+    @app.get("/api/assets/{asset_id}/rights-check")
+    def rights_check(asset_id: str, campaign_id: str | None = None, purpose: str = "preview", s=Depends(db)):
+        """What would happen if this asset were used? Raises the same error a render would."""
+        AST.require_renderable(s, settings, asset_id, campaign_id, purpose=purpose)
+        return {"allowed": True, "purpose": purpose}
+
+    @app.get("/media/assets/{asset_id}")
+    def asset_media(asset_id: str, s=Depends(db)):
+        a = s.get(M.Asset, asset_id)
+        if not a:
+            return JSONResponse({"error": {"code": "not_found", "message": "No such asset."}}, status_code=404)
+        p = AST.resolve_path(a).resolve()
+        if not p.is_file() or not any(p.is_relative_to(r) for r in AST.media_roots(settings)):
+            return JSONResponse({"error": {"code": "not_found", "message": "That file is not available."}}, status_code=404)
+        mt = {"mp3": "audio/mpeg", "wav": "audio/wav", "m4a": "audio/mp4", "ogg": "audio/ogg", "flac": "audio/flac", "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp"}.get(p.suffix.lstrip(".").lower())
+        if not mt:
+            return JSONResponse({"error": {"code": "not_found", "message": "That file type is not previewable."}}, status_code=404)
+        return FileResponse(p, media_type=mt, headers={"Cache-Control": "private, max-age=600"})
+
+    @app.get("/api/trends")
+    def list_trends(q: str | None = None, mood: str | None = None, evidence_kind: str | None = None, campaign_id: str | None = None, s=Depends(db)):
+        return {"trends": AST.search_trends(s, q=q, mood=mood, evidence_kind=evidence_kind, campaign_id=campaign_id), "evidence_kinds": AST.EVIDENCE_LABEL}
+
+    @app.post("/api/trends", status_code=201)
+    def add_trend(body: TrendIn, s=Depends(db)):
+        d = body.model_dump()
+        return AST.trend_dict(AST.create_trend(s, title=d.pop("title"), **d))
+
+    @app.patch("/api/trends/{trend_id}")
+    def patch_trend(trend_id: str, body: TrendPatchIn, s=Depends(db)):
+        return AST.trend_dict(AST.update_trend(s, trend_id, body.model_dump()))
+
+    @app.post("/api/versions/{version_id}/audio-references", status_code=201)
+    def add_audio_reference(version_id: str, body: AudioRefIn, s=Depends(db)):
+        AST.attach_audio_reference(s, version_id, body.trend_id, body.treatment, body.note)
+        v = s.get(M.ClipVersion, version_id)
+        return AST.audio_handoff(s, v, s.get(M.Clip, v.clip_id).campaign_id, settings)
+
+    @app.get("/api/versions/{version_id}/audio")
+    def version_audio(version_id: str, s=Depends(db)):
+        v = s.get(M.ClipVersion, version_id)
+        if not v:
+            return JSONResponse({"error": {"code": "not_found", "message": "No such version."}}, status_code=404)
+        return AST.audio_handoff(s, v, s.get(M.Clip, v.clip_id).campaign_id, settings)
 
     # ---------------------------------------------------------------- live updates
     def signature() -> str:

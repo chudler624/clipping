@@ -1,0 +1,176 @@
+{
+ "id": "story_assets_v1",
+ "creator": "this project (synthesised locally with FFmpeg lavfi by scripts/make_story_assets.py)",
+ "source_url": "none: synthesised",
+ "license": "no third-party material; generated on the owner's machine from the recipe in scripts/make_story_assets.py",
+ "commercial_use": true,
+ "synchronization_allowed": true,
+ "modification_allowed": true,
+ "attribution_required": false,
+ "has_lyrics": false,
+ "acquired": "2026-12-14",
+ "cost_usd": 0,
+ "content_id_risk": "none expected (synthetic, not sampled); not checked",
+ "listening_note": "Not listened to by the assistant. Measured only (duration, peak, RMS). The owner should listen before relying on any of these.",
+ "campaign_compatibility": {
+  "label": "Experimental audio - not cleared for campaign submission."
+ },
+ "files": {
+  "camera_shutter": {
+   "type": "sfx",
+   "file": "assets/audio/sfx/camera_shutter.wav",
+   "sha256": "6aa43f8168e178a6bdee327fa20c5f7ae5138dd138a6415b2b1389ef6137e77d",
+   "mood": "neutral",
+   "purposes": [
+    "introduce a contextual photograph"
+   ],
+   "description": "Two short filtered noise clicks (about 0.16 s), a stylised camera shutter.",
+   "duration_s": 0.16,
+   "peak_db": -3.010213,
+   "rms_db": -18.348363
+  },
+  "soft_reveal_accent": {
+   "type": "sfx",
+   "file": "assets/audio/sfx/soft_reveal_accent.wav",
+   "sha256": "edec33c420fc6b6e56b4ca15ee03ad0aee9ed36be494a9e2722f8b0ec91c7c7a",
+   "mood": "positive",
+   "purposes": [
+    "reveal accent for a meaningful figure or payoff"
+   ],
+   "description": "A soft two-partial tonal swell with a short decay (1.2 s).",
+   "duration_s": 1.2,
+   "peak_db": -9.549055,
+   "rms_db": -23.105213
+  },
+  "subtle_impact": {
+   "type": "sfx",
+   "file": "assets/audio/sfx/subtle_impact.wav",
+   "sha256": "f098470f7e42bd0b6926a18c1930d090f693c0a01ee15ff838cfb5d46e1e2d6f",
+   "mood": "serious",
+   "purposes": [
+    "restrained impact on an important statement"
+   ],
+   "description": "A low sine thump with a little brown-noise body (0.7 s).",
+   "duration_s": 0.7,
+   "peak_db": -3.162236,
+   "rms_db": -15.872487
+  },
+  "light_whoosh": {
+   "type": "sfx",
+   "file": "assets/audio/sfx/light_whoosh.wav",
+   "sha256": "8976eb197faca4e7c586d0b334924d0079357f5a8efa9e816486de398f0a5d30",
+   "mood": "neutral",
+   "purposes": [
+    "subtle transition between visuals"
+   ],
+   "description": "Band-passed pink noise swelling in and out (0.7 s).",
+   "duration_s": 0.7,
+   "peak_db": -14.508663,
+   "rms_db": -29.538264
+  },
+  "gentle_riser": {
+   "type": "sfx",
+   "file": "assets/audio/sfx/gentle_riser.wav",
+   "sha256": "66cdd8f1caf904fe6f79021f7f395a8019679142fb4e555b0c7a2c7474839378",
+   "mood": "tension",
+   "purposes": [
+    "short build into a reveal"
+   ],
+   "description": "A 2.0 s rising sine sweep with growing level, ending softly.",
+   "duration_s": 2.0,
+   "peak_db": -11.892706,
+   "rms_db": -19.643445
+  },
+  "transition_tick": {
+   "type": "sfx",
+   "file": "assets/audio/sfx/transition_tick.wav",
+   "sha256": "4c05270b7191e42cdb608eaac7cd6c1e84df46c4004ad9c66f1debe56933c6e5",
+   "mood": "neutral",
+   "purposes": [
+    "restrained transition sound"
+   ],
+   "description": "A very short filtered click (0.06 s).",
+   "duration_s": 0.06,
+   "peak_db": -16.837258,
+   "rms_db": -30.778659
+  },
+  "tonal_accent": {
+   "type": "sfx",
+   "file": "assets/audio/sfx/tonal_accent.wav",
+   "sha256": "7c2988ad297ad4407c2615073a767367adf729822db32a400c2298940ae0a971",
+   "mood": "positive",
+   "purposes": [
+    "short tonal accent on a key word"
+   ],
+   "description": "A bell-like pair of partials with a short decay (1.0 s).",
+   "duration_s": 1.0,
+   "peak_db": -12.293746,
+   "rms_db": -24.595261
+  },
+  "interface_cue": {
+   "type": "sfx",
+   "file": "assets/audio/sfx/interface_cue.wav",
+   "sha256": "c3f5f38ba35feaab27ed9e194852f4579b5d7de601b3cba5f44b8b0fa08a3f7c",
+   "mood": "neutral",
+   "purposes": [
+    "information or interface cue for a graphic or number"
+   ],
+   "description": "Two short rising blips (about 0.2 s).",
+   "duration_s": 0.21,
+   "peak_db": -12.201452,
+   "rms_db": -22.249592
+  },
+  "interview_bed_pad": {
+   "type": "music",
+   "file": "assets/audio/original/interview_bed_pad.mp3",
+   "sha256": "7ae5fcabbee08363147384b3dd73c801ea84d876c0b7cffad9b99c5ef6981bfd",
+   "mood": "neutral",
+   "purposes": [
+    "modern interview bed"
+   ],
+   "description": "A warm sustained A-minor pad with a slow tremolo; no melody, no rhythm.",
+   "duration_s": 45.0,
+   "peak_db": -10.215691,
+   "rms_db": -21.212437
+  },
+  "reflective_pad": {
+   "type": "music",
+   "file": "assets/audio/original/reflective_pad.mp3",
+   "sha256": "e60f76401968d5db17a7e89e0d617b2fc72e4aac2aea423e277957a7432ee231",
+   "mood": "reflective",
+   "purposes": [
+    "reflective or emotional story"
+   ],
+   "description": "A slow C-major-seventh pad with a very slow swell.",
+   "duration_s": 45.0,
+   "peak_db": -10.223668,
+   "rms_db": -21.295477
+  },
+  "tension_drone": {
+   "type": "music",
+   "file": "assets/audio/original/tension_drone.mp3",
+   "sha256": "3a892746475aaecb7a00a6b34a49e1104de73943b5682bee1ff9bd39d397007d",
+   "mood": "tension",
+   "purposes": [
+    "understated tension before a reveal"
+   ],
+   "description": "A low drone with two slowly beating partials; no rhythm.",
+   "duration_s": 45.0,
+   "peak_db": -13.732159,
+   "rms_db": -23.433053
+  },
+  "motivational_pulse": {
+   "type": "music",
+   "file": "assets/audio/original/motivational_pulse.mp3",
+   "sha256": "37c72c9b236716fcff482be5e47c17af7a6076e5f382589e53a16601a8317d37",
+   "mood": "uplifting",
+   "purposes": [
+    "motivational or forward-moving story"
+   ],
+   "description": "A soft four-note major arpeggio (C-E-G-E) over a low C pad at 120 bpm.",
+   "duration_s": 45.0,
+   "peak_db": -14.40612,
+   "rms_db": -25.051785
+  }
+ }
+}

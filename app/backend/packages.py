@@ -7,7 +7,7 @@ import json, re
 from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from . import models as M, requirements as R
+from . import assets as AST, models as M, requirements as R
 from .services import audit, canon, new_id, sha256_file, approval_state, latest_checks
 
 # The platform each engine profile's watermark/export is rendered for. Only these exports exist; a platform that is not here has NO file and is refused.
@@ -20,6 +20,8 @@ MANUAL = {
     "manual.watermark_correct": "The watermark shows the correct platform and handle for where I am posting",
     "manual.caption_reviewed": "I read the caption and it says what I want to post",
 }
+AUDIO_MANUAL = "manual.audio_choice"
+AUDIO_MANUAL_LABEL = "I reviewed the audio handoff and will add or skip any in-app sound myself"
 BLOCKING_STATUS = {"failed"}
 
 
@@ -91,6 +93,9 @@ def _technical(session, pkg: M.PostingPackage, version: M.ClipVersion) -> list[d
     ov = next((c for c in latest_checks(session, version.id) if c.check_id == "disclosure.overlay"), None)
     out.append({"id": "video.disclosure_overlay", "kind": "technical", "status": {"pass": "passed", "fail": "failed", "warn": "requires_attention"}.get(ov.status, "unchecked") if ov else "unchecked",
                 "detail": (ov.detail if ov and ov.detail else "The on-screen disclosure was not measured; check it by eye in the exact file.")})
+    ah = AST.audio_handoff(session, version, pkg.campaign_id)
+    out.append({"id": "audio.assets_cleared", "kind": "technical", "status": "failed" if ah["blockers"] else "passed",
+                "detail": ("Audio problem: " + " | ".join(ah["blockers"])) if ah["blockers"] else ("No music or effects mixed into this file." if ah["mode"] == "dialogue_only" or not ah["baked"] else "Every mixed-in asset is cleared for this campaign and matches its recorded hash.")})
     cap = pkg.caption or ""
     if tags is None:
         out.append({"id": "caption.required_hashtags", "kind": "technical", "status": "unknown", "detail": "No confirmed hashtag requirement for this campaign."})
@@ -168,6 +173,9 @@ def checks(session, package_id: str) -> list[dict]:
         seen.add(c.check_id)
         rows.append({"id": c.check_id, "kind": c.kind, "status": c.status, "detail": c.detail, "at": c.created_at.isoformat()})
     rows.reverse()
+    ah = AST.audio_handoff(session, session.get(M.ClipVersion, pkg.version_id), pkg.campaign_id)
+    if ah["needs_confirmation"] and AUDIO_MANUAL not in seen:
+        rows.append({"id": AUDIO_MANUAL, "kind": "manual", "status": "unchecked", "detail": AUDIO_MANUAL_LABEL, "at": None})
     rows.append({"id": "campaign.requirements_current", "kind": "technical", "status": "requires_attention" if pkg.needs_revalidation else "passed",
                  "detail": "The campaign's requirements changed after this package was made. Review them and revalidate." if pkg.needs_revalidation else "Made under the campaign's current requirements.", "at": None})
     return rows
@@ -180,7 +188,11 @@ def reverify(session, package_id: str) -> dict:
     p = Path(pkg.file_path)
     ok = p.is_file() and sha256_file(p) == pkg.file_sha256 == v.sha256
     msg = "The file matches the approved version." if ok else "The file on disk no longer matches the approved version. Do not post it."
-    _record(session, pkg.id, [{"id": "file.hash_matches", "kind": "technical", "status": "passed" if ok else "failed", "detail": msg}], pkg.requirement_version_id)
+    ah = AST.audio_handoff(session, v, pkg.campaign_id)
+    rows = [{"id": "file.hash_matches", "kind": "technical", "status": "passed" if ok else "failed", "detail": msg},
+            {"id": "audio.assets_cleared", "kind": "technical", "status": "failed" if ah["blockers"] else "passed",
+             "detail": ("Audio problem: " + " | ".join(ah["blockers"])) if ah["blockers"] else "Audio assets re-checked against their library records."}]
+    _record(session, pkg.id, rows, pkg.requirement_version_id)
     audit(session, "package.reverified", "package", pkg.id, {"ok": ok})
     session.flush()
     return {"ok": ok, "message": msg}
@@ -198,10 +210,10 @@ def revalidate(session, package_id: str) -> M.PostingPackage:
 
 
 def confirm_manual(session, package_id: str, check_id: str, note: str = "") -> None:
-    if check_id not in MANUAL:
+    if check_id not in MANUAL and check_id != AUDIO_MANUAL:
         raise PackageError("not_manual", "Only the owner's manual checks can be confirmed by hand; measured checks come from the file.")
     pkg = session.get(M.PostingPackage, package_id)
-    _record(session, pkg.id, [{"id": check_id, "kind": "manual", "status": "owner_confirmed", "detail": (note or MANUAL[check_id])[:300]}], pkg.requirement_version_id)
+    _record(session, pkg.id, [{"id": check_id, "kind": "manual", "status": "owner_confirmed", "detail": (note or MANUAL.get(check_id) or AUDIO_MANUAL_LABEL)[:300]}], pkg.requirement_version_id)
     audit(session, "package.manual_confirmed", "package", pkg.id, {"check": check_id, "note": note[:300]})
     session.flush()
 
@@ -224,4 +236,5 @@ def package_dict(session, pkg: M.PostingPackage) -> dict:
             "platform": pkg.platform, "handle": pkg.handle, "caption": pkg.caption, "hashtags": json.loads(pkg.hashtags_json or "[]"), "credit": pkg.credit, "cta": pkg.cta,
             "disclosure": json.loads(pkg.disclosure_json or "{}"), "file_sha256": pkg.file_sha256, "status": pkg.status, "needs_revalidation": bool(pkg.needs_revalidation),
             "requirement_version_id": pkg.requirement_version_id, "approval_is_test": ap["is_test"], "media_url": f"/media/packages/{pkg.id}", "created_at": pkg.created_at.isoformat(),
-            "checks": checks(session, pkg.id), "readiness": readiness(session, pkg.id), "campaign_id": pkg.campaign_id}
+            "checks": checks(session, pkg.id), "readiness": readiness(session, pkg.id), "campaign_id": pkg.campaign_id,
+            "audio": AST.audio_handoff(session, v, pkg.campaign_id)}
