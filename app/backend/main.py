@@ -226,6 +226,26 @@ class PackageIn(BaseModel):
     platform: str
     handle: str = Field(max_length=60)
     caption: str | None = Field(default=None, max_length=2200)
+    additional: bool = False
+    additional_reason: str = Field(default="", max_length=300)
+
+
+class ManualCheckIn(BaseModel):
+    status: str = "owner_confirmed"
+    note: str = Field(default="", max_length=300)
+
+
+class CaptionIn(BaseModel):
+    caption: str = Field(max_length=2200)
+    reason: str = Field(default="", max_length=300)
+
+
+class WithdrawIn(BaseModel):
+    reason: str = Field(max_length=300)
+
+
+class MinutesIn(BaseModel):
+    minutes: float
 
 
 class NoteIn(BaseModel):
@@ -236,16 +256,27 @@ class PostedIn(BaseModel):
     post_url: str = Field(max_length=500)
     posted_at: str | None = None
     note: str = Field(default="", max_length=300)
+    final_caption: str | None = Field(default=None, max_length=2200)
 
 
 class SubmittedIn(BaseModel):
     submitted_at: str | None = None
     note: str = Field(default="", max_length=300)
+    reference: str | None = Field(default=None, max_length=200)
+    submitted_url: str | None = Field(default=None, max_length=500)
+    evidence: str | None = Field(default=None, max_length=2000)
 
 
 class OutcomeIn(BaseModel):
     outcome: str
     reason: str = Field(default="", max_length=1000)
+    note: str = Field(default="", max_length=300)
+    decided_at: str | None = None
+    eligible_views: int | None = None
+    approved_cents: int | None = None
+    marketplace_ref: str | None = Field(default=None, max_length=200)
+    feedback: str | None = Field(default=None, max_length=2000)
+    resubmission: str | None = None
 
 
 class MetricsIn(BaseModel):
@@ -258,6 +289,11 @@ class MetricsIn(BaseModel):
 class PaidIn(BaseModel):
     settled_cents: int
     settled_at: str | None = None
+    note: str = Field(default="", max_length=300)
+    currency: str = Field(default="USD", max_length=3)
+    payment_ref: str | None = Field(default=None, max_length=200)
+    gross_cents: int | None = None
+    fee_cents: int | None = None
 
 
 class CorrectionIn(BaseModel):
@@ -723,18 +759,32 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
             a = S.approval_state(s, v.id)
             if a["state"] == "approved":
                 clip = s.get(M.Clip, v.clip_id)
+                camp = s.get(M.Campaign, clip.campaign_id)
                 approved.append({"version_id": v.id, "clip_id": clip.id, "clip_code": clip.code, "number": v.number, "headline": v.headline, "duration_s": v.duration_s, "is_test": a["is_test"],
-                                 "export_platform": PK.export_platform(v), "has_package": v.id in pk_versions, "media_url": f"/media/versions/{v.id}", "campaign_id": clip.campaign_id})
+                                 "export_platform": PK.export_platform(v), "has_package": v.id in pk_versions, "media_url": f"/media/versions/{v.id}", "campaign_id": clip.campaign_id,
+                                 "campaign_name": camp.name if camp else None, "platforms": PK.platform_options(s, v.id)})
         pubs = [PB.publication_dict(s, p) for p in s.execute(select(M.Publication).order_by(M.Publication.created_at.desc())).scalars()]
         pkgs = {p.id: PK.package_dict(s, p) for p in s.execute(select(M.PostingPackage).where(M.PostingPackage.status == "ready")).scalars()}
-        return {"approved": approved, "publications": pubs, "packages": pkgs}
+        return {"approved": approved, "publications": pubs, "packages": pkgs, "summary": publish_summary(pubs, approved)}
+
+    def publish_summary(pubs: list[dict], approved: list[dict]) -> dict:
+        """What needs the owner, computed from the stored records: nothing here is a browser timer or an invented figure."""
+        n = lambda st: sum(1 for p in pubs if p["state"] == st)
+        attention = [{"publication_id": p["id"], "clip_code": p["clip_code"], "platform": p["platform"], "state": p["state"], "reason": p["needs_attention"]} for p in pubs if p["needs_attention"]]
+        order = {"Submission overdue": 0, "Submission due soon": 1}
+        attention.sort(key=lambda a: order.get(a["reason"], 2))
+        return {"to_prepare": sum(1 for a in approved if not a["has_package"]), "ready": n("ready"), "posted": n("posted"), "submitted": n("submitted"), "accepted": n("accepted"), "rejected": n("rejected"),
+                "paid": n("paid"), "withdrawn": n("withdrawn"), "overdue": sum(1 for p in pubs if p["state"] == "posted" and p["countdown"]["state"] == "overdue"),
+                "due_soon": sum(1 for p in pubs if p["state"] == "posted" and p["countdown"]["state"] == "due_soon"),
+                "window_unknown": sum(1 for p in pubs if p["state"] == "posted" and p["countdown"]["state"] == "confirmation_needed"),
+                "outstanding_approved_cents": sum(p["approved_cents"] or 0 for p in pubs if p["state"] == "accepted" and not p["is_test"]), "attention": attention}
 
     @app.get("/api/publish")
     def publish(s=Depends(db)): return publish_view(s)
 
     @app.post("/api/versions/{version_id}/packages", status_code=201)
     def make_package(version_id: str, body: PackageIn, s=Depends(db)):
-        p = PK.create_package(s, settings, version_id=version_id, platform=body.platform, handle=body.handle, caption=body.caption)
+        p = PK.create_package(s, settings, version_id=version_id, platform=body.platform, handle=body.handle, caption=body.caption, additional=body.additional, additional_reason=body.additional_reason)
         PB.open_for_package(s, p.id)
         s.flush()
         return PK.package_dict(s, p)
@@ -745,6 +795,25 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
             return JSONResponse({"error": {"code": "not_found", "message": "No such package."}}, status_code=404)
         PK.confirm_manual(s, package_id, check_id, body.note)
         return PK.package_dict(s, s.get(M.PostingPackage, package_id))
+
+    @app.post("/api/packages/{package_id}/checks/{check_id}/set")
+    def set_check(package_id: str, check_id: str, body: ManualCheckIn, s=Depends(db)):
+        if not s.get(M.PostingPackage, package_id):
+            return JSONResponse({"error": {"code": "not_found", "message": "No such package."}}, status_code=404)
+        PK.set_manual(s, package_id, check_id, body.status, body.note)
+        return PK.package_dict(s, s.get(M.PostingPackage, package_id))
+
+    @app.put("/api/packages/{package_id}/caption")
+    def edit_caption(package_id: str, body: CaptionIn, s=Depends(db)):
+        if not s.get(M.PostingPackage, package_id):
+            return JSONResponse({"error": {"code": "not_found", "message": "No such package."}}, status_code=404)
+        return PK.package_dict(s, PK.update_caption(s, package_id, body.caption, body.reason))
+
+    @app.get("/api/versions/{version_id}/platforms")
+    def version_platforms(version_id: str, s=Depends(db)):
+        if not s.get(M.ClipVersion, version_id):
+            return JSONResponse({"error": {"code": "not_found", "message": "No such version."}}, status_code=404)
+        return {"platforms": PK.platform_options(s, version_id)}
 
     @app.post("/api/packages/{package_id}/revalidate")
     def revalidate(package_id: str, s=Depends(db)):
@@ -774,19 +843,36 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
     def pub_out(s, pub): s.flush(); return PB.publication_dict(s, pub)
 
     @app.post("/api/publications/{pub_id}/posted")
-    def pub_posted(pub_id: str, body: PostedIn, s=Depends(db)): return pub_out(s, PB.mark_posted(s, pub_id, body.post_url, body.posted_at, body.note))
+    def pub_posted(pub_id: str, body: PostedIn, s=Depends(db)): return pub_out(s, PB.mark_posted(s, pub_id, body.post_url, body.posted_at, body.note, body.final_caption))
 
     @app.post("/api/publications/{pub_id}/submitted")
-    def pub_submitted(pub_id: str, body: SubmittedIn, s=Depends(db)): return pub_out(s, PB.mark_submitted(s, pub_id, body.submitted_at, body.note))
+    def pub_submitted(pub_id: str, body: SubmittedIn, s=Depends(db)): return pub_out(s, PB.mark_submitted(s, pub_id, body.submitted_at, body.note, body.reference, body.submitted_url, body.evidence))
 
     @app.post("/api/publications/{pub_id}/outcome")
-    def pub_outcome(pub_id: str, body: OutcomeIn, s=Depends(db)): return pub_out(s, PB.decide(s, pub_id, body.outcome, body.reason))
+    def pub_outcome(pub_id: str, body: OutcomeIn, s=Depends(db)):
+        return pub_out(s, PB.decide(s, pub_id, body.outcome, body.reason, body.note, body.decided_at, body.eligible_views, body.approved_cents, body.marketplace_ref, body.feedback, body.resubmission))
 
     @app.post("/api/publications/{pub_id}/metrics")
     def pub_metrics(pub_id: str, body: MetricsIn, s=Depends(db)): return pub_out(s, PB.record_metrics(s, pub_id, **body.model_dump()))
 
     @app.post("/api/publications/{pub_id}/paid")
-    def pub_paid(pub_id: str, body: PaidIn, s=Depends(db)): return pub_out(s, PB.mark_paid(s, pub_id, body.settled_cents, body.settled_at))
+    def pub_paid(pub_id: str, body: PaidIn, s=Depends(db)):
+        return pub_out(s, PB.mark_paid(s, pub_id, body.settled_cents, body.settled_at, body.note, body.currency, body.payment_ref, body.gross_cents, body.fee_cents))
+
+    @app.post("/api/publications/{pub_id}/withdraw")
+    def pub_withdraw(pub_id: str, body: WithdrawIn, s=Depends(db)): return pub_out(s, PB.withdraw(s, pub_id, body.reason))
+
+    @app.post("/api/publications/{pub_id}/minutes")
+    def pub_minutes(pub_id: str, body: MinutesIn, s=Depends(db)): return pub_out(s, PB.set_minutes(s, pub_id, body.minutes))
+
+    @app.get("/api/publications/{pub_id}/estimate")
+    def pub_estimate(pub_id: str, s=Depends(db)):
+        if not s.get(M.Publication, pub_id):
+            return JSONResponse({"error": {"code": "not_found", "message": "No such publication."}}, status_code=404)
+        return PB.estimate(s, pub_id)
+
+    @app.post("/api/publications/{pub_id}/estimate")
+    def pub_apply_estimate(pub_id: str, s=Depends(db)): return pub_out(s, PB.apply_estimate(s, pub_id))
 
     @app.post("/api/publications/{pub_id}/correction")
     def pub_correct(pub_id: str, body: CorrectionIn, s=Depends(db)): return pub_out(s, PB.correct(s, pub_id, body.field, body.value, body.reason))
@@ -828,8 +914,15 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
         cds = [PB.countdown(p) for p in pubs if p.state in {"posted", "submitted"}]
         pipeline["overdue"] = sum(1 for c in cds if c["state"] == "overdue")
         runs = s.execute(select(M.ProductionRun).where(M.ProductionRun.status.in_(["queued", "running"])).order_by(M.ProductionRun.created_at)).scalars().all()
+        pv = publish_view(s)
+        to_confirm = []
+        for c in s.execute(select(M.Campaign)).scalars():
+            rq = RQ.summary(s, c.id)
+            unconf = [r["label"] for r in rq["rows"] if r["state"] in {"public_listing", "extracted"} and r["value"] is not None]
+            if rq["version"] is None or unconf or rq["missing"]:
+                to_confirm.append({"id": c.id, "name": c.name, "no_requirements": rq["version"] is None, "unconfirmed": len(unconf), "missing": rq["missing"]})
         return {"counts": counts, "total_clips": sum(counts.values()), "owner_approved": S.owner_approved_count(s), "active_jobs": [job_dict(s, j, events=True) for j in jobs],
-                "pipeline": pipeline, "productions": [PR.run_view(s, r) for r in runs],
+                "publish": {**pv["summary"], "campaigns_to_confirm": to_confirm}, "pipeline": pipeline, "productions": [PR.run_view(s, r) for r in runs],
                 "recent_failures": [job_dict(s, j) for j in failed],
                 "campaigns": [{"id": c.id, "name": c.name, "marketplace": c.marketplace, "platforms": json.loads(c.platforms_json or "[]"), "clips": s.execute(select(func.count()).select_from(M.Clip).where(M.Clip.campaign_id == c.id)).scalar()}
                               for c in s.execute(select(M.Campaign)).scalars()]}

@@ -584,7 +584,7 @@ for _cls in (ClipVersion, Approval, AuditEvent, CheckResult, RequirementVersion,
     event.listen(_cls, "before_delete", _forbid("delete"))
 
 
-Index("ux_package_ready", PostingPackage.version_id, PostingPackage.platform, PostingPackage.handle, unique=True, sqlite_where=(PostingPackage.status == "ready"))
+Index("ux_package_ready", PostingPackage.version_id, PostingPackage.platform, PostingPackage.handle, PostingPackage.copy_number, unique=True, sqlite_where=(PostingPackage.status == "ready"))
 
 
 class SourceLead(Base):

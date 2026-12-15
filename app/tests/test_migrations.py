@@ -37,3 +37,31 @@ def test_concurrent_startups_both_succeed(tmp_path):
     errs = [p.communicate()[1] for p in procs]
     assert [p.returncode for p in procs] == [0, 0, 0, 0], "\n".join(e[-300:] for e in errs)
     con = sqlite3.connect(s.db_path); assert con.execute("select version_num from alembic_version").fetchone()[0] == _head(s); con.close()
+
+
+def test_0011_adds_publication_detail_observations_and_the_copy_number_index_and_is_rerunnable(tmp_path):
+    s = Settings(data_dir=tmp_path)
+    upgrade(s, "0010")
+    assert "hands_on_minutes" not in _cols(s.db_path, "publication") and "copy_number" not in _cols(s.db_path, "posting_package")
+    upgrade(s)
+    pub = _cols(s.db_path, "publication")
+    for c in ("final_caption", "notes", "submission_ref", "submitted_url", "evidence_notes", "window_minutes", "window_source", "window_requirement_version_id", "marketplace_ref",
+              "marketplace_feedback", "resubmission", "payment_ref", "gross_cents", "fee_cents", "hands_on_minutes"):
+        assert c in pub, c
+    assert "copy_number" in _cols(s.db_path, "posting_package") and "ok" in _cols(s.db_path, "campaign_observation")
+    con = sqlite3.connect(s.db_path)
+    idx = con.execute("select sql from sqlite_master where name='ux_package_ready'").fetchone()[0]
+    assert "copy_number" in idx and "status = 'ready'" in idx
+    con.execute("DELETE FROM alembic_version"); con.execute("INSERT INTO alembic_version VALUES ('0010')"); con.commit(); con.close()      # a half-applied earlier run: running it again must not fail
+    upgrade(s)
+    con = sqlite3.connect(s.db_path); assert con.execute("select version_num from alembic_version").fetchone()[0] == _head(s); con.close()
+
+
+def test_0011_downgrades_cleanly(tmp_path):
+    from alembic import command
+    s = Settings(data_dir=tmp_path)
+    upgrade(s)
+    command.downgrade(config_for(s), "0010")
+    assert "hands_on_minutes" not in _cols(s.db_path, "publication") and "copy_number" not in _cols(s.db_path, "posting_package")
+    upgrade(s)
+    assert "hands_on_minutes" in _cols(s.db_path, "publication")

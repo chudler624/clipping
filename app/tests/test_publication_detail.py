@@ -191,7 +191,7 @@ def test_acceptance_records_details_and_is_not_payment(session, pub30):
     PB.decide(session, pub30.id, "accepted", decided_at=utc(days=-1).isoformat(), eligible_views=7000, approved_cents=875, marketplace_ref="DEC-9", note="looks good"); session.commit()
     p = session.get(models.Publication, pub30.id)
     assert p.state == "accepted" and p.eligible_views == 7000 and p.approved_cents == 875 and p.marketplace_ref == "DEC-9" and p.settled_cents is None
-    assert p.decided_at < datetime.utcnow() - timedelta(hours=20)
+    assert p.decided_at < PB._utcnow() - timedelta(hours=20)
     m = PB.money(session)
     assert m["realized_revenue_cents"] == 0 and m["totals"]["approved_cents"] == 875                 # accepted money is not received money
 
