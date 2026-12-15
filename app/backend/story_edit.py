@@ -153,6 +153,8 @@ def build_edit(cat_by: dict, cues: list[dict], duration: float, sug: dict, n: in
     t = cat_by.get(tid)
     if not t:
         return None, f"unknown technique {tid!r}"
+    if CAT.retired(t):
+        return None, f"{tid} was rejected by the owner and is not used: {CAT.retired(t)['reason']}"
     if t["status"] not in CAT.PLANNABLE:
         return None, f"{tid} is '{t['status']}' and cannot be planned"
     loc = locate(cues, sug.get("quote", ""))
@@ -359,7 +361,9 @@ def validate_plan(plan: dict, version: M.ClipVersion, cues: list[dict], catalog:
         if not t:
             probs.append(f"{eid}: unknown technique")
             continue
-        if t["status"] not in CAT.PLANNABLE:
+        if CAT.retired(t):
+            probs.append(f"{eid}: {t['id']} was rejected by the owner and is not used")
+        elif t["status"] not in CAT.PLANNABLE:
             probs.append(f"{eid}: {t['id']} is '{t['status']}'")
         a, b = e.get("start_s"), e.get("end_s")
         if not isinstance(a, (int, float)) or not isinstance(b, (int, float)) or not 0 <= a < b <= dur:
@@ -504,7 +508,7 @@ def resolve_story_for_render(session, settings: Settings, story: dict, campaign_
 
 
 # ----------------------------------------------------------------------------------------------------------------------------------- model
-TECH_ENUM = ["emphasis_push_in", "gradual_push_in", "stat_chip", "fact_card_cutaway", "location_card", "source_cutaway", "wide_view"]
+TECH_ENUM = ["emphasis_push_in", "gradual_push_in", "fact_card_cutaway", "location_card", "source_cutaway"]       # stat_chip and wide_view: rejected by the owner 2026-12-15 (catalog owner_retired)
 SCHEMA_JSON = {"type": "object", "properties": {
     "edits": {"type": "array", "items": {"type": "object", "properties": {
         "technique_id": {"type": "string", "enum": TECH_ENUM}, "quote": {"type": "string"}, "beat": {"type": "string", "enum": ["hook", "setup", "turn", "payoff", "aside"]},

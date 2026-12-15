@@ -73,3 +73,21 @@ def good_checks(**over):
     for cid, sev, st in base:
         out.append({"id": cid, "title": cid, "severity": sev, "status": over.get(cid, st), "detail": "", "evidence": {}})
     return out
+
+
+def plumbing_catalog_file(tmp_path):
+    """A copy of the shipped technique catalog with the owner's retirements lifted. The retired techniques (figure chip, blurred wide view) still have working render code that old versions rely on;
+    tests of that plumbing use this copy, while tests of the shipped catalog use the real file and expect the retirement."""
+    cat = json.loads((Path(__file__).resolve().parents[1] / "story" / "technique_catalog.json").read_text(encoding="utf-8"))
+    for t in cat["techniques"]:
+        t.pop("owner_retired", None)
+    p = tmp_path / "plumbing_catalog.json"
+    p.write_text(json.dumps(cat), encoding="utf-8")
+    return p
+
+
+@pytest.fixture
+def plumbing_catalog(tmp_path, monkeypatch):
+    from backend import story_catalog as SC
+    monkeypatch.setattr(SC, "CATALOG_PATH", plumbing_catalog_file(tmp_path))
+    return SC.load()

@@ -37,6 +37,8 @@ def validate(cat: dict) -> list[str]:
         for f in ("name", "purpose", "when_to_use", "when_not_to_use", "risks", "renderer"):
             if f not in t:
                 probs.append(f"{i}: missing {f}")
+        if "owner_retired" in t and not (t["owner_retired"].get("reason") and t["owner_retired"].get("date")):
+            probs.append(f"{i}: owner_retired needs a date and a reason")
         if t.get("status") == "render_proven" and not any(e.get("kind") == "render_proof" and e.get("version_id") for e in t.get("evidence", [])):
             probs.append(f"{i}: marked render_proven without render-proof evidence (a rendered version id)")
         if t.get("status") in ("cataloged", "unsupported") and t.get("evidence"):
@@ -52,5 +54,10 @@ def by_id(cat: dict) -> dict:
     return {t["id"]: t for t in cat["techniques"]}
 
 
+def retired(t: dict) -> dict | None:
+    """The owner's rejection of this technique ({'date','reason'}), or None. A retired technique is never proposed or accepted in a new plan; old versions that used it are untouched."""
+    return t.get("owner_retired") or None
+
+
 def plannable(cat: dict) -> list[dict]:
-    return [t for t in cat["techniques"] if t["status"] in PLANNABLE]
+    return [t for t in cat["techniques"] if t["status"] in PLANNABLE and not retired(t)]

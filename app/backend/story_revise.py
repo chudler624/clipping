@@ -129,6 +129,9 @@ def _one(plan: dict, op: dict, ctx: dict) -> dict:
             return _result(op, "refused", "this plan has no push-in to adjust")
         return _result(op, "applied", "push-in strength: " + ", ".join(done))
     if kind == "use_figure_instead":
+        from . import story_catalog as _SC
+        if _SC.retired(cat_by.get("stat_chip") or {}):
+            return _result(op, "refused", "the floating figure badge was rejected by the owner and is not used. Emphasise the number with a subtle push-in on the spoken payoff, or leave the clip clean.")
         if e["technique_id"] not in CUTS + ("fact_card_cutaway",):
             return _result(op, "refused", f"{e['technique_id']} is not a picture cutaway")
         from .story_edit import figure_from_quote

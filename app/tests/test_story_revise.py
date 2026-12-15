@@ -5,7 +5,15 @@ import pytest
 
 from backend import story_catalog as CAT, story_revise as R
 
+import json as _json
 CAT_ = CAT.load()
+for _t in CAT_["techniques"]:
+    _t.pop("owner_retired", None)          # plumbing tests: the retired techniques' render code still exists for old versions (see test_story_catalog for the retirement itself)
+
+
+@pytest.fixture(autouse=True)
+def _plumbing(plumbing_catalog):
+    return plumbing_catalog
 
 
 def edit(eid, tid, a, b, **params):
@@ -168,3 +176,13 @@ def test_durations_are_bounded_by_the_catalog():
     assert rep[0]["status"] == "refused" and "lasts" in rep[0]["reason"]
     new, rep = R.apply_operations(plan(), [{"op": "set_edit_duration", "edit_id": "e1", "delta_s": -0.5}], catalog=CAT_)
     assert rep[0]["status"] == "applied" and new["edits"][0]["end_s"] == pytest.approx(5.1, abs=0.02)
+
+
+def test_use_figure_instead_is_refused_when_the_owner_has_retired_the_badge():
+    import copy
+    retired = copy.deepcopy(CAT_)
+    for t in retired["techniques"]:
+        if t["id"] == "stat_chip":
+            t["owner_retired"] = {"date": "2026-12-15", "reason": "rejected"}
+    new, rep = R.apply_operations(plan(), [{"op": "use_figure_instead", "edit_id": "e2"}], catalog=retired)
+    assert rep[0]["status"] == "refused" and "rejected by the owner" in rep[0]["reason"] and new["edits"][1]["technique_id"] == plan()["edits"][1]["technique_id"]

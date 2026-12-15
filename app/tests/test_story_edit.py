@@ -40,7 +40,15 @@ sitting there with a production company
 saying, thank you. That is how we survived,
 and honestly the best decision we ever made.
 """
+import json as _json
 CAT_ = CAT.load()
+for _t in CAT_["techniques"]:
+    _t.pop("owner_retired", None)          # plumbing tests: the retired techniques' render code still exists for old versions (see test_story_catalog for the retirement itself)
+
+
+@pytest.fixture(autouse=True)
+def _plumbing(plumbing_catalog):
+    return plumbing_catalog
 
 
 class V:                                          # the few fields of a version the planner reads

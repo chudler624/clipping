@@ -1,5 +1,5 @@
 {
-  "catalog_version": "1.4.0",
+  "catalog_version": "1.5.0",
   "updated": "2026-12-15",
   "purpose": "Editing techniques the platform knows about, what each is for, when NOT to use it, and how far the software can actually carry it out. A technique is only 'render_proven' when a rendered file was checked and the evidence is listed. Absence of an edit is always a valid choice.",
   "status_levels": {
@@ -15,7 +15,8 @@
     "A graphic may only state what the speaker said. Numbers, names and claims are checked against the transcript.",
     "Fewer, better edits. Count is never a goal, and no edit is placed on a fixed interval.",
     "Dialogue comes first: the voice is never covered or altered, music sits under it and ducks for it.",
-    "Anything that needs third-party media needs a licence record first; without one, it is not used."
+    "Anything that needs third-party media needs a licence record first; without one, it is not used.",
+    "A technique flagged owner_retired was rejected by the owner after seeing it: the planner never proposes it and the validator refuses it. Old versions that carry it are untouched."
   ],
   "techniques": [
     {
@@ -352,7 +353,12 @@
           "version_id": "ver_ad2c33b4ce",
           "note": "P03: \"20M\" pill at 2.8-5.4 s on the words \"20 million people watched it\". Frame inspected: sits between the chin and the captions after two placements that covered the face were found and fixed in real renders. Outside the window the picture matches a clean re-render of the same clip (SSIM 0.998-0.999); audio bit-identical to the clean re-render."
         }
-      ]
+      ],
+      "owner_retired": {
+        "date": "2026-12-15",
+        "reason": "The owner reviewed the detached floating figure badge in the Review Studio and rejected it. Emphasise a number with a subtle, motivated push-in on the spoken payoff, or leave the clip clean.",
+        "history": "Past versions that used it are unchanged and keep their approvals."
+      }
     },
     {
       "id": "name_title",
@@ -575,7 +581,12 @@
           "version_id": "ver_e24dada1e2",
           "note": "P05 revision 2: the wide view at 26.11-28.11 s replaces the borrowed host laugh with the speaker's own shot at the same moment (verified the same way). Observation from the frame sheet docs/story-edit/evidence-r2/P05_visuals_wide.png."
         }
-      ]
+      ],
+      "owner_retired": {
+        "date": "2026-12-15",
+        "reason": "The owner reviewed the blurred full-frame reframe and found it ineffective. It is not B-roll. Use a real same-time angle or a purposeful push-in only when it improves the beat.",
+        "history": "Past versions that used it are unchanged and keep their approvals."
+      }
     },
     {
       "id": "reaction_shot",
