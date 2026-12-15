@@ -178,6 +178,11 @@ class Worker:
             S.enqueue_assessment_job(s, version_id=v.id)                    # every new version is assessed on its own; nothing is inherited from its parent
             if p.get("kind") == "production" and p.get("headline_options", True):
                 S.enqueue_headline_job(s, clip_id=p["clip_id"], version_id=v.id)      # three options are waiting when the owner opens the clip; nothing is rendered or approved
+            if p.get("kind") == "production" and p.get("production_id"):
+                cfg = json.loads(s.get(M.ProductionRun, p["production_id"]).config_json)
+                if cfg.get("edit_mode") == "story":
+                    var = "visuals_audio" if cfg.get("story_visuals", True) and cfg.get("story_audio", True) else "visuals" if cfg.get("story_visuals", True) else "audio"
+                    S.enqueue_story_plan_job(s, version_id=v.id, production_id=p["production_id"], auto_variant=var)      # Story Edit production: the clean version stays; a Story version follows as a NEW version
 
     def headlines(self, job: M.Job, p: dict) -> None:
         """Headline Intelligence job: the local model proposes, the deterministic checks decide, the options are stored. No video is rendered."""
@@ -224,7 +229,15 @@ class Worker:
                 S.fail_job(s, job.id, {"code": "model_failed", "message": f"The planning model did not give a usable answer: {e}"})
                 return
             row = SE.store_plan(s, v.clip_id, plan)
-            S.succeed_job(s, job.id, {"plan_id": row.id, "edits": len(plan["edits"]), "problems": len(plan["validation"]["problems"])}, None)
+            res = {"plan_id": row.id, "edits": len(plan["edits"]), "problems": len(plan["validation"]["problems"])}
+            if p.get("auto_variant"):
+                try:
+                    rj = SE.render_from_plan(s, self.settings, row.id, p["auto_variant"])
+                    pl = json.loads(rj.input_json); pl["production_id"] = p.get("production_id"); rj.input_json = S.canon(pl)
+                    res["auto_render"] = {"variant": p["auto_variant"], "job_id": rj.id}
+                except SE.PlanError as e:                   # an empty or invalid plan is a real outcome: the clip stays as it is and the reason is shown
+                    res["auto_render"] = {"skipped": e.message}
+            S.succeed_job(s, job.id, res, None)
 
     def assess(self, job: M.Job, p: dict) -> None:
         """Editorial assessment of one exact version: rules measure what they can, the local model judges the rest (quotes verified), results are stored as a new row."""

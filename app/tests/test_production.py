@@ -249,3 +249,73 @@ def test_the_near_miss_count_is_capped_by_the_configured_maximum(session, settin
     session.expire_all(); run = session.get(models.ProductionRun, run.id)
     v = PR.run_view(session, run)
     assert len(v["clips"]) == 1 and v["near_misses"]["rendered"] == 1 and v["near_misses"]["deferred"] == 1
+
+
+class _Plan(dict):
+    pass
+
+
+def _story_run(session, settings, factory, world, monkeypatch, cfg, plan_edits=2, fail=None):
+    from backend import story_edit as SE
+    calls = {"render": []}
+    def propose(s, st, v, chat, model, catalog=None):
+        if fail: raise SE.PlanError(fail, "No caption timing on disk.")
+        return {"edits": [{"edit_id": f"e{i}"} for i in range(plan_edits)], "validation": {"problems": [], "ok": True}}
+    class Row: id = "stp_fake"
+    monkeypatch.setattr(SE, "propose", propose); monkeypatch.setattr(SE, "store_plan", lambda s, cid, plan: Row())
+    def render(s, st, plan_id, variant):
+        calls["render"].append(variant)
+        if plan_edits == 0: raise SE.PlanError("nothing_to_render", "This plan has nothing to render for that variant: an empty plan is valid, and means the clip stays as it is.")
+        return S.enqueue_job(s, kind="noop_story_render", resource="cpu", key=f"x:{variant}", subject=("clip", s.query(models.Clip).first().id), payload={"kind": "story_edit"})
+    monkeypatch.setattr(SE, "render_from_plan", render)
+    ready_kit(session, world); src = _auth_source(session, world)
+    run = PR.start(session, settings, "cmp_n", src.id, {"target_count": 1, **cfg}, installed_models=MODELS); session.commit()
+    w = Worker(settings, factory, ask=ask)
+    for _ in range(40):
+        if not w.tick(): break
+    session.expire_all()
+    return session.get(models.ProductionRun, run.id), calls
+
+
+def test_story_edit_production_plans_each_clip_after_its_clean_render_and_renders_the_permitted_variant(session, settings, factory, world, monkeypatch):
+    run, calls = _story_run(session, settings, factory, world, monkeypatch, {"edit_mode": "story", "story_visuals": True, "story_audio": False})
+    assert json.loads(run.config_json)["edit_mode"] == "story" and calls["render"] == ["visuals"]            # only the permitted treatment; the clean version was rendered first
+    assert session.query(models.ClipVersion).filter(models.ClipVersion.kind == "production").count() == 1
+    assert session.query(models.Approval).count() == 0
+
+
+def test_a_story_edit_production_with_both_treatments_renders_pictures_and_audio_together(session, settings, factory, world, monkeypatch):
+    run, calls = _story_run(session, settings, factory, world, monkeypatch, {"edit_mode": "story"})
+    assert calls["render"] == ["visuals_audio"]
+
+
+def test_clean_edit_never_asks_the_planner(session, settings, factory, world, monkeypatch):
+    run, calls = _story_run(session, settings, factory, world, monkeypatch, {"edit_mode": "clean"})
+    assert calls["render"] == [] and session.query(models.Job).filter(models.Job.kind == "story_plan").count() == 0
+    assert PR.run_view(session, run)["clips"][0]["story"] is None
+
+
+def test_no_plan_or_an_empty_plan_is_reported_and_the_run_still_finishes(session, settings, factory, world, monkeypatch):
+    run, _ = _story_run(session, settings, factory, world, monkeypatch, {"edit_mode": "story"}, fail="no_cues")
+    v = PR.run_view(session, run)
+    assert run.status == "completed" and v["clips"][0]["story"]["state"] == "no_plan" and "caption timing" in v["clips"][0]["story"]["detail"]
+
+
+def test_an_empty_story_plan_leaves_the_clip_as_it_is_and_says_so(session, settings, factory, world, monkeypatch):
+    run, calls = _story_run(session, settings, factory, world, monkeypatch, {"edit_mode": "story"}, plan_edits=0)
+    st = PR.run_view(session, run)["clips"][0]["story"]
+    assert st["state"] == "nothing" and "stays as it is" in st["detail"]
+
+
+def test_story_edit_needs_a_permitted_treatment_and_a_known_style(session, settings, world):
+    ready_kit(session, world); src = _auth_source(session, world)
+    for bad in ({"edit_mode": "story", "story_visuals": False, "story_audio": False}, {"edit_mode": "cinematic"}):
+        with pytest.raises(PR.ProductionError) as e: PR.start(session, settings, "cmp_n", src.id, bad, installed_models=MODELS)
+        assert e.value.code == "bad_config"
+
+
+def test_the_start_endpoint_passes_the_edit_style_through(tmp_path):
+    from fastapi.testclient import TestClient
+    from backend.main import ProductionIn
+    cfg = ProductionIn(source_id="s", edit_mode="story", story_visuals=False).model_dump(exclude={"source_id"}, exclude_none=True)
+    assert cfg["edit_mode"] == "story" and cfg["story_visuals"] is False and cfg["story_audio"] is True and cfg["near_miss_max"] == 6

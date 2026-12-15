@@ -163,6 +163,11 @@ class ProductionIn(BaseModel):
     direction: str = Field(default="", max_length=300)
     headline_options: bool = True
     label: str = Field(default="", max_length=60)
+    edit_mode: str = "clean"
+    story_visuals: bool = True
+    story_audio: bool = True
+    include_near_misses: bool = True
+    near_miss_max: int = 6
 
 
 class FeedbackIn(BaseModel):

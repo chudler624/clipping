@@ -166,12 +166,18 @@ def clean_config(session, campaign_id: str, raw: dict) -> dict:
     if mn is None and mx is None:
         cmn, cmx = R.confirmed(session, campaign_id, "duration_min_s"), R.confirmed(session, campaign_id, "duration_max_s")
         mn, mx = (float(cmn) if cmn else None), (float(cmx) if cmx else None)
-    nmm = raw.get("near_miss_max", 3)
+    mode = raw.get("edit_mode", "clean")
+    if mode not in ("clean", "story"):
+        raise ProductionError("bad_config", "The edit style must be Clean Edit or Story Edit.")
+    story_cfg = {"edit_mode": mode, "story_visuals": bool(raw.get("story_visuals", True)), "story_audio": bool(raw.get("story_audio", True))}
+    if mode == "story" and not (story_cfg["story_visuals"] or story_cfg["story_audio"]):
+        raise ProductionError("bad_config", "Story Edit needs at least one permitted treatment: pictures, or music and sound.")
+    nmm = raw.get("near_miss_max", 6)
     if isinstance(nmm, bool) or not isinstance(nmm, int) or not (0 <= nmm <= 6):
         raise ProductionError("bad_config", "The most near misses to render must be a whole number from 0 to 6.")
     direction = re.sub(r"[\x00-\x1f\x7f]", " ", str(raw.get("direction") or "")).strip()[:300]
     return {"target_count": t, "duration_min_s": mn, "duration_max_s": mx, "direction": direction, "headline_options": bool(raw.get("headline_options", True)),
-            "include_near_misses": bool(raw.get("include_near_misses", True)), "near_miss_max": nmm,
+            "include_near_misses": bool(raw.get("include_near_misses", True)), "near_miss_max": nmm, **story_cfg,
             "label": re.sub(r"[\x00-\x1f\x7f]", " ", str(raw.get("label") or "")).strip()[:40]}
 
 
@@ -324,7 +330,7 @@ def register_plan(session, settings: Settings, run_id: str, lines: list[dict]) -
         # The engine accepted nothing. Cuts its own rule planner accepted but its reviewer vetoed on SUBJECTIVE grounds only are rendered, flagged, up to near_miss_max. They are never approved, and a
         # mandatory defect (fix_required) is listed but not rendered. This changes what reaches the owner's queue, not what is approved or posted.
         offered = list(nm.get("candidates") or [])
-        cap = int(cfg.get("near_miss_max", 3))
+        cap = int(cfg.get("near_miss_max", 6))
         nm_deferred = max(0, len(offered) - cap) + int(nm.get("deferred") or 0)
         chosen = [(ch, {"path": ch.get("path"), "recommendation": ch.get("recommendation"), "flags": ch.get("flags") or [], "original_verdict": ch.get("original_verdict"),
                         "original_reason": ch.get("original_reason"), "rank_penalty": ch.get("rank_penalty")}) for ch in offered[:cap]]
@@ -356,6 +362,39 @@ def register_plan(session, settings: Settings, run_id: str, lines: list[dict]) -
     return {"made": made, "skipped": skipped}
 
 
+def story_jobs_active(session, clip_ids: list[str]) -> bool:
+    if not clip_ids:
+        return False
+    for j in session.execute(select(M.Job).where(M.Job.subject_id.in_(clip_ids), M.Job.status.in_(list(ACTIVE)))).scalars():
+        pl = json.loads(j.input_json or "{}")
+        if j.kind == "story_plan" or (j.kind == "render_revision" and pl.get("kind") == "story_edit"):
+            return True
+    return False
+
+
+def story_state(session, clip_id: str) -> dict | None:
+    """Where this clip is in the Story Edit chain of a Story Edit production: planning, rendering, ready, or why there is no Story version. Read from the real jobs and versions."""
+    plans = [j for j in session.execute(select(M.Job).where(M.Job.subject_id == clip_id, M.Job.kind == "story_plan").order_by(M.Job.created_at)).scalars()]
+    if not plans:
+        return None
+    j = plans[-1]
+    out = json.loads(j.result_json or "{}")
+    if j.status in ACTIVE:
+        return {"state": "planning", "detail": "The local model is choosing edits."}
+    if j.status != "succeeded":
+        err = json.loads(j.error_json or "{}")
+        return {"state": "no_plan", "detail": err.get("message") or "No plan was made."}
+    ar = out.get("auto_render") or {}
+    rj = session.get(M.Job, ar["job_id"]) if ar.get("job_id") else None
+    if rj is not None:
+        if rj.status in ACTIVE:
+            return {"state": "rendering", "detail": f"Rendering the {ar.get('variant', '').replace('_', ' + ')} version.", "plan_id": out.get("plan_id")}
+        if rj.status == "succeeded":
+            return {"state": "ready", "detail": "A Story Edit version is in Review beside the clean one.", "plan_id": out.get("plan_id"), "version_id": (json.loads(rj.result_json or "{}")).get("version_id")}
+        return {"state": "failed", "detail": (json.loads(rj.error_json or "{}")).get("message") or "The Story Edit render failed.", "plan_id": out.get("plan_id")}
+    return {"state": "nothing", "detail": ar.get("skipped") or "The plan chose no edits, so the clip stays as it is.", "plan_id": out.get("plan_id")}
+
+
 def finish_if_done(session, run_id: str) -> None:
     from .models import now
     run = session.get(M.ProductionRun, run_id)
@@ -365,6 +404,8 @@ def finish_if_done(session, run_id: str) -> None:
     jobs = [session.get(M.Job, j["job_id"]) for j in res.get("clips", [])]
     if any(j.status in ACTIVE for j in jobs):
         return
+    if json.loads(run.config_json).get("edit_mode") == "story" and story_jobs_active(session, [c["clip_id"] for c in res.get("clips", [])]):
+        return                                                  # Story Edit plans and renders for these clips are still running: the run is not finished until they are
     ok = [j for j in jobs if j.status == "succeeded"]
     run.status = "completed" if ok or not jobs else "failed"
     run.finished_at = now()
@@ -429,7 +470,7 @@ def run_view(session, run: M.ProductionRun) -> dict:
     for c in res.get("clips", []):
         j = session.get(M.Job, c["job_id"])
         v = session.get(M.ClipVersion, c["version_id"])
-        clips.append({**c, "status": "ready_for_review" if v else j.status, "error": json.loads(j.error_json) if j.error_json else None, "has_headline_options": bool(v and session.execute(select(M.HeadlineSet.id).where(M.HeadlineSet.clip_id == c["clip_id"])).first())})
+        clips.append({**c, "status": "ready_for_review" if v else j.status, "error": json.loads(j.error_json) if j.error_json else None, "story": story_state(session, c["clip_id"]), "has_headline_options": bool(v and session.execute(select(M.HeadlineSet.id).where(M.HeadlineSet.clip_id == c["clip_id"])).first())})
     src = session.get(M.Source, run.source_id)
     status = "running" if run.status == "queued" and any(s["status"] == "running" for s in stages) else run.status
     return {"id": run.id, "campaign_id": run.campaign_id, "status": status, "stage": run.stage, "label": run.label, "config": json.loads(run.config_json), "created_at": run.created_at.isoformat(),

@@ -143,7 +143,7 @@ function RunCard({ r, go, reload }: { r: ProductionRunView; go: (h: string) => v
       {r.error && <div className="callout block" role="alert">Stopped at {r.error.stage ?? "a stage"}: {r.error.message}</div>}
       {r.skipped.length > 0 && <p className="muted">Skipped: {r.skipped.map((x) => x.reason).join("; ")}</p>}
       {r.clips.length > 0 && <div><b>Clips</b><ul className="list" style={{ marginTop: 4 }}>{r.clips.map((c) => (
-        <li key={c.clip_id} className="row2"><span className="num">{c.code}</span><span>{c.near_miss && <span className="tag flag">near miss</span>}{c.status === "ready_for_review" ? "Ready for your review" : c.status === "failed" ? "Could not be rendered" : "Rendering"}</span>
+        <li key={c.clip_id} className="row2"><span className="num">{c.code}</span><span>{c.near_miss && <span className="tag flag">near miss</span>}{c.story && <span className={`tag ${c.story.state === "ready" ? "ok" : c.story.state === "failed" || c.story.state === "no_plan" ? "flag" : "plain"}`} title={c.story.detail}>Story Edit: {({ planning: "choosing edits", rendering: "rendering", ready: "version ready", nothing: "no edits chosen", no_plan: "no plan", failed: "render failed" } as Record<string, string>)[c.story.state] ?? c.story.state}</span>}{c.status === "ready_for_review" ? "Ready for your review" : c.status === "failed" ? "Could not be rendered" : "Rendering"}</span>
           {c.status === "ready_for_review" && <button className="btn sm" onClick={() => go(`/review/${c.clip_id}`)}>Open in Review</button>}{c.error?.message && <span className="muted">{c.error.message}</span>}</li>))}</ul>
         <p className="muted" style={{ fontSize: 12 }}>Nothing here is approved. Each clip waits for you in Review.</p></div>}
     </div>
@@ -154,6 +154,7 @@ function ProductionCard({ id, sources, go }: { id: string; sources: SourceRow[];
   const authorised = sources.filter((s) => s.authorized);
   const [sid, setSid] = useState(""), [rd, setRd] = useState<Readiness | null>(null), [runs, setRuns] = useState<ProductionRunView[]>([]), [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState(false);
   const [n, setN] = useState(3), [mn, setMn] = useState(""), [mx, setMx] = useState(""), [dir, setDir] = useState(""), [label, setLabel] = useState("");
+  const [mode, setMode] = useState<"clean" | "story">("clean"), [sv, setSv] = useState(true), [sa, setSa] = useState(true);
   const src = sid || authorised[0]?.id || sources[0]?.id || "";
   const load = useCallback(() => {
     get<Readiness>(`/api/campaigns/${id}/production-readiness${src ? `?source_id=${src}` : ""}`).then(setRd).catch(() => setRd(null));
@@ -163,7 +164,7 @@ function ProductionCard({ id, sources, go }: { id: string; sources: SourceRow[];
   useLive(load);
   const start = async () => {
     setBusy(true); setErr(null);
-    try { await post(`/api/campaigns/${id}/productions`, { source_id: src, target_count: n, direction: dir, label, ...(mn ? { duration_min_s: Number(mn) } : {}), ...(mx ? { duration_max_s: Number(mx) } : {}) }); load(); } catch (e) { setErr(errText(e)); } finally { setBusy(false); }
+    try { await post(`/api/campaigns/${id}/productions`, { source_id: src, target_count: n, direction: dir, label, edit_mode: mode, ...(mode === "story" ? { story_visuals: sv, story_audio: sa } : {}), ...(mn ? { duration_min_s: Number(mn) } : {}), ...(mx ? { duration_max_s: Number(mx) } : {}) }); load(); } catch (e) { setErr(errText(e)); } finally { setBusy(false); }
   };
   return (
     <div className="card" aria-labelledby="prod-h">
@@ -181,9 +182,19 @@ function ProductionCard({ id, sources, go }: { id: string; sources: SourceRow[];
             <div><label className="lbl" htmlFor="p-mx">Longest (seconds)</label><input id="p-mx" className="field num" type="number" min={10} placeholder="default" value={mx} onChange={(e) => setMx(e.target.value)} style={{ width: 110 }} /></div>
           </div>
           <p className="muted" style={{ fontSize: 12 }}>This is a target, not a quota. If fewer moments pass the checks, you get fewer clips.</p>
+          <fieldset aria-label="Edit style" style={{ border: "1px solid var(--line)", borderRadius: 6, padding: "6px 10px" }}>
+            <legend className="lbl">Edit style</legend>
+            <label style={{ display: "flex", gap: 8, alignItems: "flex-start" }}><input type="radio" name="p-mode" checked={mode === "clean"} onChange={() => setMode("clean")} style={{ marginTop: 4 }} /><span><b>Clean Edit</b> <span className="muted">The cut, captions and headline only. This is what production always made.</span></span></label>
+            <label style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: 4 }}><input type="radio" name="p-mode" checked={mode === "story"} onChange={() => setMode("story")} style={{ marginTop: 4 }} /><span><b>Story Edit</b> <span className="muted">After each clean clip is made, a second version follows with a few restrained edits tied to what the speaker says. The clean version always stays, and nothing is approved for you.</span></span></label>
+            {mode === "story" && <div style={{ marginLeft: 24, marginTop: 4, display: "grid", gap: 2 }}>
+              <label style={{ display: "flex", gap: 8 }}><input type="checkbox" checked={sv} onChange={(e) => setSv(e.target.checked)} /> Allow pictures: figure chips, location cards, zooms, and alternate framing of the same shot</label>
+              <label style={{ display: "flex", gap: 8 }}><input type="checkbox" checked={sa} onChange={(e) => setSa(e.target.checked)} /> Allow music and sound accents from the asset library (preview-only assets are never baked into a post-ready file)</label>
+              {!sv && !sa && <span className="muted" role="alert">Choose at least one.</span>}
+            </div>}
+          </fieldset>
           <div><label className="lbl" htmlFor="p-dir">What should the AI look for? (optional)</label><textarea id="p-dir" className="field" rows={2} maxLength={300} value={dir} onChange={(e) => setDir(e.target.value)} placeholder="For example: moments about buying a first property" /></div>
           <div><label className="lbl" htmlFor="p-label">Label (optional)</label><input id="p-label" className="field" maxLength={60} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="For example: integration test" /></div>
-          <div><button className="btn primary" disabled={busy || !src} onClick={start}>Start production</button></div>
+          <div><button className="btn primary" disabled={busy || !src || (mode === "story" && !sv && !sa)} onClick={start}>Start production</button></div>
         </div>)}
       {err && <div className="callout block" role="alert" style={{ marginTop: 8 }}>{err}</div>}
       {runs.length > 0 && <div style={{ display: "grid", gap: 10, marginTop: 14 }}><h3>Productions</h3>{runs.map((r) => <RunCard key={r.id} r={r} go={go} reload={load} />)}</div>}

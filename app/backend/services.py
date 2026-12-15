@@ -309,9 +309,11 @@ def enqueue_assessment_job(session, *, version_id: str) -> M.Job:
     return enqueue_job(session, kind="assess", resource="gpu", key=f"assess:{version_id}:{new_id('a')}", subject=("clip", v.clip_id), max_attempts=1, priority=0, payload={"version_id": version_id})
 
 
-def enqueue_story_plan_job(session, *, version_id: str) -> M.Job:
+def enqueue_story_plan_job(session, *, version_id: str, production_id: str | None = None, auto_variant: str | None = None) -> M.Job:
+    """production_id/auto_variant are set only by a Story Edit production: the finished plan is then rendered as the permitted variant (still a new version; nothing is approved)."""
     v = session.get(M.ClipVersion, version_id)
-    return enqueue_job(session, kind="story_plan", resource="gpu", key=f"story_plan:{version_id}:{new_id('p')}", subject=("clip", v.clip_id), max_attempts=1, priority=1, payload={"version_id": version_id})
+    extra = {k: x for k, x in (("production_id", production_id), ("auto_variant", auto_variant)) if x}
+    return enqueue_job(session, kind="story_plan", resource="gpu", key=f"story_plan:{version_id}:{new_id('p')}", subject=("clip", v.clip_id), max_attempts=1, priority=1, payload={"version_id": version_id, **extra})
 
 
 def store_headline_set(session, *, clip_id: str, version_id: str, direction: str, result: dict, job_id: str | None, revision_id: str | None) -> M.HeadlineSet:
