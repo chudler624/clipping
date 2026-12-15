@@ -49,6 +49,11 @@ export type Pkg = {
   id: string; clip_id: string; clip_code: string; version_id: string; version_number: number; headline: string; duration_s: number; platform: string; handle: string; caption: string; hashtags: string[];
   credit: string; cta: string; file_sha256: string; status: string; needs_revalidation: boolean; requirement_version_id: string | null; approval_is_test: boolean; media_url: string; campaign_id: string;
   checks: PkgCheck[]; readiness: { ready: boolean; blockers: string[]; to_confirm: string[]; unknown: string[] };
+  audio?: AudioHandoff;
+};
+export type AudioHandoff = {
+  mode: string; label: string; instructions: string; blockers: string[]; needs_confirmation: boolean; nothing_published: string;
+  baked: { asset_id: string; title: string; state: string; problems: string[] }[]; references: { id: string; treatment: string; note: string; trend: { title: string; artist: string | null; evidence_label: string; date_spotted: string | null } }[];
 };
 export type Countdown = { state: "not_started" | "confirmation_needed" | "running" | "overdue" | "met" | "late"; deadline_at: string | null; seconds_remaining: number | null; message: string };
 export type PubEvent = { kind: string; at: string; data: Record<string, unknown>; note: string };

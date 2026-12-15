@@ -262,7 +262,7 @@ def seed_existing(session, settings: Settings, rights_dir: Path | None = None) -
     added, skipped, problems = [], [], []
     for jf in sorted(rights_dir.glob("*.json")):
         rec = json.loads(jf.read_text(encoding="utf-8"))
-        files = rec.get("files") or {rec["id"]: {"file": rec.get("file"), "type": "music", "mood": rec.get("mood"), "purposes": [rec.get("mood")] if rec.get("mood") else []}}
+        files = rec.get("files") or {rec["id"]: {"file": rec.get("file"), "type": "music", "mood": rec.get("mood"), "purposes": []}}
         for name, fr in files.items():
             rel = fr.get("file")
             p = PROJECT_ROOT / rel if rel else None
@@ -281,8 +281,8 @@ def seed_existing(session, settings: Settings, rights_dir: Path | None = None) -
                     acquired_at=rec.get("acquired"), origin="original" if orig else "third_party", creation_method=(fr.get("description") or "FFmpeg lavfi synthesis") if orig else None,
                     license_name=("Original work of this project (no third-party material)" if orig else (rec.get("license") or "").split(" (")[0]), license_source=rec.get("source_url"), license_evidence=ev,
                     commercial_use=rec.get("commercial_use"), sync_permission=rec.get("synchronization_allowed"), modification_permission=rec.get("modification_allowed", rec.get("synchronization_allowed")),
-                    attribution_required=rec.get("attribution_required"), content_id_info=rec.get("content_id_risk"), mood=fr.get("mood") or rec.get("mood"), purposes=fr.get("purposes") or [],
-                    notes=(fr.get("description") or "") + (" " + rec.get("listening_note", "") if rec.get("listening_note") else ""), use_scope="experiment")
+                    attribution_required=rec.get("attribution_required"), content_id_info=rec.get("content_id_risk"), mood=((fr.get("mood") or rec.get("mood") or "").split(" (")[0].strip() or None), purposes=fr.get("purposes") or [],
+                    notes=" ".join(x for x in [fr.get("description"), (rec.get("mood") if "(" in (rec.get("mood") or "") else None), rec.get("listening_note")] if x), use_scope="experiment")
             except AssetError as e:
                 problems.append(f"{jf.name}:{name}: {e.message}")
                 continue

@@ -42,7 +42,7 @@ async function revise(text, waitInterpretation = true) {
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|net::ERR/.test(m.text())) errors.push("console: " + m.text()); });
   await page.goto(`${BASE}/auth/${token}`);
-  const S = phase === "b_after" ? JSON.parse(fs.readFileSync(STATE, "utf8")) : {};
+  const S = (phase === "b_after" || phase === "c_after") ? JSON.parse(fs.readFileSync(STATE, "utf8")) : {};
   const clipsApi = async (sort = "score_desc") => (await api(`/api/clips?sort=${sort}`)).clips;
   const queueCodes = async () => (await page.locator(".queue .qi").allInnerTexts()).map((t) => (t.match(/\b(P0\d|S\d)\b/) || [])[1]);
 
@@ -118,6 +118,124 @@ async function revise(text, waitInterpretation = true) {
       const cl = await clipsApi(); eq(JSON.stringify(cl.map((c) => [c.code, c.assessment.awarded, c.assessment.status])), JSON.stringify(S.order), "order and scores");
       const d = await api(`/api/versions/${S.topVersion}/assessment`); eq(d.history.length, 2, "history survives");
       await goto("/review"); await page.waitForSelector(".queue .qi"); await shot("b-9-after-restart");
+    });
+  }
+
+  if (phase === "c") {
+    const card = (title) => page.locator(`article[aria-label="${title}"]`);
+    const camps = (await api("/api/campaigns")).campaigns; const serh = camps.find((c) => /serhant|inside/i.test(c.name + (c.key || ""))) || camps[0]; S.campaign = serh.id;
+    await step("C1 Assets page opens from the navigation; 'Import project audio' registers the existing files with their recorded rights", async () => {
+      await goto("/review"); await page.getByRole("link", { name: "Assets" }).click(); await page.waitForSelector("h1:has-text('Assets')");
+      ok(/Library is empty|library is empty/i.test(await page.locator(".page").innerText()), "library should start empty");
+      await page.getByRole("button", { name: "Import project audio" }).click(); await page.waitForSelector("article[aria-label]", { timeout: 20000 });
+      const all = (await api("/api/assets")).assets; eq(all.length, 18, "assets"); eq(all.filter((a) => a.type === "music").length, 7, "music"); eq(all.filter((a) => a.type === "sfx").length, 11, "sfx");
+      const t = await page.locator(".page").innerText(); ok(/Imported 18 project audio files/.test(t), "import message"); await shot("c-1-music");
+      return "18 assets: 7 music, 11 sound effects";
+    });
+    await step("C2 tabs, search and rights filter narrow the library", async () => {
+      await page.getByRole("button", { name: /Sound effects/ }).click(); eq(await page.locator("article[aria-label]").count(), 11, "sfx cards");
+      await page.getByRole("button", { name: /^Music/ }).click(); await page.getByPlaceholder("Search title, mood or purpose").fill("interview"); await page.waitForTimeout(800);
+      eq(await page.locator("article[aria-label]").count(), 1, "search interview"); ok(await card("Interview bed pad").count() === 1, "interview bed pad shown");
+      await page.getByPlaceholder("Search title, mood or purpose").fill(""); await page.selectOption("select[aria-label='Filter by rights']", "blocked"); await page.waitForTimeout(800);
+      eq(await page.locator("article[aria-label]").count(), 0, "nothing is blocked at licence level"); await page.selectOption("select[aria-label='Filter by rights']", "");
+    });
+    await step("C3 a track previews in the page: the audio element streams real audio from the local server", async () => {
+      await page.waitForTimeout(500); const a = card("Interview bed pad"); await page.getByPlaceholder("Search title, mood or purpose").fill("interview"); await page.waitForTimeout(800);
+      const src = await page.locator("article[aria-label='Interview bed pad'] audio").getAttribute("src"); ok(src && src.startsWith("/media/assets/"), "audio src " + src);
+      const r = await page.request.get(BASE + src); eq(r.status(), 200, "media status"); ok(/audio/.test(r.headers()["content-type"]), "content type " + r.headers()["content-type"]); ok((await r.body()).length > 100000, "file too small");
+      const dur = await page.evaluate(async (u) => { const au = new Audio(u); await new Promise((res, rej) => { au.onloadedmetadata = res; au.onerror = () => rej(new Error("audio element error")); au.load(); }); return au.duration; }, src);
+      near(dur, 45, 1, "browser-decoded duration"); await page.getByPlaceholder("Search title, mood or purpose").fill("");
+      return `browser decoded ${dur.toFixed(1)} s`;
+    });
+    await step("C4 licence evidence is visible: licence text, source, permissions, hash, 'not confirmed by you'", async () => {
+      await page.getByPlaceholder("Search title, mood or purpose").fill("Boredom"); await page.waitForTimeout(800);
+      await card("Boredom").getByRole("button", { name: "Rights and licence" }).click(); await page.waitForTimeout(600);
+      const t = await card("Boredom").innerText(); ok(/CC0 1\.0/.test(t) && /freemusicarchive/.test(t) && /sha256 [0-9a-f]{64}/.test(t) && /Not confirmed by you/.test(t) && /Content ID risk/.test(t), "detail: " + t.slice(0, 400));
+      await shot("c-4-rights");
+    });
+    await step("C5 licence is fine but the campaign is unknown: 'Local preview only'; a post attempt is refused, a preview attempt is allowed", async () => {
+      await page.selectOption("select[aria-label='Judge rights for campaign']", S.campaign); await page.waitForTimeout(800);
+      const c = card("Boredom"); ok(/Local preview only/.test(await c.innerText()), "state label");
+      await c.getByRole("button", { name: "Try for a post" }).click(); await page.waitForTimeout(600);
+      const t = await c.innerText(); ok(/Refused: This asset is not cleared for posting/.test(t) && /campaign's permission is unknown/.test(t), "post attempt: " + t.slice(-300));
+      await c.getByRole("button", { name: "Try in a preview" }).click(); await page.waitForTimeout(600);
+      ok(/Allowed: it may be mixed into a local preview/.test(await c.innerText()), "preview attempt");
+      await shot("c-5-local-preview");
+    });
+    await step("C6 an asset whose licence is unknown cannot be used at all (render refused), even for a preview", async () => {
+      const wavPath = path.join(DATA, "assets", "unknown_licence.wav"); fs.mkdirSync(path.dirname(wavPath), { recursive: true });
+      const sr = 8000, n = sr, buf = Buffer.alloc(44 + n * 2); buf.write("RIFF", 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write("WAVEfmt ", 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22); buf.writeUInt32LE(sr, 24); buf.writeUInt32LE(sr * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34); buf.write("data", 36); buf.writeUInt32LE(n * 2, 40);
+      for (let i = 0; i < n; i++) buf.writeInt16LE(Math.round(6000 * Math.sin(2 * Math.PI * 330 * i / sr)), 44 + i * 2); fs.writeFileSync(wavPath, buf);
+      await page.getByText("Add a file you are licensed to use").click(); await page.getByLabel("Title", { exact: true }).fill("Found online, licence unknown (TEST RECORD)"); await page.getByLabel("File path").fill(wavPath);
+      await page.getByRole("button", { name: "Add asset" }).click(); await page.waitForSelector("text=Added to the library");
+      await page.getByPlaceholder("Search title, mood or purpose").fill("licence unknown"); await page.waitForTimeout(800);
+      const c = card("Found online, licence unknown (TEST RECORD)"); ok(/Cannot be used/.test(await c.innerText()), "label");
+      await c.getByRole("button", { name: "Try in a preview" }).click(); await page.waitForTimeout(600);
+      const t = await c.innerText(); ok(/Refused: This asset cannot be used/.test(t) && /licence is not recorded/.test(t) && /synchronisation/.test(t), "refusal text: " + t.slice(-350)); await shot("c-6-blocked-asset");
+      // a platform link is not a file
+      await page.getByLabel("File path").fill("https://www.instagram.com/reels/audio/123456/"); await page.getByRole("button", { name: "Add asset" }).click(); await page.waitForTimeout(800);
+      ok(/trend reference, not renderable media/.test(await page.locator(".page").innerText()), "platform link refusal");
+      eq((await api("/api/assets")).assets.length, 19, "asset count after refusals");
+    });
+    await step("C7 campaign clearance needs evidence; with it plus the owner's confirmation an asset becomes 'Cleared for this campaign' (test records, isolated copy)", async () => {
+      await page.getByPlaceholder("Search title, mood or purpose").fill("Interview bed"); await page.waitForTimeout(800);
+      const c = card("Interview bed pad"); await c.getByRole("button", { name: "Rights and licence" }).click(); await page.waitForTimeout(600);
+      await c.getByLabel("Campaign", { exact: true }).selectOption(S.campaign); await c.getByRole("button", { name: "Record campaign permission" }).click(); await page.waitForTimeout(800);
+      ok(/where the campaign permits this asset/i.test(await c.innerText()), "evidence required message: " + (await c.innerText()).slice(-300));
+      await c.getByLabel("Where the campaign says so").fill("TEST RECORD: no real campaign rule was checked"); await c.getByRole("button", { name: "Record campaign permission" }).click(); await page.waitForTimeout(800);
+      ok(/Campaign permission recorded/.test(await c.innerText()) && /cleared/.test(await c.innerText()), "recorded");
+      ok(/Local preview only/.test(await c.innerText()), "still local preview: the owner has not confirmed the record");
+      await c.getByRole("button", { name: "I confirm this record" }).click(); await page.waitForTimeout(600); await c.getByRole("button", { name: "Mark fit for posts" }).click(); await page.waitForTimeout(800);
+      ok(/Cleared for this campaign/.test(await c.innerText()), "cleared: " + (await c.innerText()).slice(0, 200)); await shot("c-7-cleared");
+      const other = camps.find((x) => x.id !== S.campaign); if (other) { const d = await api(`/api/assets/${(await api("/api/assets?q=interview")).assets[0].id}?campaign_id=${other.id}`); eq(d.rights.state, "local_preview_only", "another campaign is unaffected"); }
+    });
+    await step("C8 trend reference workflow: save a note (no audio fetched), search it, 'verified' needs evidence, associate with a clean clip", async () => {
+      const before = (await api("/api/assets")).assets.length;
+      await page.getByRole("button", { name: "Trend references" }).click(); await page.waitForSelector("text=Note a trending sound");
+      await page.getByLabel("Track title").fill("TEST RECORD sound"); await page.getByLabel("Artist").fill("Unknown test artist"); await page.getByLabel("Link").fill("https://www.instagram.com/reels/audio/0000000000/");
+      await page.locator("input[type=date]").fill("2026-12-13"); await page.getByLabel("Mood", { exact: true }).fill("upbeat"); await page.getByLabel("Suggested use").fill("opening reveal on upbeat clips");
+      await page.selectOption("select[aria-label='How you know it is trending']", "verified_current"); await page.getByRole("button", { name: "Save reference" }).click(); await page.waitForTimeout(800);
+      ok(/Verified current evidence needs the source/.test(await page.locator(".page").innerText()), "verified without evidence must be refused");
+      await page.selectOption("select[aria-label='How you know it is trending']", "owner_observed"); await page.getByLabel("Evidence").fill("TEST RECORD: noted by hand, not observed on a live platform");
+      await page.getByRole("button", { name: "Save reference" }).click(); await page.waitForSelector("article[aria-label='TEST RECORD sound']");
+      ok(/No audio was downloaded/.test(await page.locator(".page").innerText()), "saved message"); const t = await card("TEST RECORD sound").innerText();
+      ok(/Reference only/.test(t) && /Owner-observed recommendation/.test(t) && /cannot be rendered into a video/.test(t), "card text: " + t);
+      await page.getByPlaceholder("Search title, artist, mood or note").fill("upbeat"); await page.waitForTimeout(800); eq(await page.locator("article[aria-label]").count(), 1, "search by mood");
+      eq((await api("/api/assets")).assets.length, before, "a trend reference must not create an asset");
+      const p03 = (await clipsApi()).find((c) => c.code === "P03"); S.p03 = p03.current_version_id; S.p03clip = p03.id;
+      await card("TEST RECORD sound").locator("select[aria-label^='Clip version']").selectOption({ label: "P03 v1" }).catch(async () => { const opts = await card("TEST RECORD sound").locator("select[aria-label^='Clip version'] option").allInnerTexts(); throw new Error("options: " + opts.join(",")); });
+      await card("TEST RECORD sound").getByRole("button", { name: "Attach" }).click(); await page.waitForTimeout(800);
+      ok(/nothing is added to the video/.test(await card("TEST RECORD sound").innerText()), "attach message");
+      const a = await api(`/api/versions/${S.p03}/audio`); eq(a.mode, "suggested_manual", "handoff mode"); await shot("c-8-trend");
+      return "reference saved, attached to P03 v1 as a manual suggestion";
+    });
+    await step("C9 Ready to Post: the package keeps the exact approved file and shows manual audio instructions plus a confirmation; nothing is published", async () => {
+      const nonReadyBefore = (await api("/api/publish")).publications.filter((p) => p.state !== "ready").length;
+      const v = (await api(`/api/clips/${S.p03clip}`)).versions.find((x) => x.id === S.p03); const hashBefore = v.sha256;
+      const r = await apiPost(`/api/versions/${S.p03}/packages`, { platform: "Instagram", handle: "@e2etestaccount" }); ok(r.status() === 201, "package " + r.status() + " " + (await r.text()).slice(0, 200));
+      const pkg = await r.json(); eq(pkg.file_sha256, hashBefore, "package pins the exact approved file"); eq(pkg.audio.mode, "suggested_manual", "audio mode");
+      ok(pkg.readiness.to_confirm.includes("manual.audio_choice"), "audio confirmation required"); ok(/Not in this file/.test(pkg.audio.instructions), "instructions");
+      await goto("/publish"); await page.waitForSelector("article[aria-label*='P03']"); const t = await page.locator("article[aria-label*='P03']").first().innerText();
+      ok(/Audio/.test(t) && /Suggested trending sound/.test(t) && /Not in this file/.test(t) && /publishes nothing/.test(t) && /I reviewed the audio handoff/.test(t), "publish card: " + t.slice(0, 800));
+      await shot("c-9-package-audio"); S.pkg = pkg.id;
+      const files = fs.readdirSync(DATA, { recursive: true }).filter((f) => /\.(mp3|m4a|aac)$/i.test(String(f))); eq(files.length, 0, "no audio file was downloaded into the data directory: " + files.join(","));
+      eq((await api("/api/publish")).publications.filter((p) => p.state !== "ready").length, nonReadyBefore, "nothing was marked posted/submitted");
+    });
+    await step("C10 revoking a campaign permission takes effect immediately and keeps the history (baked-in handoff blocking is covered by unit tests with real versions)", async () => {
+      // the rights-evaluation path is covered in unit tests with real versions; here the live API proves revocation takes effect immediately
+      const id = (await api("/api/assets?q=interview")).assets[0].id;
+      let r = await apiPost(`/api/assets/${id}/clearance`, { campaign_id: S.campaign, status: "prohibited", evidence: "TEST RECORD: campaign rule changed" }); eq(r.status(), 200, "revoke");
+      const g = await page.request.get(`${BASE}/api/assets/${id}/rights-check?purpose=publication&campaign_id=${S.campaign}`); eq(g.status(), 409, "post use refused after revocation");
+      const d = await api(`/api/assets/${id}?campaign_id=${S.campaign}`); eq(d.clearances.length, 2, "history kept"); eq(d.rights.state, "local_preview_only", "state after revocation");
+    });
+    fs.writeFileSync(STATE, JSON.stringify({ ...S, assets: (await api("/api/assets")).assets.map((a) => [a.title, a.sha256]), trends: (await api("/api/trends")).trends.map((t) => t.id) }));
+  }
+  if (phase === "c_after") {
+    await step("C11 after a real restart assets, clearances, trend reference, audio reference and package persist", async () => {
+      const as = (await api("/api/assets")).assets; eq(JSON.stringify(as.map((a) => [a.title, a.sha256])), JSON.stringify(S.assets), "assets");
+      eq((await api("/api/trends")).trends.length, S.trends.length, "trends"); eq((await api(`/api/versions/${S.p03}/audio`)).mode, "suggested_manual", "audio reference persisted");
+      const d = await api(`/api/assets/${(await api("/api/assets?q=interview")).assets[0].id}?campaign_id=${S.campaign}`); eq(d.clearances.length, 2, "clearance history");
+      await goto("/assets"); await page.waitForSelector("article[aria-label]"); await shot("c-11-after-restart");
     });
   }
   await step("no console errors", async () => { eq(errors.join(" | "), "", "console errors"); });

@@ -6,9 +6,9 @@ Evidence labels: VERIFIED (command/test/measurement), INFERRED, ASSUMPTION, UNKN
 ## Stage status
 | Stage | Scope | Status |
 |---|---|---|
-| A | Baseline, asset inventory, references, Meta research, checklist | in progress |
-| B | Versioned scoring, ranked Review, calibration | not started |
-| C | Trend references, asset library, music/SFX | not started |
+| A | Baseline, asset inventory, references, Meta research, checklist | DONE (references could not be played; limitation documented) |
+| B | Versioned scoring, ranked Review, calibration | DONE, browser-verified (commits 99fd16d, 5ba4c9c) |
+| C | Trend references, asset library, music/SFX | DONE, browser-verified 11/11 on an isolated copy. 18 assets seeded ($0: 3 CC0 tracks, 4 original beds, 11 synthesised SFX; none listened to by the assistant; all 'experimental', no campaign cleared). Live Meta trend retrieval NOT done (needs an owner-authorised developer app); manual trend references are the deliverable |
 | D | Technique catalog, Story Edit plan, render proof (P03 + contrast), 3-version comparison | not started |
 | E | Human editing controls, NL revisions, preferences | not started |
 | F | Discovery gap investigation and integration | not started |

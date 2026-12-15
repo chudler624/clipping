@@ -17,6 +17,7 @@ const CHECK_TITLE: Record<string, string> = {
   "campaign.duration": "Length rule", "campaign.requirements_current": "Campaign requirements unchanged since this package was made",
   "manual.source_authorized": "The source footage is authorised for this campaign", "manual.account_eligible": "This account is eligible under the campaign's rules", "manual.watermark_correct": "The watermark shows the right platform and handle",
   "manual.caption_reviewed": "I read the caption and it says what I want",
+  "audio.assets_cleared": "Music and effects in the file are cleared for this campaign", "manual.audio_choice": "I reviewed the audio handoff and will add or skip any in-app sound myself",
 };
 
 function fmtLeft(s: number) { const a = Math.abs(s), m = Math.floor(a / 60), sec = a % 60; return `${m} min ${String(sec).padStart(2, "0")} s`; }
@@ -66,6 +67,14 @@ function Card({ pub, pkg, reload }: { pub: Publication; pkg: Pkg | undefined; re
           <video src={pkg.media_url} controls preload="metadata" playsInline style={{ width: 200, aspectRatio: "9 / 16", background: "#000", borderRadius: 4 }} aria-label="The exact file" />
           <div style={{ display: "grid", gap: 4 }}><div className="row2" style={{ justifyContent: "space-between" }}><b style={{ fontSize: 12.5 }}>Caption</b><button className="btn sm" onClick={() => copy(pkg.caption)}><Copy size={12} aria-hidden />Copy caption</button></div>
             <pre className="field" style={{ whiteSpace: "pre-wrap", margin: 0, fontFamily: "inherit" }}>{pkg.caption}</pre></div>
+          {pkg.audio && (
+            <div className="card" style={{ display: "grid", gap: 6 }} aria-label="Audio">
+              <div className="row2" style={{ justifyContent: "space-between" }}><b style={{ fontSize: 12.5 }}>Audio</b><span className={pkg.audio.blockers.length ? "tag fail" : "tag plain"}>{pkg.audio.label}</span></div>
+              {pkg.audio.instructions && <p style={{ fontSize: 13, margin: 0 }}>{pkg.audio.instructions}</p>}
+              {pkg.audio.baked.map((b) => <div key={b.asset_id} className="muted" style={{ fontSize: 12.5 }}>{b.title}: {b.state.replace(/_/g, " ")}{b.problems.length ? ` (${b.problems.join("; ")})` : ""}</div>)}
+              <p className="muted" style={{ fontSize: 12, margin: 0 }}>{pkg.audio.nothing_published}</p>
+            </div>
+          )}
           <Checks rows={pkg.checks} busy={busy} onConfirm={(id) => run(() => post(`/api/packages/${pkg.id}/checks/${id}/confirm`))} />
           {pkg.readiness.blockers.length > 0 && <div className="callout block" role="alert">{pkg.readiness.blockers.map((b, i) => <div key={i}>{b}</div>)}</div>}
           <div style={{ display: "grid", gap: 6 }}>

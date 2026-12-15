@@ -87,8 +87,8 @@ def main(phase: str) -> int:
     rc = 1
     try:
         start(); rc = node("story-flow.cjs", phase, pwroot)
-        if phase == "b":
-            stop(); time.sleep(1); start(); rc2 = node("story-flow.cjs", "b_after", pwroot); rc = rc or rc2
+        if phase in ("b", "c"):
+            stop(); time.sleep(1); start(); rc2 = node("story-flow.cjs", phase + "_after", pwroot); rc = rc or rc2
     finally:
         stop()
     bad = [p for p, h in orig.items() if sha(ROOT / p) != h]

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Banknote, Clapperboard, LayoutDashboard, LibraryBig, Send, Target } from "lucide-react";
+import { Banknote, Clapperboard, LayoutDashboard, LibraryBig, Music2, Send, Target } from "lucide-react";
 import { get } from "./api";
 import { useHash, useLive, useNow } from "./hooks";
 import type { Today } from "./types";
@@ -11,12 +11,14 @@ import { CampaignWorkspace } from "./CampaignWorkspace";
 import { LibraryPage } from "./Library";
 import { PublishPage } from "./Publish";
 import { MoneyPage } from "./Money";
+import { AssetsPage } from "./Assets";
 
 const NAV = [
   { id: "today", label: "Today", icon: LayoutDashboard, built: true },
   { id: "campaigns", label: "Campaigns", icon: Target, built: true },
   { id: "review", label: "Review", icon: Clapperboard, built: true },
   { id: "library", label: "Library", icon: LibraryBig, built: true },
+  { id: "assets", label: "Assets", icon: Music2, built: true },
   { id: "publish", label: "Publish", icon: Send, built: true },
   { id: "money", label: "Money", icon: Banknote, built: true },
 ];
@@ -46,6 +48,7 @@ export default function App() {
         {route === "campaigns" && (hash.split("/")[2] ? <CampaignWorkspace id={hash.split("/")[2]} go={go} /> : <CampaignsPage go={go} />)}
         {route === "review" && <Review clipId={hash.split("/")[2]} go={go} />}
         {route === "library" && <LibraryPage go={go} />}
+        {route === "assets" && <AssetsPage />}
         {route === "publish" && <PublishPage go={go} />}
         {route === "money" && <MoneyPage />}
       </main>
