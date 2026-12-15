@@ -27,10 +27,10 @@ ledger with null-vs-zero and test exclusion; CSV with formula guard; Publish/Mon
 | G12 | Today lacks ready-to-post, due-soon, overdue, campaigns-to-confirm, outstanding payouts; campaign page lacks activity (clips, packages, publications, payouts) | UI |
 
 ## Checkpoints
-- [ ] A baseline + migration 0011
-- [ ] B packages: platform options, manual fail/N/A, caption edit, additional publication, instructions, draft-preapproval row, Review Studio entry
-- [ ] C publications: lifecycle detail fields, countdown, minutes, estimator, money, CSV, withdraw
-- [ ] D browser workflow on isolated DB (22 steps) + restart persistence
-- [ ] E intake: public-listing parser (live-capture fixture), observations, dedupe, manual fallback
-- [ ] F refresh diff, stale/failed/closed/exhausted, requirement versioning, affected-package flags, campaign activity
-- [ ] G final verification, regression suites, report
+- [x] A baseline + migration 0011
+- [x] B packages: platform options, manual fail/N/A, caption edit, additional publication, instructions, draft-preapproval row, Review Studio entry
+- [x] C publications: lifecycle detail fields, countdown, minutes, estimator, money, CSV, withdraw
+- [x] D browser workflow on isolated DB (22 steps) + restart persistence
+- [x] E intake: public-listing parser (live-capture fixture), observations, dedupe, manual fallback
+- [x] F refresh diff, stale/failed/closed/exhausted, requirement versioning, affected-package flags, campaign activity
+- [x] G final verification, regression suites, report

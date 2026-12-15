@@ -15,7 +15,7 @@
   {
    "name": "I3 The owner confirms one value (the rate); it is then owner-confirmed",
    "ok": true,
-   "secs": 0,
+   "secs": 0.1,
    "detail": ""
   },
   {
@@ -27,7 +27,7 @@
   {
    "name": "I5 Owner-triggered refresh, unchanged page: one request, 'same as last time', no new requirements version",
    "ok": true,
-   "secs": 0.8,
+   "secs": 0.7,
    "detail": ""
   },
   {
@@ -45,7 +45,7 @@
   {
    "name": "I8 A link that cannot be read still saves the campaign and offers the manual fallback",
    "ok": true,
-   "secs": 0.2,
+   "secs": 0.3,
    "detail": ""
   },
   {

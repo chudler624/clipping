@@ -9,7 +9,7 @@
   {
    "name": "2 Pasting the Serhant link finds the existing campaign (no duplicate, no network)",
    "ok": true,
-   "secs": 0.2,
+   "secs": 0.1,
    "detail": ""
   },
   {
@@ -81,7 +81,7 @@
   {
    "name": "14 Record a FAKE live link and a test posting time; state becomes Posted; window is unknown",
    "ok": true,
-   "secs": 0.2,
+   "secs": 0.3,
    "detail": ""
   },
   {
@@ -99,19 +99,19 @@
   {
    "name": "17 Withdraw the second test package with a reason; it leaves the active queues",
    "ok": true,
-   "secs": 0.3,
+   "secs": 0.4,
    "detail": ""
   },
   {
    "name": "18 Submit (test), then reject: reason is required and the state is Rejected",
    "ok": true,
-   "secs": 0.7,
+   "secs": 0.6,
    "detail": ""
   },
   {
    "name": "19 Accepted is not paid; record the approved amount, then money received (TEST)",
    "ok": true,
-   "secs": 0.6,
+   "secs": 0.5,
    "detail": ""
   },
   {

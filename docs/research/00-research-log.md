@@ -286,3 +286,10 @@ architecture were done by Opus in the main session.
 - VERIFIED (files/decode/browser): 5 beds + 4 SFX synthesised with numpy, play in the app. UNKNOWN: how they sound (never heard).
 - UNKNOWN: platform native paid-partnership menus today; commercial use of Momentrix / Voice Tap sounds (references only).
 - Suites on final code: app 693 passed, fork 523 passed/1 skipped, project 459 passed.
+
+## 2026-12-15 (app) - Content operations milestone (branch `app-content-ops`)
+- VERIFIED (real page, once): contentrewards.com/robots.txt (200; `Allow: /`, `Disallow: /api/`) and the Serhant campaign page (200). Page states: status Accepting clips; budget $924.96 of $5,000 left; TikTok/YouTube "Up to $1.25", Instagram $1.25 per 1K; min payout $2.50, max payout $400 per platform; Tier 1 (CA, US, AU, UK) paid, other countries and no-country-data not paid; 4 reference files visible only after joining. NOT on the page: minimum views, submission window, clip length.
+- VERIFIED (execution): the old extractor read "Up to $1.25" as max payout; fixed, with a live-capture fixture test. Parser on the stored TJR page reads organiser/heading/status/budget but not per-platform rates (INFERRED: different layout).
+- UNKNOWN: the official Content Rewards document for the 30-minute submission window (owner-stated; `app/docs/content-ops/content-rewards-policy.md`).
+- VERIFIED (execution + browser): app 804 passed, project 459, fork untouched; Playwright on isolated DBs 23+6 (ready to post) and 13+4 (intake, local fixture page, 6 requests all to allowed campaign URLs); migration 0011 rehearsed on a copy of the real 0010 backup (7 approvals, 22 hashes identical).
+- OBSERVED: live `app/data` was already at migration 0011 after this work; cause not found (INFERRED: a process started from this working tree runs `upgrade()` at startup).
