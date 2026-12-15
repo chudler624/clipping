@@ -1,0 +1,152 @@
+{
+ "clip_id": "clp_p05",
+ "plan_id": "",
+ "model": "qwen3.5:9b",
+ "vision_model": "qwen3.5:9b",
+ "policy": {
+  "real_footage_only": true,
+  "generated_footage": false,
+  "graphics_allowed": true
+ },
+ "catalog_version": "1.4.0",
+ "source_id": "src_serhant",
+ "source_sha256": null,
+ "story_window_s": [
+  2935.07,
+  2974.33
+ ],
+ "index": {
+  "shots": 21,
+  "without_person": 1,
+  "scene_threshold": 0.3,
+  "searched_window_s": [
+   2815.07,
+   3094.33
+  ],
+  "note": ""
+ },
+ "proposed": 4,
+ "declined": [],
+ "restrained_away": [
+  {
+   "quote": "You're in surgery, you're in trauma, you're in plastics, you're in pediatrics.",
+   "reason": "too close to another picture: restraint"
+  },
+  {
+   "quote": "What's going to matter is what you didn't do, what you didn't learn, and how that didn't affect the foundation that you went on to build.",
+   "reason": "more than 2 pictures in one clip would be busy"
+  }
+ ],
+ "cache_dir": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35",
+ "decisions": [
+  {
+   "quote": "My brother-in-law is a surgical oncologist for breast cancer at Memorial Sloan Kettering.",
+   "kind": "specific",
+   "concept": "Medical professional in operating room",
+   "when": [
+    2.0,
+    6.5
+   ],
+   "why": "The speaker names a specific person and their high-profile job; showing the doctor or the hospital logo grounds the story immediately.",
+   "decision": "skip",
+   "role": null,
+   "asset_id": null,
+   "chosen_sha256": null,
+   "reason": "no relevant, rights- and campaign-cleared footage was found for the specific subject 'Memorial'; the clean shot stays",
+   "generation_note": "AI-generated footage is prohibited by this campaign; none was made.",
+   "considered": [
+    {
+     "asset_id": "ast_229adad7f9",
+     "title": "Host laughing (episode 28:32)",
+     "sha256": "80205595d3463b9ce41e8d0c5a15194d05012322625f402dd8a74552f36e430c",
+     "origin": "campaign_footage",
+     "source_t": null,
+     "verdict": "rejected",
+     "reason": "a person's reaction from another moment would read as a reaction to this line"
+    },
+    {
+     "asset_id": "ast_f1b53edbbd",
+     "title": "Host listening, smiling (episode 28:37)",
+     "sha256": "2b52ab8bf7407f5b85a733ff80181fcb56766f6945a9557616846af7bbb21bc0",
+     "origin": "campaign_footage",
+     "source_t": null,
+     "verdict": "rejected",
+     "reason": "a person's reaction from another moment would read as a reaction to this line"
+    },
+    {
+     "asset_id": "ast_439e038897",
+     "title": "Host smiling (episode 47:53)",
+     "sha256": "9bafeafdcf429e2ceb9cf0beec78c9347e53d1070359efdb50c35598bbb0b159",
+     "origin": "campaign_footage",
+     "source_t": null,
+     "verdict": "rejected",
+     "reason": "a person's reaction from another moment would read as a reaction to this line"
+    },
+    {
+     "asset_id": "idx:ee29f8ed5d",
+     "title": "shot at 3047.4 s: The image is a promotional still from a video featuring an a",
+     "sha256": "ee29f8ed5d26238ca60a917d328170fe3ed30eca3075bd49611274f2f1bfedaf",
+     "origin": "campaign_footage",
+     "source_t": 3047.517,
+     "verdict": "rejected",
+     "reason": "the line names a specific subject and this shot is generic: it could be mistaken for the real thing"
+    }
+   ]
+  },
+  {
+   "quote": "Go into brokerage, go into development, go into lending, see what you like.",
+   "kind": "illustrative",
+   "concept": "Montage of finance and real estate work",
+   "when": [
+    18.24,
+    22.74
+   ],
+   "why": "Similar to the medical list, this line lists three specific non-medical careers. Visuals of a broker desk, construction site, or lending documents make these abstract options concrete.",
+   "decision": "skip",
+   "role": null,
+   "asset_id": null,
+   "chosen_sha256": null,
+   "reason": "no relevant, rights- and campaign-cleared footage was found; the clean shot stays",
+   "generation_note": "AI-generated footage is prohibited by this campaign; none was made.",
+   "considered": [
+    {
+     "asset_id": "ast_229adad7f9",
+     "title": "Host laughing (episode 28:32)",
+     "sha256": "80205595d3463b9ce41e8d0c5a15194d05012322625f402dd8a74552f36e430c",
+     "origin": "campaign_footage",
+     "source_t": null,
+     "verdict": "rejected",
+     "reason": "a person's reaction from another moment would read as a reaction to this line"
+    },
+    {
+     "asset_id": "ast_f1b53edbbd",
+     "title": "Host listening, smiling (episode 28:37)",
+     "sha256": "2b52ab8bf7407f5b85a733ff80181fcb56766f6945a9557616846af7bbb21bc0",
+     "origin": "campaign_footage",
+     "source_t": null,
+     "verdict": "rejected",
+     "reason": "a person's reaction from another moment would read as a reaction to this line"
+    },
+    {
+     "asset_id": "ast_439e038897",
+     "title": "Host smiling (episode 47:53)",
+     "sha256": "9bafeafdcf429e2ceb9cf0beec78c9347e53d1070359efdb50c35598bbb0b159",
+     "origin": "campaign_footage",
+     "source_t": null,
+     "verdict": "rejected",
+     "reason": "a person's reaction from another moment would read as a reaction to this line"
+    },
+    {
+     "asset_id": "idx:ee29f8ed5d",
+     "title": "shot at 3047.4 s: The image is a promotional still from a video featuring an a",
+     "sha256": "ee29f8ed5d26238ca60a917d328170fe3ed30eca3075bd49611274f2f1bfedaf",
+     "origin": "campaign_footage",
+     "source_t": 3047.517,
+     "verdict": "rejected",
+     "reason": "not relevant to 'Montage of finance and real estate work'"
+    }
+   ]
+  }
+ ],
+ "reproducible_from": "sha256 of every chosen excerpt, the need, the candidates considered and the policy"
+}

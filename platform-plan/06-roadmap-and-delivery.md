@@ -216,3 +216,7 @@ Branch `app-story-edit` (from `app-operational-mvp`, local only). Done: ranked R
 
 ## 12. Status update 2026-12-15 (owner delivery)
 Owner instance (8765) now runs `app-story-edit` after a verified backup and rehearsal: score badges on every queue card/version, preview-only asset library (7 music, 11 SFX, 3 footage), P03/P05 clean / pictures-only / pictures+audio versions with a real source-footage cutaway. Posting gate extended to footage and SFX. Open: owner listening test, render-time evidence for the 5 unassessed Story-version points, clearance of footage and music records before any post, property B-roll (none exists in the episode). See `app/docs/story-edit/owner-delivery-report.md`.
+
+
+## 13. Status update 2026-12-15 (Story Edit completion)
+Stage E (human controls), F (near-miss in production), G (catalog 1.4.0, wide view render-proven), section 33 (Clean/Story at production start) and contextual B-roll are built on `app-story-edit` (local only). Owner instance 8765 is on migration 0008 with revision-2 P03/P05 versions. Blocked on the owner: listening test, Serhant source authorisation record, clearance of music/footage, and a second authorised episode (official brief + source link + authorisation note) for independent proof of discovery, the production chain and the footage B-roll branch. See `app/docs/story-edit/final-report.md`.

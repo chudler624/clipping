@@ -1,0 +1,28 @@
+{
+ "P03": {
+  "job": "job_e478dd1cbd",
+  "plan_id": "stp_b973401962",
+  "clean_version": "ver_p03_v35",
+  "summary": {
+   "footage": 0,
+   "graphic": 0,
+   "proposed": 4,
+   "skipped": 2
+  },
+  "cache_dir": "C:\\dev\\clipping-biz\\app\\data\\broll\\clp_p03\\ver_p03_v35",
+  "applied_edits": 0
+ },
+ "P05": {
+  "job": "job_32ce3dee87",
+  "plan_id": "stp_1e8fca7a6e",
+  "clean_version": "ver_p05_v35",
+  "summary": {
+   "footage": 0,
+   "graphic": 0,
+   "proposed": 4,
+   "skipped": 2
+  },
+  "cache_dir": "C:\\dev\\clipping-biz\\app\\data\\broll\\clp_p05\\ver_p05_v35",
+  "applied_edits": 0
+ }
+}

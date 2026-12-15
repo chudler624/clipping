@@ -1,0 +1,431 @@
+{
+ "source": "C:\\dev\\clipping-biz\\campaigns\\serhant-insidedeal\\source\\idp-serhant-release-4k.mp4",
+ "window": [
+  2815.07,
+  3094.33
+ ],
+ "scene_threshold": 0.3,
+ "shots": [
+  {
+   "index": 0,
+   "t0": 2815.07,
+   "t1": 2831.167,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot00.jpg",
+   "faces": [
+    {
+     "x": 0.377,
+     "y": 0.158,
+     "w": 0.197,
+     "h": 0.35
+    },
+    {
+     "x": 0.384,
+     "y": 0.169,
+     "w": 0.18,
+     "h": 0.319
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 1,
+   "t0": 2831.167,
+   "t1": 2832.083,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot01.jpg",
+   "faces": [
+    {
+     "x": 0.383,
+     "y": 0.125,
+     "w": 0.253,
+     "h": 0.45
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 2,
+   "t0": 2832.083,
+   "t1": 2838.125,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot02.jpg",
+   "faces": [
+    {
+     "x": 0.37,
+     "y": 0.139,
+     "w": 0.197,
+     "h": 0.35
+    },
+    {
+     "x": 0.378,
+     "y": 0.147,
+     "w": 0.184,
+     "h": 0.328
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 3,
+   "t0": 2838.125,
+   "t1": 2840.958,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot03.jpg",
+   "faces": [
+    {
+     "x": 0.373,
+     "y": 0.097,
+     "w": 0.305,
+     "h": 0.542
+    },
+    {
+     "x": 0.377,
+     "y": 0.128,
+     "w": 0.253,
+     "h": 0.45
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 4,
+   "t0": 2840.958,
+   "t1": 2847.375,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot04.jpg",
+   "faces": [
+    {
+     "x": 0.372,
+     "y": 0.164,
+     "w": 0.197,
+     "h": 0.35
+    },
+    {
+     "x": 0.386,
+     "y": 0.189,
+     "w": 0.172,
+     "h": 0.306
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 5,
+   "t0": 2847.375,
+   "t1": 2859.167,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot05.jpg",
+   "faces": [
+    {
+     "x": 0.359,
+     "y": 0.156,
+     "w": 0.197,
+     "h": 0.35
+    },
+    {
+     "x": 0.372,
+     "y": 0.175,
+     "w": 0.172,
+     "h": 0.306
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 6,
+   "t0": 2859.167,
+   "t1": 2871.5,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot06.jpg",
+   "faces": [
+    {
+     "x": 0.391,
+     "y": 0.125,
+     "w": 0.25,
+     "h": 0.444
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 7,
+   "t0": 2871.5,
+   "t1": 2873.0,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot07.jpg",
+   "faces": [
+    {
+     "x": 0.373,
+     "y": 0.153,
+     "w": 0.189,
+     "h": 0.336
+    },
+    {
+     "x": 0.38,
+     "y": 0.167,
+     "w": 0.175,
+     "h": 0.311
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 8,
+   "t0": 2873.0,
+   "t1": 2874.333,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot08.jpg",
+   "faces": [
+    {
+     "x": 0.428,
+     "y": 0.158,
+     "w": 0.203,
+     "h": 0.361
+    },
+    {
+     "x": 0.431,
+     "y": 0.167,
+     "w": 0.194,
+     "h": 0.344
+    },
+    {
+     "x": 0.436,
+     "y": 0.108,
+     "w": 0.253,
+     "h": 0.45
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 9,
+   "t0": 2874.333,
+   "t1": 2883.833,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot09.jpg",
+   "faces": [
+    {
+     "x": 0.364,
+     "y": 0.114,
+     "w": 0.195,
+     "h": 0.347
+    },
+    {
+     "x": 0.364,
+     "y": 0.111,
+     "w": 0.2,
+     "h": 0.356
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 10,
+   "t0": 2883.833,
+   "t1": 2884.75,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot10.jpg",
+   "faces": [
+    {
+     "x": 0.378,
+     "y": 0.189,
+     "w": 0.18,
+     "h": 0.319
+    },
+    {
+     "x": 0.378,
+     "y": 0.117,
+     "w": 0.255,
+     "h": 0.453
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 11,
+   "t0": 2884.75,
+   "t1": 2974.292,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot11.jpg",
+   "faces": [
+    {
+     "x": 0.377,
+     "y": 0.164,
+     "w": 0.203,
+     "h": 0.361
+    },
+    {
+     "x": 0.381,
+     "y": 0.181,
+     "w": 0.191,
+     "h": 0.339
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 12,
+   "t0": 2974.292,
+   "t1": 2983.208,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot12.jpg",
+   "faces": [
+    {
+     "x": 0.395,
+     "y": 0.189,
+     "w": 0.197,
+     "h": 0.35
+    },
+    {
+     "x": 0.388,
+     "y": 0.142,
+     "w": 0.245,
+     "h": 0.436
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 13,
+   "t0": 2983.208,
+   "t1": 2984.042,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot13.jpg",
+   "faces": [
+    {
+     "x": 0.388,
+     "y": 0.147,
+     "w": 0.191,
+     "h": 0.339
+    },
+    {
+     "x": 0.394,
+     "y": 0.156,
+     "w": 0.183,
+     "h": 0.325
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 14,
+   "t0": 2984.042,
+   "t1": 2994.333,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot14.jpg",
+   "faces": [
+    {
+     "x": 0.386,
+     "y": 0.125,
+     "w": 0.247,
+     "h": 0.439
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 15,
+   "t0": 2994.333,
+   "t1": 3004.875,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot15.jpg",
+   "faces": [
+    {
+     "x": 0.383,
+     "y": 0.142,
+     "w": 0.198,
+     "h": 0.353
+    },
+    {
+     "x": 0.392,
+     "y": 0.15,
+     "w": 0.188,
+     "h": 0.333
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 16,
+   "t0": 3004.875,
+   "t1": 3006.208,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot16.jpg",
+   "faces": [
+    {
+     "x": 0.389,
+     "y": 0.139,
+     "w": 0.266,
+     "h": 0.472
+    },
+    {
+     "x": 0.364,
+     "y": 0.128,
+     "w": 0.261,
+     "h": 0.464
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 17,
+   "t0": 3006.208,
+   "t1": 3042.75,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot17.jpg",
+   "faces": [
+    {
+     "x": 0.394,
+     "y": 0.169,
+     "w": 0.189,
+     "h": 0.336
+    },
+    {
+     "x": 0.395,
+     "y": 0.167,
+     "w": 0.189,
+     "h": 0.336
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 18,
+   "t0": 3042.75,
+   "t1": 3045.75,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot18.jpg",
+   "faces": [
+    {
+     "x": 0.409,
+     "y": 0.144,
+     "w": 0.252,
+     "h": 0.447
+    },
+    {
+     "x": 0.375,
+     "y": 0.133,
+     "w": 0.253,
+     "h": 0.45
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 19,
+   "t0": 3045.75,
+   "t1": 3047.417,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot19.jpg",
+   "faces": [
+    {
+     "x": 0.389,
+     "y": 0.194,
+     "w": 0.178,
+     "h": 0.317
+    },
+    {
+     "x": 0.389,
+     "y": 0.2,
+     "w": 0.177,
+     "h": 0.314
+    }
+   ],
+   "person_visible": true
+  },
+  {
+   "index": 20,
+   "t0": 3047.417,
+   "t1": 3094.33,
+   "frame": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\shot20.jpg",
+   "faces": [],
+   "person_visible": false,
+   "excerpt": "C:\\dev\\clipping-biz\\app\\data-e2e-broll\\broll\\clp_p05\\ver_p05_v35\\index\\excerpt20.mp4",
+   "excerpt_sha256": "ee29f8ed5d26238ca60a917d328170fe3ed30eca3075bd49611274f2f1bfedaf",
+   "excerpt_s": 4.5,
+   "excerpt_src_start": 3047.517
+  }
+ ],
+ "shots_without_a_person": 1
+}

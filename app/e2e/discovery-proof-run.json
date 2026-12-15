@@ -1,0 +1,466 @@
+{
+ "id": "run_3d77d3fca8",
+ "campaign_id": "cmp_serhant",
+ "status": "completed",
+ "stage": "render",
+ "label": "discovery experiment",
+ "config": {
+  "direction": "",
+  "duration_max_s": null,
+  "duration_min_s": null,
+  "headline_options": true,
+  "include_near_misses": true,
+  "label": "discovery experiment",
+  "near_miss_max": 6,
+  "target_count": 10
+ },
+ "created_at": "2026-12-15T13:22:47.473960",
+ "finished_at": "2026-12-15T14:57:30.097767",
+ "prepared_reused": true,
+ "prepared_note": "Reused the transcript and candidate files already produced for this exact file (C:\\dev\\clipping-biz\\runs\\v33\\serhant\\serhant\\prepared); checked: same file path and duration 3074.3 s.",
+ "stages": [
+  {
+   "id": "prepare",
+   "label": "Transcribe the source",
+   "status": "reused",
+   "started_at": null,
+   "elapsed_s": null,
+   "note": "Reused the transcript and candidate files already produced for this exact file (C:\\dev\\clipping-biz\\runs\\v33\\serhant\\serhant\\prepared); checked: same file path and duration 3074.3 s."
+  },
+  {
+   "id": "select",
+   "label": "Choose the strongest moments",
+   "status": "done",
+   "started_at": "2026-12-15T13:22:48.296291",
+   "elapsed_s": 739,
+   "error": null
+  },
+  {
+   "id": "plan",
+   "label": "Plan cuts and headlines",
+   "status": "done",
+   "started_at": "2026-12-15T13:35:07.768669",
+   "elapsed_s": 4339,
+   "error": null
+  },
+  {
+   "id": "import",
+   "label": "Register the plan",
+   "status": "done",
+   "started_at": "2026-12-15T14:47:27.224059",
+   "elapsed_s": 0,
+   "error": null
+  },
+  {
+   "id": "render",
+   "label": "Render and check the clips",
+   "status": "done",
+   "started_at": null,
+   "elapsed_s": null
+  }
+ ],
+ "clips": [
+  {
+   "clip_id": "clp_a53d996335",
+   "code": "G01",
+   "headline": "Regret what you did, not what you didn't",
+   "job_id": "job_3ba13ad95d",
+   "near_miss": {
+    "flags": [
+     {
+      "code": "reviewer_ending_incomplete",
+      "support": "unverified",
+      "text": "The final sentence trails off with 'the foundation that you went on to build,' leaving the thought incomplete without a concluding clause or period."
+     }
+    ],
+    "original_reason": "",
+    "original_verdict": "reject",
+    "path": "story",
+    "rank_penalty": 0.05,
+    "recommendation": "publish_candidate_with_flags"
+   },
+   "version_id": "ver_f2670167bc",
+   "status": "ready_for_review",
+   "error": null,
+   "has_headline_options": true
+  },
+  {
+   "clip_id": "clp_3d5e7ba032",
+   "code": "G02",
+   "headline": "Raised $45M seed round",
+   "job_id": "job_66dc577c21",
+   "near_miss": {
+    "flags": [
+     {
+      "code": "reviewer_opening_unclear",
+      "support": "unverified",
+      "text": "I guess that's what they're there for. And so we did."
+     }
+    ],
+    "original_reason": "",
+    "original_verdict": "reject",
+    "path": "v3",
+    "rank_penalty": 0.05,
+    "recommendation": "publish_candidate_with_flags"
+   },
+   "version_id": "ver_2063376874",
+   "status": "ready_for_review",
+   "error": null,
+   "has_headline_options": true
+  },
+  {
+   "clip_id": "clp_501f2b7061",
+   "code": "G03",
+   "headline": "Agents at Serhant do more than elsewhere",
+   "job_id": "job_414beea390",
+   "near_miss": {
+    "flags": [
+     {
+      "code": "reviewer_ending_incomplete",
+      "support": "unverified",
+      "text": "The viewer is waiting for a concrete demonstration of the 'game changer' effect or a specific comparison showing exactly how much more work an agent can do comp"
+     }
+    ],
+    "original_reason": "",
+    "original_verdict": "reject",
+    "path": "v3",
+    "rank_penalty": 0.05,
+    "recommendation": "publish_candidate_with_flags"
+   },
+   "version_id": "ver_2ac430dd4c",
+   "status": "ready_for_review",
+   "error": null,
+   "has_headline_options": true
+  },
+  {
+   "clip_id": "clp_5d289e3436",
+   "code": "G04",
+   "headline": "Park City median price 4.1M",
+   "job_id": "job_9e99ebd8f2",
+   "near_miss": {
+    "flags": [
+     {
+      "code": "reviewer_opening_unclear",
+      "support": "unverified",
+      "text": "I guess that was earlier this year. Uh, we do a lot of referral business to Wyoming."
+     }
+    ],
+    "original_reason": "",
+    "original_verdict": "reject",
+    "path": "v3",
+    "rank_penalty": 0.05,
+    "recommendation": "publish_candidate_with_flags"
+   },
+   "version_id": "ver_36deb3bd4f",
+   "status": "ready_for_review",
+   "error": null,
+   "has_headline_options": true
+  },
+  {
+   "clip_id": "clp_183e21b237",
+   "code": "G05",
+   "headline": "No investor capital, no boss",
+   "job_id": "job_e2037ec1df",
+   "near_miss": {
+    "flags": [
+     {
+      "code": "reviewer_ending_incomplete",
+      "support": "unverified",
+      "text": "the answer to the question asked in line 261 regarding what was learned and why they eventually decided to bring outside money"
+     }
+    ],
+    "original_reason": "",
+    "original_verdict": "reject",
+    "path": "story",
+    "rank_penalty": 0.05,
+    "recommendation": "publish_candidate_with_flags"
+   },
+   "version_id": "ver_36176040b1",
+   "status": "ready_for_review",
+   "error": null,
+   "has_headline_options": false
+  },
+  {
+   "clip_id": "clp_4dc24fe90f",
+   "code": "G06",
+   "headline": "$14M house bought via YouTube video",
+   "job_id": "job_9a4e6c2658",
+   "near_miss": {
+    "flags": [
+     {
+      "code": "reviewer_opening_unclear",
+      "support": "unverified",
+      "text": "He clicked the boxes on a search. He saved it."
+     }
+    ],
+    "original_reason": "",
+    "original_verdict": "reject",
+    "path": "v3",
+    "rank_penalty": 0.05,
+    "recommendation": "publish_candidate_with_flags"
+   },
+   "version_id": "ver_32a73c2b60",
+   "status": "ready_for_review",
+   "error": null,
+   "has_headline_options": true
+  }
+ ],
+ "skipped": [],
+ "error": null,
+ "source": {
+  "id": "src_serhant",
+  "title": "idp-serhant-release-4k",
+  "path": "C:\\dev\\clipping-biz\\campaigns\\serhant-insidedeal\\source\\idp-serhant-release-4k.mp4",
+  "duration_s": 3074.33,
+  "width": null,
+  "height": null,
+  "sha256": null,
+  "origin": null,
+  "origin_url": null,
+  "authorized": true,
+  "authorization_note": "INTEGRATION TEST: existing Serhant campaign footage already supplied by the owner via the campaign brief link; recorded by the test harness.",
+  "authorized_at": "2026-12-15T13:22:46.522173"
+ },
+ "plan": {
+  "evaluated": 30,
+  "pool_size": 30,
+  "rejected": [
+   {
+    "candidate_id": 1,
+    "reason": "V3 planner: independent review: headline not delivered: The headline promises an explanation of why Ryan Serhant launched his brokerage during COVID and when he realized he was in the media business; however, the | story-first planner: the "
+   },
+   {
+    "candidate_id": 2,
+    "reason": "V3 planner: the opening begins in the middle of a thought and no earlier clean opening is within reach | story-first planner: no natural boundary (a finished sentence at a pause or turn) at or just after the stated conclusion"
+   },
+   {
+    "candidate_id": 13,
+    "reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"managing salespeople is not the same as managing paid employees took me a honestly the biggest thing for me was trying to understand wh | story-first planner: no n"
+   },
+   {
+    "candidate_id": 24,
+    "reason": "V3 planner: editorial pass failed verification twice: payoff_sentence 639 must be one of lines 625-638 (the selected moment; other lines are context) | story-first planner: OutputTruncated: gpt-oss:20b: the answer was cut off at the length "
+   },
+   {
+    "candidate_id": 28,
+    "reason": "V3 planner: the opening begins in the middle of a thought and no earlier clean opening is within reach | story-first planner: payoff arrives 38s in (more than 2.2 x the 10s setup this speaker's pace allows): the story needs more set-up than"
+   },
+   {
+    "candidate_id": 3,
+    "reason": "V3 planner: payoff arrives 23s in (more than 2.2 x the 10s setup this speaker's pace allows); the opening begins in the middle of a thought and no earlier clean opening is within reach | story-first planner: OutputTruncated: gpt-oss:20b: th"
+   },
+   {
+    "candidate_id": 4,
+    "reason": "V3 planner: independent review: headline not delivered: The headline promises 'AI pioneer tools' (plural) bringing jobs. The transcript only discusses general 'tools' and 'AI' broadly without naming or showcasing | story-first planner: endi"
+   },
+   {
+    "candidate_id": 6,
+    "reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"i guess that's what they're there for. and so we did.\") | story-first planner: the complete story is 6.0s; the campaign minimum is 15s and no relevant context exte"
+   },
+   {
+    "candidate_id": 10,
+    "reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"i guess that was earlier this year. uh, we do a lot of referral business to wyoming.\") | story-first planner: the opening begins in the middle of a thought; payoff"
+   },
+   {
+    "candidate_id": 14,
+    "reason": "V3 planner: the editor model found no ending that leaves a finished thought: None of the options ends on a finished thought; each cut leaves the speaker trailing into the next line. | story-first planner: ending leaves the viewer waiting fo"
+   },
+   {
+    "candidate_id": 16,
+    "reason": "V3 planner: the opening begins in the middle of a thought and no earlier clean opening is within reach | story-first planner: the opening begins in the middle of a thought; payoff arrives 30s in (more than 2.2 x the 10s setup this speaker's"
+   },
+   {
+    "candidate_id": 17,
+    "reason": "V3 planner: payoff arrives 33s in (more than 2.2 x the 10s setup this speaker's pace allows) | story-first planner: payoff arrives 33s in (more than 2.2 x the 10s setup this speaker's pace allows): the story needs more set-up than a clip ca"
+   },
+   {
+    "candidate_id": 22,
+    "reason": "V3 planner: the opening begins in the middle of a thought and no earlier clean opening is within reach | story-first planner: the opening begins in the middle of a thought; payoff arrives 42s in (more than 2.2 x the 10s setup this speaker's"
+   },
+   {
+    "candidate_id": 25,
+    "reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"i knew what i was going to do for them. i saw what i had done for the firm that i was at.\"); ending leaves the viewer waiting for: The  | story-first planner: payo"
+   },
+   {
+    "candidate_id": 26,
+    "reason": "V3 planner: the editor model found no ending that leaves a finished thought: None of the provided cuts end with a finished thought or clear conclusion; each ends mid‑sentence or before the central idea is resolve | story-first planner: Outp"
+   },
+   {
+    "candidate_id": 29,
+    "reason": "V3 planner: independent review: ending leaves the viewer waiting for: The viewer is waiting for a concrete demonstration of the 'game changer' effect or a specific comparison showing exactly | story-first planner: payoff arrives 25s in (mor"
+   },
+   {
+    "candidate_id": 5,
+    "reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"it was going to be the biggest transaction i had ever done.\") | story-first planner: ending leaves the viewer waiting for: a resolution to the speaker's reflection"
+   },
+   {
+    "candidate_id": 7,
+    "reason": "V3 planner: editorial pass failed verification twice: payoff_sentence 0 must be one of lines 333-350 (the selected moment; other lines are context); context_sentence 0 is not one of the lines 326-356; headline is | story-first planner: payo"
+   },
+   {
+    "candidate_id": 8,
+    "reason": "V3 planner: editorial pass failed verification twice: headline: name 'Dollar' does not appear in the source (lines [44, 48]) | story-first planner: opening unclear to a cold viewer (relies on \"it was going to be the biggest transaction i ha"
+   },
+   {
+    "candidate_id": 9,
+    "reason": "V3 planner: the opening begins in the middle of a thought and no earlier clean opening is within reach | story-first planner: OutputTruncated: gpt-oss:20b: the answer was cut off at the length limit (num_ctx 16384, max_output 4096); raise t"
+   },
+   {
+    "candidate_id": 11,
+    "reason": "V3 planner: independent review: headline not delivered: The headline promises information about an 'Only real estate influencer,' but the transcript never identifies who this person is, only describing their acti | story-first planner: Outp"
+   },
+   {
+    "candidate_id": 12,
+    "reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"he clicked the boxes on a search. he saved it.\") | story-first planner: the complete story is 7.9s; the campaign minimum is 15s and no relevant context extends it "
+   },
+   {
+    "candidate_id": 15,
+    "reason": "V3 planner: the opening begins in the middle of a thought and no earlier clean opening is within reach | story-first planner: the complete story is 11.2s; the campaign minimum is 15s and no relevant context extends it without padding. Kept "
+   },
+   {
+    "candidate_id": 18,
+    "reason": "V3 planner: the editor model found no ending that leaves a finished thought: None of the provided options end with a finished thought or clear conclusion; each cut leaves the speaker trailing into the next line,  | story-first planner: Outp"
+   },
+   {
+    "candidate_id": 19,
+    "reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"never be able to do at any other company? because at every other company they'd still have to use all the tools\"); ending leaves the vi | story-first planner: the "
+   },
+   {
+    "candidate_id": 20,
+    "reason": "V3 planner: independent review: headline not delivered: The headline promises a specific figure about 'live weekly' viewership (2M), but the clip only delivers this number in the context of a specific show ('Mill | story-first planner: the "
+   },
+   {
+    "candidate_id": 21,
+    "reason": "V3 planner: independent review: opening unclear to a cold viewer (relies on \"to see where are you going to fit the most\") | story-first planner: the complete story is 14.9s; the campaign minimum is 15s and no relevant context extends it wit"
+   },
+   {
+    "candidate_id": 23,
+    "reason": "V3 planner: the editor model found no ending that leaves a finished thought: All options cut off the speaker before completing the thought; the next line \"It is a promise.\" is essential to resolve the payoff. | story-first planner: opening "
+   },
+   {
+    "candidate_id": 27,
+    "reason": "V3 planner: editorial pass failed verification twice: payoff_sentence 677 must be one of lines 678-704 (the selected moment; other lines are context) | story-first planner: the complete story is 14.4s; the campaign minimum is 15s and no rel"
+   },
+   {
+    "candidate_id": 30,
+    "reason": "V3 planner: editorial pass failed verification twice: headline does not fit on two lines of 22 characters; shorten it | story-first planner: opening unclear to a cold viewer (relies on \"so you bootstrapped the company for the first four yea"
+   }
+  ]
+ },
+ "near_misses": {
+  "deferred": 6,
+  "excluded": 0,
+  "fix_required": [
+   {
+    "candidate_id": 4,
+    "duration_s": 47.08,
+    "emphasis": [
+     "AI pioneer",
+     "tools that are readily available",
+     "jobs for you"
+    ],
+    "end_k": 738,
+    "first_line": "prompting for sure be a great prompter understand the tools don't be people like i don't think my mom knows how to use excel i know how to use excel",
+    "flags": [
+     {
+      "code": "reviewer_headline_not_delivered",
+      "support": "unverified",
+      "text": "The headline promises 'AI pioneer tools' (plural) bringing jobs. The transcript only discusses general 'tools' and 'AI' broadly without naming or showcasing spe"
+     },
+     {
+      "code": "reviewer_opening_unclear",
+      "support": "unverified",
+      "text": "prompting for sure be a great prompter understand the tools don't be people like i don't think my mom knows how to use excel"
+     }
+    ],
+    "headline": "AI pioneer tools bring jobs",
+    "last_line": "And I think judgment will become incredibly expensive.",
+    "mandatory": [
+     {
+      "code": "starts_mid_sentence",
+      "detail": "the first line starts on a lowercase fragment: 'prompting for sure be a great prompter u'"
+     }
+    ],
+    "original_reason": "",
+    "original_verdict": "reject",
+    "path": "v3",
+    "payoff_k": 733,
+    "planner_penalty": 5.21,
+    "rank_penalty": 0.1,
+    "recommendation": "fix_required",
+    "start_k": 730,
+    "votes": 1
+   },
+   {
+    "candidate_id": 11,
+    "duration_s": 44.45,
+    "emphasis": [
+     "only ones doing it",
+     "real estate",
+     "influencer"
+    ],
+    "end_k": 354,
+    "first_line": "so perfect timing kind of got out there everyone got fired from every other job under the sun in",
+    "flags": [
+     {
+      "code": "reviewer_headline_not_delivered",
+      "support": "unverified",
+      "text": "The headline promises information about an 'Only real estate influencer,' but the transcript never identifies who this person is, only describing their actions "
+     },
+     {
+      "code": "reviewer_ending_incomplete",
+      "support": "unverified",
+      "text": "The identity of the 'real estate influencer' mentioned in the headline, or a concluding statement that ties the story back to the specific person promised by th"
+     }
+    ],
+    "headline": "Only real estate\ninfluencer",
+    "last_line": "And the agents who are excited to come over were part of sell it early.",
+    "mandatory": [
+     {
+      "code": "starts_mid_sentence",
+      "detail": "the first line starts on a lowercase fragment: 'so perfect timing kind of got out there '"
+     }
+    ],
+    "original_reason": "",
+    "original_verdict": "reject",
+    "path": "v3",
+    "payoff_k": 350,
+    "planner_penalty": 6.18,
+    "rank_penalty": 0.1,
+    "recommendation": "fix_required",
+    "start_k": 347,
+    "votes": 0
+   }
+  ],
+  "infrastructure": [
+   {
+    "candidate_id": 24,
+    "why": "the planner's answer was cut off at its length limit: an infrastructure failure, not a judgement about the moment"
+   },
+   {
+    "candidate_id": 3,
+    "why": "the planner's answer was cut off at its length limit: an infrastructure failure, not a judgement about the moment"
+   },
+   {
+    "candidate_id": 26,
+    "why": "the planner's answer was cut off at its length limit: an infrastructure failure, not a judgement about the moment"
+   },
+   {
+    "candidate_id": 9,
+    "why": "the planner's answer was cut off at its length limit: an infrastructure failure, not a judgement about the moment"
+   },
+   {
+    "candidate_id": 11,
+    "why": "the planner's answer was cut off at its length limit: an infrastructure failure, not a judgement about the moment"
+   },
+   {
+    "candidate_id": 18,
+    "why": "the planner's answer was cut off at its length limit: an infrastructure failure, not a judgement about the moment"
+   }
+  ],
+  "note": "6 flagged near miss(es) offered, 6 more not rendered (cap), 2 need a boundary fix first",
+  "offered": 6,
+  "rendered": 6
+ },
+ "outcome": "near_misses_only"
+}

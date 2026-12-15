@@ -1,0 +1,414 @@
+{
+ "P03/visuals": {
+  "version_id": "ver_37168f19d8",
+  "number": 4,
+  "variant": "visuals",
+  "served_sha": "6fa6d514f35d9525709d09576c002a92f042cbe779207a89185b7af79741a3a4",
+  "stored_sha": "6fa6d514f35d9525709d09576c002a92f042cbe779207a89185b7af79741a3a4",
+  "disk_sha": "6fa6d514f35d9525709d09576c002a92f042cbe779207a89185b7af79741a3a4",
+  "hash_triple_equal": true,
+  "range_status": 206,
+  "decode_clean": true,
+  "video": "1080x1920 h264 30/1",
+  "audio": "aac",
+  "duration_s": 36.333,
+  "differs_from_clean": true,
+  "approval": "undecided",
+  "score": 78.5,
+  "of": null,
+  "verification": {
+   "all_verified": true,
+   "edits": [
+    {
+     "changed_inside": [
+      0.00503,
+      0.00488,
+      0.00434
+     ],
+     "edit_id": "e1",
+     "end_s": 5.4,
+     "face_frames": 3,
+     "inside_t": [
+      3.71,
+      4.49,
+      5.25
+     ],
+     "max_share_on_face": 0.0312,
+     "mean_diff_outside": [
+      1.631
+     ],
+     "outside_t": [
+      2.4
+     ],
+     "reason": "the rendered frames show this edit inside its window and nothing changed just outside it",
+     "start_s": 2.8,
+     "technique_id": "stat_chip",
+     "verified": true
+    },
+    {
+     "changed_inside": [
+      0.3647,
+      0.36603,
+      0.36387
+     ],
+     "edit_id": "e2",
+     "end_s": 8.83,
+     "inside_t": [
+      6.88,
+      7.78,
+      8.68
+     ],
+     "mean_diff_outside": [
+      1.105
+     ],
+     "outside_t": [
+      9.23
+     ],
+     "reason": "the rendered frames show this edit inside its window and nothing changed just outside it",
+     "start_s": 5.83,
+     "technique_id": "wide_view",
+     "verified": true
+    }
+   ],
+   "method": "frame differences against the clean parent version (luma change > 24 of 255), OpenCV Haar face boxes on the parent's frames"
+  },
+  "audio_measurement": null,
+  "ok": true,
+  "sheets": [
+   "app\\docs\\story-edit\\evidence-r2\\P03_visuals_chip.png",
+   "app\\docs\\story-edit\\evidence-r2\\P03_visuals_wide.png"
+  ]
+ },
+ "P03/audio": {
+  "version_id": "ver_e6ac8efd30",
+  "number": 5,
+  "variant": "audio",
+  "served_sha": "bed793569b1968f86663a2bf442091c9df39ca3385bcf8ca058b5b80732830bb",
+  "stored_sha": "bed793569b1968f86663a2bf442091c9df39ca3385bcf8ca058b5b80732830bb",
+  "disk_sha": "bed793569b1968f86663a2bf442091c9df39ca3385bcf8ca058b5b80732830bb",
+  "hash_triple_equal": true,
+  "range_status": 206,
+  "decode_clean": true,
+  "video": "1080x1920 h264 30/1",
+  "audio": "aac",
+  "duration_s": 36.333,
+  "differs_from_clean": true,
+  "approval": "undecided",
+  "score": 78.5,
+  "of": null,
+  "verification": null,
+  "audio_measurement": {
+   "added_pause_db": -26.5,
+   "added_peak_db": -21.1,
+   "added_speech_db": -36.2,
+   "dialogue_speech_db": -18.1,
+   "ducking_db": 9.7,
+   "method": "stem: the same mix with the dialogue muted",
+   "music_below_dialogue_db": 18.1,
+   "music_in_pauses_below_dialogue_db": 8.4,
+   "pause_frames": 41,
+   "speech_frames": 261
+  },
+  "ok": true
+ },
+ "P03/visuals_audio": {
+  "version_id": "ver_9acbda9317",
+  "number": 6,
+  "variant": "visuals_audio",
+  "served_sha": "b01edd92bf311fc247b81030fea894a9792b91116a405685abd2a2ada96ee309",
+  "stored_sha": "b01edd92bf311fc247b81030fea894a9792b91116a405685abd2a2ada96ee309",
+  "disk_sha": "b01edd92bf311fc247b81030fea894a9792b91116a405685abd2a2ada96ee309",
+  "hash_triple_equal": true,
+  "range_status": 206,
+  "decode_clean": true,
+  "video": "1080x1920 h264 30/1",
+  "audio": "aac",
+  "duration_s": 36.333,
+  "differs_from_clean": true,
+  "approval": "undecided",
+  "score": 78.5,
+  "of": null,
+  "verification": {
+   "all_verified": true,
+   "edits": [
+    {
+     "changed_inside": [
+      0.00503,
+      0.00488,
+      0.00434
+     ],
+     "edit_id": "e1",
+     "end_s": 5.4,
+     "face_frames": 3,
+     "inside_t": [
+      3.71,
+      4.49,
+      5.25
+     ],
+     "max_share_on_face": 0.0312,
+     "mean_diff_outside": [
+      1.631
+     ],
+     "outside_t": [
+      2.4
+     ],
+     "reason": "the rendered frames show this edit inside its window and nothing changed just outside it",
+     "start_s": 2.8,
+     "technique_id": "stat_chip",
+     "verified": true
+    },
+    {
+     "changed_inside": [
+      0.3647,
+      0.36603,
+      0.36387
+     ],
+     "edit_id": "e2",
+     "end_s": 8.83,
+     "inside_t": [
+      6.88,
+      7.78,
+      8.68
+     ],
+     "mean_diff_outside": [
+      1.105
+     ],
+     "outside_t": [
+      9.23
+     ],
+     "reason": "the rendered frames show this edit inside its window and nothing changed just outside it",
+     "start_s": 5.83,
+     "technique_id": "wide_view",
+     "verified": true
+    }
+   ],
+   "method": "frame differences against the clean parent version (luma change > 24 of 255), OpenCV Haar face boxes on the parent's frames"
+  },
+  "audio_measurement": {
+   "added_pause_db": -26.5,
+   "added_peak_db": -21.1,
+   "added_speech_db": -36.2,
+   "dialogue_speech_db": -18.1,
+   "ducking_db": 9.7,
+   "method": "stem: the same mix with the dialogue muted",
+   "music_below_dialogue_db": 18.1,
+   "music_in_pauses_below_dialogue_db": 8.4,
+   "pause_frames": 41,
+   "speech_frames": 261
+  },
+  "ok": true,
+  "sheets": [
+   "app\\docs\\story-edit\\evidence-r2\\P03_visuals_audio_chip.png",
+   "app\\docs\\story-edit\\evidence-r2\\P03_visuals_audio_wide.png"
+  ]
+ },
+ "P03/clean": {
+  "version_id": "ver_p03_v35",
+  "sha_unchanged": true,
+  "approval_state": "approved"
+ },
+ "P05/visuals": {
+  "version_id": "ver_e24dada1e2",
+  "number": 4,
+  "variant": "visuals",
+  "served_sha": "c5e173a334e1fb3d18c5d8a1881f2554277ed8cd9c66c6cb9b109ec47b81429a",
+  "stored_sha": "c5e173a334e1fb3d18c5d8a1881f2554277ed8cd9c66c6cb9b109ec47b81429a",
+  "disk_sha": "c5e173a334e1fb3d18c5d8a1881f2554277ed8cd9c66c6cb9b109ec47b81429a",
+  "hash_triple_equal": true,
+  "range_status": 206,
+  "decode_clean": true,
+  "video": "1080x1920 h264 30/1",
+  "audio": "aac",
+  "duration_s": 39.033,
+  "differs_from_clean": true,
+  "approval": "undecided",
+  "score": 91.5,
+  "of": null,
+  "verification": {
+   "all_verified": true,
+   "edits": [
+    {
+     "changed_inside": [
+      0.2294,
+      0.22911,
+      0.08593
+     ],
+     "edit_id": "e1",
+     "end_s": 26.02,
+     "inside_t": [
+      24.297,
+      25.093,
+      25.87
+     ],
+     "mean_diff_outside": [
+      0.594
+     ],
+     "outside_t": [
+      22.97
+     ],
+     "reason": "the rendered frames show this edit inside its window and nothing changed just outside it",
+     "start_s": 23.37,
+     "technique_id": "emphasis_push_in",
+     "verified": true
+    },
+    {
+     "changed_inside": [
+      0.39147,
+      0.39097,
+      0.38807
+     ],
+     "edit_id": "e2",
+     "end_s": 28.11,
+     "inside_t": [
+      26.81,
+      27.41,
+      27.96
+     ],
+     "mean_diff_outside": [
+      0.698
+     ],
+     "outside_t": [
+      28.51
+     ],
+     "reason": "the rendered frames show this edit inside its window and nothing changed just outside it",
+     "start_s": 26.11,
+     "technique_id": "wide_view",
+     "verified": true
+    }
+   ],
+   "method": "frame differences against the clean parent version (luma change > 24 of 255), OpenCV Haar face boxes on the parent's frames"
+  },
+  "audio_measurement": null,
+  "ok": true,
+  "sheets": [
+   "app\\docs\\story-edit\\evidence-r2\\P05_visuals_push.png",
+   "app\\docs\\story-edit\\evidence-r2\\P05_visuals_wide.png"
+  ]
+ },
+ "P05/audio": {
+  "version_id": "ver_199b761dc4",
+  "number": 5,
+  "variant": "audio",
+  "served_sha": "c195a04d323b8139f7b677334641c17c228a8ca5390452a80040b37fac202c03",
+  "stored_sha": "c195a04d323b8139f7b677334641c17c228a8ca5390452a80040b37fac202c03",
+  "disk_sha": "c195a04d323b8139f7b677334641c17c228a8ca5390452a80040b37fac202c03",
+  "hash_triple_equal": true,
+  "range_status": 206,
+  "decode_clean": true,
+  "video": "1080x1920 h264 30/1",
+  "audio": "aac",
+  "duration_s": 39.033,
+  "differs_from_clean": true,
+  "approval": "undecided",
+  "score": 91.5,
+  "of": null,
+  "verification": null,
+  "audio_measurement": {
+   "added_pause_db": -24.9,
+   "added_peak_db": -21.1,
+   "added_speech_db": -36.6,
+   "dialogue_speech_db": -17.6,
+   "ducking_db": 11.7,
+   "method": "stem: the same mix with the dialogue muted",
+   "music_below_dialogue_db": 19.0,
+   "music_in_pauses_below_dialogue_db": 7.3,
+   "pause_frames": 23,
+   "speech_frames": 314
+  },
+  "ok": true
+ },
+ "P05/visuals_audio": {
+  "version_id": "ver_596682b023",
+  "number": 6,
+  "variant": "visuals_audio",
+  "served_sha": "ad06042c1b5cfd46ceaaaeea683c4f74b78043df0e534ee758fc668c91edfa71",
+  "stored_sha": "ad06042c1b5cfd46ceaaaeea683c4f74b78043df0e534ee758fc668c91edfa71",
+  "disk_sha": "ad06042c1b5cfd46ceaaaeea683c4f74b78043df0e534ee758fc668c91edfa71",
+  "hash_triple_equal": true,
+  "range_status": 206,
+  "decode_clean": true,
+  "video": "1080x1920 h264 30/1",
+  "audio": "aac",
+  "duration_s": 39.033,
+  "differs_from_clean": true,
+  "approval": "undecided",
+  "score": 91.5,
+  "of": null,
+  "verification": {
+   "all_verified": true,
+   "edits": [
+    {
+     "changed_inside": [
+      0.2294,
+      0.22911,
+      0.08593
+     ],
+     "edit_id": "e1",
+     "end_s": 26.02,
+     "inside_t": [
+      24.297,
+      25.093,
+      25.87
+     ],
+     "mean_diff_outside": [
+      0.594
+     ],
+     "outside_t": [
+      22.97
+     ],
+     "reason": "the rendered frames show this edit inside its window and nothing changed just outside it",
+     "start_s": 23.37,
+     "technique_id": "emphasis_push_in",
+     "verified": true
+    },
+    {
+     "changed_inside": [
+      0.39147,
+      0.39097,
+      0.38807
+     ],
+     "edit_id": "e2",
+     "end_s": 28.11,
+     "inside_t": [
+      26.81,
+      27.41,
+      27.96
+     ],
+     "mean_diff_outside": [
+      0.698
+     ],
+     "outside_t": [
+      28.51
+     ],
+     "reason": "the rendered frames show this edit inside its window and nothing changed just outside it",
+     "start_s": 26.11,
+     "technique_id": "wide_view",
+     "verified": true
+    }
+   ],
+   "method": "frame differences against the clean parent version (luma change > 24 of 255), OpenCV Haar face boxes on the parent's frames"
+  },
+  "audio_measurement": {
+   "added_pause_db": -24.9,
+   "added_peak_db": -21.1,
+   "added_speech_db": -36.6,
+   "dialogue_speech_db": -17.6,
+   "ducking_db": 11.7,
+   "method": "stem: the same mix with the dialogue muted",
+   "music_below_dialogue_db": 19.0,
+   "music_in_pauses_below_dialogue_db": 7.3,
+   "pause_frames": 23,
+   "speech_frames": 314
+  },
+  "ok": true,
+  "sheets": [
+   "app\\docs\\story-edit\\evidence-r2\\P05_visuals_audio_push.png",
+   "app\\docs\\story-edit\\evidence-r2\\P05_visuals_audio_wide.png"
+  ]
+ },
+ "P05/clean": {
+  "version_id": "ver_p05_v35",
+  "sha_unchanged": true,
+  "approval_state": "deferred"
+ }
+}

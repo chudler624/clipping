@@ -1,0 +1,364 @@
+{
+ "results": [
+  {
+   "name": "open Serhant workspace from Campaigns",
+   "ok": true,
+   "secs": 0.1,
+   "detail": ""
+  },
+  {
+   "name": "start is not offered while footage is missing, and says why",
+   "ok": true,
+   "secs": 0.1,
+   "detail": ""
+  },
+  {
+   "name": "register the existing Serhant footage through the UI (same file = same record)",
+   "ok": true,
+   "secs": 0.1,
+   "detail": ""
+  },
+  {
+   "name": "still blocked until the owner authorises",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  },
+  {
+   "name": "authorise with a note (INTEGRATION TEST: owner action simulated by the harness)",
+   "ok": true,
+   "secs": 0.1,
+   "detail": ""
+  },
+  {
+   "name": "Start production appears only now, with the cached-transcript note",
+   "ok": true,
+   "secs": 0.9,
+   "detail": "cached transcript note shown"
+  },
+  {
+   "name": "start a 10-clip-target production (search budget 30 moments) labelled as a discovery experiment",
+   "ok": true,
+   "secs": 0.2,
+   "detail": "run_3d77d3fca8"
+  },
+  {
+   "name": "a second start is refused while running",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  },
+  {
+   "name": "watch the real stages until the run finishes (up to 200 min)",
+   "ok": true,
+   "secs": 5685.7,
+   "detail": "6 clip(s) G01:ready_for_review G02:ready_for_review G03:ready_for_review G04:ready_for_review G05:ready_for_review G06:ready_for_review"
+  },
+  {
+   "name": "the run view tells the truth about what discovery found (accepted clips, near misses, or nothing)",
+   "ok": true,
+   "secs": 1.6,
+   "detail": "evaluated 30/30; accepted 0; near misses rendered 6; outcome near_misses_only; summary {\"deferred\":6,\"excluded\":0,\"fix_required\":[{\"candidate_id\":4,\"duration_s\":47.08,\"emphasis\":[\"AI pioneer\",\"tools that are readily available\",\"jobs for you\"],\"end_k\":738,\"first_line\":\"prompting for sure be a great prompter understand the tools don't be people like i don't think my mom knows how to use"
+  },
+  {
+   "name": "every rendered clip is in Review, flagged where it is a near miss, with the reviewer's own words, and nothing is approved",
+   "ok": true,
+   "secs": 3.1,
+   "detail": "G01 near-miss \"Regret what you did, not what you didn't\" mandatory_failed=0 flags=2 | G02 near-miss \"Raised $45M seed round\" mandatory_failed=0 flags=2 | G03 near-miss \"Agents at Serhant do more than elsewhere\" mandatory_failed=0 flags=2 | G04 near-miss \"Park City median price 4.1M\" mandatory_failed=0 flags=2 | G05 near-miss \"No investor capital, no boss\" mandatory_failed=0 flags=3 | G06 near-miss \"$14M house bought via YouTube video\" mandatory_failed=0 flags=2"
+  },
+  {
+   "name": "near misses appear in the ranked Review queue with their scores",
+   "ok": true,
+   "secs": 2.7,
+   "detail": "G01:needs_review G02:needs_review G03:needs_review G06:needs_review G04:needs_review G05:needs_review"
+  },
+  {
+   "name": "no console errors",
+   "ok": true,
+   "secs": 0,
+   "detail": ""
+  }
+ ],
+ "timeline": [
+  {
+   "at": "2026-12-15T13:22:47.640Z",
+   "min": 0,
+   "status": "queued",
+   "stages": [
+    "prepare:reused:",
+    "select:queued:",
+    "plan:pending:",
+    "import:pending:",
+    "render:pending:"
+   ],
+   "clips": []
+  },
+  {
+   "at": "2026-12-15T13:23:07.726Z",
+   "min": 0.3,
+   "status": "running",
+   "stages": [
+    "prepare:reused:",
+    "select:running:19",
+    "plan:pending:",
+    "import:pending:",
+    "render:pending:"
+   ],
+   "clips": []
+  },
+  {
+   "at": "2026-12-15T13:35:08.325Z",
+   "min": 12.3,
+   "status": "running",
+   "stages": [
+    "prepare:reused:",
+    "select:done:739",
+    "plan:running:1",
+    "import:pending:",
+    "render:pending:"
+   ],
+   "clips": []
+  },
+  {
+   "at": "2026-12-15T14:47:31.453Z",
+   "min": 84.7,
+   "status": "running",
+   "stages": [
+    "prepare:reused:",
+    "select:done:739",
+    "plan:done:4339",
+    "import:done:0",
+    "render:running:"
+   ],
+   "clips": [
+    "G01:running",
+    "G02:queued",
+    "G03:queued",
+    "G04:queued",
+    "G05:queued",
+    "G06:queued"
+   ]
+  },
+  {
+   "at": "2026-12-15T14:48:31.638Z",
+   "min": 85.7,
+   "status": "running",
+   "stages": [
+    "prepare:reused:",
+    "select:done:739",
+    "plan:done:4339",
+    "import:done:0",
+    "render:running:"
+   ],
+   "clips": [
+    "G01:ready_for_review",
+    "G02:queued",
+    "G03:queued",
+    "G04:queued",
+    "G05:queued",
+    "G06:queued"
+   ]
+  },
+  {
+   "at": "2026-12-15T14:49:11.792Z",
+   "min": 86.4,
+   "status": "running",
+   "stages": [
+    "prepare:reused:",
+    "select:done:739",
+    "plan:done:4339",
+    "import:done:0",
+    "render:running:"
+   ],
+   "clips": [
+    "G01:ready_for_review",
+    "G02:queued",
+    "G03:running",
+    "G04:queued",
+    "G05:queued",
+    "G06:queued"
+   ]
+  },
+  {
+   "at": "2026-12-15T14:51:11.976Z",
+   "min": 88.4,
+   "status": "running",
+   "stages": [
+    "prepare:reused:",
+    "select:done:739",
+    "plan:done:4339",
+    "import:done:0",
+    "render:running:"
+   ],
+   "clips": [
+    "G01:ready_for_review",
+    "G02:queued",
+    "G03:ready_for_review",
+    "G04:queued",
+    "G05:queued",
+    "G06:queued"
+   ]
+  },
+  {
+   "at": "2026-12-15T14:52:32.179Z",
+   "min": 89.7,
+   "status": "running",
+   "stages": [
+    "prepare:reused:",
+    "select:done:739",
+    "plan:done:4339",
+    "import:done:0",
+    "render:running:"
+   ],
+   "clips": [
+    "G01:ready_for_review",
+    "G02:running",
+    "G03:ready_for_review",
+    "G04:queued",
+    "G05:queued",
+    "G06:queued"
+   ]
+  },
+  {
+   "at": "2026-12-15T14:52:52.341Z",
+   "min": 90.1,
+   "status": "running",
+   "stages": [
+    "prepare:reused:",
+    "select:done:739",
+    "plan:done:4339",
+    "import:done:0",
+    "render:running:"
+   ],
+   "clips": [
+    "G01:ready_for_review",
+    "G02:ready_for_review",
+    "G03:ready_for_review",
+    "G04:queued",
+    "G05:queued",
+    "G06:queued"
+   ]
+  },
+  {
+   "at": "2026-12-15T14:53:32.450Z",
+   "min": 90.7,
+   "status": "running",
+   "stages": [
+    "prepare:reused:",
+    "select:done:739",
+    "plan:done:4339",
+    "import:done:0",
+    "render:running:"
+   ],
+   "clips": [
+    "G01:ready_for_review",
+    "G02:ready_for_review",
+    "G03:ready_for_review",
+    "G04:running",
+    "G05:queued",
+    "G06:queued"
+   ]
+  },
+  {
+   "at": "2026-12-15T14:54:12.573Z",
+   "min": 91.4,
+   "status": "running",
+   "stages": [
+    "prepare:reused:",
+    "select:done:739",
+    "plan:done:4339",
+    "import:done:0",
+    "render:running:"
+   ],
+   "clips": [
+    "G01:ready_for_review",
+    "G02:ready_for_review",
+    "G03:ready_for_review",
+    "G04:ready_for_review",
+    "G05:queued",
+    "G06:queued"
+   ]
+  },
+  {
+   "at": "2026-12-15T14:55:32.757Z",
+   "min": 92.8,
+   "status": "running",
+   "stages": [
+    "prepare:reused:",
+    "select:done:739",
+    "plan:done:4339",
+    "import:done:0",
+    "render:running:"
+   ],
+   "clips": [
+    "G01:ready_for_review",
+    "G02:ready_for_review",
+    "G03:ready_for_review",
+    "G04:ready_for_review",
+    "G05:queued",
+    "G06:running"
+   ]
+  },
+  {
+   "at": "2026-12-15T14:56:12.950Z",
+   "min": 93.4,
+   "status": "running",
+   "stages": [
+    "prepare:reused:",
+    "select:done:739",
+    "plan:done:4339",
+    "import:done:0",
+    "render:running:"
+   ],
+   "clips": [
+    "G01:ready_for_review",
+    "G02:ready_for_review",
+    "G03:ready_for_review",
+    "G04:ready_for_review",
+    "G05:queued",
+    "G06:ready_for_review"
+   ]
+  },
+  {
+   "at": "2026-12-15T14:56:53.071Z",
+   "min": 94.1,
+   "status": "running",
+   "stages": [
+    "prepare:reused:",
+    "select:done:739",
+    "plan:done:4339",
+    "import:done:0",
+    "render:running:"
+   ],
+   "clips": [
+    "G01:ready_for_review",
+    "G02:ready_for_review",
+    "G03:ready_for_review",
+    "G04:ready_for_review",
+    "G05:running",
+    "G06:ready_for_review"
+   ]
+  },
+  {
+   "at": "2026-12-15T14:57:33.206Z",
+   "min": 94.8,
+   "status": "completed",
+   "stages": [
+    "prepare:reused:",
+    "select:done:739",
+    "plan:done:4339",
+    "import:done:0",
+    "render:done:"
+   ],
+   "clips": [
+    "G01:ready_for_review",
+    "G02:ready_for_review",
+    "G03:ready_for_review",
+    "G04:ready_for_review",
+    "G05:ready_for_review",
+    "G06:ready_for_review"
+   ]
+  }
+ ],
+ "errors": []
+}

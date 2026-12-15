@@ -38,18 +38,20 @@ Status words: **DONE** (built and verified as stated), **DONE-LIMITED** (built; 
 | 29 | Calibration against owner decisions | DONE-LIMITED | `calibration-report.md`: 7 owner decisions only; disagreements listed; no claim of predictive validity. |
 | 30 | Investigate the discovery gap | DONE | `discovery-investigation.md` (evidence table of all 20 candidates; root cause: every cut the rule planner accepted was vetoed on subjective reviewer objections; 2 truncation failures; none a rights/factual/campaign rule). |
 | 31 | Connect the near-miss workflow | DONE | `engine_adapter/near_miss.py` uses the project's own `clipcore.review_policy`: mandatory defects (headline not grounded, starts mid-sentence, ends on a question) keep a cut out; subjective objections become advisory flags in the reviewer's words; deduped; capped; no quota. Re-triage of the real 0-of-20 run: 11 distinct flagged cuts, 2 fix_required, 2 infrastructure truncations (`near-miss-retriage-run_0f401c2dd6.json`). |
-| 32 | Prove genuine discovery | PENDING | Fresh run `run_3d77d3fca8` on isolated `app/data-e2e-discovery`; result recorded in `final-report.md` (items 19-20). Transcript reuse is disclosed; reused cuts are never presented as discovery. |
-| 33 | Integrate editorial intelligence into production | DONE (unit-tested; one real chain pending) | Clean Edit vs Story Edit and permitted treatments chosen at production start; chain clean render -> story plan -> permitted-variant render as a NEW version; run view shows per-clip Story state; empty plan says so. Real-model chain proof: see final report. |
+| 32 | Prove genuine discovery | DONE-LIMITED (regression) | Fresh UI-started run `run_3d77d3fca8` on an isolated copy (transcript reuse disclosed): 30/30 evaluated, 0 accepted, 6 flagged near-misses rendered (4 new moments, 2 re-found: P05 and P07/S2). Same-episode regression; no independent episode exists (`new-episode-inventory.md`). |
+| 33 | Integrate editorial intelligence into production | DONE-LIMITED | Clean/Story choice at production start, per-clip Story state, empty plan says so: unit-tested with the fake adapter. Each real piece (clean render, model story plan, variant render) proven on :8765; the whole automatic chain not run on a real new production (no extra Serhant renders; no second episode). |
 | 34 | Application design | DONE | Existing Cutting Room design preserved; new controls inside Review (Story tab), Campaign workspace (Production card), Asset Library, Ready to Post. |
 | 35 | Stages A-G | A-F DONE, G see below | `checklist.md`. |
 | 36 | Asset and rights acceptance tests | DONE | `tests/test_assets.py`; browser Stage C 11/11; Library O5/O6 on :8765. |
 | 37 | Story Edit acceptance tests | DONE | `tests/test_story_edit.py` (55), `test_story_revise.py` (17), `test_story_verify.py`, fork `tests/test_story_edit.py` (54); real renders; Stage E browser. |
 | 38 | Scoring and ranked queue acceptance tests | DONE | `tests/test_scoring.py`, `test_assessments.py`, `test_api_assessments.py`; browser O1/O2/O7 and R1/R2/R7. |
-| 39 | Discovery acceptance tests | PENDING | `tests/test_near_miss.py` (9) against the real run's plan; production tests (3 near-miss); fresh real run pending. |
-| 40 | Browser acceptance tests | DONE for E and C; r2 on :8765 PENDING | see `final-report.md` item 23. |
-| 41 | Actual media verification | PENDING for r2 on :8765 | `e2e/owner_r2_verify.py` (hash triple, 206, full decode, frame sheets, score, frame check). Stage D media verification in `app/e2e/story-media-verification.json`. |
-| 42 | Regression testing and data preservation | PENDING final run | counts in `final-report.md`. |
+| 39 | Discovery acceptance tests | DONE | `tests/test_near_miss.py` (9), production tests (near-miss and story-mode), checks tests; fresh real run done and its flow passes (`e2e/discovery-proof.log`). |
+| 40 | Browser acceptance tests | DONE | Stage E 8/8 + restart 2/2; r2 on :8765 7/7 then 8/8 after a real restart; B-roll Story-tab report 2/2; discovery flow PASS (`final-report.md` item 23). |
+| 41 | Actual media verification | DONE | `e2e/owner_r2_verify.py` on :8765: hash triple, Range 206, full decode, frame check, scores for all 6 new versions (`evidence-r2/r2-verification.json`, frame sheets). |
+| 42 | Regression testing and data preservation | DONE | Counts in `final-report.md` ("Final test run"); owner data snapshot compare: approvals identical, 15 original hashes identical. |
 | 43 | Cost and authorization restrictions | DONE | $0 spent; no uploads, posts, submissions, pushes, ripping, private endpoints, paid models; local models only. |
 | 44 | Scope management | DONE | This ledger + `checklist.md` + local commits; continuation instructions in `final-report.md`. |
-| 45 | Required deliverables | PENDING final | catalog + guide, asset library, Story Edit, scoring, discovery, verification evidence (see `final-report.md`). |
-| 46 | Final implementation report | PENDING | `app/docs/story-edit/final-report.md` (30 items). |
+| 45 | Required deliverables | DONE | Catalog 1.4.0 + guide, asset library, Story Edit, scoring, discovery, B-roll, verification evidence, `final-report.md`. |
+| 46 | Final implementation report | DONE | `final-report.md` (30 items + live/regression/independent ledger). |
+
+| 47 | (added) Contextual B-roll acceptance | DONE-LIMITED | App decides need (model), software validates, finds cleared footage or logs skip; provenance cache per clip/version; Story tab report; 19+1 tests. **Live Serhant result: skips only, logged.** Footage branch proven with synthetic fixtures only (regression, not independent proof). Needs: source authorisation record on :8765 and a second episode or campaign pack. |

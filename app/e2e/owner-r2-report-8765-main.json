@@ -1,0 +1,98 @@
+{
+ "phase": "main",
+ "port": "8765",
+ "results": [
+  {
+   "name": "R1 the normal Review queue lists P03 and P05 with the score of their LATEST version, in the API's order",
+   "ok": true,
+   "secs": 0.2,
+   "detail": "P05:91.5 P03:78.5 P08:78.5 P06:76.5 P01:75 P04:74 S2:74 P02:71 P07:70.5 S1:65.5"
+  },
+  {
+   "name": "R2 P03: the three revision-2 versions exist beside v1 and the older versions; each has its own score; none is approved; v1 is untouched",
+   "ok": true,
+   "secs": 4.5,
+   "detail": "versions v4=78.5 v5=78.5 v6=78.5; clean v1 approval approved"
+  },
+  {
+   "name": "R2 P05: the three revision-2 versions exist beside v1 and the older versions; each has its own score; none is approved; v1 is untouched",
+   "ok": true,
+   "secs": 3.5,
+   "detail": "versions v4=91.5 v5=91.5 v6=91.5; clean v1 approval deferred"
+  },
+  {
+   "name": "R3 P03: in real browser frames the new chip sits beside the speaker, off his face, and the wide view shows the same moment whole",
+   "ok": true,
+   "secs": 6.7,
+   "detail": "{\"rep\":{\"5\":{\"chip_region\":9.4,\"mouth_region\":1.7},\"3.2\":{\"chip_region\":9.3,\"mouth_region\":3},\"3.8\":{\"chip_region\":9.4,\"mouth_region\":2.3},\"4.4\":{\"chip_region\":9.6,\"mouth_region\":4.4}},\"wide\":[19,19.6]}"
+  },
+  {
+   "name": "R4 P05: the borrowed host laugh is gone; the same shot of the speaker is shown instead",
+   "ok": true,
+   "secs": 3.4,
+   "detail": "diff 20.0,20.1; earlier cutaway versions kept: v2,v3"
+  },
+  {
+   "name": "R5 the Story tab shows this version's own frame check and the measured music balance with the 'not a listening test' label",
+   "ok": true,
+   "secs": 1.3,
+   "detail": "Checked on this version's own frames seen in the frames Figure chip 0:02.80–0:05.40 the rendered frames show this edit inside its window and nothing changed just outside it seen in the frames Wider view of the same moment 0:05.83–0:08.83 the rendered frames show this edit inside "
+  },
+  {
+   "name": "R6 the Story tab lists the earlier plans and the revision-2 plans, and offers the change controls",
+   "ok": true,
+   "secs": 1.3,
+   "detail": "Plan 2: operator · rendered | Plan 1: operator · rendered"
+  }
+ ],
+ "consoleErrors": [],
+ "state": {
+  "queue": "P05:91.5 P03:78.5 P08:78.5 P06:76.5 P01:75 P04:74 S2:74 P02:71 P07:70.5 S1:65.5",
+  "P03_v4": 78.5,
+  "P03_v5": 78.5,
+  "P03_v6": 78.5,
+  "P03_versions": [
+   4,
+   5,
+   6
+  ],
+  "P03_clean_state": "approved",
+  "P05_v4": 91.5,
+  "P05_v5": 91.5,
+  "P05_v6": 91.5,
+  "P05_versions": [
+   4,
+   5,
+   6
+  ],
+  "P05_clean_state": "deferred",
+  "p03_browser": {
+   "rep": {
+    "5": {
+     "chip_region": 9.4,
+     "mouth_region": 1.7
+    },
+    "3.2": {
+     "chip_region": 9.3,
+     "mouth_region": 3
+    },
+    "3.8": {
+     "chip_region": 9.4,
+     "mouth_region": 2.3
+    },
+    "4.4": {
+     "chip_region": 9.6,
+     "mouth_region": 4.4
+    }
+   },
+   "wide": [
+    19.004810474537038,
+    19.553831500771604
+   ]
+  },
+  "p05_browser": [
+   20.005811149691358,
+   20.067081404320987
+  ]
+ }
+}

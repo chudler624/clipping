@@ -269,3 +269,11 @@ architecture were done by Opus in the main session.
 - VERIFIED (source inspection): no property/B-roll footage in the Serhant episode (scene detection over 3074 s plus frames); cutaways are host shots from other moments, labelled as not a reaction and not the property.
 - Found by rehearsal: the posting gate (`baked_assets`) read only `music_used`; footage cutaways and SFX bypassed it. Fixed test-first.
 - UNKNOWN: how the audio sounds (never listened to); cause of the ~20 ms P03 re-render drift; whether any edit helps a clip (not measured, not claimed). Gap: motivated-visuals and mix points are unassessed for Story versions (no render-time evidence record).
+
+
+## 2026-12-15 (app) - Story Edit completion (branch `app-story-edit`)
+- VERIFIED (execution + media + browser): revision-2 P03/P05 versions on :8765 (hash triple, Range 206, decode, frame check, per-version scores, 0 approvals); browser 7/7 then 8/8 after a real restart; owner snapshot compare: 7 approvals and 15 original hashes identical, 6 new versions.
+- VERIFIED (execution): fresh UI-started discovery run on Serhant (isolated copy): 30/30 evaluated, 0 accepted, 6 flagged near-misses rendered (4 new moments, 2 re-found); same-episode regression, not independent proof.
+- VERIFIED (execution): contextual B-roll run by the app itself on :8765 (4 proposed per clip, none used; source not authorised on that record so not searched) and on an isolated copy with simulated authorisation (episode searched: P03 6 shots/0 person-free, P05 21/1; all rejected with reasons). Footage branch proven only with synthetic fixtures.
+- VERIFIED (disk + DB): no third authorised episode exists (`app/docs/story-edit/new-episode-inventory.md`).
+- UNKNOWN: how the mix sounds (never listened); whether any edit helps a clip. Suites: see `app/docs/story-edit/final-report.md`.

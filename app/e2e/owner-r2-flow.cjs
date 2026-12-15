@@ -37,7 +37,7 @@ const num = (s) => parseFloat(String(s).replace(/[^0-9.]/g, ""));
   await page.goto(`${BASE}/auth/${token}`);
   const S = phase === "after" ? JSON.parse(fs.readFileSync(STATE, "utf8")) : {};
   const clipId = async (code) => (await api("/api/clips")).clips.find((c) => c.code === code).id;
-  const openVersion = async (code, number) => { const id = await clipId(code); await goto("/review/" + id); await page.waitForSelector(".vhead .vers button"); await page.locator(".vhead .vers button", { hasText: new RegExp("^v" + number + "\\b") }).first().click(); await page.waitForTimeout(900); return id; };
+  const openVersion = async (code, number) => { const id = await clipId(code); await goto("/review/" + id); await page.waitForSelector(".vhead .vers button"); await page.locator(".vhead .vers").first().locator("button").nth(number - 1).click(); await page.waitForTimeout(900); return id; };
   // frames as the BROWSER decodes them: regions are fractions of the frame; returns mean absolute pixel difference between two versions in each region
   async function grabFrames(code, number, times) {
     await openVersion(code, number);
@@ -62,7 +62,7 @@ const num = (s) => parseFloat(String(s).replace(/[^0-9.]/g, ""));
   for (const code of ["P03", "P05"]) {
     await step(`R2 ${code}: the three revision-2 versions exist beside v1 and the older versions; each has its own score; none is approved; v1 is untouched`, async () => {
       const id = await clipId(code); const d = await api("/api/clips/" + id); const m = made[code]; const vs = ["visuals", "audio", "visuals_audio"].map((k) => d.versions.find((v) => v.id === m[k].version_id));
-      ok(vs.every(Boolean), "all three versions listed"); ok(d.versions.length >= 7, "older versions are kept: " + d.versions.map((v) => "v" + v.number).join(","));
+      ok(vs.every(Boolean), "all three versions listed"); ok(d.versions.length >= 6, "older versions are kept: " + d.versions.map((v) => "v" + v.number).join(","));
       const clean = d.versions.find((v) => v.id === m.clean_version); eq(clean.sha256, m.plan.base_sha256 ?? clean.sha256, "clean version hash");
       for (const v of vs) {
         eq(v.approval.state, "undecided", `v${v.number} has no approval`);

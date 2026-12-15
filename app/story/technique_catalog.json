@@ -529,7 +529,7 @@
       "id": "wide_view",
       "name": "Wider view of the same shot",
       "category": "camera_framing",
-      "status": "renderer_supported",
+      "status": "render_proven",
       "purpose": "For a moment, show the whole 16:9 frame of the SAME shot at the SAME moment (letterboxed over a blurred fill of itself) instead of the tight vertical crop, while the speaker's voice and the captions carry on. It is a genuine alternate framing of what really happened: nothing is added, borrowed or implied.",
       "when_to_use": [
         "a turn in the story where a visual reset helps and the room or the way the speaker sits adds context",
@@ -564,7 +564,18 @@
         "source_cutaway",
         "wide_view"
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "kind": "render_proof",
+          "version_id": "ver_37168f19d8",
+          "note": "P03 revision 2 on the owner's instance: the wide view at 5.83-8.83 s shows the same shot at the same moment (speaker, room, same mouth movement as the clean parent). Checked: served bytes = stored hash = file on disk; Range 206; full decode clean; the app's own frame check marks the edit verified (frames change inside the window, not just outside); browser frames decoded in Chromium differ clearly from the clean frames; no approval. Not judged: whether it looks good. Captions sit over the lower body in the wide frame, not over the face."
+        },
+        {
+          "kind": "render_proof",
+          "version_id": "ver_e24dada1e2",
+          "note": "P05 revision 2: the wide view at 26.11-28.11 s replaces the borrowed host laugh with the speaker's own shot at the same moment (verified the same way). Observation from the frame sheet docs/story-edit/evidence-r2/P05_visuals_wide.png."
+        }
+      ]
     },
     {
       "id": "reaction_shot",
