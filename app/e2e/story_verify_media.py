@@ -42,12 +42,21 @@ def loudness(p):
 
 
 def ssim_psnr(a, b, t0, t1):
-    """Mean luma PSNR / SSIM between two files over [t0, t1) seconds (same timeline)."""
-    flt = f"[0:v]trim={t0}:{t1},setpts=PTS-STARTPTS[a];[1:v]trim={t0}:{t1},setpts=PTS-STARTPTS[b];[a][b]ssim=stats_file=-;[a][b]psnr"
-    r = run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(a), "-i", str(b), "-filter_complex", flt, "-f", "null", "-"])
-    s = re.search(r"SSIM Y:[\d.]+ \([^)]*\) U:[\d.]+ \([^)]*\) V:[\d.]+ \([^)]*\) All:([\d.]+)", r.stderr)
-    ps = re.search(r"PSNR y:([\d.inf]+)", r.stderr)
+    """Mean luma PSNR / SSIM between two files over [t0, t1) seconds (same timeline). Two separate runs: one filter graph cannot reuse a label."""
+    def one(name):
+        flt = f"[0:v]trim={t0}:{t1},setpts=PTS-STARTPTS[a];[1:v]trim={t0}:{t1},setpts=PTS-STARTPTS[b];[a][b]{name}"
+        return run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(a), "-i", str(b), "-filter_complex", flt, "-f", "null", "-"]).stderr
+    s = re.search(r"SSIM Y:[\d.]+ \([^)]*\) U:[\d.]+ \([^)]*\) V:[\d.]+ \([^)]*\) All:([\d.]+)", one("ssim"))
+    ps = re.search(r"PSNR y:(\S+)", one("psnr"))
     return {"ssim_all": float(s.group(1)) if s else None, "psnr_y": (float("inf") if ps and "inf" in ps.group(1) else float(ps.group(1))) if ps else None}
+
+
+def audio_diff_db(a, b):
+    """Residual (A minus B, both channels) relative to full scale: RMS and peak in dB. -inf / very low = the audio is the same signal."""
+    r = run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(a), "-i", str(b), "-filter_complex", "[0:a][1:a]amerge=inputs=2,pan=stereo|c0=c0-c2|c1=c1-c3,astats=measure_perchannel=none:measure_overall=RMS_level+Peak_level", "-f", "null", "-"]).stderr
+    rms = re.findall(r"RMS level dB:\s*(\S+)", r); pk = re.findall(r"Peak level dB:\s*(\S+)", r)
+    f = lambda x: float("-inf") if x and "inf" in x[-1] else (float(x[-1]) if x else None)
+    return {"residual_rms_db": f(rms), "residual_peak_db": f(pk)}
 
 
 def pcm(p, t0, t1, rate=2000):
@@ -98,6 +107,8 @@ def main():
             r["checks"]["same_resolution_fps_A_B"] = pa["video"]["width"] == pb["video"]["width"] and pa["video"]["height"] == pb["video"]["height"] and pa["video"]["r_frame_rate"] == pb["video"]["r_frame_rate"]
             r["checks"]["same_frame_count_A_B"] = pa["video"]["nb_read_frames"] == pb["video"]["nb_read_frames"]
             r["checks"]["audio_pcm_identical_A_B"] = pcm_md5(files["A"]) == pcm_md5(files["B"])
+            r["audio_residual_A_B"] = audio_diff_db(files["A"], files["B"])
+            r["sync_lag_ms_A_vs_B"] = [sync_lag_ms(files["A"], files["B"], t0, t0 + 8, rate=8000, max_lag_ms=100) for t0 in (1.0, 14.0)]
             plan = rec["plan"]; dur = min(pa["duration_s"], pb["duration_s"])
             applied = {e["edit_id"]: e for e in (rec["visuals"].get("story_edit") or {}).get("applied_edits", [])} or {e["edit_id"]: e for e in plan["edits"]}
             wins = sorted((e["start_s"], e["end_s"]) for e in applied.values())

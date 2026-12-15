@@ -1,0 +1,717 @@
+{
+ "clips": {
+  "P03": {
+   "version_a": {
+    "id": "ver_p03_v35",
+    "sha256": "291001385c43f34b7e937bf1a3bbf1a083f3d4a8ddb2f68d62a12039f4f99fc6",
+    "duration_s": 36.33,
+    "headline": "20M watched our LA property tour"
+   },
+   "original_sha256_before": "291001385c43f34b7e937bf1a3bbf1a083f3d4a8ddb2f68d62a12039f4f99fc6",
+   "plan_job": {
+    "status": "succeeded",
+    "seconds": 13.0,
+    "result": {
+     "edits": 1,
+     "plan_id": "stp_0fdf10b9b9",
+     "problems": 0
+    },
+    "error": {}
+   },
+   "plan_id": "stp_0fdf10b9b9",
+   "plan": {
+    "absence": null,
+    "audio": {
+     "dialogue_only": true,
+     "music": null,
+     "sfx": [],
+     "why": "no audio edit was planned"
+    },
+    "catalog_version": "1.0.0",
+    "dropped": [
+     {
+      "quote": "property tour in LA",
+      "reason": "a location card needs a place name",
+      "technique_id": "location_card"
+     },
+     {
+      "quote": "go-to across the board in New York",
+      "reason": "a location card needs a place name",
+      "technique_id": "location_card"
+     }
+    ],
+    "duration_s": 36.33,
+    "edits": [
+     {
+      "asset_id": null,
+      "beat": "aside",
+      "clearance": "not_applicable",
+      "confidence": "high",
+      "conflicts": [],
+      "edit_id": "e1",
+      "end_s": 5.4,
+      "evidence": {
+       "cue_index": 0,
+       "quote": "20 million people watched it",
+       "quote_end_s": 4.58,
+       "quote_start_s": 2.8,
+       "timing": "estimated by character position inside the caption cue"
+      },
+      "params": {
+       "figure": "20M",
+       "palette": "slate"
+      },
+      "rationale": "The speaker explicitly states '20 million' which matches the headline figure and warrants a stat chip to highlight this specific number while keeping the speaker visible. (The figure was taken from the quoted words.)",
+      "start_s": 2.8,
+      "technique_id": "stat_chip",
+      "verification": {
+       "status": "unverified"
+      }
+     }
+    ],
+    "planner": {
+     "kind": "model",
+     "model": "qwen3.5:9b",
+     "temperature": 0.2
+    },
+    "schema": "story-plan/1",
+    "status": "proposed",
+    "target_sha256": "291001385c43f34b7e937bf1a3bbf1a083f3d4a8ddb2f68d62a12039f4f99fc6",
+    "target_version_id": "ver_p03_v35",
+    "validation": {
+     "ok": true,
+     "problems": [],
+     "warnings": []
+    }
+   },
+   "visuals": {
+    "job": "succeeded",
+    "seconds": 79.1,
+    "error": {},
+    "version_id": "ver_78658b9b46",
+    "number": 3,
+    "mp4": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_78658b9b46\\clip.mp4",
+    "sha256": "f6b08b1e6a749dac0e2d3a8c99ab3f46445bbdad3f57c0920e4b2c3c905a9b56",
+    "duration_s": 36.33,
+    "story_edit": {
+     "applied_edits": [
+      {
+       "clearance": "ok",
+       "edit_id": "e1",
+       "end_s": 5.4,
+       "evidence": "20 million people watched it",
+       "params": {
+        "figure": "20M",
+        "palette": "slate"
+       },
+       "rationale": "The speaker explicitly states '20 million' which matches the headline figure and warrants a stat chip to highlight this specific number while keeping the speaker visible. (The figure was taken from the quoted words.)",
+       "start_s": 2.8,
+       "technique_id": "stat_chip",
+       "verified": null
+      }
+     ],
+     "audio_measurement": null,
+     "audio_requested": false,
+     "catalog_version": "1.0.0",
+     "music_used": [],
+     "plan_id": "stp_0fdf10b9b9",
+     "preference_version": null,
+     "renderer_story_ass": null,
+     "renderer_story_ass_sha256": null,
+     "requested": {
+      "graphics": [
+       {
+        "end": 5.4,
+        "figure": "20M",
+        "kind": "stat",
+        "palette": "slate",
+        "start": 2.8
+       }
+      ],
+      "zooms": []
+     },
+     "rights_log": [],
+     "sfx_used": [],
+     "variant": "visuals"
+    },
+    "checks": [
+     [
+      "media.format",
+      "pass"
+     ],
+     [
+      "file.gate",
+      "pass"
+     ],
+     [
+      "duration.matches",
+      "pass"
+     ],
+     [
+      "watermark.present",
+      "pass"
+     ],
+     [
+      "engine.qa",
+      "pass"
+     ],
+     [
+      "headline.grounded",
+      "pass"
+     ],
+     [
+      "text.complete",
+      "pass"
+     ],
+     [
+      "change.headline_in_render",
+      "pass"
+     ],
+     [
+      "change.first_cue",
+      "pass"
+     ],
+     [
+      "change.source_range",
+      "pass"
+     ],
+     [
+      "boundary.speech_clipped",
+      "pass"
+     ],
+     [
+      "text.layout",
+      "pass"
+     ],
+     [
+      "audio.loudness",
+      "pass"
+     ],
+     [
+      "disclosure.overlay",
+      "unchecked"
+     ],
+     [
+      "duration.owner_preference",
+      "pass"
+     ]
+    ]
+   },
+   "visuals_audio": {
+    "job": "succeeded",
+    "seconds": 82.7,
+    "error": {},
+    "version_id": "ver_8977d9bed0",
+    "number": 4,
+    "mp4": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_8977d9bed0\\clip.mp4",
+    "sha256": "bd2599eefa71d0077b6a2dceb78376421ef1959df0c96beb4fe2b749f2ead0b3",
+    "duration_s": 36.33,
+    "story_edit": {
+     "applied_edits": [
+      {
+       "clearance": "ok",
+       "edit_id": "e1",
+       "end_s": 5.4,
+       "evidence": "20 million people watched it",
+       "params": {
+        "figure": "20M",
+        "palette": "slate"
+       },
+       "rationale": "The speaker explicitly states '20 million' which matches the headline figure and warrants a stat chip to highlight this specific number while keeping the speaker visible. (The figure was taken from the quoted words.)",
+       "start_s": 2.8,
+       "technique_id": "stat_chip",
+       "verified": null
+      }
+     ],
+     "audio_measurement": {
+      "audio_packets": {
+       "first_pts": -0.021333,
+       "irregular_gaps": [],
+       "monotonic": true,
+       "n_irregular": 0,
+       "nominal_gap": 0.0213,
+       "ok": true,
+       "packets": 1704
+      },
+      "dialogue_only_lufs": -14.4,
+      "ducking": {
+       "attack_ms": 40,
+       "ratio": 2.5,
+       "release_ms": 700,
+       "threshold": 0.12
+      },
+      "final_lufs": -14.5,
+      "final_true_peak_dbtp": -1.4,
+      "gain_trim_db": 0.0,
+      "lufs_delta": -0.1,
+      "music_gain_db": -12.3,
+      "music_track_lufs": -19.1,
+      "sfx_placed": [],
+      "video_md5_after": "d8cff7bd8eccd4267738da8fc850c043",
+      "video_md5_before": "d8cff7bd8eccd4267738da8fc850c043"
+     },
+     "audio_requested": true,
+     "catalog_version": "1.0.0",
+     "music_used": [
+      {
+       "asset_id": "ast_cf570193c3",
+       "rights_state": "local_preview_only",
+       "sha256": "7ae5fcabbee08363147384b3dd73c801ea84d876c0b7cffad9b99c5ef6981bfd",
+       "title": "Interview bed pad"
+      }
+     ],
+     "plan_id": "stp_1e74d7467f",
+     "preference_version": null,
+     "renderer_story_ass": null,
+     "renderer_story_ass_sha256": null,
+     "requested": {
+      "graphics": [
+       {
+        "end": 5.4,
+        "figure": "20M",
+        "kind": "stat",
+        "palette": "slate",
+        "start": 2.8
+       }
+      ],
+      "zooms": []
+     },
+     "rights_log": [
+      {
+       "asset_id": "ast_cf570193c3",
+       "kind": "music",
+       "rights_state": "local_preview_only",
+       "sha256": "7ae5fcabbee08363147384b3dd73c801ea84d876c0b7cffad9b99c5ef6981bfd",
+       "title": "Interview bed pad"
+      }
+     ],
+     "sfx_used": [],
+     "variant": "visuals_audio"
+    },
+    "checks": [
+     [
+      "media.format",
+      "pass"
+     ],
+     [
+      "file.gate",
+      "pass"
+     ],
+     [
+      "duration.matches",
+      "pass"
+     ],
+     [
+      "watermark.present",
+      "pass"
+     ],
+     [
+      "engine.qa",
+      "pass"
+     ],
+     [
+      "headline.grounded",
+      "pass"
+     ],
+     [
+      "text.complete",
+      "pass"
+     ],
+     [
+      "change.headline_in_render",
+      "pass"
+     ],
+     [
+      "change.first_cue",
+      "pass"
+     ],
+     [
+      "change.source_range",
+      "pass"
+     ],
+     [
+      "boundary.speech_clipped",
+      "pass"
+     ],
+     [
+      "text.layout",
+      "pass"
+     ],
+     [
+      "audio.loudness",
+      "pass"
+     ],
+     [
+      "disclosure.overlay",
+      "unchecked"
+     ],
+     [
+      "duration.owner_preference",
+      "pass"
+     ]
+    ],
+    "plan_id": "stp_1e74d7467f",
+    "audio_chosen_by": "operator"
+   },
+   "original_sha256_after": "291001385c43f34b7e937bf1a3bbf1a083f3d4a8ddb2f68d62a12039f4f99fc6",
+   "original_unchanged": true
+  },
+  "P05": {
+   "version_a": {
+    "id": "ver_p05_v35",
+    "sha256": "32472337a9123a816b03652e6ba366b5f6bf3e221be755e678c2bae76131bd2a",
+    "duration_s": 39.03,
+    "headline": "Regret what you did, not what you missed"
+   },
+   "original_sha256_before": "32472337a9123a816b03652e6ba366b5f6bf3e221be755e678c2bae76131bd2a",
+   "plan_job": {
+    "status": "succeeded",
+    "seconds": 12.2,
+    "result": {
+     "edits": 1,
+     "plan_id": "stp_e6894dda4a",
+     "problems": 0
+    },
+    "error": {}
+   },
+   "plan_id": "stp_e6894dda4a",
+   "plan": {
+    "absence": null,
+    "audio": {
+     "dialogue_only": false,
+     "music": {
+      "asset_id": "ast_dc7345f46a",
+      "fade_in_s": 1.0,
+      "fade_out_s": 1.5,
+      "level_db_under_dialogue": -17.0,
+      "rights_state": "local_preview_only",
+      "sha256": "e60f76401968d5db17a7e89e0d617b2fc72e4aac2aea423e277957a7432ee231",
+      "start_s": 0.0,
+      "title": "Reflective pad",
+      "why": ""
+     },
+     "sfx": [],
+     "why": "dialogue only"
+    },
+    "catalog_version": "1.0.0",
+    "dropped": [
+     {
+      "quote": "24",
+      "reason": "the quote is not in the clip's captions, so it cannot be placed or verified",
+      "technique_id": "stat_chip"
+     }
+    ],
+    "duration_s": 39.03,
+    "edits": [
+     {
+      "asset_id": null,
+      "beat": "payoff",
+      "clearance": "not_applicable",
+      "confidence": "high",
+      "conflicts": [],
+      "edit_id": "e1",
+      "end_s": 26.02,
+      "evidence": {
+       "cue_index": 7,
+       "quote": "I'd rather regret the things I did than the things I never tried.",
+       "quote_end_s": 26.02,
+       "quote_start_s": 23.47,
+       "timing": "estimated by character position inside the caption cue"
+      },
+      "params": {
+       "ramp": 0.4,
+       "zoom": 1.09
+      },
+      "rationale": "The speaker lands a strong, philosophical payoff statement about regret that deserves visual emphasis.",
+      "start_s": 23.37,
+      "technique_id": "emphasis_push_in",
+      "verification": {
+       "status": "unverified"
+      }
+     }
+    ],
+    "planner": {
+     "kind": "model",
+     "model": "qwen3.5:9b",
+     "temperature": 0.2
+    },
+    "schema": "story-plan/1",
+    "status": "proposed",
+    "target_sha256": "32472337a9123a816b03652e6ba366b5f6bf3e221be755e678c2bae76131bd2a",
+    "target_version_id": "ver_p05_v35",
+    "validation": {
+     "ok": true,
+     "problems": [],
+     "warnings": []
+    }
+   },
+   "visuals": {
+    "job": "succeeded",
+    "seconds": 81.0,
+    "error": {},
+    "version_id": "ver_bbbf91a3d9",
+    "number": 2,
+    "mp4": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_bbbf91a3d9\\clip.mp4",
+    "sha256": "32472337a9123a816b03652e6ba366b5f6bf3e221be755e678c2bae76131bd2a",
+    "duration_s": 39.03,
+    "story_edit": {
+     "applied_edits": [
+      {
+       "clearance": "ok",
+       "edit_id": "e1",
+       "end_s": 26.02,
+       "evidence": "I'd rather regret the things I did than the things I never tried.",
+       "params": {
+        "ramp": 0.4,
+        "zoom": 1.09
+       },
+       "rationale": "The speaker lands a strong, philosophical payoff statement about regret that deserves visual emphasis.",
+       "start_s": 23.37,
+       "technique_id": "emphasis_push_in",
+       "verified": null
+      }
+     ],
+     "audio_measurement": null,
+     "audio_requested": false,
+     "catalog_version": "1.0.0",
+     "music_used": [],
+     "plan_id": "stp_e6894dda4a",
+     "preference_version": null,
+     "renderer_story_ass": null,
+     "renderer_story_ass_sha256": null,
+     "requested": {
+      "graphics": [],
+      "zooms": [
+       {
+        "end": 26.02,
+        "ramp": 0.4,
+        "start": 23.37,
+        "zoom": 1.09
+       }
+      ]
+     },
+     "rights_log": [],
+     "sfx_used": [],
+     "variant": "visuals"
+    },
+    "checks": [
+     [
+      "media.format",
+      "pass"
+     ],
+     [
+      "file.gate",
+      "pass"
+     ],
+     [
+      "duration.matches",
+      "pass"
+     ],
+     [
+      "watermark.present",
+      "pass"
+     ],
+     [
+      "engine.qa",
+      "pass"
+     ],
+     [
+      "headline.grounded",
+      "pass"
+     ],
+     [
+      "text.complete",
+      "pass"
+     ],
+     [
+      "change.headline_in_render",
+      "pass"
+     ],
+     [
+      "change.first_cue",
+      "pass"
+     ],
+     [
+      "change.source_range",
+      "pass"
+     ],
+     [
+      "boundary.speech_clipped",
+      "pass"
+     ],
+     [
+      "text.layout",
+      "pass"
+     ],
+     [
+      "audio.loudness",
+      "pass"
+     ],
+     [
+      "disclosure.overlay",
+      "unchecked"
+     ],
+     [
+      "duration.owner_preference",
+      "pass"
+     ]
+    ]
+   },
+   "visuals_audio": {
+    "job": "succeeded",
+    "seconds": 84.7,
+    "error": {},
+    "version_id": "ver_32acc98a64",
+    "number": 3,
+    "mp4": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_32acc98a64\\clip.mp4",
+    "sha256": "0c5b6f95e8e486f94aad7ac959bacf56167a15373daeaebea011533fe556c0f0",
+    "duration_s": 39.03,
+    "story_edit": {
+     "applied_edits": [
+      {
+       "clearance": "ok",
+       "edit_id": "e1",
+       "end_s": 26.02,
+       "evidence": "I'd rather regret the things I did than the things I never tried.",
+       "params": {
+        "ramp": 0.4,
+        "zoom": 1.09
+       },
+       "rationale": "The speaker lands a strong, philosophical payoff statement about regret that deserves visual emphasis.",
+       "start_s": 23.37,
+       "technique_id": "emphasis_push_in",
+       "verified": null
+      }
+     ],
+     "audio_measurement": {
+      "audio_packets": {
+       "first_pts": -0.021333,
+       "irregular_gaps": [],
+       "monotonic": true,
+       "n_irregular": 0,
+       "nominal_gap": 0.0213,
+       "ok": true,
+       "packets": 1831
+      },
+      "dialogue_only_lufs": -14.4,
+      "ducking": {
+       "attack_ms": 40,
+       "ratio": 2.5,
+       "release_ms": 700,
+       "threshold": 0.12
+      },
+      "final_lufs": -14.4,
+      "final_true_peak_dbtp": -1.5,
+      "gain_trim_db": 0.0,
+      "lufs_delta": 0.0,
+      "music_gain_db": -12.3,
+      "music_track_lufs": -19.1,
+      "sfx_placed": [],
+      "video_md5_after": "0061809c79ce21d405e3517d81684d85",
+      "video_md5_before": "0061809c79ce21d405e3517d81684d85"
+     },
+     "audio_requested": true,
+     "catalog_version": "1.0.0",
+     "music_used": [
+      {
+       "asset_id": "ast_dc7345f46a",
+       "rights_state": "local_preview_only",
+       "sha256": "e60f76401968d5db17a7e89e0d617b2fc72e4aac2aea423e277957a7432ee231",
+       "title": "Reflective pad"
+      }
+     ],
+     "plan_id": "stp_e6894dda4a",
+     "preference_version": null,
+     "renderer_story_ass": null,
+     "renderer_story_ass_sha256": null,
+     "requested": {
+      "graphics": [],
+      "zooms": [
+       {
+        "end": 26.02,
+        "ramp": 0.4,
+        "start": 23.37,
+        "zoom": 1.09
+       }
+      ]
+     },
+     "rights_log": [
+      {
+       "asset_id": "ast_dc7345f46a",
+       "kind": "music",
+       "rights_state": "local_preview_only",
+       "sha256": "e60f76401968d5db17a7e89e0d617b2fc72e4aac2aea423e277957a7432ee231",
+       "title": "Reflective pad"
+      }
+     ],
+     "sfx_used": [],
+     "variant": "visuals_audio"
+    },
+    "checks": [
+     [
+      "media.format",
+      "pass"
+     ],
+     [
+      "file.gate",
+      "pass"
+     ],
+     [
+      "duration.matches",
+      "pass"
+     ],
+     [
+      "watermark.present",
+      "pass"
+     ],
+     [
+      "engine.qa",
+      "pass"
+     ],
+     [
+      "headline.grounded",
+      "pass"
+     ],
+     [
+      "text.complete",
+      "pass"
+     ],
+     [
+      "change.headline_in_render",
+      "pass"
+     ],
+     [
+      "change.first_cue",
+      "pass"
+     ],
+     [
+      "change.source_range",
+      "pass"
+     ],
+     [
+      "boundary.speech_clipped",
+      "pass"
+     ],
+     [
+      "text.layout",
+      "pass"
+     ],
+     [
+      "audio.loudness",
+      "pass"
+     ],
+     [
+      "disclosure.overlay",
+      "unchecked"
+     ],
+     [
+      "duration.owner_preference",
+      "pass"
+     ]
+    ]
+   },
+   "original_sha256_after": "32472337a9123a816b03652e6ba366b5f6bf3e221be755e678c2bae76131bd2a",
+   "original_unchanged": true
+  }
+ }
+}

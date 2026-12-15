@@ -2,7 +2,7 @@ export type Check = { id: string; title: string; severity: "mandatory" | "adviso
 export type Summary = { verified: boolean; mandatory_failed: number | null; advisory_flags: number | null; approvable: boolean; unchecked?: number };
 export type Approval = { state: "approved" | "rejected" | "deferred" | "undecided"; is_test: boolean; published: false; acknowledged: string[]; note: string; decided_at: string | null; sha256: string | null };
 export type Version = {
-  id: string; number: number; kind: "import" | "revision"; parent_version_id: string | null; headline: string; duration_s: number; source_start: number; source_end: number;
+  id: string; number: number; kind: "import" | "revision" | "story_edit"; story?: StoryVersion | null; parent_version_id: string | null; headline: string; duration_s: number; source_start: number; source_end: number;
   start_k: number; end_k: number; sha256: string; created_at: string; media_url: string; approval: Approval; summary: Summary; operations: Op[]; review_flags: { code: string; text: string }[];
   change_note: string; first_line: string | null; last_line: string | null; revision_id: string | null;
 };
@@ -81,3 +81,24 @@ export type ProductionRunView = {
   prepared_reused: boolean; prepared_note: string | null; stages: RunStage[]; clips: RunClip[]; skipped: { candidate_id?: number; reason?: string; detail?: string }[];
   error: { code?: string; message?: string; stage?: string } | null; source: SourceRow; plan: { evaluated: number | null; pool_size: number | null; rejected: { candidate_id: number; reason: string }[] }; outcome: "no_clips" | null;
 };
+
+export type StoryEdit = {
+  edit_id: string; technique_id: string; start_s: number; end_s: number; beat: string; rationale: string; confidence: "low" | "medium" | "high"; params: Record<string, unknown>;
+  evidence: { quote: string; cue_index: number; quote_start_s: number; quote_end_s: number; timing: string }; verification: { status: string; [k: string]: unknown };
+};
+export type StoryAudio = {
+  music: { asset_id: string; title: string; start_s: number; level_db_under_dialogue: number; rights_state: string; why: string } | null;
+  sfx: { asset_id: string; title: string; edit_id: string; t: number; db: number; rights_state?: string }[]; dialogue_only: boolean; why: string;
+};
+export type StoryPlan = {
+  plan_id: string; created_at: string; target_version_id: string; catalog_version: string; duration_s: number; planner: { kind: string; model?: string };
+  edits: StoryEdit[]; dropped: { technique_id: string; quote: string; reason: string }[]; audio: StoryAudio; absence: { reason: string } | null;
+  validation: { ok: boolean; problems: string[]; warnings: string[] };
+};
+export type StoryRender = Job & { plan_id: string; variant: "visuals" | "visuals_audio"; version_id: string };
+export type StoryPlans = { plans: StoryPlan[]; job: Job | null; renders: StoryRender[] };
+export type StoryVersion = {
+  plan_id: string; variant: "visuals" | "visuals_audio"; catalog_version: string; applied_edits: StoryEdit[]; music_used: { asset_id: string; title: string; rights_state?: string }[]; sfx_used: unknown[];
+  audio_measurement: Record<string, unknown> | null; rights_log: unknown[]; verification: unknown;
+};
+export type Technique = { id: string; name: string; status: string; purpose: string };

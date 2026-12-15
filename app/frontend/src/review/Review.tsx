@@ -6,6 +6,7 @@ import { STATE_LABEL, tc } from "../util";
 import Decision from "./Decision";
 import Inspector from "./Inspector";
 import { ScoreChip } from "./Score";
+import { versionLabel } from "./Story";
 import Stage, { type CompareMode, type StageApi } from "./Stage";
 
 export default function Review({ clipId, go }: { clipId?: string; go: (h: string) => void }) {
@@ -114,7 +115,7 @@ export default function Review({ clipId, go }: { clipId?: string; go: (h: string
               <span className="id">{detail.clip.code}</span>
               <span className="title">{view.headline}</span>
               <div className="vers" role="group" aria-label="Version">
-                {detail.versions.map((v) => <button key={v.id} aria-pressed={v.id === view.id} onClick={() => setViewId(v.id)} title={`${v.kind === "import" ? "Imported production render" : "Revision"} · ${tc(v.duration_s)}`}>v{v.number}</button>)}
+                {detail.versions.map((v) => <button key={v.id} aria-pressed={v.id === view.id} onClick={() => setViewId(v.id)} title={`${versionLabel(v)} · ${tc(v.duration_s)}`}>v{v.number}{v.story ? (v.story.variant === "visuals_audio" ? " ♪" : " ▣") : ""}</button>)}
               </div>
               {detail.versions.length > 1 && (
                 <div className="vers">
@@ -139,7 +140,7 @@ export default function Review({ clipId, go }: { clipId?: string; go: (h: string
 
       {detail && view ? (
         <Inspector detail={detail} view={view} refresh={refresh} time={time} seek={seek} focusNote={noteRef} focusRev={revRef} tab={tab} setTab={setTab}
-          openVersion={(id) => setViewId(id)} ask={ask} footer={<Decision detail={detail} view={view} refresh={refresh} requestRevision={requestRevision} />} />
+          openVersion={(id) => setViewId(id)} compare={(a, b) => { setViewId(a); setCompareId(b); setMode("openings"); }} ask={ask} footer={<Decision detail={detail} view={view} refresh={refresh} requestRevision={requestRevision} />} />
       ) : <aside className="inspector" />}
     </div>
   );

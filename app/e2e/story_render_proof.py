@@ -52,7 +52,7 @@ def main():
     for code in CODES:
         with f() as ses:
             clip = ses.query(M.Clip).filter_by(code=code).one()
-            a = S.current_version(ses, clip.id)
+            a = ses.query(M.ClipVersion).filter_by(clip_id=clip.id, kind="import").one()                      # Version A: the clean original
             rec = out["clips"].setdefault(code, {"version_a": {"id": a.id, "sha256": a.sha256, "duration_s": a.duration_s, "headline": a.headline}})
             orig = Path(a.mp4_path); h0 = sha(orig)
             rec["original_sha256_before"] = h0
@@ -72,7 +72,7 @@ def main():
                     rec[variant] = {"refused": e.code, "message": e.message}; print(code, variant, "refused:", e.code, e.message, flush=True); continue
                 t0 = time.time(); drain(w, ses)
                 ses.expire_all(); jj = ses.get(M.Job, j.id)
-                v = ses.query(M.ClipVersion).filter(M.ClipVersion.clip_id == clip.id).order_by(M.ClipVersion.number.desc()).first()
+                v = ses.query(M.ClipVersion).filter(M.ClipVersion.clip_id == clip.id).order_by(M.ClipVersion.number.desc()).first()   # the newest version is the one just rendered
                 ok = jj.status == "succeeded" and v.id != a.id
                 rec[variant] = {"job": jj.status, "seconds": round(time.time() - t0, 1), "error": json.loads(jj.error_json or "{}"),
                                 "version_id": v.id if ok else None, "number": v.number if ok else None, "mp4": v.mp4_path if ok else None, "sha256": v.sha256 if ok else None,

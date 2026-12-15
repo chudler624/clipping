@@ -147,3 +147,16 @@ def test_engine_run_hands_the_story_to_the_fork():
     assert 'moments[-1]["story"] = d["story"]' in src
     rsrc = (PROJECT_ROOT / "app" / "engine_adapter" / "render.py").read_text(encoding="utf-8")
     assert 'dec["story"] = engine_story' in rsrc
+
+
+def test_a_story_the_renderer_never_received_is_detected(tmp_path):
+    """Regression: the real render path once dropped the story silently and the job 'succeeded' with the original picture."""
+    want = {"zooms": [{"start": 4.0, "end": 6.0, "zoom": 1.1, "ramp": 0.4}]}
+    f = tmp_path / "moments_final.json"
+    f.write_text(json.dumps([{"start": 1, "end": 9, "title": "t"}]), encoding="utf-8")
+    assert SE.story_reached_renderer(f, want) is False                       # key missing
+    f.write_text(json.dumps([{"start": 1, "end": 9, "story": {"zooms": [{"start": 4.0, "end": 7.0, "zoom": 1.1, "ramp": 0.4}]}}]), encoding="utf-8")
+    assert SE.story_reached_renderer(f, want) is False                       # different story
+    f.write_text(json.dumps([{"start": 1, "end": 9, "story": want}]), encoding="utf-8")
+    assert SE.story_reached_renderer(f, want) is True
+    assert SE.story_reached_renderer(tmp_path / "missing.json", want) is False

@@ -802,7 +802,12 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
     def list_story_plans(clip_id: str, s=Depends(db)):
         rows = s.execute(select(M.StoryPlan).where(M.StoryPlan.clip_id == clip_id).order_by(M.StoryPlan.created_at.desc(), M.StoryPlan.id.desc())).scalars().all()
         job = next((job_dict(s, j) for j in s.execute(select(M.Job).where(M.Job.kind == "story_plan", M.Job.subject_id == clip_id, M.Job.status.in_(["queued", "running"]))).scalars()), None)
-        return {"plans": [SE.plan_view(r) for r in rows], "job": job}
+        renders = []
+        for j in s.execute(select(M.Job).where(M.Job.kind == "render_revision", M.Job.subject_id == clip_id).order_by(M.Job.created_at.desc()).limit(30)).scalars():
+            pl = json.loads(j.input_json or "{}")
+            if pl.get("kind") == "story_edit":
+                renders.append({**job_dict(s, j), "plan_id": pl.get("plan_id"), "variant": pl.get("variant"), "version_id": pl.get("version_id")})
+        return {"plans": [SE.plan_view(r) for r in rows], "job": job, "renders": renders[:10]}
 
     @app.post("/api/story-plans/{plan_id}/render", status_code=202)
     def render_story_plan(plan_id: str, body: StoryRenderIn, s=Depends(db)):

@@ -1,0 +1,37 @@
+{
+ "clean_rerender": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\control\\P03-clean-rerender\\clip.mp4",
+ "sha_original": "291001385c43f34b7e937bf1a3bbf1a083f3d4a8ddb2f68d62a12039f4f99fc6",
+ "rerender_vs_original": {
+  "video_ssim_psnr_whole": {
+   "ssim_all": 0.981065,
+   "psnr_y": 35.068271
+  },
+  "audio_pcm_identical": false,
+  "audio_residual": {
+   "residual_rms_db": -15.047573,
+   "residual_peak_db": 0.000265
+  },
+  "lag_ms": -20.0
+ },
+ "story_B_vs_rerender": {
+  "video_outside_chip": [
+   {
+    "ssim_all": 0.996,
+    "psnr_y": 50.302809
+   },
+   {
+    "ssim_all": 0.999423,
+    "psnr_y": 58.534468
+   }
+  ],
+  "video_inside_chip": {
+   "ssim_all": 0.976165,
+   "psnr_y": 25.413815
+  },
+  "audio_pcm_identical": true,
+  "audio_residual": {
+   "residual_rms_db": -Infinity,
+   "residual_peak_db": -Infinity
+  }
+ }
+}

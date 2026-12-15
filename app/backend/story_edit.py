@@ -134,7 +134,11 @@ def _overlap(a: dict, b: dict) -> bool:
 
 
 def _conflicting(cat_by: dict, a: dict, b: dict) -> bool:
-    return (b["technique_id"] in cat_by[a["technique_id"]].get("conflicts_with", []) or a["technique_id"] in cat_by[b["technique_id"]].get("conflicts_with", [])) and _overlap(a, b)
+    if not _overlap(a, b):
+        return False
+    if a["technique_id"] in GRAPHIC_TECHS and b["technique_id"] in GRAPHIC_TECHS:
+        return True                                   # the renderer draws one graphic at a time ('graphics overlap' is a hard render error)
+    return b["technique_id"] in cat_by[a["technique_id"]].get("conflicts_with", []) or a["technique_id"] in cat_by[b["technique_id"]].get("conflicts_with", [])
 
 
 def max_edits(duration: float) -> int:
@@ -449,6 +453,8 @@ def propose_prompt(cues: list[dict], headline: str, duration: float, catalog: di
 
 def propose(session, settings: Settings, version: M.ClipVersion, chat_json, model: str, catalog: dict | None = None) -> dict:
     catalog = catalog or CAT.load()
+    if (version.spec or {}).get("story"):
+        raise PlanError("already_story", "This version already has Story Edit applied. Plan from the clean version instead.")
     clip = session.get(M.Clip, version.clip_id)
     cues = load_cues(version)
     if not cues:
@@ -495,6 +501,8 @@ def render_from_plan(session, settings: Settings, plan_id: str, variant: str) ->
         raise PlanError("not_found", "No such plan.")
     plan = json.loads(row.plan_json)
     base = session.get(M.ClipVersion, row.base_version_id)
+    if (base.spec or {}).get("story"):
+        raise PlanError("already_story", "The plan's version already has Story Edit applied.")
     cat = CAT.load()
     val = validate_plan(plan, base, load_cues(base), cat)
     if not val["ok"]:

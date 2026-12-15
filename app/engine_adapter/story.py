@@ -5,7 +5,7 @@ names is the exact file that was cleared (sha256), mixes sound around the UNTOUC
 control, and reports measurements of the file it actually produced. The video stream is copied bit-for-bit by the audio step.
 """
 from __future__ import annotations
-import hashlib, re, subprocess
+import hashlib, json, re, subprocess
 from pathlib import Path
 from .profiles import PROJECT_ROOT
 
@@ -125,6 +125,15 @@ def to_engine(story: dict) -> dict | None:
     """What the renderer (fork patch 11) is given: pictures only."""
     s = {k: story[k] for k in ("zooms", "graphics") if story.get(k)}
     return s or None
+
+
+def story_reached_renderer(moments_final: Path, engine_story: dict) -> bool:
+    """True only if the renderer's own record of the moment carries exactly the story we asked for (it once silently dropped it, and the job still 'succeeded')."""
+    try:
+        m = json.loads(Path(moments_final).read_text(encoding="utf-8"))
+        return bool(m) and m[0].get("story") == engine_story
+    except (OSError, ValueError, IndexError, AttributeError):
+        return False
 
 
 def sha256_file(p: Path) -> str:

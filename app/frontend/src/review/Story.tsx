@@ -1,0 +1,141 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Film, Loader2, Sparkles } from "lucide-react";
+import { ApiError, get, post } from "../api";
+import type { ClipDetail, StoryEdit, StoryPlan, StoryPlans, StoryRender, Technique, Version } from "../types";
+import { tc } from "../util";
+
+const TECH_FALLBACK: Record<string, string> = { emphasis_push_in: "Emphasis push-in", gradual_push_in: "Gradual push-in", stat_chip: "Figure chip", fact_card_cutaway: "Fact card cutaway", location_card: "Location card" };
+const RIGHTS: Record<string, { label: string; cls: string }> = {
+  publication_ok: { label: "Cleared for this campaign", cls: "tag ok" },
+  local_preview_only: { label: "Preview only: not cleared for a campaign post", cls: "tag flag" },
+  blocked: { label: "Blocked", cls: "tag fail" },
+};
+const ACTIVE = ["queued", "running"];
+
+export function versionLabel(v: Version): string {
+  if (v.story) return v.story.variant === "visuals_audio" ? "Story Edit: pictures and audio" : "Story Edit: pictures only";
+  return v.kind === "import" ? "Clean production render" : "Revision";
+}
+
+function paramText(p: Record<string, unknown>): string {
+  return ["figure", "label", "heading", "body"].map((k) => p[k]).filter(Boolean).map(String).join(" · ");
+}
+
+function EditRow({ e, names, onSeek }: { e: StoryEdit; names: Record<string, string>; onSeek: (t: number) => void }) {
+  return (
+    <li className="card" style={{ padding: "10px 12px", display: "grid", gap: 6 }}>
+      <div className="row2" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+        <b>{names[e.technique_id] ?? e.technique_id}</b>
+        <button className="btn sm" onClick={() => onSeek(e.start_s)} aria-label={`Go to ${tc(e.start_s, true)}`}><span className="num">{tc(e.start_s, true)}–{tc(e.end_s, true)}</span></button>
+      </div>
+      {paramText(e.params) && <div className="num" style={{ fontSize: 13 }}>On screen: {paramText(e.params)}</div>}
+      <p style={{ fontSize: 13 }}>{e.rationale}</p>
+      <blockquote className="muted" style={{ fontSize: 12.5, margin: 0, paddingLeft: 8, borderLeft: "2px solid var(--line)" }}>“{e.evidence.quote}”</blockquote>
+      <div className="row2" style={{ flexWrap: "wrap" }}>
+        <span className="tag plain">{e.beat}</span><span className="tag plain">confidence {e.confidence}</span>
+        <span className="tag plain" title={e.evidence.timing}>timing from the captions</span>
+        <span className={e.verification.status === "verified" ? "tag ok" : "tag plain"}>{e.verification.status === "verified" ? "checked on the rendered file" : "not yet rendered"}</span>
+      </div>
+    </li>
+  );
+}
+
+export function StoryTab({ detail, view, refresh, seek, openVersion, compare }: { detail: ClipDetail; view: Version; refresh: () => void; seek: (t: number, versionId: string) => void; openVersion: (id: string) => void; compare: (viewId: string, otherId: string) => void }) {
+  const [data, setData] = useState<StoryPlans | null>(null), [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState(false);
+  const [names, setNames] = useState<Record<string, string>>(TECH_FALLBACK);
+  const wasActive = useRef(false);
+  const clipId = detail.clip.id;
+  const load = useCallback(async () => { try { setData(await get<StoryPlans>(`/api/clips/${clipId}/story-plans`)); } catch (e) { setErr(e instanceof ApiError ? e.message : String(e)); } }, [clipId]);
+  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { get<{ techniques: Technique[] }>("/api/story/catalog").then((c) => setNames(Object.fromEntries(c.techniques.map((t) => [t.id, t.name])))).catch(() => undefined); }, []);
+  const active = !!data && (!!data.job || data.renders.some((r) => ACTIVE.includes(r.status)));
+  useEffect(() => {
+    if (!active) { if (wasActive.current) { wasActive.current = false; refresh(); } return; }
+    wasActive.current = true;
+    const id = window.setInterval(() => void load(), 2500);
+    return () => window.clearInterval(id);
+  }, [active, load, refresh]);
+
+  const isStory = !!view.story;
+  const plans = (data?.plans ?? []).filter((p) => p.target_version_id === view.id);
+  const plan: StoryPlan | undefined = isStory ? (data?.plans ?? []).find((p) => p.plan_id === view.story!.plan_id) : plans[0];   // on a Story Edit version, show the plan it was made from
+  const planRenders = (p: StoryPlan): StoryRender[] => (data?.renders ?? []).filter((r) => r.plan_id === p.plan_id);
+  const propose = async () => { setBusy(true); setErr(null); try { await post(`/api/versions/${view.id}/story-plans`); await load(); } catch (e) { setErr(e instanceof ApiError ? e.message : String(e)); } finally { setBusy(false); } };
+  const render = async (p: StoryPlan, variant: "visuals" | "visuals_audio") => {
+    setBusy(true); setErr(null);
+    try { await post(`/api/story-plans/${p.plan_id}/render`, { variant }); await load(); } catch (e) { setErr(e instanceof ApiError ? e.message : String(e)); } finally { setBusy(false); }
+  };
+  const byId = (id: string | undefined) => detail.versions.find((v) => v.id === id);
+  const made = detail.versions.filter((v) => v.story && plan && v.story.plan_id === plan.plan_id);
+  const base = plan ? byId(plan.target_version_id) : undefined;
+  const hasVisuals = !!plan && plan.edits.length > 0;
+  const hasAudio = !!plan && (!!plan.audio.music || plan.audio.sfx.length > 0);
+
+  return (
+    <div className="tabbody">
+      <div><h3>Story Edit</h3>
+        <p className="muted" style={{ marginTop: 4, fontSize: 12.5 }}>A local model suggests a few restrained edits, each tied to words the speaker says. Software places them, checks every figure against the quote, and may well suggest nothing. A render always makes a new version; the clean version and its approval are never changed.</p></div>
+      <div className="card"><div className="muted" style={{ fontSize: 12 }}>{isStory ? "Viewing" : "Planning against"}</div><b>v{view.number} · {versionLabel(view)}</b></div>
+      {isStory && <div className="callout info">This version has Story Edit applied, so the plan it was made from is shown. Choose the clean version to plan again.</div>}
+      {data?.job ? (
+        <div className="card" aria-live="polite"><div className="row2"><Loader2 size={15} className="spin" aria-hidden style={{ color: "var(--tally)" }} /><b>{data.job.status === "queued" ? "Waiting for the local model" : "Planning edits"}</b></div>
+          <p className="muted" style={{ fontSize: 12.5, marginTop: 6 }}>The model reads the captions and proposes edits; this usually takes under a minute and continues if you leave this page.</p></div>
+      ) : (
+        <div><button className="btn primary" disabled={busy || isStory} onClick={propose}><Sparkles size={14} aria-hidden />{plan ? "Plan again" : "Plan a Story Edit"}</button></div>
+      )}
+      {err && <div className="callout block" role="alert">{err}</div>}
+      {plan ? (
+        <>
+          <div className="muted" style={{ fontSize: 12 }}>{plan.planner.model ?? plan.planner.kind} · technique catalog {plan.catalog_version} · planned {plan.created_at.slice(0, 16).replace("T", " ")}</div>
+          {plan.validation.ok ? <div><span className="tag ok">Plan checks passed</span></div> : <div className="callout block" role="alert"><b>This plan does not pass its checks:</b> {plan.validation.problems.join("; ")}</div>}
+          {plan.validation.warnings.map((w, n) => <div key={n} className="callout">{w}</div>)}
+          {plan.edits.length === 0 && <div className="callout info"><b>No visual edit suggested.</b> {plan.absence?.reason ?? "Nothing was clearly motivated by the words."} Leaving a clip as it is counts as a valid result.</div>}
+          {plan.edits.length > 0 && <ul className="list" aria-label="Planned edits">{plan.edits.map((e) => <EditRow key={e.edit_id} e={e} names={names} onSeek={(t) => seek(t, view.id)} />)}</ul>}
+          <div className="card" style={{ display: "grid", gap: 6 }}>
+            <h4 style={{ fontSize: 12.5, color: "var(--ink2)" }}>Audio</h4>
+            {plan.audio.music ? (
+              <div><b>{plan.audio.music.title}</b> <span className={(RIGHTS[plan.audio.music.rights_state] ?? RIGHTS.blocked).cls}>{(RIGHTS[plan.audio.music.rights_state] ?? RIGHTS.blocked).label}</span>
+                <p className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>{plan.audio.music.why} Sits {Math.abs(plan.audio.music.level_db_under_dialogue)} dB under the speaker and ducks further while they talk.</p></div>
+            ) : <p className="muted">No music planned. {plan.audio.why}</p>}
+            {plan.audio.sfx.map((s) => <p key={s.edit_id} style={{ fontSize: 13 }}>Sound accent “{s.title}” at <span className="num">{tc(s.t, true)}</span>, {Math.abs(s.db)} dB below full level.</p>)}
+          </div>
+          {plan.dropped.length > 0 && (
+            <details><summary className="muted" style={{ cursor: "pointer", fontSize: 12.5 }}>Left out ({plan.dropped.length})</summary>
+              <ul className="list" style={{ marginTop: 6 }}>{plan.dropped.map((d, n) => <li key={n} style={{ fontSize: 12.5 }}><b>{names[d.technique_id] ?? d.technique_id}</b>{d.quote ? <> on “{d.quote}”</> : null}: {d.reason}</li>)}</ul></details>
+          )}
+          <div className="card" style={{ display: "grid", gap: 8 }}>
+            <h4 style={{ fontSize: 12.5, color: "var(--ink2)" }}>Make a version to compare</h4>
+            <div className="row2" style={{ flexWrap: "wrap" }}>
+              <button className="btn" disabled={busy || !plan.validation.ok || !hasVisuals || isStory} onClick={() => render(plan, "visuals")}><Film size={14} aria-hidden />Render with pictures only</button>
+              <button className="btn" disabled={busy || !plan.validation.ok || (!hasVisuals && !hasAudio) || isStory} onClick={() => render(plan, "visuals_audio")}><Film size={14} aria-hidden />Render with pictures and audio</button>
+            </div>
+            <p className="muted" style={{ fontSize: 12 }}>Same words, cut, captions, headline and watermark in every version; only the Story Edit layer differs. Music marked “preview only” can be played here but cannot go to Ready to Post.</p>
+            {planRenders(plan).map((r) => (
+              <div key={r.id} className="row2" aria-live="polite">
+                {ACTIVE.includes(r.status) ? <Loader2 size={14} className="spin" aria-hidden /> : null}
+                <span>{r.variant === "visuals" ? "Pictures only" : "Pictures and audio"}: {r.status === "succeeded" ? "ready" : r.status === "failed" ? "did not render" : r.status === "queued" ? "waiting" : "rendering"}</span>
+                {r.status === "failed" && r.error && <span className="callout block" style={{ fontSize: 12.5 }}>{r.error.message}</span>}
+                {r.status === "succeeded" && byId(r.version_id) && <button className="btn sm" onClick={() => openVersion(r.version_id)}>Open v{byId(r.version_id)!.number}</button>}
+              </div>
+            ))}
+          </div>
+        </>
+      ) : !data?.job && <p className="muted">No Story Edit plan for this version yet.</p>}
+      {made.length > 0 && base && (
+        <div className="card" style={{ display: "grid", gap: 8 }} aria-label="Compare versions">
+          <h4 style={{ fontSize: 12.5, color: "var(--ink2)" }}>Compare</h4>
+          <ul className="list">
+            <li className="row2" style={{ justifyContent: "space-between" }}><span><b>v{base.number}</b> {versionLabel(base)} (the original)</span><button className="btn sm" onClick={() => openVersion(base.id)}>Play</button></li>
+            {made.map((v) => (
+              <li key={v.id} className="row2" style={{ justifyContent: "space-between" }}>
+                <span><b>v{v.number}</b> {versionLabel(v)}</span>
+                <span className="row2"><button className="btn sm" onClick={() => openVersion(v.id)}>Play</button><button className="btn sm" onClick={() => compare(v.id, base.id)}>Side by side with v{base.number}</button></span>
+              </li>
+            ))}
+          </ul>
+          <p className="muted" style={{ fontSize: 12 }}>These are editing choices to judge by eye and ear. Nothing here claims they will earn more views or retention.</p>
+        </div>
+      )}
+    </div>
+  );
+}

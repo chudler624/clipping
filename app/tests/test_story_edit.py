@@ -315,3 +315,48 @@ def test_a_chip_without_a_figure_takes_the_one_number_the_speaker_said_and_says_
     assert SE.figure_from_quote("2 million viewers, 30 percent more") == ""       # two numbers: nothing is guessed
     assert SE.figure_from_quote("no number here") == "" and SE.figure_from_quote("grew 40%") == "40%"
     assert build(sug("stat_chip", "every seller we had and every developer"))["edits"] == []
+
+
+def test_story_edit_is_never_stacked_on_a_story_version(app, settings):
+    with app.state.factory() as s:
+        v = s.get(M.ClipVersion, "ver_v1")
+        spec = {**v.spec, "story": {"zooms": [{"t0": 3.0, "t1": 5.0, "zoom": 1.1, "ramp": 0.5}]}}
+        fake = M.ClipVersion(id="ver_story", clip_id=v.clip_id, number=2, kind="story_edit", spec_json=json.dumps(spec), spec_hash="x" * 64, headline=v.headline, duration_s=30.0, sha256="aa" * 32, mp4_path=v.mp4_path, engine_dir=v.engine_dir)
+        with pytest.raises(SE.PlanError) as e:
+            SE.propose(s, settings, fake, fake_chat({"edits": []}), "m")
+        assert e.value.code == "already_story"
+
+
+def test_a_story_render_identical_to_the_original_is_never_registered(app, client, settings, monkeypatch):
+    """Regression: a render that 'succeeded' with the original's exact bytes (the story was dropped upstream) used to be registered as a new Story version."""
+    client.post("/api/versions/ver_v1/story-plans", headers=H)
+    run_worker(app, settings, fake_chat(MODEL_ANSWER))
+    pid = client.get("/api/clips/clp_1/story-plans").json()["plans"][0]["plan_id"]
+    assert client.post(f"/api/story-plans/{pid}/render", headers=H, json={"variant": "visuals"}).status_code == 202
+    with app.state.factory() as s:
+        base = s.get(M.ClipVersion, "ver_v1"); base_sha, base_mp4, bspec = base.sha256, base.mp4_path, base.spec
+    w = Worker(settings, app.state.factory)
+
+    def fake_run(command, request, job_id, req_name):
+        plan = {"start": 1.0, "end": 31.0, "duration": 30.0, "start_k": bspec["start_k"], "end_k": bspec["end_k"], "payoff_k": bspec.get("payoff_k"), "first_line": "a", "last_line": "b.", "payoff_line": "p"}
+        if command == "render-version":
+            out = Path(request["out_dir"]); out.mkdir(parents=True); (out / "clip.mp4").write_bytes(Path(base_mp4).read_bytes()); (out / "engine" / "render" / "v").mkdir(parents=True)
+            return {"status": "rendered", "mp4": "clip.mp4", "sha256": base_sha, "bytes": 1, "duration_s": 30.0, "plan": plan, "headline": bspec["headline"], "emphasis": [], "preset": request["preset"],
+                    "preset_sha256": "0" * 64, "engine": {"project_head": "x", "fork_head": "y"}, "engine_dir": "engine/render/v", "artifacts": {}, "wall_s": 0.1, "story_edit": {"requested": {}}}
+        return {"status": "verified", "sha256": base_sha, "checks": [], "summary": {"mandatory_failed": 0, "advisory_flags": 0, "unchecked": 0, "approvable": True}}
+    monkeypatch.setattr(w, "run_adapter", fake_run)
+    w.tick()
+    with app.state.factory() as s:
+        j = s.query(M.Job).filter_by(kind="render_revision").one()
+        assert j.status == "failed" and json.loads(j.error_json)["code"] == "story_not_applied", j.error_json
+        assert s.query(M.ClipVersion).count() == 1
+
+
+def test_any_two_graphics_that_overlap_in_time_conflict_because_the_renderer_draws_one_at_a_time():
+    """Regression from a real run: a location card (2.0-4.2 s) and a figure chip (2.8-5.4 s) were both planned; the renderer refused 'graphics overlap at 2.80 s'."""
+    p = build(sug("stat_chip", "20 million people watched it", figure="20M"), sug("location_card", "property tour in LA", figure="LA"))
+    assert [e["technique_id"] for e in p["edits"]] == ["location_card"] or [e["technique_id"] for e in p["edits"]] == ["stat_chip"]
+    assert len(p["edits"]) == 1 and "conflicts with" in p["dropped"][0]["reason"]
+    both = build(sug("stat_chip", "20 million people watched it", figure="20M"))
+    both["edits"].append({**both["edits"][0], "edit_id": "e9", "technique_id": "location_card", "start_s": 3.0, "end_s": 5.0, "params": {"figure": "LA", "heading": "Location", "palette": "slate"}})
+    assert any("conflict" in x for x in SE.validate_plan(both, V, CUES, CAT_)["problems"])

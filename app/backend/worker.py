@@ -155,6 +155,12 @@ class Worker:
             return
         with session_scope(self.factory) as s:
             base = s.get(M.ClipVersion, p["base_version_id"]) if p.get("base_version_id") else None
+            st = spec_req.get("story") or {}
+            if p.get("kind") == "story_edit" and base and (st.get("zooms") or st.get("graphics")) and res["sha256"] == base.sha256:
+                # a Story Edit with pictures that produced the very same bytes as the original did nothing: never register it as a new version
+                self._quarantine(version_dir, job.id)
+                S.fail_job(s, job.id, {"code": "story_not_applied", "message": "The render is byte-identical to the original, so the Story Edit pictures were not applied. Nothing was registered.", "stage": "verify"})
+                return
             try:
                 v = S.register_version(s, clip_id=p["clip_id"], version_id=p["version_id"], kind=p.get("kind", "revision"), parent_version_id=p.get("base_version_id"), spec=p["spec"],
                                        preset=p["preset"], profile=p["profile"], mp4_path=str(version_dir / res["mp4"]), engine_dir=str(version_dir / res["engine_dir"]),

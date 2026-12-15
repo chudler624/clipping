@@ -123,6 +123,8 @@ def render_version(req: dict, emit) -> dict:
     src_mp4 = Path(card["path"])
     if not src_mp4.exists():
         raise AdapterFailure("no_output", f"the engine reported success but {src_mp4} does not exist", stage)
+    if engine_story and not SE.story_reached_renderer(out_dir / "engine" / "render" / "v" / "ep" / "moments_final.json", engine_story):
+        raise AdapterFailure("story_not_applied", "the renderer did not receive the Story Edit, so the file would be the plain clip; nothing was registered", "render")
     dst = out_dir / "clip.mp4"
     story_report = None
     if story and story.get("audio"):
