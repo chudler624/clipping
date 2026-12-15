@@ -31,9 +31,13 @@ def main(code: str):
     res = [json.loads(l) for l in r.stdout.splitlines() if l.startswith("{") and '"event": "result"' in l]
     assert res and res[-1].get("status") == "rendered", (r.stdout[-800:], r.stderr[-800:])
     Ap = out / "clip.mp4"; A, B = Path(a_mp4), Path(proof["visuals"]["mp4"])
+    wins = sorted((e["start_s"], e["end_s"]) for e in proof["plan"]["edits"]); outside, t = [], 0.0
+    for a, b in wins + [(36.0, 36.0)]:
+        if a - 0.4 > t + 0.3: outside.append((round(t + 0.2, 2), round(a - 0.2, 2)))
+        t = b
     rep = {"clean_rerender": str(Ap), "sha_original": V.run(["certutil", "-hashfile", str(A), "SHA256"]).stdout.split("\n")[1].strip() if False else proof["version_a"]["sha256"],
            "rerender_vs_original": {"video_ssim_psnr_whole": V.ssim_psnr(A, Ap, 0.2, 36.0), "audio_pcm_identical": V.pcm_md5(A) == V.pcm_md5(Ap), "audio_residual": V.audio_diff_db(A, Ap), "lag_ms": V.sync_lag_ms(A, Ap, 1.0, 9.0, rate=8000, max_lag_ms=100)},
-           "story_B_vs_rerender": {"video_outside_chip": [V.ssim_psnr(Ap, B, 0.2, 2.6), V.ssim_psnr(Ap, B, 5.6, 36.0)], "video_inside_chip": V.ssim_psnr(Ap, B, 3.3, 4.7),
+           "story_B_vs_rerender": {"video_outside_edits": [V.ssim_psnr(Ap, B, a, b) for a, b in outside], "video_inside_edits": [V.ssim_psnr(Ap, B, e["start_s"] + 0.5, e["end_s"] - 0.3) for e in proof["plan"]["edits"]],
                                    "audio_pcm_identical": V.pcm_md5(Ap) == V.pcm_md5(B), "audio_residual": V.audio_diff_db(Ap, B)}}
     print(json.dumps(rep, indent=1, default=str))
     (APP / "e2e" / f"story-control-{code}.json").write_text(json.dumps(rep, indent=1, default=str), encoding="utf-8")

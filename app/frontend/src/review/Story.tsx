@@ -66,8 +66,8 @@ export function StoryTab({ detail, view, refresh, seek, openVersion, compare }: 
     try { await post(`/api/story-plans/${p.plan_id}/render`, { variant }); await load(); } catch (e) { setErr(e instanceof ApiError ? e.message : String(e)); } finally { setBusy(false); }
   };
   const byId = (id: string | undefined) => detail.versions.find((v) => v.id === id);
-  const made = detail.versions.filter((v) => v.story && plan && v.story.plan_id === plan.plan_id);
   const base = plan ? byId(plan.target_version_id) : undefined;
+  const made = detail.versions.filter((v) => v.story && base && v.parent_version_id === base.id);          // every Story Edit version made from this clean version, whichever plan
   const hasVisuals = !!plan && plan.edits.length > 0;
   const hasAudio = !!plan && (!!plan.audio.music || plan.audio.sfx.length > 0);
 

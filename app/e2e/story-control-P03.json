@@ -14,20 +14,22 @@
   "lag_ms": -20.0
  },
  "story_B_vs_rerender": {
-  "video_outside_chip": [
+  "video_outside_edits": [
    {
-    "ssim_all": 0.951582,
-    "psnr_y": 18.298898
+    "ssim_all": 0.9977,
+    "psnr_y": 53.423186
    },
    {
-    "ssim_all": 0.98272,
-    "psnr_y": 23.036406
+    "ssim_all": 0.999437,
+    "psnr_y": 58.706797
    }
   ],
-  "video_inside_chip": {
-   "ssim_all": 0.868285,
-   "psnr_y": 13.682457
-  },
+  "video_inside_edits": [
+   {
+    "ssim_all": 0.986715,
+    "psnr_y": 30.076359
+   }
+  ],
   "audio_pcm_identical": true,
   "audio_residual": {
    "residual_rms_db": -Infinity,

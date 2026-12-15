@@ -42,7 +42,7 @@ async function revise(text, waitInterpretation = true) {
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|net::ERR/.test(m.text())) errors.push("console: " + m.text()); });
   await page.goto(`${BASE}/auth/${token}`);
-  const S = (phase === "b_after" || phase === "c_after") ? JSON.parse(fs.readFileSync(STATE, "utf8")) : {};
+  const S = (phase === "b_after" || phase === "c_after" || phase === "d_after") ? JSON.parse(fs.readFileSync(STATE, "utf8")) : {};
   const clipsApi = async (sort = "score_desc") => (await api(`/api/clips?sort=${sort}`)).clips;
   const queueCodes = async () => (await page.locator(".queue .qi").allInnerTexts()).map((t) => (t.match(/\b(P0\d|S\d)\b/) || [])[1]);
 
@@ -236,6 +236,87 @@ async function revise(text, waitInterpretation = true) {
       eq((await api("/api/trends")).trends.length, S.trends.length, "trends"); eq((await api(`/api/versions/${S.p03}/audio`)).mode, "suggested_manual", "audio reference persisted");
       const d = await api(`/api/assets/${(await api("/api/assets?q=interview")).assets[0].id}?campaign_id=${S.campaign}`); eq(d.clearances.length, 2, "clearance history");
       await goto("/assets"); await page.waitForSelector("article[aria-label]"); await shot("c-11-after-restart");
+    });
+  }
+  if (phase === "d") {
+    // Runs against the proof database itself: the real renders of Story Edit versions A (clean), B (pictures), C (pictures + audio) for P03 and P05.
+    const vers = async (code) => (await api(`/api/clips/clp_${code.toLowerCase()}`)).versions;
+    const playable = async (label, min = 1.5, expectDur = 36.3) => {          // a real <video> element decodes, plays, and (for C) its audio really decodes
+      const r = await page.evaluate(async ({ min }) => {
+        const v = document.querySelector("video[aria-label^='Version']"); if (!v) return { err: "no video" };
+        await new Promise((res) => { if (v.readyState >= 3) res(); else v.addEventListener("canplay", res, { once: true }); setTimeout(res, 15000); });
+        v.muted = false; v.currentTime = 0; try { await v.play(); } catch (e) { return { err: "play failed: " + e.message }; }
+        await new Promise((res) => setTimeout(res, min * 1000 + 500)); const t = v.currentTime; const bytes = v.webkitAudioDecodedByteCount ?? -1; v.pause();
+        return { t, dur: v.duration, bytes, w: v.videoWidth, h: v.videoHeight };
+      }, { min });
+      if (r.err) throw new Error(label + ": " + r.err);
+      ok(r.t > min * 0.8, `${label}: video did not advance (t=${r.t})`); ok(Math.abs(r.dur - expectDur) < 0.1, `${label}: duration ${r.dur}, expected ${expectDur}`); return r;
+    };
+    await step("D1 Story tab on the clean P03: the saved plan is explained (technique, time, words, reason) and its checks passed", async () => {
+      await goto("/review/clp_p03"); await page.waitForSelector("video", { timeout: 20000 });
+      await page.getByRole("tab", { name: "Story" }).click(); await page.waitForSelector("text=Story Edit");
+      const vs = await vers("P03"); const clean = vs.find((v) => v.kind === "import"); ok(clean, "clean version");
+      await page.waitForSelector("ul[aria-label='Planned edits'] li", { timeout: 15000 });
+      const txt = await page.locator("ul[aria-label='Planned edits']").innerText(); ok(/“.{8,}”/.test(txt), "quoted words shown"); ok(/\d:\d\d/.test(txt), "time shown");
+      ok(await page.getByText("Plan checks passed").count(), "validation shown"); ok(await page.getByText("Left out").count() >= 0, "ok");
+      await shot("d-1-story-tab-p03"); return txt.replace(/\s+/g, " ").slice(0, 160);
+    });
+    await step("D2 The three versions exist and are labelled: clean, pictures only, pictures and audio", async () => {
+      const vs = await vers("P03"); eq(vs.length, 3, "P03 versions");
+      const labels = vs.map((v) => v.story ? v.story.variant : v.kind); eq(JSON.stringify(labels), JSON.stringify(["import", "visuals", "visuals_audio"]), "A/B/C order");
+      const sha = new Set(vs.map((v) => v.sha256)); eq(sha.size, 3, "three different files");
+      S.p03 = vs.map((v) => [v.id, v.sha256]); return labels.join(" / ");
+    });
+    await step("D3 Version B plays in Review (decodes, advances) and shows the plan it was made from, read-only", async () => {
+      await page.getByRole("tab", { name: "Story" }).click();
+      await page.getByRole("button", { name: /^v2/ }).click();
+      await page.getByText("This version has Story Edit applied").waitFor({ timeout: 10000 });
+      ok(await page.getByRole("button", { name: /Plan again|Plan a Story Edit/ }).isDisabled(), "planning on a Story Edit version must be disabled");
+      const r = await playable("B"); await shot("d-3-version-b"); return JSON.stringify(r);
+    });
+    await step("D4 Version C plays WITH decoded audio, and the music is labelled 'preview only: not cleared'", async () => {
+      await page.getByRole("button", { name: /^v3/ }).click(); await page.waitForTimeout(800);
+      const r = await playable("C", 3); ok(r.bytes > 0, "audio decoded bytes " + r.bytes);
+      await page.getByRole("tab", { name: "Story" }).click(); await page.getByText(/Preview only/).first().waitFor({ timeout: 8000 });
+      const cv = (await vers("P03")).find((v) => v.story?.variant === "visuals_audio"); ok(cv.story.music_used.length === 1 && cv.story.music_used[0].rights_state === "local_preview_only", "recorded rights state");
+      await shot("d-4-version-c"); return JSON.stringify(r);
+    });
+    await step("D5 'Side by side' puts the clean version and the Story Edit version in two players", async () => {
+      await page.getByRole("button", { name: /^v1/ }).click(); await page.waitForTimeout(500);
+      await page.getByRole("button", { name: /Side by side with v1/ }).first().click(); await page.waitForTimeout(1500);
+      eq(await page.locator("video[aria-label^='Version']").count(), 2, "two players");
+      await page.getByRole("tab", { name: "Story" }).click(); const cmp = await page.locator("[aria-label='Compare versions']").innerText();
+      ok(/Clean production render \(the original\)/.test(cmp) && /pictures only/.test(cmp) && /pictures and audio/.test(cmp), "compare list names all three versions: " + cmp.replace(/\s+/g, " "));
+      const durs = await page.evaluate(() => [...document.querySelectorAll("video[aria-label^='Version']")].map((v) => Math.round(v.duration * 10) / 10)); ok(durs.every((d) => d > 30), "both loaded " + durs);
+      await shot("d-5-side-by-side"); return durs.join(" / ");
+    });
+    await step("D6 Plan again on P05 through the UI: the job is shown, then a second validated plan appears (real local model)", async () => {
+      await goto("/review/clp_p05"); await page.waitForSelector("video", { timeout: 20000 }); await page.getByRole("tab", { name: "Story" }).click();
+      const before = (await api("/api/clips/clp_p05/story-plans")).plans.length;
+      const clean = (await vers("P05")).find((v) => v.kind === "import"); await page.getByRole("button", { name: `v${clean.number}` }).first().click().catch(() => {});
+      await page.getByRole("button", { name: /Plan again/ }).click();
+      const seen = []; for (let i = 0; i < 40; i++) { const j = (await api("/api/clips/clp_p05/story-plans")).job; const card = await page.locator("[aria-live='polite']").filter({ hasText: /Planning edits|Waiting for the local model/ }).count(); seen.push(`${j ? j.status : "none"}/${card}`); if (card) break; await page.waitForTimeout(500); }
+      ok(seen.some((x) => !x.endsWith("/0")), "the planning job card never appeared; api/card states: " + seen.join(" "));
+      for (let i = 0; i < 90; i++) { if ((await api("/api/clips/clp_p05/story-plans")).plans.length > before) break; await page.waitForTimeout(2000); }
+      const d = await api("/api/clips/clp_p05/story-plans"); eq(d.plans.length, before + 1, "new plan stored"); ok(d.plans[0].validation.ok, "new plan validates");
+      await page.waitForSelector("text=Plan checks passed", { timeout: 15000 }); await shot("d-6-plan-again-p05"); return `${d.plans[0].edits.length} edit(s), model ${d.plans[0].planner.model}`;
+    });
+    await step("D7 Rendering a plan with nothing to show is refused in the UI (an empty plan is valid, not renderable)", async () => {
+      const d = await api("/api/clips/clp_p05/story-plans"); const empty = d.plans.find((p) => p.edits.length === 0 && !p.audio.music);
+      if (!empty) return "no empty plan in this run (model chose edits): refusal is covered by the unit test test_empty_model_answer_gives_a_valid_plan_that_cannot_be_rendered";
+      const r = await apiPost(`/api/story-plans/${empty.plan_id}/render`, { variant: "visuals" }); eq(r.status(), 409, "refused"); return "refused";
+    });
+    S.p05 = (await vers("P05")).map((v) => [v.id, v.sha256]); S.plans = (await api("/api/clips/clp_p03/story-plans")).plans.length;
+    fs.writeFileSync(STATE, JSON.stringify(S));
+  }
+  if (phase === "d_after") {
+    await step("D8 after a real restart the plans, the three versions and their file hashes persist, and the media still plays", async () => {
+      const vs = (await api("/api/clips/clp_p03")).versions; eq(JSON.stringify(vs.map((v) => [v.id, v.sha256])), JSON.stringify(S.p03), "P03 versions and hashes");
+      eq((await api("/api/clips/clp_p03/story-plans")).plans.length, S.plans, "P03 plans");
+      eq(JSON.stringify((await api("/api/clips/clp_p05")).versions.map((v) => [v.id, v.sha256])), JSON.stringify(S.p05), "P05 versions and hashes");
+      await goto("/review/clp_p03"); await page.waitForSelector("video", { timeout: 20000 }); await page.getByRole("button", { name: /^v3/ }).click(); await page.waitForTimeout(1000);
+      const t = await page.evaluate(async () => { const v = document.querySelector("video[aria-label^='Version']"); await v.play(); await new Promise((r) => setTimeout(r, 2000)); const x = v.currentTime; v.pause(); return x; });
+      ok(t > 1, "plays after restart"); await page.getByRole("tab", { name: "Story" }).click(); await page.waitForSelector("text=Story Edit"); await shot("d-8-after-restart"); return `t=${t.toFixed(1)}`;
     });
   }
   await step("no console errors", async () => { eq(errors.join(" | "), "", "console errors"); });

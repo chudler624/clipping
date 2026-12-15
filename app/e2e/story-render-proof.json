@@ -10,15 +10,15 @@
    "original_sha256_before": "291001385c43f34b7e937bf1a3bbf1a083f3d4a8ddb2f68d62a12039f4f99fc6",
    "plan_job": {
     "status": "succeeded",
-    "seconds": 12.8,
+    "seconds": 23.4,
     "result": {
-     "edits": 2,
-     "plan_id": "stp_2bc286a568",
+     "edits": 1,
+     "plan_id": "stp_7f134ef529",
      "problems": 0
     },
     "error": {}
    },
-   "plan_id": "stp_2bc286a568",
+   "plan_id": "stp_7f134ef529",
    "plan": {
     "absence": null,
     "audio": {
@@ -30,9 +30,14 @@
     "catalog_version": "1.0.0",
     "dropped": [
      {
-      "quote": "20 million people watched it",
-      "reason": "conflicts with location_card at the same time (e2)",
-      "technique_id": "stat_chip"
+      "quote": "property tour in LA",
+      "reason": "a location card needs a place name",
+      "technique_id": "location_card"
+     },
+     {
+      "quote": "go-to across the board in New York",
+      "reason": "a location card needs a place name",
+      "technique_id": "location_card"
      }
     ],
     "duration_s": 36.33,
@@ -43,50 +48,22 @@
       "clearance": "not_applicable",
       "confidence": "high",
       "conflicts": [],
-      "edit_id": "e2",
-      "end_s": 4.2,
+      "edit_id": "e1",
+      "end_s": 5.4,
       "evidence": {
        "cue_index": 0,
-       "quote": "property tour in LA",
-       "quote_end_s": 2.48,
-       "quote_start_s": 1.27,
+       "quote": "20 million people watched it",
+       "quote_end_s": 4.58,
+       "quote_start_s": 2.8,
        "timing": "estimated by character position inside the caption cue"
       },
       "params": {
-       "figure": "LA",
-       "heading": "Location",
+       "figure": "20M",
        "palette": "slate"
       },
-      "rationale": "The speaker mentions 'LA' as the location of the property tour, providing necessary context.",
-      "start_s": 2.0,
-      "technique_id": "location_card",
-      "verification": {
-       "status": "unverified"
-      }
-     },
-     {
-      "asset_id": null,
-      "beat": "turn",
-      "clearance": "not_applicable",
-      "confidence": "high",
-      "conflicts": [],
-      "edit_id": "e3",
-      "end_s": 29.25,
-      "evidence": {
-       "cue_index": 6,
-       "quote": "go-to across the board in New York",
-       "quote_end_s": 29.33,
-       "quote_start_s": 27.05,
-       "timing": "estimated by character position inside the caption cue"
-      },
-      "params": {
-       "figure": "New York",
-       "heading": "Location",
-       "palette": "slate"
-      },
-      "rationale": "The speaker mentions 'New York' as the new location where they became the go-to.",
-      "start_s": 27.05,
-      "technique_id": "location_card",
+      "rationale": "The speaker explicitly states '20 million people watched it', making the figure '20M' suitable for a stat chip. (The figure was taken from the quoted words.)",
+      "start_s": 2.8,
+      "technique_id": "stat_chip",
       "verification": {
        "status": "unverified"
       }
@@ -109,43 +86,27 @@
    },
    "visuals": {
     "job": "succeeded",
-    "seconds": 77.0,
+    "seconds": 75.4,
     "error": {},
-    "version_id": "ver_2b5b8d78fd",
+    "version_id": "ver_ad2c33b4ce",
     "number": 2,
-    "mp4": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_2b5b8d78fd\\clip.mp4",
-    "sha256": "ebd0dbec2b5e035daa0416d292d88caf426aced35dd8dc23997c6d72b6f64cca",
+    "mp4": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_ad2c33b4ce\\clip.mp4",
+    "sha256": "8600d55dd2c55fce61622b9a87f7f4dd5be67a8e12391fe4aea42795b7f0f36a",
     "duration_s": 36.33,
     "story_edit": {
      "applied_edits": [
       {
        "clearance": "ok",
-       "edit_id": "e2",
-       "end_s": 4.2,
-       "evidence": "property tour in LA",
+       "edit_id": "e1",
+       "end_s": 5.4,
+       "evidence": "20 million people watched it",
        "params": {
-        "figure": "LA",
-        "heading": "Location",
+        "figure": "20M",
         "palette": "slate"
        },
-       "rationale": "The speaker mentions 'LA' as the location of the property tour, providing necessary context.",
-       "start_s": 2.0,
-       "technique_id": "location_card",
-       "verified": null
-      },
-      {
-       "clearance": "ok",
-       "edit_id": "e3",
-       "end_s": 29.25,
-       "evidence": "go-to across the board in New York",
-       "params": {
-        "figure": "New York",
-        "heading": "Location",
-        "palette": "slate"
-       },
-       "rationale": "The speaker mentions 'New York' as the new location where they became the go-to.",
-       "start_s": 27.05,
-       "technique_id": "location_card",
+       "rationale": "The speaker explicitly states '20 million people watched it', making the figure '20M' suitable for a stat chip. (The figure was taken from the quoted words.)",
+       "start_s": 2.8,
+       "technique_id": "stat_chip",
        "verified": null
       }
      ],
@@ -153,27 +114,18 @@
      "audio_requested": false,
      "catalog_version": "1.0.0",
      "music_used": [],
-     "plan_id": "stp_2bc286a568",
+     "plan_id": "stp_7f134ef529",
      "preference_version": null,
      "renderer_story_ass": "engine/render/v/ep/work/01_20m-watched-our-la-property-tour.story.ass",
-     "renderer_story_ass_sha256": "73bd3bf4fb709d36add4253fafc60a75decabefa9571c7d2f5c69f1011f21a9e",
+     "renderer_story_ass_sha256": "a4c5687719a60a6c0ed58c70cf62f453b56804247adb00a0dd38d459a6b2af43",
      "requested": {
       "graphics": [
        {
-        "end": 4.2,
-        "figure": "LA",
-        "heading": "Location",
-        "kind": "card",
+        "end": 5.4,
+        "figure": "20M",
+        "kind": "stat",
         "palette": "slate",
-        "start": 2.0
-       },
-       {
-        "end": 29.25,
-        "figure": "New York",
-        "heading": "Location",
-        "kind": "card",
-        "palette": "slate",
-        "start": 27.05
+        "start": 2.8
        }
       ],
       "zooms": []
@@ -201,7 +153,7 @@
      ],
      [
       "engine.qa",
-      "fail"
+      "pass"
      ],
      [
       "headline.grounded",
@@ -247,43 +199,27 @@
    },
    "visuals_audio": {
     "job": "succeeded",
-    "seconds": 81.7,
+    "seconds": 80.7,
     "error": {},
-    "version_id": "ver_0d28183ed9",
+    "version_id": "ver_8963192564",
     "number": 3,
-    "mp4": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_0d28183ed9\\clip.mp4",
-    "sha256": "425c29796ddfe169eff2f2d5f79542730c3a1a03da0f56cb92caccb8f7e395fc",
+    "mp4": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_8963192564\\clip.mp4",
+    "sha256": "34e4f25c56a60e49dc0d66f50818a501ad595652a525d8a93bcc2cd5f1ccd757",
     "duration_s": 36.33,
     "story_edit": {
      "applied_edits": [
       {
        "clearance": "ok",
-       "edit_id": "e2",
-       "end_s": 4.2,
-       "evidence": "property tour in LA",
+       "edit_id": "e1",
+       "end_s": 5.4,
+       "evidence": "20 million people watched it",
        "params": {
-        "figure": "LA",
-        "heading": "Location",
+        "figure": "20M",
         "palette": "slate"
        },
-       "rationale": "The speaker mentions 'LA' as the location of the property tour, providing necessary context.",
-       "start_s": 2.0,
-       "technique_id": "location_card",
-       "verified": null
-      },
-      {
-       "clearance": "ok",
-       "edit_id": "e3",
-       "end_s": 29.25,
-       "evidence": "go-to across the board in New York",
-       "params": {
-        "figure": "New York",
-        "heading": "Location",
-        "palette": "slate"
-       },
-       "rationale": "The speaker mentions 'New York' as the new location where they became the go-to.",
-       "start_s": 27.05,
-       "technique_id": "location_card",
+       "rationale": "The speaker explicitly states '20 million people watched it', making the figure '20M' suitable for a stat chip. (The figure was taken from the quoted words.)",
+       "start_s": 2.8,
+       "technique_id": "stat_chip",
        "verified": null
       }
      ],
@@ -311,47 +247,38 @@
       "music_gain_db": -12.3,
       "music_track_lufs": -19.1,
       "sfx_placed": [],
-      "video_md5_after": "2299c65cb0f3fd75cd93d16367dd155e",
-      "video_md5_before": "2299c65cb0f3fd75cd93d16367dd155e"
+      "video_md5_after": "4d1fa4f9eda56347265ffaa0ff0c78ee",
+      "video_md5_before": "4d1fa4f9eda56347265ffaa0ff0c78ee"
      },
      "audio_requested": true,
      "catalog_version": "1.0.0",
      "music_used": [
       {
-       "asset_id": "ast_5b5ec3f452",
+       "asset_id": "ast_4a577110b2",
        "rights_state": "local_preview_only",
        "sha256": "7ae5fcabbee08363147384b3dd73c801ea84d876c0b7cffad9b99c5ef6981bfd",
        "title": "Interview bed pad"
       }
      ],
-     "plan_id": "stp_04a847a4fd",
+     "plan_id": "stp_be2df41905",
      "preference_version": null,
      "renderer_story_ass": "engine/render/v/ep/work/01_20m-watched-our-la-property-tour.story.ass",
-     "renderer_story_ass_sha256": "73bd3bf4fb709d36add4253fafc60a75decabefa9571c7d2f5c69f1011f21a9e",
+     "renderer_story_ass_sha256": "a4c5687719a60a6c0ed58c70cf62f453b56804247adb00a0dd38d459a6b2af43",
      "requested": {
       "graphics": [
        {
-        "end": 4.2,
-        "figure": "LA",
-        "heading": "Location",
-        "kind": "card",
+        "end": 5.4,
+        "figure": "20M",
+        "kind": "stat",
         "palette": "slate",
-        "start": 2.0
-       },
-       {
-        "end": 29.25,
-        "figure": "New York",
-        "heading": "Location",
-        "kind": "card",
-        "palette": "slate",
-        "start": 27.05
+        "start": 2.8
        }
       ],
       "zooms": []
      },
      "rights_log": [
       {
-       "asset_id": "ast_5b5ec3f452",
+       "asset_id": "ast_4a577110b2",
        "kind": "music",
        "rights_state": "local_preview_only",
        "sha256": "7ae5fcabbee08363147384b3dd73c801ea84d876c0b7cffad9b99c5ef6981bfd",
@@ -380,7 +307,7 @@
      ],
      [
       "engine.qa",
-      "fail"
+      "pass"
      ],
      [
       "headline.grounded",
@@ -423,7 +350,7 @@
       "pass"
      ]
     ],
-    "plan_id": "stp_04a847a4fd",
+    "plan_id": "stp_be2df41905",
     "audio_chosen_by": "operator"
    },
    "original_sha256_after": "291001385c43f34b7e937bf1a3bbf1a083f3d4a8ddb2f68d62a12039f4f99fc6",
@@ -439,28 +366,28 @@
    "original_sha256_before": "32472337a9123a816b03652e6ba366b5f6bf3e221be755e678c2bae76131bd2a",
    "plan_job": {
     "status": "succeeded",
-    "seconds": 10.5,
+    "seconds": 12.8,
     "result": {
      "edits": 2,
-     "plan_id": "stp_5ce0a47d8c",
+     "plan_id": "stp_e90620b1b8",
      "problems": 0
     },
     "error": {}
    },
-   "plan_id": "stp_5ce0a47d8c",
+   "plan_id": "stp_e90620b1b8",
    "plan": {
     "absence": null,
     "audio": {
      "dialogue_only": false,
      "music": {
-      "asset_id": "ast_5b5ec3f452",
+      "asset_id": "ast_2ce73cfacb",
       "fade_in_s": 1.0,
       "fade_out_s": 1.5,
       "level_db_under_dialogue": -17.0,
       "rights_state": "local_preview_only",
-      "sha256": "7ae5fcabbee08363147384b3dd73c801ea84d876c0b7cffad9b99c5ef6981bfd",
+      "sha256": "e60f76401968d5db17a7e89e0d617b2fc72e4aac2aea423e277957a7432ee231",
       "start_s": 0.0,
-      "title": "Interview bed pad",
+      "title": "Reflective pad",
       "why": "chosen by the planner; no reason was given"
      },
      "sfx": [],
@@ -500,7 +427,7 @@
       "asset_id": null,
       "beat": "turn",
       "clearance": "not_applicable",
-      "confidence": "medium",
+      "confidence": "high",
       "conflicts": [],
       "edit_id": "e2",
       "end_s": 35.25,
@@ -515,7 +442,7 @@
        "ramp": 2.0,
        "zoom": 1.05
       },
-      "rationale": "The speaker builds a reflective argument starting around 27.7s, and this slow push works well over the concluding thought about what matters at 31.3s.",
+      "rationale": "The speaker builds a reflective argument starting around 27.7s, and this slow push fits the uninterrupted stretch where they explain why early actions don't count.",
       "start_s": 31.25,
       "technique_id": "gradual_push_in",
       "verification": {
@@ -540,11 +467,11 @@
    },
    "visuals": {
     "job": "succeeded",
-    "seconds": 79.8,
+    "seconds": 81.8,
     "error": {},
-    "version_id": "ver_090cf75978",
+    "version_id": "ver_8c36c32164",
     "number": 2,
-    "mp4": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_090cf75978\\clip.mp4",
+    "mp4": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_8c36c32164\\clip.mp4",
     "sha256": "9d2cbdeb3c1c0d599c5fb5b1e95576c82b2508a90b8b3ad68ceb9014cd9d604f",
     "duration_s": 39.03,
     "story_edit": {
@@ -572,7 +499,7 @@
         "ramp": 2.0,
         "zoom": 1.05
        },
-       "rationale": "The speaker builds a reflective argument starting around 27.7s, and this slow push works well over the concluding thought about what matters at 31.3s.",
+       "rationale": "The speaker builds a reflective argument starting around 27.7s, and this slow push fits the uninterrupted stretch where they explain why early actions don't count.",
        "start_s": 31.25,
        "technique_id": "gradual_push_in",
        "verified": null
@@ -582,7 +509,7 @@
      "audio_requested": false,
      "catalog_version": "1.0.0",
      "music_used": [],
-     "plan_id": "stp_5ce0a47d8c",
+     "plan_id": "stp_e90620b1b8",
      "preference_version": null,
      "renderer_story_ass": null,
      "renderer_story_ass_sha256": null,
@@ -672,12 +599,12 @@
    },
    "visuals_audio": {
     "job": "succeeded",
-    "seconds": 82.3,
+    "seconds": 84.9,
     "error": {},
-    "version_id": "ver_6931e3700e",
+    "version_id": "ver_c4fe5bb2c6",
     "number": 3,
-    "mp4": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_6931e3700e\\clip.mp4",
-    "sha256": "6e8c3debd8a9c22774809fd2da0f1e502904399d68abe2a23875e171a069dd8b",
+    "mp4": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_c4fe5bb2c6\\clip.mp4",
+    "sha256": "dff030492f3c1d057e4e5b33f765db228a2968e22df4d8132c6128784c3236eb",
     "duration_s": 39.03,
     "story_edit": {
      "applied_edits": [
@@ -704,7 +631,7 @@
         "ramp": 2.0,
         "zoom": 1.05
        },
-       "rationale": "The speaker builds a reflective argument starting around 27.7s, and this slow push works well over the concluding thought about what matters at 31.3s.",
+       "rationale": "The speaker builds a reflective argument starting around 27.7s, and this slow push fits the uninterrupted stretch where they explain why early actions don't count.",
        "start_s": 31.25,
        "technique_id": "gradual_push_in",
        "verified": null
@@ -741,13 +668,13 @@
      "catalog_version": "1.0.0",
      "music_used": [
       {
-       "asset_id": "ast_5b5ec3f452",
+       "asset_id": "ast_2ce73cfacb",
        "rights_state": "local_preview_only",
-       "sha256": "7ae5fcabbee08363147384b3dd73c801ea84d876c0b7cffad9b99c5ef6981bfd",
-       "title": "Interview bed pad"
+       "sha256": "e60f76401968d5db17a7e89e0d617b2fc72e4aac2aea423e277957a7432ee231",
+       "title": "Reflective pad"
       }
      ],
-     "plan_id": "stp_5ce0a47d8c",
+     "plan_id": "stp_e90620b1b8",
      "preference_version": null,
      "renderer_story_ass": null,
      "renderer_story_ass_sha256": null,
@@ -770,11 +697,11 @@
      },
      "rights_log": [
       {
-       "asset_id": "ast_5b5ec3f452",
+       "asset_id": "ast_2ce73cfacb",
        "kind": "music",
        "rights_state": "local_preview_only",
-       "sha256": "7ae5fcabbee08363147384b3dd73c801ea84d876c0b7cffad9b99c5ef6981bfd",
-       "title": "Interview bed pad"
+       "sha256": "e60f76401968d5db17a7e89e0d617b2fc72e4aac2aea423e277957a7432ee231",
+       "title": "Reflective pad"
       }
      ],
      "sfx_used": [],

@@ -1,0 +1,327 @@
+{
+ "P03": {
+  "files": {
+   "A": "C:\\dev\\clipping-biz\\runs\\v35\\prod\\render\\P03\\final\\P03_01_20m-watched-our-la-property-tour.mp4",
+   "B": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_40fef85f34\\clip.mp4",
+   "C": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_97d1550146\\clip.mp4"
+  },
+  "probe": {
+   "A": {
+    "duration_s": 36.333333,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "r_frame_rate": "30/1",
+     "nb_read_frames": "1090"
+    },
+    "audio": {
+     "codec_name": "aac",
+     "sample_rate": "48000",
+     "channels": 2,
+     "nb_read_packets": null
+    }
+   },
+   "B": {
+    "duration_s": 36.333333,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "r_frame_rate": "30/1",
+     "nb_read_frames": "1090"
+    },
+    "audio": {
+     "codec_name": "aac",
+     "sample_rate": "48000",
+     "channels": 2,
+     "nb_read_packets": null
+    }
+   },
+   "C": {
+    "duration_s": 36.333333,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "r_frame_rate": "30/1",
+     "nb_read_frames": "1090"
+    },
+    "audio": {
+     "codec_name": "aac",
+     "sample_rate": "48000",
+     "channels": 2,
+     "nb_read_packets": null
+    }
+   }
+  },
+  "decode_clean": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "edits": [
+   {
+    "edit_id": "e1",
+    "technique_id": "stat_chip",
+    "window": [
+     2.8,
+     5.4
+    ],
+    "during_edit": {
+     "ssim_all": 0.957401,
+     "psnr_y": 26.387802
+    },
+    "changed": true
+   }
+  ],
+  "checks": {
+   "same_resolution_fps_A_B": true,
+   "same_frame_count_A_B": true,
+   "audio_pcm_identical_A_B": false,
+   "video_identical_B_C": true,
+   "audio_present_C": true,
+   "av_duration_gap_C_s": 0.0
+  },
+  "audio_residual_A_B": {
+   "residual_rms_db": -15.047573,
+   "residual_peak_db": 0.000265
+  },
+  "sync_lag_ms_A_vs_B": [
+   -20.0,
+   13.2
+  ],
+  "outside_edit_windows": [
+   {
+    "window": [
+     0.2,
+     2.6
+    ],
+    "ssim_all": 0.970247,
+    "psnr_y": 32.677711
+   },
+   {
+    "window": [
+     5.6,
+     36.13
+    ],
+    "ssim_all": 0.982797,
+    "psnr_y": 35.843671
+   }
+  ],
+  "loudness": {
+   "A": {
+    "integrated_lufs": -14.4,
+    "true_peak_dbfs": -1.5
+   },
+   "C": {
+    "integrated_lufs": -14.5,
+    "true_peak_dbfs": -1.4
+   }
+  },
+  "sync_lag_ms_A_vs_C": [
+   -15.0,
+   18.0
+  ],
+  "audio_measurement_recorded": {
+   "audio_packets": {
+    "first_pts": -0.021333,
+    "irregular_gaps": [],
+    "monotonic": true,
+    "n_irregular": 0,
+    "nominal_gap": 0.0213,
+    "ok": true,
+    "packets": 1704
+   },
+   "dialogue_only_lufs": -14.4,
+   "ducking": {
+    "attack_ms": 40,
+    "ratio": 2.5,
+    "release_ms": 700,
+    "threshold": 0.12
+   },
+   "final_lufs": -14.5,
+   "final_true_peak_dbtp": -1.4,
+   "gain_trim_db": 0.0,
+   "lufs_delta": -0.1,
+   "music_gain_db": -12.3,
+   "music_track_lufs": -19.1,
+   "sfx_placed": [],
+   "video_md5_after": "3f7b60fcc2ac55bf07a0ee2fa13e41f6",
+   "video_md5_before": "3f7b60fcc2ac55bf07a0ee2fa13e41f6"
+  }
+ },
+ "P05": {
+  "files": {
+   "A": "C:\\dev\\clipping-biz\\runs\\v35\\prod\\render\\P05\\final\\P05_01_regret-what-you-did-not-what-you-missed.mp4",
+   "B": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_f3c76e53a3\\clip.mp4",
+   "C": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_db446530c7\\clip.mp4"
+  },
+  "probe": {
+   "A": {
+    "duration_s": 39.033333,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "r_frame_rate": "30/1",
+     "nb_read_frames": "1171"
+    },
+    "audio": {
+     "codec_name": "aac",
+     "sample_rate": "48000",
+     "channels": 2,
+     "nb_read_packets": null
+    }
+   },
+   "B": {
+    "duration_s": 39.033333,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "r_frame_rate": "30/1",
+     "nb_read_frames": "1171"
+    },
+    "audio": {
+     "codec_name": "aac",
+     "sample_rate": "48000",
+     "channels": 2,
+     "nb_read_packets": null
+    }
+   },
+   "C": {
+    "duration_s": 39.033333,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "r_frame_rate": "30/1",
+     "nb_read_frames": "1171"
+    },
+    "audio": {
+     "codec_name": "aac",
+     "sample_rate": "48000",
+     "channels": 2,
+     "nb_read_packets": null
+    }
+   }
+  },
+  "decode_clean": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "edits": [
+   {
+    "edit_id": "e1",
+    "technique_id": "emphasis_push_in",
+    "window": [
+     23.37,
+     26.02
+    ],
+    "during_edit": {
+     "ssim_all": 0.83179,
+     "psnr_y": 19.522817
+    },
+    "changed": true
+   },
+   {
+    "edit_id": "e2",
+    "technique_id": "gradual_push_in",
+    "window": [
+     31.25,
+     35.25
+    ],
+    "during_edit": {
+     "ssim_all": 0.897024,
+     "psnr_y": 24.365227
+    },
+    "changed": true
+   }
+  ],
+  "checks": {
+   "same_resolution_fps_A_B": true,
+   "same_frame_count_A_B": true,
+   "audio_pcm_identical_A_B": true,
+   "video_identical_B_C": true,
+   "audio_present_C": true,
+   "av_duration_gap_C_s": 0.0
+  },
+  "audio_residual_A_B": {
+   "residual_rms_db": -Infinity,
+   "residual_peak_db": -Infinity
+  },
+  "sync_lag_ms_A_vs_B": [
+   0.0,
+   0.0
+  ],
+  "outside_edit_windows": [
+   {
+    "window": [
+     0.2,
+     23.17
+    ],
+    "ssim_all": 0.999501,
+    "psnr_y": 59.341963
+   },
+   {
+    "window": [
+     26.22,
+     31.05
+    ],
+    "ssim_all": 0.99348,
+    "psnr_y": 48.170538
+   },
+   {
+    "window": [
+     35.45,
+     38.83
+    ],
+    "ssim_all": 0.993496,
+    "psnr_y": 48.224463
+   }
+  ],
+  "loudness": {
+   "A": {
+    "integrated_lufs": -14.4,
+    "true_peak_dbfs": -1.3
+   },
+   "C": {
+    "integrated_lufs": -14.4,
+    "true_peak_dbfs": -1.5
+   }
+  },
+  "sync_lag_ms_A_vs_C": [
+   5.0,
+   5.0
+  ],
+  "audio_measurement_recorded": {
+   "audio_packets": {
+    "first_pts": -0.021333,
+    "irregular_gaps": [],
+    "monotonic": true,
+    "n_irregular": 0,
+    "nominal_gap": 0.0213,
+    "ok": true,
+    "packets": 1831
+   },
+   "dialogue_only_lufs": -14.4,
+   "ducking": {
+    "attack_ms": 40,
+    "ratio": 2.5,
+    "release_ms": 700,
+    "threshold": 0.12
+   },
+   "final_lufs": -14.4,
+   "final_true_peak_dbtp": -1.5,
+   "gain_trim_db": 0.0,
+   "lufs_delta": 0.0,
+   "music_gain_db": -12.3,
+   "music_track_lufs": -19.1,
+   "sfx_placed": [],
+   "video_md5_after": "f5ffc5e761eec8c4022033d7ade87ae0",
+   "video_md5_before": "f5ffc5e761eec8c4022033d7ade87ae0"
+  }
+ }
+}

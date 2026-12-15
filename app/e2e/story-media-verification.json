@@ -2,8 +2,8 @@
  "P03": {
   "files": {
    "A": "C:\\dev\\clipping-biz\\runs\\v35\\prod\\render\\P03\\final\\P03_01_20m-watched-our-la-property-tour.mp4",
-   "B": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_2b5b8d78fd\\clip.mp4",
-   "C": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_0d28183ed9\\clip.mp4"
+   "B": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_ad2c33b4ce\\clip.mp4",
+   "C": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_8963192564\\clip.mp4"
   },
   "probe": {
    "A": {
@@ -62,28 +62,15 @@
   },
   "edits": [
    {
-    "edit_id": "e2",
-    "technique_id": "location_card",
+    "edit_id": "e1",
+    "technique_id": "stat_chip",
     "window": [
-     2.0,
-     4.2
+     2.8,
+     5.4
     ],
     "during_edit": {
-     "ssim_all": 0.756538,
-     "psnr_y": 10.88866
-    },
-    "changed": true
-   },
-   {
-    "edit_id": "e3",
-    "technique_id": "location_card",
-    "window": [
-     27.05,
-     29.25
-    ],
-    "during_edit": {
-     "ssim_all": 0.75306,
-     "psnr_y": 10.920109
+     "ssim_all": 0.959069,
+     "psnr_y": 27.446291
     },
     "changed": true
    }
@@ -108,26 +95,18 @@
    {
     "window": [
      0.2,
-     1.8
+     2.6
     ],
-    "ssim_all": 0.96753,
-    "psnr_y": 32.097282
+    "ssim_all": 0.970245,
+    "psnr_y": 32.678003
    },
    {
     "window": [
-     4.4,
-     26.85
-    ],
-    "ssim_all": 0.982795,
-    "psnr_y": 35.645136
-   },
-   {
-    "window": [
-     29.45,
+     5.6,
      36.13
     ],
-    "ssim_all": 0.981638,
-    "psnr_y": 35.995624
+    "ssim_all": 0.982796,
+    "psnr_y": 35.843971
    }
   ],
   "loudness": {
@@ -168,15 +147,15 @@
    "music_gain_db": -12.3,
    "music_track_lufs": -19.1,
    "sfx_placed": [],
-   "video_md5_after": "2299c65cb0f3fd75cd93d16367dd155e",
-   "video_md5_before": "2299c65cb0f3fd75cd93d16367dd155e"
+   "video_md5_after": "4d1fa4f9eda56347265ffaa0ff0c78ee",
+   "video_md5_before": "4d1fa4f9eda56347265ffaa0ff0c78ee"
   }
  },
  "P05": {
   "files": {
    "A": "C:\\dev\\clipping-biz\\runs\\v35\\prod\\render\\P05\\final\\P05_01_regret-what-you-did-not-what-you-missed.mp4",
-   "B": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_090cf75978\\clip.mp4",
-   "C": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_6931e3700e\\clip.mp4"
+   "B": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_8c36c32164\\clip.mp4",
+   "C": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_c4fe5bb2c6\\clip.mp4"
   },
   "probe": {
    "A": {

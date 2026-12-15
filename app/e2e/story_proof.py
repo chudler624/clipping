@@ -6,7 +6,8 @@ import hashlib, json, os, shutil, subprocess, sys, time, urllib.request
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1]; ROOT = APP.parent
-DATA = APP / "data-e2e-story-ui"; PORT = 8769
+PHASE = sys.argv[1] if len(sys.argv) > 1 else "b"
+DATA = APP / ("data-e2e-story" if PHASE.startswith("d") else "data-e2e-story-ui"); PORT = 8769          # phase d runs on the proof database itself (the real A/B/C renders)
 PY = str(APP / ".venv" / "Scripts" / "python.exe")
 ENV = {**os.environ, "CLIPOPS_DATA_DIR": str(DATA), "CLIPOPS_PORT": str(PORT), "PYTHONIOENCODING": "utf-8"}
 procs: list[subprocess.Popen] = []
@@ -76,7 +77,13 @@ def node(flow: str, phase: str, pwroot: str) -> int:
 
 
 def main(phase: str) -> int:
-    s = fresh_copy()
+    if phase.startswith("d"):
+        sys.path[:0] = [str(APP), str(ROOT)]; os.environ.update(CLIPOPS_DATA_DIR=str(DATA), CLIPOPS_PORT=str(PORT))
+        from backend.settings import Settings
+        from backend.migrate import upgrade
+        s = Settings(); upgrade(s)
+    else:
+        s = fresh_copy()
     base = json.loads((APP / "baseline-2026-12-14.json").read_text()); orig = {f["path"]: f["sha256"] for f in base["files"]}
     # hashes of every clip file the copy points at, before and after
     import sqlite3
@@ -87,7 +94,7 @@ def main(phase: str) -> int:
     rc = 1
     try:
         start(); rc = node("story-flow.cjs", phase, pwroot)
-        if phase in ("b", "c"):
+        if phase in ("b", "c", "d"):
             stop(); time.sleep(1); start(); rc2 = node("story-flow.cjs", phase + "_after", pwroot); rc = rc or rc2
     finally:
         stop()

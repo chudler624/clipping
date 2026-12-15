@@ -1,0 +1,850 @@
+{
+ "clips": {
+  "P03": {
+   "version_a": {
+    "id": "ver_p03_v35",
+    "sha256": "291001385c43f34b7e937bf1a3bbf1a083f3d4a8ddb2f68d62a12039f4f99fc6",
+    "duration_s": 36.33,
+    "headline": "20M watched our LA property tour"
+   },
+   "original_sha256_before": "291001385c43f34b7e937bf1a3bbf1a083f3d4a8ddb2f68d62a12039f4f99fc6",
+   "plan_job": {
+    "status": "succeeded",
+    "seconds": 12.8,
+    "result": {
+     "edits": 2,
+     "plan_id": "stp_2bc286a568",
+     "problems": 0
+    },
+    "error": {}
+   },
+   "plan_id": "stp_2bc286a568",
+   "plan": {
+    "absence": null,
+    "audio": {
+     "dialogue_only": true,
+     "music": null,
+     "sfx": [],
+     "why": "no audio edit was planned"
+    },
+    "catalog_version": "1.0.0",
+    "dropped": [
+     {
+      "quote": "20 million people watched it",
+      "reason": "conflicts with location_card at the same time (e2)",
+      "technique_id": "stat_chip"
+     }
+    ],
+    "duration_s": 36.33,
+    "edits": [
+     {
+      "asset_id": null,
+      "beat": "turn",
+      "clearance": "not_applicable",
+      "confidence": "high",
+      "conflicts": [],
+      "edit_id": "e2",
+      "end_s": 4.2,
+      "evidence": {
+       "cue_index": 0,
+       "quote": "property tour in LA",
+       "quote_end_s": 2.48,
+       "quote_start_s": 1.27,
+       "timing": "estimated by character position inside the caption cue"
+      },
+      "params": {
+       "figure": "LA",
+       "heading": "Location",
+       "palette": "slate"
+      },
+      "rationale": "The speaker mentions 'LA' as the location of the property tour, providing necessary context.",
+      "start_s": 2.0,
+      "technique_id": "location_card",
+      "verification": {
+       "status": "unverified"
+      }
+     },
+     {
+      "asset_id": null,
+      "beat": "turn",
+      "clearance": "not_applicable",
+      "confidence": "high",
+      "conflicts": [],
+      "edit_id": "e3",
+      "end_s": 29.25,
+      "evidence": {
+       "cue_index": 6,
+       "quote": "go-to across the board in New York",
+       "quote_end_s": 29.33,
+       "quote_start_s": 27.05,
+       "timing": "estimated by character position inside the caption cue"
+      },
+      "params": {
+       "figure": "New York",
+       "heading": "Location",
+       "palette": "slate"
+      },
+      "rationale": "The speaker mentions 'New York' as the new location where they became the go-to.",
+      "start_s": 27.05,
+      "technique_id": "location_card",
+      "verification": {
+       "status": "unverified"
+      }
+     }
+    ],
+    "planner": {
+     "kind": "model",
+     "model": "qwen3.5:9b",
+     "temperature": 0.2
+    },
+    "schema": "story-plan/1",
+    "status": "proposed",
+    "target_sha256": "291001385c43f34b7e937bf1a3bbf1a083f3d4a8ddb2f68d62a12039f4f99fc6",
+    "target_version_id": "ver_p03_v35",
+    "validation": {
+     "ok": true,
+     "problems": [],
+     "warnings": []
+    }
+   },
+   "visuals": {
+    "job": "succeeded",
+    "seconds": 77.0,
+    "error": {},
+    "version_id": "ver_2b5b8d78fd",
+    "number": 2,
+    "mp4": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_2b5b8d78fd\\clip.mp4",
+    "sha256": "ebd0dbec2b5e035daa0416d292d88caf426aced35dd8dc23997c6d72b6f64cca",
+    "duration_s": 36.33,
+    "story_edit": {
+     "applied_edits": [
+      {
+       "clearance": "ok",
+       "edit_id": "e2",
+       "end_s": 4.2,
+       "evidence": "property tour in LA",
+       "params": {
+        "figure": "LA",
+        "heading": "Location",
+        "palette": "slate"
+       },
+       "rationale": "The speaker mentions 'LA' as the location of the property tour, providing necessary context.",
+       "start_s": 2.0,
+       "technique_id": "location_card",
+       "verified": null
+      },
+      {
+       "clearance": "ok",
+       "edit_id": "e3",
+       "end_s": 29.25,
+       "evidence": "go-to across the board in New York",
+       "params": {
+        "figure": "New York",
+        "heading": "Location",
+        "palette": "slate"
+       },
+       "rationale": "The speaker mentions 'New York' as the new location where they became the go-to.",
+       "start_s": 27.05,
+       "technique_id": "location_card",
+       "verified": null
+      }
+     ],
+     "audio_measurement": null,
+     "audio_requested": false,
+     "catalog_version": "1.0.0",
+     "music_used": [],
+     "plan_id": "stp_2bc286a568",
+     "preference_version": null,
+     "renderer_story_ass": "engine/render/v/ep/work/01_20m-watched-our-la-property-tour.story.ass",
+     "renderer_story_ass_sha256": "73bd3bf4fb709d36add4253fafc60a75decabefa9571c7d2f5c69f1011f21a9e",
+     "requested": {
+      "graphics": [
+       {
+        "end": 4.2,
+        "figure": "LA",
+        "heading": "Location",
+        "kind": "card",
+        "palette": "slate",
+        "start": 2.0
+       },
+       {
+        "end": 29.25,
+        "figure": "New York",
+        "heading": "Location",
+        "kind": "card",
+        "palette": "slate",
+        "start": 27.05
+       }
+      ],
+      "zooms": []
+     },
+     "rights_log": [],
+     "sfx_used": [],
+     "variant": "visuals"
+    },
+    "checks": [
+     [
+      "media.format",
+      "pass"
+     ],
+     [
+      "file.gate",
+      "pass"
+     ],
+     [
+      "duration.matches",
+      "pass"
+     ],
+     [
+      "watermark.present",
+      "pass"
+     ],
+     [
+      "engine.qa",
+      "fail"
+     ],
+     [
+      "headline.grounded",
+      "pass"
+     ],
+     [
+      "text.complete",
+      "pass"
+     ],
+     [
+      "change.headline_in_render",
+      "pass"
+     ],
+     [
+      "change.first_cue",
+      "pass"
+     ],
+     [
+      "change.source_range",
+      "pass"
+     ],
+     [
+      "boundary.speech_clipped",
+      "pass"
+     ],
+     [
+      "text.layout",
+      "pass"
+     ],
+     [
+      "audio.loudness",
+      "pass"
+     ],
+     [
+      "disclosure.overlay",
+      "unchecked"
+     ],
+     [
+      "duration.owner_preference",
+      "pass"
+     ]
+    ]
+   },
+   "visuals_audio": {
+    "job": "succeeded",
+    "seconds": 81.7,
+    "error": {},
+    "version_id": "ver_0d28183ed9",
+    "number": 3,
+    "mp4": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_0d28183ed9\\clip.mp4",
+    "sha256": "425c29796ddfe169eff2f2d5f79542730c3a1a03da0f56cb92caccb8f7e395fc",
+    "duration_s": 36.33,
+    "story_edit": {
+     "applied_edits": [
+      {
+       "clearance": "ok",
+       "edit_id": "e2",
+       "end_s": 4.2,
+       "evidence": "property tour in LA",
+       "params": {
+        "figure": "LA",
+        "heading": "Location",
+        "palette": "slate"
+       },
+       "rationale": "The speaker mentions 'LA' as the location of the property tour, providing necessary context.",
+       "start_s": 2.0,
+       "technique_id": "location_card",
+       "verified": null
+      },
+      {
+       "clearance": "ok",
+       "edit_id": "e3",
+       "end_s": 29.25,
+       "evidence": "go-to across the board in New York",
+       "params": {
+        "figure": "New York",
+        "heading": "Location",
+        "palette": "slate"
+       },
+       "rationale": "The speaker mentions 'New York' as the new location where they became the go-to.",
+       "start_s": 27.05,
+       "technique_id": "location_card",
+       "verified": null
+      }
+     ],
+     "audio_measurement": {
+      "audio_packets": {
+       "first_pts": -0.021333,
+       "irregular_gaps": [],
+       "monotonic": true,
+       "n_irregular": 0,
+       "nominal_gap": 0.0213,
+       "ok": true,
+       "packets": 1704
+      },
+      "dialogue_only_lufs": -14.4,
+      "ducking": {
+       "attack_ms": 40,
+       "ratio": 2.5,
+       "release_ms": 700,
+       "threshold": 0.12
+      },
+      "final_lufs": -14.5,
+      "final_true_peak_dbtp": -1.4,
+      "gain_trim_db": 0.0,
+      "lufs_delta": -0.1,
+      "music_gain_db": -12.3,
+      "music_track_lufs": -19.1,
+      "sfx_placed": [],
+      "video_md5_after": "2299c65cb0f3fd75cd93d16367dd155e",
+      "video_md5_before": "2299c65cb0f3fd75cd93d16367dd155e"
+     },
+     "audio_requested": true,
+     "catalog_version": "1.0.0",
+     "music_used": [
+      {
+       "asset_id": "ast_5b5ec3f452",
+       "rights_state": "local_preview_only",
+       "sha256": "7ae5fcabbee08363147384b3dd73c801ea84d876c0b7cffad9b99c5ef6981bfd",
+       "title": "Interview bed pad"
+      }
+     ],
+     "plan_id": "stp_04a847a4fd",
+     "preference_version": null,
+     "renderer_story_ass": "engine/render/v/ep/work/01_20m-watched-our-la-property-tour.story.ass",
+     "renderer_story_ass_sha256": "73bd3bf4fb709d36add4253fafc60a75decabefa9571c7d2f5c69f1011f21a9e",
+     "requested": {
+      "graphics": [
+       {
+        "end": 4.2,
+        "figure": "LA",
+        "heading": "Location",
+        "kind": "card",
+        "palette": "slate",
+        "start": 2.0
+       },
+       {
+        "end": 29.25,
+        "figure": "New York",
+        "heading": "Location",
+        "kind": "card",
+        "palette": "slate",
+        "start": 27.05
+       }
+      ],
+      "zooms": []
+     },
+     "rights_log": [
+      {
+       "asset_id": "ast_5b5ec3f452",
+       "kind": "music",
+       "rights_state": "local_preview_only",
+       "sha256": "7ae5fcabbee08363147384b3dd73c801ea84d876c0b7cffad9b99c5ef6981bfd",
+       "title": "Interview bed pad"
+      }
+     ],
+     "sfx_used": [],
+     "variant": "visuals_audio"
+    },
+    "checks": [
+     [
+      "media.format",
+      "pass"
+     ],
+     [
+      "file.gate",
+      "pass"
+     ],
+     [
+      "duration.matches",
+      "pass"
+     ],
+     [
+      "watermark.present",
+      "pass"
+     ],
+     [
+      "engine.qa",
+      "fail"
+     ],
+     [
+      "headline.grounded",
+      "pass"
+     ],
+     [
+      "text.complete",
+      "pass"
+     ],
+     [
+      "change.headline_in_render",
+      "pass"
+     ],
+     [
+      "change.first_cue",
+      "pass"
+     ],
+     [
+      "change.source_range",
+      "pass"
+     ],
+     [
+      "boundary.speech_clipped",
+      "pass"
+     ],
+     [
+      "text.layout",
+      "pass"
+     ],
+     [
+      "audio.loudness",
+      "pass"
+     ],
+     [
+      "disclosure.overlay",
+      "unchecked"
+     ],
+     [
+      "duration.owner_preference",
+      "pass"
+     ]
+    ],
+    "plan_id": "stp_04a847a4fd",
+    "audio_chosen_by": "operator"
+   },
+   "original_sha256_after": "291001385c43f34b7e937bf1a3bbf1a083f3d4a8ddb2f68d62a12039f4f99fc6",
+   "original_unchanged": true
+  },
+  "P05": {
+   "version_a": {
+    "id": "ver_p05_v35",
+    "sha256": "32472337a9123a816b03652e6ba366b5f6bf3e221be755e678c2bae76131bd2a",
+    "duration_s": 39.03,
+    "headline": "Regret what you did, not what you missed"
+   },
+   "original_sha256_before": "32472337a9123a816b03652e6ba366b5f6bf3e221be755e678c2bae76131bd2a",
+   "plan_job": {
+    "status": "succeeded",
+    "seconds": 10.5,
+    "result": {
+     "edits": 2,
+     "plan_id": "stp_5ce0a47d8c",
+     "problems": 0
+    },
+    "error": {}
+   },
+   "plan_id": "stp_5ce0a47d8c",
+   "plan": {
+    "absence": null,
+    "audio": {
+     "dialogue_only": false,
+     "music": {
+      "asset_id": "ast_5b5ec3f452",
+      "fade_in_s": 1.0,
+      "fade_out_s": 1.5,
+      "level_db_under_dialogue": -17.0,
+      "rights_state": "local_preview_only",
+      "sha256": "7ae5fcabbee08363147384b3dd73c801ea84d876c0b7cffad9b99c5ef6981bfd",
+      "start_s": 0.0,
+      "title": "Interview bed pad",
+      "why": "chosen by the planner; no reason was given"
+     },
+     "sfx": [],
+     "why": "chosen by the planner; no reason was given"
+    },
+    "catalog_version": "1.0.0",
+    "dropped": [],
+    "duration_s": 39.03,
+    "edits": [
+     {
+      "asset_id": null,
+      "beat": "payoff",
+      "clearance": "not_applicable",
+      "confidence": "high",
+      "conflicts": [],
+      "edit_id": "e1",
+      "end_s": 26.02,
+      "evidence": {
+       "cue_index": 7,
+       "quote": "I'd rather regret the things I did than the things I never tried.",
+       "quote_end_s": 26.02,
+       "quote_start_s": 23.47,
+       "timing": "estimated by character position inside the caption cue"
+      },
+      "params": {
+       "ramp": 0.4,
+       "zoom": 1.09
+      },
+      "rationale": "The speaker lands a stressed claim about regret at 23.5s, making this an ideal moment for a smooth zoom to emphasize the beat.",
+      "start_s": 23.37,
+      "technique_id": "emphasis_push_in",
+      "verification": {
+       "status": "unverified"
+      }
+     },
+     {
+      "asset_id": null,
+      "beat": "turn",
+      "clearance": "not_applicable",
+      "confidence": "medium",
+      "conflicts": [],
+      "edit_id": "e2",
+      "end_s": 35.25,
+      "evidence": {
+       "cue_index": 10,
+       "quote": "It's not going to matter.",
+       "quote_end_s": 32.38,
+       "quote_start_s": 31.25,
+       "timing": "estimated by character position inside the caption cue"
+      },
+      "params": {
+       "ramp": 2.0,
+       "zoom": 1.05
+      },
+      "rationale": "The speaker builds a reflective argument starting around 27.7s, and this slow push works well over the concluding thought about what matters at 31.3s.",
+      "start_s": 31.25,
+      "technique_id": "gradual_push_in",
+      "verification": {
+       "status": "unverified"
+      }
+     }
+    ],
+    "planner": {
+     "kind": "model",
+     "model": "qwen3.5:9b",
+     "temperature": 0.2
+    },
+    "schema": "story-plan/1",
+    "status": "proposed",
+    "target_sha256": "32472337a9123a816b03652e6ba366b5f6bf3e221be755e678c2bae76131bd2a",
+    "target_version_id": "ver_p05_v35",
+    "validation": {
+     "ok": true,
+     "problems": [],
+     "warnings": []
+    }
+   },
+   "visuals": {
+    "job": "succeeded",
+    "seconds": 79.8,
+    "error": {},
+    "version_id": "ver_090cf75978",
+    "number": 2,
+    "mp4": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_090cf75978\\clip.mp4",
+    "sha256": "9d2cbdeb3c1c0d599c5fb5b1e95576c82b2508a90b8b3ad68ceb9014cd9d604f",
+    "duration_s": 39.03,
+    "story_edit": {
+     "applied_edits": [
+      {
+       "clearance": "ok",
+       "edit_id": "e1",
+       "end_s": 26.02,
+       "evidence": "I'd rather regret the things I did than the things I never tried.",
+       "params": {
+        "ramp": 0.4,
+        "zoom": 1.09
+       },
+       "rationale": "The speaker lands a stressed claim about regret at 23.5s, making this an ideal moment for a smooth zoom to emphasize the beat.",
+       "start_s": 23.37,
+       "technique_id": "emphasis_push_in",
+       "verified": null
+      },
+      {
+       "clearance": "ok",
+       "edit_id": "e2",
+       "end_s": 35.25,
+       "evidence": "It's not going to matter.",
+       "params": {
+        "ramp": 2.0,
+        "zoom": 1.05
+       },
+       "rationale": "The speaker builds a reflective argument starting around 27.7s, and this slow push works well over the concluding thought about what matters at 31.3s.",
+       "start_s": 31.25,
+       "technique_id": "gradual_push_in",
+       "verified": null
+      }
+     ],
+     "audio_measurement": null,
+     "audio_requested": false,
+     "catalog_version": "1.0.0",
+     "music_used": [],
+     "plan_id": "stp_5ce0a47d8c",
+     "preference_version": null,
+     "renderer_story_ass": null,
+     "renderer_story_ass_sha256": null,
+     "requested": {
+      "graphics": [],
+      "zooms": [
+       {
+        "end": 26.02,
+        "ramp": 0.4,
+        "start": 23.37,
+        "zoom": 1.09
+       },
+       {
+        "end": 35.25,
+        "ramp": 2.0,
+        "start": 31.25,
+        "zoom": 1.05
+       }
+      ]
+     },
+     "rights_log": [],
+     "sfx_used": [],
+     "variant": "visuals"
+    },
+    "checks": [
+     [
+      "media.format",
+      "pass"
+     ],
+     [
+      "file.gate",
+      "pass"
+     ],
+     [
+      "duration.matches",
+      "pass"
+     ],
+     [
+      "watermark.present",
+      "pass"
+     ],
+     [
+      "engine.qa",
+      "pass"
+     ],
+     [
+      "headline.grounded",
+      "pass"
+     ],
+     [
+      "text.complete",
+      "pass"
+     ],
+     [
+      "change.headline_in_render",
+      "pass"
+     ],
+     [
+      "change.first_cue",
+      "pass"
+     ],
+     [
+      "change.source_range",
+      "pass"
+     ],
+     [
+      "boundary.speech_clipped",
+      "pass"
+     ],
+     [
+      "text.layout",
+      "pass"
+     ],
+     [
+      "audio.loudness",
+      "pass"
+     ],
+     [
+      "disclosure.overlay",
+      "unchecked"
+     ],
+     [
+      "duration.owner_preference",
+      "pass"
+     ]
+    ]
+   },
+   "visuals_audio": {
+    "job": "succeeded",
+    "seconds": 82.3,
+    "error": {},
+    "version_id": "ver_6931e3700e",
+    "number": 3,
+    "mp4": "C:\\dev\\clipping-biz\\app\\data-e2e-story\\versions\\ver_6931e3700e\\clip.mp4",
+    "sha256": "6e8c3debd8a9c22774809fd2da0f1e502904399d68abe2a23875e171a069dd8b",
+    "duration_s": 39.03,
+    "story_edit": {
+     "applied_edits": [
+      {
+       "clearance": "ok",
+       "edit_id": "e1",
+       "end_s": 26.02,
+       "evidence": "I'd rather regret the things I did than the things I never tried.",
+       "params": {
+        "ramp": 0.4,
+        "zoom": 1.09
+       },
+       "rationale": "The speaker lands a stressed claim about regret at 23.5s, making this an ideal moment for a smooth zoom to emphasize the beat.",
+       "start_s": 23.37,
+       "technique_id": "emphasis_push_in",
+       "verified": null
+      },
+      {
+       "clearance": "ok",
+       "edit_id": "e2",
+       "end_s": 35.25,
+       "evidence": "It's not going to matter.",
+       "params": {
+        "ramp": 2.0,
+        "zoom": 1.05
+       },
+       "rationale": "The speaker builds a reflective argument starting around 27.7s, and this slow push works well over the concluding thought about what matters at 31.3s.",
+       "start_s": 31.25,
+       "technique_id": "gradual_push_in",
+       "verified": null
+      }
+     ],
+     "audio_measurement": {
+      "audio_packets": {
+       "first_pts": -0.021333,
+       "irregular_gaps": [],
+       "monotonic": true,
+       "n_irregular": 0,
+       "nominal_gap": 0.0213,
+       "ok": true,
+       "packets": 1831
+      },
+      "dialogue_only_lufs": -14.4,
+      "ducking": {
+       "attack_ms": 40,
+       "ratio": 2.5,
+       "release_ms": 700,
+       "threshold": 0.12
+      },
+      "final_lufs": -14.4,
+      "final_true_peak_dbtp": -1.5,
+      "gain_trim_db": 0.0,
+      "lufs_delta": 0.0,
+      "music_gain_db": -12.3,
+      "music_track_lufs": -19.1,
+      "sfx_placed": [],
+      "video_md5_after": "f5ffc5e761eec8c4022033d7ade87ae0",
+      "video_md5_before": "f5ffc5e761eec8c4022033d7ade87ae0"
+     },
+     "audio_requested": true,
+     "catalog_version": "1.0.0",
+     "music_used": [
+      {
+       "asset_id": "ast_5b5ec3f452",
+       "rights_state": "local_preview_only",
+       "sha256": "7ae5fcabbee08363147384b3dd73c801ea84d876c0b7cffad9b99c5ef6981bfd",
+       "title": "Interview bed pad"
+      }
+     ],
+     "plan_id": "stp_5ce0a47d8c",
+     "preference_version": null,
+     "renderer_story_ass": null,
+     "renderer_story_ass_sha256": null,
+     "requested": {
+      "graphics": [],
+      "zooms": [
+       {
+        "end": 26.02,
+        "ramp": 0.4,
+        "start": 23.37,
+        "zoom": 1.09
+       },
+       {
+        "end": 35.25,
+        "ramp": 2.0,
+        "start": 31.25,
+        "zoom": 1.05
+       }
+      ]
+     },
+     "rights_log": [
+      {
+       "asset_id": "ast_5b5ec3f452",
+       "kind": "music",
+       "rights_state": "local_preview_only",
+       "sha256": "7ae5fcabbee08363147384b3dd73c801ea84d876c0b7cffad9b99c5ef6981bfd",
+       "title": "Interview bed pad"
+      }
+     ],
+     "sfx_used": [],
+     "variant": "visuals_audio"
+    },
+    "checks": [
+     [
+      "media.format",
+      "pass"
+     ],
+     [
+      "file.gate",
+      "pass"
+     ],
+     [
+      "duration.matches",
+      "pass"
+     ],
+     [
+      "watermark.present",
+      "pass"
+     ],
+     [
+      "engine.qa",
+      "pass"
+     ],
+     [
+      "headline.grounded",
+      "pass"
+     ],
+     [
+      "text.complete",
+      "pass"
+     ],
+     [
+      "change.headline_in_render",
+      "pass"
+     ],
+     [
+      "change.first_cue",
+      "pass"
+     ],
+     [
+      "change.source_range",
+      "pass"
+     ],
+     [
+      "boundary.speech_clipped",
+      "pass"
+     ],
+     [
+      "text.layout",
+      "pass"
+     ],
+     [
+      "audio.loudness",
+      "pass"
+     ],
+     [
+      "disclosure.overlay",
+      "unchecked"
+     ],
+     [
+      "duration.owner_preference",
+      "pass"
+     ]
+    ]
+   },
+   "original_sha256_after": "32472337a9123a816b03652e6ba366b5f6bf3e221be755e678c2bae76131bd2a",
+   "original_unchanged": true
+  }
+ }
+}
