@@ -9,8 +9,8 @@ Plan: `C:\Users\chudl\.claude\plans\please-follow-the-attached-shimmering-dragon
 - Baseline: app suite 886 passed (-m "not engine"), engine identity test 1 passed (P05 byte-for-byte).
 
 ## Checkpoints
-- [ ] A  repair non-Serhant import/verify (in progress)
-- [ ] B  resume + Doctorow recovery
+- [x] A  repair non-Serhant import/verify (commit 3ca6c06)
+- [x] B  resume + Doctorow recovery (commit f14c4f8; recovery run on :18785)
 - [ ] C  Claude editorial stage
 - [ ] D  readiness + Promising Campaigns live acceptance
 - [ ] E  Business & Tech template, private download
@@ -19,6 +19,10 @@ Plan: `C:\Users\chudl\.claude\plans\please-follow-the-attached-shimmering-dragon
 
 ## Log
 - A: failing tests written first (`tests/test_adapter_cli.py::test_sentences_command_works_for_a_non_serhant_production_profile`, `tests/test_worker.py::test_manual_reverify_*`), reproduced `KeyError: 'files'`; fixed `engine_adapter/render.py:load_engine` (default wm from profile) and `backend/worker.py:verify_version`. Targeted tests and the engine identity test pass.
+
+- B: `production.resume` + `POST /api/productions/{id}/resume` + Resume button; production assessment priority 20. Doctorow recovered IN PLACE (backup `data-doctorow-local-test-20261215/backup-pre-recovery-20261215-195700`): after the fix the only new job is `produce:run_baaa46f67e:import:retry1`; prepare/select/plan each still 1 job; manifest of `productions/**` unchanged (0 added/removed/changed); source sha unchanged; 600 transcript lines stored; 3 near-miss clips G01-G03 rendered+verified (1080x1920 30fps h264/aac, full decode clean, wm treatment none, disclosure none, render 30-44 s); all 3 play in Review (e2e/pilot-play.cjs, shots-doctorow-recovery/). G01 has one mandatory engine check failing (change.first_cue: first caption 'right?'), shown honestly. The existing preset frames this 4:3 virtual-background stream poorly (captions over the chin; small tile): Business & Tech template to be checked on these frames (Checkpoint E).
+- Running now: :8765 = live (old code, main tree). :18785 = worktree code (commit f14c4f8) on the Doctorow data dir, started with nohup from `C:\dev\clipping-biz-pilot\app` (CLIPOPS_PORT=18785, CLIPOPS_AUTO_DISCOVERY=0).
+- Test helper (not committed): scratchpad `api.py` (authenticated API client). Use `-I -X utf8` and `MSYS_NO_PATHCONV=1` from Git Bash.
 
 ## Blockers / owner actions
 (none yet)
