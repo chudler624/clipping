@@ -31,7 +31,7 @@ def test_make_a_better_headline_offers_three_options_then_renders_the_chosen_one
     r = session.get(models.RevisionRequest, r.id)
     assert r.status == "needs_choice"
     sets = S.headline_sets(session, "clp_1")
-    assert len(sets) == 1 and sets[0]["status"] == "ok" and len(sets[0]["options"]) == 3
+    assert len(sets) == 1 and sets[0]["status"] == "ok" and len(sets[0]["options"]) == 4
     assert all(o["state"] == "proposed" for o in sets[0]["options"])
     chosen = sets[0]["options"][0]
     r = S.choose_headline(session, settings, r.id, option_id=chosen["id"]); session.commit()
@@ -43,7 +43,7 @@ def test_make_a_better_headline_offers_three_options_then_renders_the_chosen_one
     v2 = S.current_version(session, "clp_1")
     assert v2.number == 2 and v2.headline == chosen["text"] and S.approval_state(session, v2.id)["state"] == "undecided"
     st = {o["id"]: o["state"] for o in S.headline_sets(session, "clp_1")[0]["options"]}
-    assert st[chosen["id"]] == "rendered" and list(st.values()).count("proposed") == 2
+    assert st[chosen["id"]] == "rendered" and list(st.values()).count("proposed") == 3
 
 
 def test_a_typed_headline_that_the_clip_does_not_support_is_blocked(session, seeded, settings, worker):

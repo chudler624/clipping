@@ -21,6 +21,7 @@ GOOD = [opt("The advice that beats any degree", "practical", (3, 5)),
 
 
 def gen(options, **kw):
+    kw.setdefault("want", 3)                     # these tests pin the selection rules; the product default is five (see test_default_is_up_to_five_options)
     ctx = H.build_context(SENTS, BASE["start_k"], BASE["end_k"], BASE["payoff_k"])
     return H.generate(lambda *a, **k: raw(options), ctx, current=BASE["headline"], aliases={}, model="fake", **kw)
 
@@ -89,7 +90,7 @@ def test_one_retry_when_the_first_answer_has_too_few_valid_options():
     def ask(*a, **k):
         calls.append(1); return answers[len(calls) - 1]
     ctx = H.build_context(SENTS, 0, 7, 5)
-    r = H.generate(ask, ctx, current="x", aliases={}, model="fake")
+    r = H.generate(ask, ctx, current="x", aliases={}, model="fake", want=3)
     assert len(calls) == 2 and r["status"] == "ok" and len(r["options"]) == 3
 
 
@@ -119,3 +120,13 @@ def test_skill_prompt_matches_the_prompt_in_code():
     from backend import headlines as H
     f = Path(__file__).resolve().parents[2] / "skills" / "headline-intelligence" / "prompt.md"
     assert f.read_text(encoding="utf-8").split("-->\n", 1)[1].strip() == H.SYSTEM.strip()
+
+
+def test_default_is_up_to_five_options_and_three_is_still_enough_to_be_ok():
+    ctx = H.build_context(SENTS, BASE["start_k"], BASE["end_k"], BASE["payoff_k"])
+    r = H.generate(lambda *a, **k: raw(GOOD), ctx, current=BASE["headline"], aliases={}, model="fake")
+    assert r["status"] == "ok" and len(r["options"]) == len(GOOD) and len(r["options"]) >= 3 and sum(o["recommended"] for o in r["options"]) == 1
+    r3 = H.generate(lambda *a, **k: raw(GOOD[:3]), ctx, current=BASE["headline"], aliases={}, model="fake")
+    assert r3["status"] == "ok" and len(r3["options"]) == 3                    # fewer than five passing options is fine from three up
+    r2 = H.generate(lambda *a, **k: raw(GOOD[:2]), ctx, current=BASE["headline"], aliases={}, model="fake")
+    assert r2["status"] == "partial"

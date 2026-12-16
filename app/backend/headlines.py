@@ -168,7 +168,7 @@ def _score(o: dict, ctx: dict, aliases: dict) -> float:
     return s
 
 
-def generate(ask: Callable, ctx: dict, *, current: str, aliases: dict, model: str, direction: str = "", avoid=(), campaign_note: str = "", want: int = 3) -> dict:
+def generate(ask: Callable, ctx: dict, *, current: str, aliases: dict, model: str, direction: str = "", avoid=(), campaign_note: str = "", want: int = 5, min_ok: int = 3) -> dict:
     valid: list[dict] = []
     rejected: list[dict] = []
     seen_text: set[str] = set()
@@ -207,7 +207,7 @@ def generate(ask: Callable, ctx: dict, *, current: str, aliases: dict, model: st
                 (rejected if o["problems"] else valid).append(o)
         if len(valid) >= want:
             break
-    # choose the most varied three: one per approach first, then the rest by score
+    # choose the most varied options (up to five): one per approach first, then the rest by score
     ranked = sorted(valid, key=lambda o: -_score(o, ctx, aliases))
     picked, used = [], set()
     for o in ranked:
@@ -218,7 +218,7 @@ def generate(ask: Callable, ctx: dict, *, current: str, aliases: dict, model: st
             picked.append(o)
     for i, o in enumerate(picked):
         o["recommended"] = i == 0
-    status = "ok" if len(picked) >= want else "partial" if picked else "failed"
+    status = "ok" if len(picked) >= min_ok else "partial" if picked else "failed"
     msg = {"ok": "", "partial": f"Only {len(picked)} of the model's headlines passed the checks (fewer than three). The rest are listed with the reason; ask for more to try again.",
            "failed": "None of the model's headlines passed the checks (grounding, length, clickbait or evidence). The reasons are listed; try again or type your own."}[status]
     return {"status": status, "options": picked, "rejected": [{"text": r["text"], "problems": r["problems"]} for r in rejected], "model": model, "attempts": attempts,

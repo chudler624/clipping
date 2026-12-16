@@ -89,7 +89,7 @@ def test_full_production_runs_stage_by_stage_and_lands_clips_in_review_unapprove
         v = S.current_version(session, c.id)
         assert v.kind == "production" and S.approval_state(session, v.id)["state"] == "undecided" and S.latest_checks(session, v.id)
         sets = S.headline_sets(session, c.id)
-        assert len(sets) == 1 and len(sets[0]["options"]) == 3 and all(o["state"] == "proposed" for o in sets[0]["options"])
+        assert len(sets) == 1 and len(sets[0]["options"]) == 4 and all(o["state"] == "proposed" for o in sets[0]["options"])
     view = PR.run_view(session, run)
     assert [s["status"] for s in view["stages"]] == ["done", "done", "done", "done", "done"] and len(view["clips"]) == 2 and view["clips"][0]["status"] == "ready_for_review"
     assert session.query(models.TranscriptLine).filter_by(source_id=src.id).count() == 40
