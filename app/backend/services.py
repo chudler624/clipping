@@ -304,9 +304,9 @@ def enqueue_headline_job(session, *, clip_id: str, direction: str = "", revision
                        payload={"clip_id": clip_id, "version_id": v.id, "direction": (direction or "")[:120], "revision_id": revision_id})
 
 
-def enqueue_assessment_job(session, *, version_id: str) -> M.Job:
+def enqueue_assessment_job(session, *, version_id: str, priority: int = 0) -> M.Job:
     v = session.get(M.ClipVersion, version_id)
-    return enqueue_job(session, kind="assess", resource="gpu", key=f"assess:{version_id}:{new_id('a')}", subject=("clip", v.clip_id), max_attempts=1, priority=0, payload={"version_id": version_id})
+    return enqueue_job(session, kind="assess", resource="gpu", key=f"assess:{version_id}:{new_id('a')}", subject=("clip", v.clip_id), max_attempts=1, priority=priority, payload={"version_id": version_id})
 
 
 def enqueue_story_plan_job(session, *, version_id: str, production_id: str | None = None, auto_variant: str | None = None) -> M.Job:

@@ -195,7 +195,7 @@ class Worker:
                 return
             S.record_checks(s, v.id, vres["checks"], sha256=res["sha256"])
             S.succeed_job(s, job.id, {"version_id": v.id, "summary": vres["summary"]}, v.id)
-            S.enqueue_assessment_job(s, version_id=v.id)                    # every new version is assessed on its own; nothing is inherited from its parent
+            S.enqueue_assessment_job(s, version_id=v.id, priority=20 if p.get("kind") == "production" else 0)     # every new version is assessed on its own (nothing inherited); a production's scoring waits until its renders are done, so the first draft is never delayed
             if p.get("kind") == "production" and p.get("headline_options", True):
                 S.enqueue_headline_job(s, clip_id=p["clip_id"], version_id=v.id)      # three options are waiting when the owner opens the clip; nothing is rendered or approved
             if p.get("kind") == "production" and p.get("production_id"):

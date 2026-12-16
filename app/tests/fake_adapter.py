@@ -7,6 +7,10 @@ ap = argparse.ArgumentParser()
 ap.add_argument("command"); ap.add_argument("--request"); ap.add_argument("--storage-root"); ap.add_argument("--profile"); ap.add_argument("--out")
 a = ap.parse_args()
 if a.command == "sentences":
+    pf = Path(a.storage_root) / "productions" / a.profile / "profile.json" if a.storage_root and a.profile else None
+    once = Path(a.storage_root) / "work" / f"{a.profile}-sentences-failed-once"
+    if pf is not None and pf.exists() and "FAIL_SENTENCES" in pf.read_text() and not once.exists():      # fails the first time only, like a transient crash
+        once.parent.mkdir(parents=True, exist_ok=True); once.write_text("x"); print("simulated sentences crash", file=sys.stderr); sys.exit(1)
     lines = [{"k": k, "start": k * 4.0, "end": k * 4.0 + 3.8, "speaker": "S1", "text": f"This is sentence number {k} of the new episode."} for k in range(40)]
     Path(a.out).write_text(json.dumps({"profile": a.profile, "campaign_key": "x", "aliases": {}, "sentences": lines})); sys.exit(0)
 req = json.loads(Path(a.request).read_text())

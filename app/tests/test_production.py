@@ -347,3 +347,98 @@ def test_J_an_invalid_configuration_is_a_genuine_error(session, settings, world)
     src = PR.register_source(session, "cmp_n", str(world["file"]), prober=PROBE); PR.authorize_source(session, src.id, "Owner confirms this is licensed footage for this campaign"); session.commit()
     with pytest.raises(PR.ProductionError) as e: PR.start(session, settings, "cmp_n", src.id, {"target_count": 0}, installed_models=MODELS)
     assert e.value.code == "bad_config"
+
+
+# ------------------------------------------------------------------ resume (pilot Checkpoint B)
+def _started(session, settings, world, **cfg):
+    ready_kit(session, world)
+    src = PR.register_source(session, "cmp_n", str(world["file"]), prober=PROBE); PR.authorize_source(session, src.id, "Owner-supplied episode file for this campaign"); session.commit()
+    run = PR.start(session, settings, "cmp_n", src.id, {"target_count": 2, **cfg}, installed_models=MODELS); session.commit()
+    return run
+
+
+def _drain(w, session):
+    while w.tick(): pass
+    session.expire_all()
+
+
+def _jobs(session, run_id):
+    return {j.idempotency_key: j for j in session.query(models.Job).filter(models.Job.idempotency_key.like(f"produce:{run_id}:%"))}
+
+
+def test_resume_requeues_only_the_failed_import_and_never_repeats_completed_stages(session, settings, factory, world):
+    run = _started(session, settings, world, direction="FAIL_SENTENCES")
+    w = Worker(settings, factory, ask=ask)
+    _drain(w, session)
+    run = session.get(models.ProductionRun, run.id)
+    assert run.status == "failed" and json.loads(run.error_json)["stage"] == "import" and session.query(models.Clip).count() == 0
+    before = {k: j.id for k, j in _jobs(session, run.id).items()}
+    assert sorted(before) == [f"produce:{run.id}:{s}" for s in ("import", "plan", "prepare", "select")]
+    out = PR.resume(session, run.id); session.commit()
+    assert out["stage"] == "import" and out["requeued"] == 1
+    run = session.get(models.ProductionRun, run.id)
+    assert run.status == "queued" and run.error_json is None and run.stage == "import" and run.finished_at is None
+    hist = json.loads(run.result_json)["history"]
+    assert hist[-1]["event"] == "resumed" and hist[-1]["stage"] == "import" and hist[-1]["previous_error"]["code"] == "sentences_failed"
+    _drain(w, session)
+    run = session.get(models.ProductionRun, run.id)
+    assert run.status == "completed" and session.query(models.Clip).count() == 2
+    after = _jobs(session, run.id)
+    assert {k: after[k].id for k in before if "import" not in k} == {k: v for k, v in before.items() if "import" not in k}          # prepare, select, plan: the same single job each, never re-queued
+    assert sorted(k for k in after if k not in before) == [f"produce:{run.id}:import:retry1"]
+    view = PR.run_view(session, run)
+    assert [s["status"] for s in view["stages"]] == ["done"] * 5 and view["error"] is None
+
+
+def test_resume_is_refused_unless_there_is_something_to_resume(session, settings, factory, world):
+    run = _started(session, settings, world)
+    with pytest.raises(PR.ProductionError) as e: PR.resume(session, run.id)
+    assert e.value.code == "not_resumable" and "still" in e.value.message                                    # queued/running
+    w = Worker(settings, factory, ask=ask); _drain(w, session)
+    with pytest.raises(PR.ProductionError) as e: PR.resume(session, run.id)
+    assert e.value.code == "not_resumable" and "nothing" in e.value.message.lower()                          # completed, every clip rendered
+    with pytest.raises(PR.ProductionError) as e: PR.resume(session, "run_0000000000")
+    assert e.value.code == "not_found"
+    c = session.get(models.ProductionRun, run.id); c.status = "cancelled"; session.commit()
+    with pytest.raises(PR.ProductionError) as e: PR.resume(session, run.id)
+    assert "cancelled" in e.value.message
+
+
+def test_resume_requeues_only_the_failed_clip_render(session, settings, factory, world):
+    run = _started(session, settings, world)
+    w = Worker(settings, factory, ask=ask)
+    while session.get(models.ProductionRun, run.id).stage != "render":
+        assert w.tick()
+        session.expire_all()
+    session.expire_all()
+    clips = json.loads(session.get(models.ProductionRun, run.id).result_json)["clips"]
+    assert len(clips) == 2
+    S.fail_job(session, clips[1]["job_id"], {"code": "engine_error", "message": "simulated render crash", "stage": "render"}); session.commit()
+    _drain(w, session)
+    run_row = session.get(models.ProductionRun, run.id)
+    assert run_row.status == "completed" and session.query(models.ClipVersion).count() == 1                  # clip 1 rendered; clip 2 did not
+    ok_job = session.get(models.Job, clips[0]["job_id"]).id
+    out = PR.resume(session, run.id); session.commit()
+    assert out["stage"] == "render" and out["requeued"] == 1
+    assert session.get(models.ProductionRun, run.id).status == "running"
+    _drain(w, session)
+    run_row = session.get(models.ProductionRun, run.id)
+    assert run_row.status == "completed" and session.query(models.ClipVersion).count() == 2
+    res = json.loads(run_row.result_json)
+    assert res["clips"][0]["job_id"] == ok_job                                                              # the good clip's job was never touched
+    assert res["clips"][1]["job_id"] != clips[1]["job_id"] and res["rendered"] == 2
+    assert session.get(models.Job, clips[1]["job_id"]).status == "failed"                                   # the failed attempt stays on record
+
+
+def test_production_renders_all_finish_before_any_scoring_starts(session, settings, factory, world):
+    run = _started(session, settings, world)
+    w = Worker(settings, factory, ask=ask)
+    _drain(w, session)
+    assess = session.query(models.Job).filter_by(kind="assess").all()
+    assert assess and all(j.priority == 20 for j in assess)
+    # claim order: a queued render goes before a queued assessment even if the assessment was queued first
+    v = S.current_version(session, session.query(models.Clip).first().id)
+    a = S.enqueue_assessment_job(session, version_id=v.id, priority=20)
+    r = S.enqueue_job(session, kind="render_revision", resource="gpu", key="later-render", subject=("clip", "x"), payload={}, priority=10); session.commit()
+    first = S.claim_next_job(session, settings, "w"); session.commit()
+    assert first.id == r.id

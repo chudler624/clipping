@@ -70,3 +70,13 @@ def test_a_clip_whose_first_render_is_still_running_does_not_break_review_librar
     assert "G01" not in [x["code"] for x in c.get("/api/clips").json()["clips"]]
     assert "G01" not in [x["code"] for x in c.get("/api/library").json()["items"]]
     assert c.get("/api/today").json()["total_clips"] == 0
+
+
+def test_resume_endpoint_refuses_a_running_production_and_names_the_reason(env):
+    c, a, f, wm = env
+    sid = c.post("/api/campaigns/cmp_n/sources", headers=H, json={"path": str(f)}).json()["id"]
+    c.post(f"/api/sources/{sid}/authorize", headers=H, json={"note": "Owner supplied this file for the campaign"})
+    rid = c.post("/api/campaigns/cmp_n/productions", headers=H, json={"source_id": sid, "target_count": 1}).json()["id"]
+    r = c.post(f"/api/productions/{rid}/resume", headers=H)
+    assert r.status_code == 400 and r.json()["error"]["code"] == "not_resumable" and "still" in r.json()["error"]["message"]
+    assert c.post("/api/productions/run_0000000000/resume", headers=H).status_code in (400, 404)

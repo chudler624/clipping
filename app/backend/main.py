@@ -712,6 +712,12 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
     def cancel_production(run_id: str, s=Depends(db)):
         return PR.run_view(s, PR.cancel(s, run_id))
 
+    @app.post("/api/productions/{run_id}/resume")
+    def resume_production(run_id: str, s=Depends(db)):
+        PR.resume(s, run_id)
+        s.flush()
+        return PR.run_view(s, s.get(M.ProductionRun, run_id))
+
     # ---------------------------------------------------------------- requirements
     @app.post("/api/campaigns/import", status_code=201)
     def import_campaign(body: ImportIn, s=Depends(db)):

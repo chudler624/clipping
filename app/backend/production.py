@@ -319,6 +319,63 @@ def stage_done(session, settings: Settings, run_id: str, stage: str, result: dic
         enqueue_stage(session, run, nxt)
 
 
+STAGE_JOB_KINDS = {"produce_stage", "produce_import", "produce_transcript"}
+
+
+def _stage_of(key: str) -> str:
+    """'produce:<run>:<stage>' or '...:<stage>:retryN' -> the stage name."""
+    return key.split(":")[2]
+
+
+def resume(session, run_id: str) -> dict:
+    """Continue a production from where it failed, never from the start. A failed stage job is queued again under a new idempotency key (``...:retryN``); completed stages keep
+    their single job and their artifacts. A finished run whose clip renders failed gets only those clips queued again. Each resume is recorded in the run's history."""
+    from .models import now
+    run = session.get(M.ProductionRun, run_id)
+    if not run:
+        raise ProductionError("not_found", "No such production.")
+    if run.status in ACTIVE:
+        raise ProductionError("not_resumable", f"This production is still {run.status}; wait for it to stop first.")
+    if run.status == "cancelled":
+        raise ProductionError("not_resumable", "This production was cancelled by the owner. Start a new production instead.")
+    res = json.loads(run.result_json or "{}")
+    jobs = list(session.execute(select(M.Job).where(M.Job.subject_id == run.id, M.Job.subject_type == "production").order_by(M.Job.created_at, M.Job.id)).scalars())
+    latest: dict[str, M.Job] = {}
+    for j in jobs:
+        if j.kind in STAGE_JOB_KINDS:
+            latest[_stage_of(j.idempotency_key)] = j
+    failed_stage = next((st for st in ("prepare", "transcript", "select", "plan", "import") if latest.get(st) is not None and latest[st].status == "failed"), None)
+    previous = json.loads(run.error_json or "null")
+    entry = {"at": now().isoformat(), "event": "resumed", "previous_error": previous}
+    if failed_stage and run.status == "failed":
+        old = latest[failed_stage]
+        n = sum(1 for j in jobs if j.kind in STAGE_JOB_KINDS and _stage_of(j.idempotency_key) == failed_stage)          # attempts so far = original + retries
+        payload = json.loads(old.input_json)
+        new = enqueue_job(session, kind=old.kind, resource=old.resource, key=f"produce:{run.id}:{failed_stage}:retry{n}", subject=("production", run.id), payload=payload, priority=old.priority)
+        entry.update(stage=failed_stage, job_id=new.id)
+        run.status, run.stage, run.error_json, run.finished_at = "queued", failed_stage, None, None
+        out = {"stage": failed_stage, "requeued": 1, "job_id": new.id}
+    else:
+        failed_clips = [(i, c, session.get(M.Job, c["job_id"])) for i, c in enumerate(res.get("clips", []))]
+        failed_clips = [(i, c, j) for i, c, j in failed_clips if j is not None and j.status == "failed"]
+        if not failed_clips:
+            raise ProductionError("not_resumable", "There is nothing to resume: no stage or clip render failed.")
+        for i, c, old in failed_clips:
+            n = session.execute(select(M.Job).where(M.Job.idempotency_key.like(old.idempotency_key.split(":retry")[0] + "%"))).scalars().all()
+            new = enqueue_job(session, kind=old.kind, resource=old.resource, key=f"{old.idempotency_key.split(':retry')[0]}:retry{len(n)}", subject=(old.subject_type, old.subject_id),
+                              payload=json.loads(old.input_json), priority=old.priority, max_attempts=old.max_attempts)
+            res["clips"][i] = {**c, "job_id": new.id}
+        entry.update(stage="render", clips=[c["code"] for _, c, _ in failed_clips])
+        run.status, run.stage, run.error_json, run.finished_at = "running", "render", None, None
+        res.pop("rendered", None)
+        out = {"stage": "render", "requeued": len(failed_clips)}
+    res["history"] = [*res.get("history", []), entry]
+    run.result_json = canon(res)
+    audit(session, "production.resumed", "production", run.id, {k: v for k, v in entry.items() if k != "previous_error"})
+    session.flush()
+    return out
+
+
 def fail_run(session, run_id: str, error: dict) -> None:
     run = session.get(M.ProductionRun, run_id)
     if run and run.status not in {"completed", "cancelled"}:
@@ -476,7 +533,7 @@ def run_view(session, run: M.ProductionRun) -> dict:
     """Honest status: the real stage, the elapsed time of each stage from job timestamps, and per-clip state. No percentage."""
     from .models import now
     jobs = list(session.execute(select(M.Job).where(M.Job.subject_id == run.id, M.Job.subject_type == "production").order_by(M.Job.created_at)).scalars())
-    byk = {j.idempotency_key.rsplit(":", 1)[-1]: j for j in jobs}
+    byk = {_stage_of(j.idempotency_key): j for j in jobs if j.kind in STAGE_JOB_KINDS}          # the latest attempt of each stage (a retry has the same stage name)
     stages = []
     for sid, label in STAGES:
         j = byk.get(sid)

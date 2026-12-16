@@ -184,11 +184,16 @@ function RunCard({ r, go, reload }: { r: ProductionRunView; go: (h: string) => v
   const [err, setErr] = useState<string | null>(null);
   useNow(active);
   const cancel = async () => { setErr(null); try { await post(`/api/productions/${r.id}/cancel`); reload(); } catch (e) { setErr(errText(e)); } };
+  const failedClips = r.clips.filter((c) => c.status === "failed");
+  const canResume = r.status === "failed" || (r.status === "completed" && failedClips.length > 0);
+  const resumeFrom = r.status === "failed" && r.error?.stage ? (r.stages.find((s) => s.id === r.error?.stage)?.label ?? r.error.stage) : `${failedClips.length} failed clip render${failedClips.length === 1 ? "" : "s"}`;
+  const resume = async () => { setErr(null); try { await post(`/api/productions/${r.id}/resume`); reload(); } catch (e) { setErr(errText(e)); } };
   return (
     <div className="card" style={{ background: "var(--panel2)" }}>
       <div className="row2" style={{ justifyContent: "space-between" }}>
         <div><b>{RUN_STATUS[r.status] ?? r.status}</b> {r.label && <span className="tag plain">{r.label}</span>} <span className="muted">· {active ? `started ${elapsed(r.created_at)} ago` : `took ${elapsed(r.created_at, r.finished_at)}`} · {r.source.title}</span></div>
         {active && <button className="btn sm danger" onClick={cancel}>Cancel production</button>}
+        {canResume && <button className="btn sm primary" onClick={resume} title="Continues from the step that failed. Finished work (transcript, ranking, plan, earlier renders) is kept and not repeated.">Resume: {resumeFrom}</button>}
       </div>
       {err && <div className="callout block" role="alert" style={{ marginTop: 6 }}>{err}</div>}
       <ol className="list" style={{ margin: "8px 0", paddingLeft: 18 }}>{r.stages.map((s) => (
