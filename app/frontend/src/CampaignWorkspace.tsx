@@ -176,26 +176,44 @@ function SourcesCard({ id, sources, reload }: { id: string; sources: SourceRow[]
   );
 }
 
-const RUN_STATUS: Record<string, string> = { queued: "Waiting to start", running: "Running", completed: "Finished", failed: "Failed", cancelled: "Cancelled" };
-const STAGE_STATUS: Record<string, string> = { pending: "Not started", queued: "Waiting", running: "Running", done: "Done", reused: "Reused earlier work", failed: "Failed", cancelled: "Cancelled" };
+const RUN_STATUS: Record<string, string> = { queued: "Waiting to start", running: "Running", completed: "Finished", failed: "Failed", cancelled: "Cancelled", awaiting_editorial: "Waiting for Claude", validating: "Checking Claude's answer" };
+const STAGE_STATUS: Record<string, string> = { pending: "Not started", queued: "Waiting", running: "Running", done: "Done", reused: "Reused earlier work", waiting_for_you: "Waiting for you", failed: "Failed", cancelled: "Cancelled" };
 
 function RunCard({ r, go, reload }: { r: ProductionRunView; go: (h: string) => void; reload: () => void }) {
-  const active = r.status === "queued" || r.status === "running";
+  const active = r.status === "queued" || r.status === "running" || r.status === "validating";
   const [err, setErr] = useState<string | null>(null);
   useNow(active);
   const cancel = async () => { setErr(null); try { await post(`/api/productions/${r.id}/cancel`); reload(); } catch (e) { setErr(errText(e)); } };
   const failedClips = r.clips.filter((c) => c.status === "failed");
   const canResume = r.status === "failed" || (r.status === "completed" && failedClips.length > 0);
   const resumeFrom = r.status === "failed" && r.error?.stage ? (r.stages.find((s) => s.id === r.error?.stage)?.label ?? r.error.stage) : `${failedClips.length} failed clip render${failedClips.length === 1 ? "" : "s"}`;
+  const [copied, setCopied] = useState(false);
+  const ed = r.editorial;
+  const copy = async () => { if (!ed?.command) return; try { await navigator.clipboard.writeText(ed.command); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { setErr("Copy failed: select the command and copy it by hand."); } };
+  const act = async (path: string, confirmText?: string) => { if (confirmText && !window.confirm(confirmText)) return; setErr(null); try { await post(`/api/productions/${r.id}/editorial/${path}`); reload(); } catch (e) { setErr(errText(e)); } };
   const resume = async () => { setErr(null); try { await post(`/api/productions/${r.id}/resume`); reload(); } catch (e) { setErr(errText(e)); } };
   return (
     <div className="card" style={{ background: "var(--panel2)" }}>
       <div className="row2" style={{ justifyContent: "space-between" }}>
         <div><b>{RUN_STATUS[r.status] ?? r.status}</b> {r.label && <span className="tag plain">{r.label}</span>} <span className="muted">· {active ? `started ${elapsed(r.created_at)} ago` : `took ${elapsed(r.created_at, r.finished_at)}`} · {r.source.title}</span></div>
-        {active && <button className="btn sm danger" onClick={cancel}>Cancel production</button>}
+        {(active || r.status === "awaiting_editorial") && <button className="btn sm danger" onClick={cancel}>Cancel production</button>}
         {canResume && <button className="btn sm primary" onClick={resume} title="Continues from the step that failed. Finished work (transcript, ranking, plan, earlier renders) is kept and not repeated.">Resume: {resumeFrom}</button>}
       </div>
       {err && <div className="callout block" role="alert" style={{ marginTop: 6 }}>{err}</div>}
+      {r.status === "awaiting_editorial" && ed && (
+        <div className="callout info" role="note" data-testid="awaiting-claude" style={{ margin: "8px 0" }}>
+          <b>Waiting for Claude.</b> Nothing has failed. The transcript is ready and the app wrote a text-only pack for Claude. Open Claude Code in <code style={{ overflowWrap: "anywhere" }}>{ed.repo}</code> and run this one command:
+          <div className="row2" style={{ marginTop: 6, alignItems: "stretch" }}><code data-testid="editorial-command" style={{ flex: 1, padding: "6px 8px", background: "var(--panel)", border: "1px solid var(--line)", borderRadius: 6, overflowWrap: "anywhere", userSelect: "all" }}>{ed.command}</code>
+            <button className="btn sm primary" onClick={copy}>{copied ? "Copied" : "Copy command"}</button></div>
+          <p className="muted" style={{ fontSize: 12, marginTop: 6 }}>Claude chooses up to {String(r.config.target_count ?? 3)} clips from the whole transcript; the app then checks every boundary and headline against the transcript and starts rendering by itself. If Claude's usage limit is reached or the session stops, nothing is lost: run the same command again later.</p>
+          {ed.last_attempt && !ed.last_attempt.valid && <div className="callout block" role="alert" style={{ marginTop: 6 }}><b>The last answer was rejected (attempt {ed.last_attempt.n}):</b><ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>{ed.last_attempt.errors.map((e, i) => <li key={i} style={{ overflowWrap: "anywhere" }}>{e}</li>)}</ul><span className="muted">Run the command again; Claude is given these errors.</span></div>}
+          <div className="row2" style={{ marginTop: 8, flexWrap: "wrap" }}>
+            <button className="btn sm" onClick={reload}>Check again</button>
+            {ed.reusable && <button className="btn sm" onClick={() => act("reuse", `Reuse the answer from production ${ed.reusable!.run_id}? It is checked again against this production's transcript first.`)}>Reuse Claude's earlier answer ({ed.reusable.run_id})</button>}
+            <button className="btn sm" onClick={() => act("use-local", "Choose the clips with the LOCAL models instead? It is slower and has produced weaker clips so far. Nothing is sent to Claude. This production will be labelled as locally chosen.")}>Use local models instead</button>
+          </div>
+        </div>)}
+      {r.history && r.history.length > 0 && <p className="muted" style={{ fontSize: 12 }}>History: {r.history.map((h) => h.event === "resumed" ? `resumed${h.stage ? ` from ${h.stage}` : ""}` : h.event.replace(/_/g, " ")).join(" → ")}</p>}
       <ol className="list" style={{ margin: "8px 0", paddingLeft: 18 }}>{r.stages.map((s) => (
         <li key={s.id}><span style={{ fontWeight: s.status === "running" ? 600 : 400 }}>{s.label}</span> — {STAGE_STATUS[s.status] ?? s.status}{s.status === "running" && s.started_at ? ` · ${elapsed(s.started_at)}` : s.elapsed_s != null ? ` · ${s.elapsed_s < 60 ? `${s.elapsed_s} s` : `${Math.floor(s.elapsed_s / 60)} min ${s.elapsed_s % 60} s`}` : ""}{s.note ? <div className="muted" style={{ fontSize: 12 }}>{s.note}</div> : null}{s.error?.message ? <div className="callout block">{s.error.message}</div> : null}</li>))}</ol>
       {r.plan.evaluated != null && <p className="ink2">Looked at {r.plan.evaluated} of {r.plan.pool_size} candidate moments{r.clips.length ? `; ${r.clips.length} passed the checks and ${r.clips.length === 1 ? "became a clip" : "became clips"}.` : "."}</p>}
@@ -225,16 +243,17 @@ function ProductionCard({ id, sources, go }: { id: string; sources: SourceRow[];
   const [sid, setSid] = useState(""), [rd, setRd] = useState<Readiness | null>(null), [runs, setRuns] = useState<ProductionRunView[]>([]), [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState(false);
   const [n, setN] = useState(3), [mn, setMn] = useState(""), [mx, setMx] = useState(""), [dir, setDir] = useState(""), [label, setLabel] = useState("");
   const [mode, setMode] = useState<"clean" | "story">("clean"), [sv, setSv] = useState(true), [sa, setSa] = useState(true);
+  const [ed, setEd] = useState<"claude" | "local">("claude"), [share, setShare] = useState(false), [basis, setBasis] = useState("");
   const src = sid || authorised[0]?.id || sources[0]?.id || "";
   const load = useCallback(() => {
-    get<Readiness>(`/api/campaigns/${id}/production-readiness${src ? `?source_id=${src}` : ""}`).then(setRd).catch(() => setRd(null));
+    get<Readiness>(`/api/campaigns/${id}/production-readiness?editorial=${ed}${src ? `&source_id=${src}` : ""}`).then(setRd).catch(() => setRd(null));
     get<{ runs: ProductionRunView[] }>(`/api/productions?campaign_id=${id}`).then((r) => setRuns(r.runs)).catch(() => setRuns([]));
-  }, [id, src]);
+  }, [id, src, ed]);
   useEffect(load, [load]);
   useLive(load);
   const start = async () => {
     setBusy(true); setErr(null);
-    try { await post(`/api/campaigns/${id}/productions`, { source_id: src, target_count: n, direction: dir, label, edit_mode: mode, ...(mode === "story" ? { story_visuals: sv, story_audio: sa } : {}), ...(mn ? { duration_min_s: Number(mn) } : {}), ...(mx ? { duration_max_s: Number(mx) } : {}) }); load(); } catch (e) { setErr(errText(e)); } finally { setBusy(false); }
+    try { await post(`/api/campaigns/${id}/productions`, { source_id: src, target_count: n, direction: dir, label, edit_mode: mode, editorial: ed, ...(ed === "claude" ? { share_transcript: { confirmed: share, basis } } : {}), ...(mode === "story" ? { story_visuals: sv, story_audio: sa } : {}), ...(mn ? { duration_min_s: Number(mn) } : {}), ...(mx ? { duration_max_s: Number(mx) } : {}) }); load(); } catch (e) { setErr(errText(e)); } finally { setBusy(false); }
   };
   return (
     <div className="card" aria-labelledby="prod-h">
@@ -255,6 +274,16 @@ function ProductionCard({ id, sources, go }: { id: string; sources: SourceRow[];
             <div><label className="lbl" htmlFor="p-mx">Longest (seconds)</label><input id="p-mx" className="field num" type="number" min={10} placeholder="default" value={mx} onChange={(e) => setMx(e.target.value)} style={{ width: 110 }} /></div>
           </div>
           <p className="muted" style={{ fontSize: 12 }}>This is a target, not a quota. If fewer moments pass the checks, you get fewer clips.</p>
+          <fieldset aria-label="Who chooses the clips" data-testid="editorial-choice" style={{ border: "1px solid var(--line)", borderRadius: 6, padding: "6px 10px" }}>
+            <legend className="lbl">Who chooses the clips</legend>
+            <label style={{ display: "flex", gap: 8, alignItems: "flex-start" }}><input type="radio" name="p-ed" checked={ed === "claude"} onChange={() => setEd("claude")} style={{ marginTop: 4 }} /><span><b>Claude, in your Claude Code session</b> <span className="muted">Faster and the better editor so far. The transcript text (never the video) is read by Claude; after the transcript is ready you run one command and the app continues by itself.</span></span></label>
+            <label style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: 4 }}><input type="radio" name="p-ed" checked={ed === "local"} onChange={() => setEd("local")} style={{ marginTop: 4 }} /><span><b>Local models only</b> <span className="muted">Slower (over an hour on a long episode) and weaker so far. Nothing leaves this computer.</span></span></label>
+            {ed === "claude" && <div style={{ marginTop: 6, display: "grid", gap: 6 }}>
+              <label style={{ display: "flex", gap: 8, alignItems: "flex-start" }}><input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} style={{ marginTop: 4 }} /><span>I confirm that sharing this source's transcript text with Claude is allowed for this production.</span></label>
+              <div><label className="lbl" htmlFor="p-basis">Why it is allowed (a short sentence, kept with the production)</label><input id="p-basis" className="field" maxLength={300} value={basis} onChange={(e) => setBasis(e.target.value)} placeholder="For example: the campaign brief invites clips of this public episode" /></div>
+            </div>}
+            <p className="muted" style={{ fontSize: 12, marginTop: 6 }}>Look: <b>Business &amp; Tech</b> template (clean headline above the speaker, readable captions). It is a brand style only; campaign rules such as watermarks and disclosure are handled separately.</p>
+          </fieldset>
           <fieldset aria-label="Edit style" style={{ border: "1px solid var(--line)", borderRadius: 6, padding: "6px 10px" }}>
             <legend className="lbl">Edit style</legend>
             <label style={{ display: "flex", gap: 8, alignItems: "flex-start" }}><input type="radio" name="p-mode" checked={mode === "clean"} onChange={() => setMode("clean")} style={{ marginTop: 4 }} /><span><b>Clean Edit</b> <span className="muted">The cut, captions and headline only. This is what production always made.</span></span></label>
@@ -267,7 +296,7 @@ function ProductionCard({ id, sources, go }: { id: string; sources: SourceRow[];
           </fieldset>
           <div><label className="lbl" htmlFor="p-dir">What should the AI look for? (optional)</label><textarea id="p-dir" className="field" rows={2} maxLength={300} value={dir} onChange={(e) => setDir(e.target.value)} placeholder="For example: moments about buying a first property" /></div>
           <div><label className="lbl" htmlFor="p-label">Label (optional)</label><input id="p-label" className="field" maxLength={60} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="For example: integration test" /></div>
-          <div><button className="btn primary" disabled={busy || !src || (mode === "story" && !sv && !sa)} onClick={start}>Start production</button></div>
+          <div><button className="btn primary" disabled={busy || !src || (mode === "story" && !sv && !sa) || (ed === "claude" && !(share && basis.trim().length >= 10))} onClick={start}>Start production</button>{ed === "claude" && !(share && basis.trim().length >= 10) && <span className="muted" style={{ marginLeft: 8, fontSize: 12 }}>Confirm sharing and say why (or choose local models) to start.</span>}</div>
         </div>)}
       {err && <div className="callout block" role="alert" style={{ marginTop: 8 }}>{err}</div>}
       <ManualDraftCard id={id} sources={sources} go={go} />

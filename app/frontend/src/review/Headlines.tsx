@@ -22,7 +22,7 @@ export function HeadlineOptions({ set, onUse, busy, useLabel }: { set: HeadlineS
           </div>
           <div className="row2" style={{ marginTop: 6 }}>
             <span className="tag plain">{APPROACH_LABEL[o.approach] ?? o.approach}</span>
-            {o.recommended && <span className="tag ai" title="The local model's pick. It is advice, not a prediction of views.">AI pick</span>}
+            {o.recommended && <span className="tag ai" title="The model's pick. It is advice, not a prediction of views.">{set.model?.startsWith("claude") ? "Claude's favorite" : "AI pick"}</span>}
             <span className={STATE_TAG[o.state].cls}>{STATE_TAG[o.state].label}{o.rendered_in.length ? ` (v${o.rendered_in.join(", v")})` : ""}</span>
           </div>
           {o.why && <p className="muted" style={{ marginTop: 6, fontSize: 12.5 }}>{o.why}</p>}
@@ -30,7 +30,7 @@ export function HeadlineOptions({ set, onUse, busy, useLabel }: { set: HeadlineS
           {o.warnings.map((w, n) => <div key={n} className="callout" style={{ marginTop: 6, fontSize: 12.5 }}>{w}</div>)}
         </li>
       ))}
-      {set.options.length < 3 && <li className="muted" style={{ fontSize: 12.5 }}>Only {set.options.length} option{set.options.length === 1 ? "" : "s"} passed the checks. {set.rejected.length} were rejected for being unsupported, too long or too similar.</li>}
+      {set.options.length < (set.model?.startsWith("claude") ? 5 : 3) && <li className="muted" style={{ fontSize: 12.5 }}>Only {set.options.length} option{set.options.length === 1 ? "" : "s"} passed the checks. {set.rejected.length} were rejected for being unsupported, too long or too similar.</li>}
     </ul>
   );
 }

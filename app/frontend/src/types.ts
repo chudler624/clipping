@@ -5,7 +5,17 @@ export type Version = {
   id: string; number: number; kind: "import" | "revision" | "story_edit"; story?: StoryVersion | null; parent_version_id: string | null; headline: string; duration_s: number; source_start: number; source_end: number;
   start_k: number; end_k: number; sha256: string; created_at: string; media_url: string; approval: Approval; summary: Summary; operations: Op[]; review_flags: { code: string; text: string }[];
   change_note: string; first_line: string | null; last_line: string | null; revision_id: string | null; watermark?: VersionWatermark;
+  provenance?: Provenance | null; recommendations?: Recommendation[] | null; editorial_notes?: Record<string, string> | null; render_wall_s?: number | null;
 };
+export type Provenance = {
+  contract: string; transcription?: { component: string; model?: string; device?: string; reused?: boolean }; candidates?: { component: string; n?: number; note?: string };
+  selection: { by: "claude" | "local" | "owner"; runner?: string; model?: string; model_declared?: string; prompt_version?: string; origin?: string; local_candidate_id?: number | null; candidate_id?: number | null; attempt?: number; rank?: number;
+    reused_from?: { run_id: string; attempt: number }; reported_duration_s?: number | null; reported_tokens?: number | null };
+  boundaries?: { proposed?: Record<string, number>; validated_plan?: { start_s: number; end_s: number; duration_s: number }; adjusted_by?: string };
+  headline?: { by: string; model?: string; model_declared?: string; favorite_used?: boolean; substituted?: { claude_favorite: string | null; reason: string; used: string } };
+  render?: { preset?: string }; verification?: { component: string }; assessment?: { model: string; rubric: string }; revised_by?: { revision_id?: string | null; operations?: unknown[]; kind?: string };
+};
+export type Recommendation = { kind: string; what: string; at_s: number | null; why: string; status: "applied" | "awaiting_owner" | "unsupported" | "blocked"; detail: string; technique_id?: string; asset_id?: string };
 export type Op = { op: string; args: Record<string, unknown>; source: string; resolved: { note?: string } };
 export type Warning = { code: string; kind: string; blocking: boolean; text: string };
 export type Issue = { kind: string; text: string; suggestions: string[]; clause: string };
@@ -95,13 +105,17 @@ export type Requirements = { version: number | null; version_id: string | null; 
 
 export type SourceRow = { id: string; title: string; path: string; duration_s: number | null; width: number | null; height: number | null; sha256: string | null; origin: string | null; origin_url: string | null; authorized: boolean; authorization_note: string | null; authorized_at: string | null };
 export type PubWarning = { id: string; label: string; text: string };
-export type Readiness = { can_start: boolean; missing: string[]; warnings?: PubWarning[]; source_id?: string | null; cached_transcript?: boolean; cached_note?: string | null; note?: string };
+export type Readiness = { can_start: boolean; editorial?: string; missing: string[]; warnings?: PubWarning[]; source_id?: string | null; cached_transcript?: boolean; cached_note?: string | null; note?: string };
+export type EditorialView = { mode: "claude"; status: string; command: string | null; repo: string | null; data_dir: string | null; pack_sha256: string | null; attempts: number; accepted_attempt: number | null;
+  last_attempt: { n: number; at: string; model_declared: string; valid: boolean; errors: string[]; warnings: string[]; reused_from?: { run_id: string; attempt: number } | null; reported_duration_s?: number | null; reported_tokens?: number | null } | null;
+  reusable?: { run_id: string; attempt: number; model: string } | null; sharing?: { confirmed: boolean; basis: string } | null };
 export type RunStage = { id: string; label: string; status: string; started_at: string | null; elapsed_s: number | null; note?: string | null; error?: { message?: string } | null };
 export type RunClip = { clip_id: string; code: string; job_id: string; version_id?: string | null; status: string; error?: { message?: string } | null; has_headline_options: boolean; headline?: string; story?: { state: "planning" | "rendering" | "ready" | "nothing" | "no_plan" | "failed"; detail: string; plan_id?: string; version_id?: string } | null; near_miss?: { path?: string; recommendation?: string; flags?: { code: string; detail?: string }[]; original_reason?: string } | null };
 export type ProductionRunView = {
   id: string; campaign_id: string; status: string; stage: string | null; label: string; config: Record<string, unknown>; created_at: string; finished_at: string | null;
   prepared_reused: boolean; prepared_note: string | null; stages: RunStage[]; clips: RunClip[]; skipped: { candidate_id?: number; reason?: string; detail?: string }[];
   error: { code?: string; message?: string; stage?: string } | null; source: SourceRow; plan: { evaluated: number | null; pool_size: number | null; rejected: { candidate_id: number; reason: string }[] }; outcome: "no_clips" | "near_misses_only" | null;
+  editorial?: EditorialView | null; history?: { at?: string; event: string; stage?: string; reason?: string }[];
   near_misses?: { offered: number; rendered: number; deferred: number; excluded: number; note: string; fix_required: { candidate_id: number; headline: string; mandatory: { code: string; detail?: string }[] }[]; infrastructure: { candidate_id: number; why: string }[] } | null;
 };
 

@@ -434,7 +434,8 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
                 "created_at": v.created_at.isoformat(), "media_url": f"/media/versions/{v.id}", "approval": S.approval_state(s, v.id), "summary": S.check_summary(rows),
                 "operations": meta.get("operations", []), "review_flags": meta.get("review_flags", []), "change_note": meta.get("change_note", ""),
                 "first_line": (meta.get("plan") or {}).get("first_line"), "last_line": (meta.get("plan") or {}).get("last_line"), "revision_id": meta.get("revision_id"),
-                "preset": spec.get("preset"), "story": story_summary(meta, s, v.id), "watermark": WMK.review_card(s, v)}
+                "preset": spec.get("preset"), "story": story_summary(meta, s, v.id), "watermark": WMK.review_card(s, v),
+                "provenance": meta.get("provenance"), "recommendations": meta.get("advisory"), "editorial_notes": meta.get("editorial_notes"), "render_wall_s": meta.get("render_wall_s")}
 
     def story_summary(meta: dict, s=None, version_id: str | None = None):
         se = meta.get("story_edit")

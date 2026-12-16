@@ -9,6 +9,7 @@ import { RevisionPanel } from "./Revision";
 import { HeadlineStudio } from "./Headlines";
 import { ScoreTab } from "./Score";
 import { StoryTab } from "./Story";
+import { ProvenancePanel, RecommendationsPanel } from "./Provenance";
 
 type Common = { detail: ClipDetail; view: Version; refresh: () => void };
 
@@ -119,11 +120,12 @@ export default function Inspector(p: Common & { time: number; seek: (t: number, 
     <aside className="inspector" aria-label="Inspector">
       <Tabs.Root value={p.tab} onValueChange={p.setTab} style={{ display: "flex", flexDirection: "column", minHeight: 0, flex: 1 }}>
         <Tabs.List className="tabs" aria-label="Inspector sections">
-          {[["notes", "Notes"], ["headlines", "Headlines"], ["story", "Story"], ["transcript", "Transcript"], ["score", "Score"], ["checks", "Checks"], ["campaign", "Campaign"]].map(([v, l]) => <Tabs.Trigger key={v} value={v}>{l}</Tabs.Trigger>)}
+          {[["notes", "Notes"], ["headlines", "Headlines"], ["story", "Story"], ["origin", "Origin"], ["transcript", "Transcript"], ["score", "Score"], ["checks", "Checks"], ["campaign", "Campaign"]].map(([v, l]) => <Tabs.Trigger key={v} value={v}>{l}</Tabs.Trigger>)}
         </Tabs.List>
         <Tabs.Content value="notes" style={{ display: "flex", flexDirection: "column", minHeight: 0, flex: 1, overflow: "auto" }}><NotesTab {...p} /></Tabs.Content>
         <Tabs.Content value="headlines" style={{ minHeight: 0, flex: 1, overflow: "auto" }}><HeadlineStudio detail={p.detail} view={p.view} refresh={p.refresh} openRevision={() => p.setTab("notes")} /></Tabs.Content>
         <Tabs.Content value="story" style={{ minHeight: 0, flex: 1, overflow: "auto" }}><StoryTab detail={p.detail} view={p.view} refresh={p.refresh} seek={p.seek} openVersion={p.openVersion} compare={p.compare} /></Tabs.Content>
+        <Tabs.Content value="origin" style={{ minHeight: 0, flex: 1, overflow: "auto" }}><div className="tabbody"><ProvenancePanel view={p.view} /><RecommendationsPanel view={p.view} /></div></Tabs.Content>
         <Tabs.Content value="transcript" style={{ minHeight: 0, flex: 1, overflow: "auto" }}><TranscriptTab {...p} /></Tabs.Content>
         <Tabs.Content value="score" style={{ minHeight: 0, flex: 1, overflow: "auto" }}><ScoreTab detail={p.detail} view={p.view} refresh={p.refresh} /></Tabs.Content>
         <Tabs.Content value="checks" style={{ minHeight: 0, flex: 1, overflow: "auto" }}><ChecksTab {...p} /></Tabs.Content>
