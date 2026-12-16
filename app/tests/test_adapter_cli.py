@@ -92,3 +92,46 @@ def test_adapter_reproduces_the_production_p05_render_byte_for_byte_and_leaves_o
     # a second attempt at the same folder is refused, not overwritten
     code, lines = run("render-version", f, tmp_path)
     assert code == 2 and lines[-1]["error"]["code"] == "out_dir_exists"
+
+
+def _words(text, t0):
+    """Whole-word transcript segment with word timestamps (what faster-whisper writes)."""
+    out, t = [], t0
+    for w in text.split():
+        out.append({"start": round(t, 2), "end": round(t + 0.3, 2), "word": w, "p": 1.0})
+        t += 0.35
+    return out
+
+
+def _dynamic_profile(tmp_path, run="run_aaaaaaaaaa", watermark=None, with_files=False):
+    """A production profile as production.write_profile writes it for a NON-Serhant campaign: no watermark image list in the spec."""
+    d = tmp_path / "productions" / run
+    prepared = d / "engine" / "ep" / "prepared"
+    prepared.mkdir(parents=True)
+    segs, t = [], 0.5
+    for text in ["The reason investors avoid this market is fear.", "They think the giant would destroy them.", "That is the whole story."]:
+        w = _words(text, t)
+        segs.append({"start": w[0]["start"], "end": w[-1]["end"], "text": text, "words": w})
+        t = w[-1]["end"] + 1.0
+    (prepared / "transcript.json").write_text(json.dumps({"model": "t", "backend": "t", "language": "en", "offset": 0, "duration": t, "segments": segs}))
+    wm = {"required": "no watermark is added to this version", "rule": "unknown", "treatment": "none"}
+    spec = {"campaign_id": "test-campaign", "title": "Test", "caption_required": [], "platforms": ["Instagram"], "watermark": wm, "engagement": {}, "pay": {}}
+    (d / "campaign-spec.json").write_text(json.dumps(spec))
+    (tmp_path / "src.mp4").write_bytes(b"not a real video")
+    (d / "preset.yaml").write_text("min_seconds: 5\n")
+    prof = {"campaign_key": "test-campaign", "episode_id": "ep", "prepared": str(prepared), "campaign_spec": str(d / "campaign-spec.json"), "source_video": str(tmp_path / "src.mp4"),
+            "presets": {"serhant-v4": str(d / "preset.yaml")}, "wm_y_center": 0.72, "watermark": watermark if watermark is not None else {"treatment": "none"},
+            "disclosure": {"overlay_text": None}, "out_root": str(d / "engine"), "plan_bounds": [5.0, 60.0], "glossary": {}, "brief": "b", "notes": "n"}
+    (d / "profile.json").write_text(json.dumps(prof))
+    return run
+
+
+def test_sentences_command_works_for_a_non_serhant_production_profile(tmp_path):
+    """Regression (Doctorow run_baaa46f67e): `sentences` crashed with KeyError 'files' for every campaign whose spec has no watermark image list."""
+    run = _dynamic_profile(tmp_path)
+    out = tmp_path / "work" / "s.json"
+    out.parent.mkdir()
+    p = subprocess.run([str(PY), "-m", "engine_adapter", "sentences", "--profile", run, "--storage-root", str(tmp_path), "--out", str(out)], cwd=APP, capture_output=True, text=True, timeout=120)
+    assert p.returncode == 0, p.stdout[-400:] + p.stderr[-600:]
+    d = json.loads(out.read_text())
+    assert len(d["sentences"]) == 3 and d["sentences"][1]["text"].startswith("They think")

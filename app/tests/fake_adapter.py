@@ -63,6 +63,6 @@ else:
     checks = [{"id": "file.gate", "title": "gate", "severity": "mandatory", "status": "fail" if "badcheck" in h.lower() else "pass", "detail": "", "evidence": {}},
               {"id": "audio.loudness", "title": "loud", "severity": "advisory", "status": "pass", "detail": "", "evidence": {}}]
     Path(req["out_file"]).parent.mkdir(parents=True, exist_ok=True)
-    Path(req["out_file"]).write_text("{}")
+    Path(req["out_file"]).write_text(json.dumps({"expected": req["expected"]}))     # tests read what the worker asked to verify
     emit({"event": "result", "status": "verified", "sha256": sha, "checks": checks,
           "summary": {"mandatory_failed": int("badcheck" in h.lower()), "advisory_flags": 0, "unchecked": 0, "approvable": "badcheck" not in h.lower()}})

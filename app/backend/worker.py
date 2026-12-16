@@ -305,7 +305,9 @@ class Worker:
         req = {"contract": "engine-adapter/1", "command": "verify-version", "request_id": job.id, "profile": data["profile"], "mp4": data["mp4"], "engine_dir": data["engine_dir"],
                "out_file": str(out_file), "expected": {"duration_s": data["dur"], "headline": data["headline"], "start_k": data["spec"]["start_k"], "end_k": data["spec"]["end_k"],
                                                         "first_line": data["first"], "last_line": data["last"], "plan_start": data["start"], "plan_end": data["end"],
-                                                        "speech_clipped": data["plan"].get("speech_clipped"), "caption_fixes": data["spec"].get("caption_fixes") or []},
+                                                        "speech_clipped": data["plan"].get("speech_clipped"), "caption_fixes": data["spec"].get("caption_fixes") or [],
+                                    **({"watermark": data["spec"]["watermark"]} if data["spec"].get("watermark") else {}),
+                                    **({"disclosure": data["spec"]["disclosure"]} if data["spec"].get("disclosure") is not None else {})},
                "prefs": self.settings.owner_prefs}
         res = self.run_adapter("verify-version", req, job.id, f"{job.id}-verify")
         if res.get("status") != "verified":

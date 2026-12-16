@@ -78,3 +78,31 @@ def test_interrupted_job_is_retried_in_a_clean_folder(session, seeded, settings,
 
 def test_nothing_to_do_returns_false(worker):
     assert worker.tick() is False
+
+
+def test_manual_reverify_passes_the_versions_watermark_and_disclosure_blocks(session, seeded, settings, worker):
+    """Regression: `verify_version` omitted the watermark/disclosure blocks, so re-verifying a no-watermark (non-Serhant) version crashed in load_engine."""
+    from conftest import make_mp4
+    mp4 = settings.versions_dir / "ver_nowm" / "clip.mp4"
+    sha = make_mp4(mp4, b"nowatermark")
+    v = S.register_version(session, clip_id="clp_1", version_id="ver_nowm", kind="production", parent_version_id=None,
+                           spec={**seeded["spec"], "watermark": {"treatment": "none"}, "disclosure": {"overlay_text": None}}, preset="serhant-v4", profile="serhant-v35",
+                           mp4_path=str(mp4), engine_dir=None, sha256=sha, nbytes=11, duration_s=33.0, source_start=0.0, source_end=33.35, meta={})
+    session.commit()
+    j = S.enqueue_job(session, kind="verify_version", resource="cpu", key="verify:t:1", subject=("version", v.id), payload={"version_id": v.id})
+    session.commit()
+    assert worker.tick() is True
+    session.expire_all()
+    assert session.get(models.Job, j.id).status == "succeeded"
+    seen = json.loads(next((settings.work_dir / "verify").glob(f"{v.id}-*.json")).read_text())["expected"]
+    assert seen["watermark"] == {"treatment": "none"} and seen["disclosure"] == {"overlay_text": None}
+
+
+def test_manual_reverify_of_a_version_without_those_blocks_is_unchanged(session, seeded, settings, worker):
+    v = seeded["v1"]
+    j = S.enqueue_job(session, kind="verify_version", resource="cpu", key="verify:t:2", subject=("version", v.id), payload={"version_id": v.id})
+    session.commit()
+    assert worker.tick() is True
+    session.expire_all()
+    seen = json.loads(next((settings.work_dir / "verify").glob(f"{v.id}-*.json")).read_text())["expected"]
+    assert "watermark" not in seen and "disclosure" not in seen

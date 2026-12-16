@@ -95,6 +95,9 @@ def load_engine(profile_id: str, runtime_spec_path: Path, wm: dict | None = None
     prof = get_profile(profile_id)
     if prof.get("dynamic"):
         require_prepared(prof, profile_id)
+    if wm is None:
+        # every entry point (sentences, render, verify, stages) must bind the production's own watermark treatment; the Serhant profile has none, so it keeps its historical path
+        wm = prof.get("watermark")
     sys.path[:0] = [str(PROJECT_ROOT), str(PROJECT_ROOT / "scripts")]
     import serhant_run as SR
     bind_profile(SR, prof)

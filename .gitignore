@@ -266,3 +266,6 @@ app/e2e/shots-samsung-*/
 app/e2e/promising-*-state.json
 app/e2e/shots-smoke-*/
 app/e2e/shots-watermark-ui/
+
+# per-instance data directories (databases, media, session tokens) are never committed
+app/data-*/
