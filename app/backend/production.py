@@ -125,7 +125,7 @@ def publication_warnings(session, campaign_id: str) -> list[dict]:
     return out
 
 
-def readiness(session, settings: Settings, campaign_id: str, source_id: str | None = None, installed_models=None) -> dict:
+def readiness(session, settings: Settings, campaign_id: str, source_id: str | None = None, installed_models=None, editorial: str = "local") -> dict:
     c = session.get(M.Campaign, campaign_id)
     missing: list[str] = []
     sources = list(session.execute(select(M.Source).where(M.Source.campaign_id == campaign_id)).scalars())
@@ -151,17 +151,23 @@ def readiness(session, settings: Settings, campaign_id: str, source_id: str | No
             models = O.installed_models()
         except Exception:
             models = None
+    local_problems = []
     if models is None:
-        missing.append("The local AI model server (Ollama) is not reachable, so moments cannot be chosen.")
+        local_problems.append("The local AI model server (Ollama) is not reachable" + (", so moments cannot be chosen." if editorial != "claude" else "."))
     else:
         for m in REQUIRED_MODELS:
             if not any(x == m or x.startswith(m) for x in models):
-                missing.append(f"The local model {m} is not installed.")
+                local_problems.append(f"The local model {m} is not installed.")
+    extra_warnings = []
+    if editorial == "claude":              # Claude chooses the moments, so the local planner is not needed; the local models only help with scoring and reading revision requests
+        extra_warnings = [{"id": "local.models", "label": "Local models limited", "text": p + " Clips can still be made; editorial scores and natural-language revisions will be limited until it is fixed."} for p in local_problems]
+    else:
+        missing += local_problems
     active = session.execute(select(M.ProductionRun).where(M.ProductionRun.campaign_id == campaign_id, M.ProductionRun.status.in_(OPEN))).scalars().first()
     if active:
         missing.append(f"A production is already running for this campaign ({active.id}).")
     cached = find_cached_prepared(session, src) if src and src.authorized else None
-    return {"can_start": not missing, "missing": missing, "warnings": publication_warnings(session, campaign_id), "source_id": src.id if src else None, "kit_built_in": k["built_in"],
+    return {"can_start": not missing, "missing": missing, "warnings": publication_warnings(session, campaign_id) + extra_warnings, "editorial": editorial, "source_id": src.id if src else None, "kit_built_in": k["built_in"],
             "cached_transcript": bool(cached), "cached_note": cached[1] if cached else None,
             "note": "Transcribing a new source takes several minutes; choosing moments and planning takes several more, and only one GPU job runs at a time."}
 
@@ -279,7 +285,7 @@ def start(session, settings: Settings, campaign_id: str, source_id: str, config:
     src = session.get(M.Source, source_id)
     if not c or not src or src.campaign_id != campaign_id:
         raise ProductionError("not_found", "No such campaign or source.")
-    r = readiness(session, settings, campaign_id, source_id, installed_models)
+    r = readiness(session, settings, campaign_id, source_id, installed_models, editorial=config.get("editorial", "local"))
     if not r["can_start"]:
         raise ProductionError("not_ready", "Production cannot start yet: " + " ".join(r["missing"]), missing=r["missing"])
     cfg = clean_config(session, campaign_id, config)
@@ -402,6 +408,28 @@ def resume(session, run_id: str) -> dict:
     audit(session, "production.resumed", "production", run.id, {k: v for k, v in entry.items() if k != "previous_error"})
     session.flush()
     return out
+
+
+def use_local_editorial(session, run_id: str) -> M.ProductionRun:
+    """The owner's explicit choice, when Claude is unavailable: choose the clips with the engine's own local planner instead (slower, weaker record). The run is relabelled so every clip it
+    makes says it was chosen locally. Never done automatically."""
+    run = session.get(M.ProductionRun, run_id)
+    if not run:
+        raise ProductionError("not_found", "No such production.")
+    if run.status != AWAITING:
+        raise ProductionError("not_switchable", f"This production is {run.status}; it can be switched to local editorial only while it waits for Claude.")
+    cfg = json.loads(run.config_json)
+    cfg["editorial"] = "local"
+    cfg.pop("share_transcript", None)
+    run.config_json = canon(cfg)
+    res = json.loads(run.result_json or "{}")
+    res["mode"] = "local"
+    res.setdefault("history", []).append({"event": "switched_to_local_editorial", "reason": "owner chose local editorial while waiting for Claude"})
+    run.result_json = canon(res)
+    run.status, run.stage = "queued", "select"
+    audit(session, "production.switched_to_local", "production", run.id, {})
+    enqueue_stage(session, run, "select")
+    return run
 
 
 def fail_run(session, run_id: str, error: dict) -> None:

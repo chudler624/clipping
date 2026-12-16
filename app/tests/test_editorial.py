@@ -383,3 +383,41 @@ def test_once_clips_exist_the_same_footage_asks_claude_again_because_the_moments
     assert run2.status == EL.AWAITING and EL.find_reusable(session, run2) is None
     pack = json.loads((EL.editorial_dir(settings, r2.id) / "input.json").read_text(encoding="utf-8"))
     assert [p["clip"] for p in pack["already_produced"]] == ["G01", "G02"]
+
+
+def test_switching_to_local_editorial_is_an_explicit_owner_choice_and_relabels_the_run(session, settings, factory, world):
+    run = start_claude(session, settings, world); session.commit()
+    w = Worker(settings, factory); drain(w, session)
+    PR.use_local_editorial(session, run.id); session.commit()
+    run = session.get(models.ProductionRun, run.id)
+    cfg = json.loads(run.config_json)
+    assert cfg["editorial"] == "local" and "share_transcript" not in cfg and run.stage == "select" and run.status == "queued"
+    assert json.loads(run.result_json)["history"][-1]["event"] == "switched_to_local_editorial"
+    drain(w, session)
+    assert session.get(models.ProductionRun, run.id).status == "completed"
+    v = S.current_version(session, session.query(models.Clip).first().id)
+    assert v.meta["provenance"]["selection"]["by"] == "local"                                  # never labelled Claude
+    with pytest.raises(PR.ProductionError): PR.use_local_editorial(session, run.id)           # only while waiting for Claude
+
+
+def test_the_start_endpoint_passes_the_claude_choice_and_sharing_confirmation_through(tmp_path):
+    import sys as _s
+    from fastapi.testclient import TestClient
+    from backend.main import create_app
+    from backend.security import COOKIE
+    from backend.settings import Settings
+    st = Settings(data_dir=tmp_path / "d"); st.ensure_dirs(); st.adapter_cmd = FAKE
+    a = create_app(st)
+    a.state.prober = PROBE; a.state.installed_models = lambda: []
+    with a.state.factory() as s:
+        s.add(models.Campaign(id="cmp_n", key="acme", name="Acme")); s.commit()
+    f = tmp_path / "ep.mp4"; make_mp4(f, b"bytes")
+    c = TestClient(a, base_url="http://127.0.0.1:8765"); c.cookies.set(COOKIE, a.state.token)
+    H = {"x-clipops": "1"}
+    sid = c.post("/api/campaigns/cmp_n/sources", headers=H, json={"path": str(f)}).json()["id"]
+    c.post(f"/api/sources/{sid}/authorize", headers=H, json={"note": "Owner supplied this file for the campaign"})
+    bad = c.post("/api/campaigns/cmp_n/productions", headers=H, json={"source_id": sid, "editorial": "claude"})
+    assert bad.status_code == 400 and bad.json()["error"]["code"] == "share_required"
+    ok = c.post("/api/campaigns/cmp_n/productions", headers=H, json={"source_id": sid, "editorial": "claude", "share_transcript": SHARE})
+    assert ok.status_code == 201, ok.text
+    assert ok.json()["config"]["editorial"] == "claude" and ok.json()["config"]["brand"] == "business-tech-v1" and ok.json()["stages"][2]["id"] == "editorial"

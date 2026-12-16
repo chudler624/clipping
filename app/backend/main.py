@@ -179,6 +179,9 @@ class ProductionIn(BaseModel):
     story_audio: bool = True
     include_near_misses: bool = True
     near_miss_max: int = 6
+    editorial: str = "local"                          # "claude" = the owner's Claude Code session chooses the clips (needs share_transcript); "local" = the engine's own planner
+    share_transcript: dict | None = None             # {"confirmed": true, "basis": "..."}: required for editorial=claude
+    brand: str | None = None
 
 
 class FeedbackIn(BaseModel):
@@ -685,9 +688,9 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
         return PR.source_dict(PR.authorize_source(s, source_id, body.note))
 
     @app.get("/api/campaigns/{campaign_id}/production-readiness")
-    def production_readiness(campaign_id: str, source_id: str | None = None, s=Depends(db)):
+    def production_readiness(campaign_id: str, source_id: str | None = None, editorial: str = "local", s=Depends(db)):
         if not s.get(M.Campaign, campaign_id): return no_campaign()
-        return PR.readiness(s, settings, campaign_id, source_id, installed_models=app.state.installed_models())
+        return PR.readiness(s, settings, campaign_id, source_id, installed_models=app.state.installed_models(), editorial="claude" if editorial == "claude" else "local")
 
     @app.post("/api/campaigns/{campaign_id}/productions", status_code=201)
     def start_production(campaign_id: str, body: ProductionIn, s=Depends(db)):
@@ -711,6 +714,19 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
     @app.post("/api/productions/{run_id}/cancel")
     def cancel_production(run_id: str, s=Depends(db)):
         return PR.run_view(s, PR.cancel(s, run_id))
+
+    @app.post("/api/productions/{run_id}/editorial/reuse")
+    def reuse_editorial(run_id: str, s=Depends(db)):
+        from . import editorial as EL
+        r = EL.reuse(s, settings, run_id)
+        s.flush()
+        return {**r, "production": PR.run_view(s, s.get(M.ProductionRun, run_id))}
+
+    @app.post("/api/productions/{run_id}/editorial/use-local")
+    def use_local_editorial(run_id: str, s=Depends(db)):
+        PR.use_local_editorial(s, run_id)
+        s.flush()
+        return PR.run_view(s, s.get(M.ProductionRun, run_id))
 
     @app.post("/api/productions/{run_id}/resume")
     def resume_production(run_id: str, s=Depends(db)):
