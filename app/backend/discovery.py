@@ -172,7 +172,7 @@ def rank(o: dict) -> dict:
     """0-100 over only what could be assessed. Components: interest fit (owner's stated interests), payout rate, budget headroom, freshness, requirement clarity (needs the detail page).
     Each component states its evidence; what could not be assessed is listed and NOT scored. This is a priority for human attention, not a prediction of earnings or approval."""
     f = o.get("fields") or {}
-    comps, unknown = [], []
+    comps, unknown = [], ["deadline (the listing does not show one: check the campaign page)"]
     pts, hits = interest_fit(o)
     if hits or o.get("category"):
         comps.append({"key": "interest", "label": "Fits your interests", "points": pts, "max": 30, "short": "fits your interests (" + ", ".join(hits) + ")" if hits else "", "evidence": ("matches: " + ", ".join(hits)) if hits else f"category \"{o.get('category')}\" does not match business, entrepreneurship, technology, AI, podcasts, interviews or informational content"})

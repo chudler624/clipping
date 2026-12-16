@@ -1,6 +1,7 @@
 # BRAND TEMPLATE 'business-tech-v1' (pilot, 2026-12-15). A reusable look for business and tech interview clips. It is a BRAND template, not campaign rules:
 #  - no campaign watermark and no campaign wording live here (watermark treatment and disclosure wording are written per campaign by the app; campaign rules always win);
 #  - derived from campaign-serhant-v4.yaml (which stays unchanged): same face tracking, same layout band that keeps the headline above the speaker's head, same silence tightening and encoder;
+#  - checked on real rendered frames (Doctorow, 2026-12-15): headline sits above the head; captions were moved from 0.675 to 0.78 because at 0.675 they crossed the speaker's eyes on a low-framed source;
 #  - changed: Segoe UI Bold headline on a deep navy box (no red), sentence-case captions in Arial Black with a sky-blue highlight, slightly smaller type, calmer outline.
 # Fonts are Windows system fonts (static files: libass ignores variable fonts). Nothing here is purchased or downloaded.
 whisper_model: large-v3-turbo
@@ -40,7 +41,7 @@ captions:
   words_per_line: 3
   max_chars: 16
   pause_break: 0.3
-  position_y: 0.675         # SERHANT v4 (v3: 0.62): caption bottom at 67.5% height: below the chin, above the watermark
+  position_y: 0.78   # business-tech-v1: caption bottom at 78% (below the chin on real frames, above the platforms' bottom bar); checked on rendered frames
   color: "#FFFFFF"
   highlight_color: "#38BDF8"
   keyword_color: "#38BDF8"

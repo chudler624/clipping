@@ -1231,6 +1231,23 @@ def create_app(settings: Settings | None = None, extra_hosts: tuple[str, ...] = 
 
 
 
+    @app.get("/media/versions/{version_id}/download")
+    def private_download(version_id: str, s=Depends(db)):
+        """A private copy of exactly this version for your own review. The file is re-hashed against the version's recorded SHA-256 first (409 if it differs) and the name says it is not for posting.
+        This is separate from the Ready to Post export, which stays the only post-ready path."""
+        v = s.get(M.ClipVersion, version_id)
+        if not v:
+            return JSONResponse({"error": {"code": "not_found", "message": "No such version."}}, status_code=404)
+        p = Path(v.mp4_path).resolve()
+        if p.suffix.lower() != ".mp4" or not any(p.is_relative_to(r) for r in settings.media_roots()) or not p.is_file():
+            return JSONResponse({"error": {"code": "not_found", "message": "That file is not available."}}, status_code=404)
+        if S.sha256_file(p) != v.sha256:
+            return JSONResponse({"error": {"code": "file_changed", "message": "The file's hash no longer matches the recorded version, so it was not handed over."}}, status_code=409)
+        clip = s.get(M.Clip, v.clip_id)
+        S.audit(s, "version.private_download", "version", v.id, {"sha256": v.sha256, "approval": S.approval_state(s, v.id)["state"]})
+        return FileResponse(p, media_type="video/mp4", headers={"Cache-Control": "no-store", "X-Content-SHA256": v.sha256,
+                                                                "Content-Disposition": f'attachment; filename="{clip.code}-v{v.number}-{v.id}-PRIVATE-NOT-FOR-POSTING.mp4"'})
+
     # ---------------------------------------------------------------- story edit
     @app.get("/api/story/catalog")
     def story_catalog():

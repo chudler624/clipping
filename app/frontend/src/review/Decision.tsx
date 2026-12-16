@@ -26,6 +26,7 @@ export default function Decision({ detail, view, refresh, requestRevision, go }:
       </div>
       {rows.some((r) => r.id.startsWith("discovery.")) && <div className="callout" role="note" aria-label="Near miss"><b>Near miss.</b> The engine's own reviewer vetoed this cut, and it is offered here for your judgement, not as an accepted clip. Its objection{rows.filter((r) => r.id.startsWith("discovery.")).length > 1 ? "s" : ""}: {rows.filter((r) => r.id.startsWith("discovery.")).map((r) => r.detail).join("; ")}. The same technical and campaign checks apply, and approving it means you accept those flags.</div>}
       <div className="banner" role="note"><b>Approving a clip does not publish it.</b> Nothing is posted or submitted from this app. Approval applies to this exact file only.</div>
+      <p style={{ fontSize: 12.5 }}><a className="btn sm" data-testid="private-download" href={`/media/versions/${view.id}/download`} download title="A private copy of exactly this version (v{view.number}), checked against its recorded hash. Its file name says it is not for posting. The Ready to Post export is separate.">Download private copy of v{view.number}</a> <span className="muted">For your own review only. Not a post-ready export.</span></p>
       {ap.state === "approved" && <p className="muted num" style={{ fontSize: 12 }}>Bound to file sha256 {ap.sha256?.slice(0, 16)}…{ap.acknowledged.length ? ` · accepted: ${ap.acknowledged.join(", ")}` : ""}</p>}
       {!open ? (
         <div className="row">

@@ -128,3 +128,25 @@ def test_migrations_create_the_full_schema(settings):
     names = {r[0] for r in con.execute("select name from sqlite_master where type='table'")}
     assert {"clip", "clip_version", "approval", "job", "job_event", "revision_request", "check_result", "comment", "audit_event", "alembic_version"} <= names
     assert con.execute("pragma journal_mode").fetchone()[0] == "wal"
+
+
+def test_private_download_hands_over_exactly_this_version_checked_against_its_hash(client, app):
+    from pathlib import Path
+    import hashlib
+    r = client.get("/media/versions/ver_v1/download")
+    assert r.status_code == 200 and r.headers["content-type"] == "video/mp4" and r.headers["cache-control"] == "no-store"
+    assert "PRIVATE-NOT-FOR-POSTING" in r.headers["content-disposition"] and r.headers["content-disposition"].startswith("attachment") and "ver_v1" in r.headers["content-disposition"]
+    assert hashlib.sha256(r.content).hexdigest() == r.headers["x-content-sha256"]
+    with app.state.factory() as s:
+        v = s.get(models.ClipVersion, "ver_v1")
+        assert hashlib.sha256(r.content).hexdigest() == v.sha256
+        assert s.query(models.AuditEvent).filter_by(action="version.private_download", subject_id="ver_v1").count() == 1
+        Path(v.mp4_path).write_bytes(b"tampered")
+    bad = client.get("/media/versions/ver_v1/download")
+    assert bad.status_code == 409 and bad.json()["error"]["code"] == "file_changed"                 # a changed file is never handed over
+    assert client.get("/media/versions/nope/download").status_code == 404
+
+
+def test_private_download_requires_a_signed_in_session(app):
+    from fastapi.testclient import TestClient
+    assert TestClient(app, base_url="http://127.0.0.1:8765").get("/media/versions/ver_v1/download").status_code == 401

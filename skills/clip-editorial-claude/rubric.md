@@ -46,8 +46,7 @@ or two after a local candidate's start (or before it), move the boundary there.
 For each clip write exactly 5 headlines that are MEANINGFULLY DIFFERENT editorial angles where the clip supports them (a specific surprising fact, a contrarian insight, the stakes or consequence, a curiosity question,
 a strong direct statement; `approach` is one of curiosity, specific_result, story, contrarian, conflict, transformation, practical, stakes, surprising_fact, direct_statement). Not five rewrites of one headline
 (code rejects near-duplicates). Each must be supported by the clip: numbers and names only as spoken, no invented quotes, no unsupported claims, no clickbait ("you won't believe", "watch until the end"), no superlatives
-(best, never, always, everyone, nobody) unless a line says so, understandable to a cold viewer, paying off in the clip. Cite `evidence_k` (sentence numbers inside the clip that state the facts). Prefer at most 8 words /
-56 characters, but this is a preference: the hard limit is the on-screen layout (3 lines of 22 characters). Mark your best one with `favorite_index`. Wording and styling are separate: never mention fonts or layout.
+(best, never, always, everyone, nobody) unless a line says so, understandable to a cold viewer, paying off in the clip. Cite `evidence_k` (sentence numbers inside the clip that state the facts). Prefer at most 8 words, but this is a preference: the hard limit is the on-screen headline box, **2 lines of 22 characters (about 44 characters in all, split at a space)**; the renderer cuts anything longer, so code rejects it. Mark your best one with `favorite_index`. Wording and styling are separate: never mention fonts or layout.
 
 ## 6. Editing recommendations are advisory
 

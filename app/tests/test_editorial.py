@@ -34,7 +34,7 @@ def make_pack(**over):
 def headlines(a, b, k):
     w = WORDS[k % len(WORDS)]
     return [{"text": t, "approach": ap, "evidence_k": [a], "why": "w"} for t, ap in
-            [(f"Why nobody explains {w} clearly", "curiosity"), (f"Investors rarely hear this {w} part", "stakes"), (f"The {w} story is the missing piece", "direct_statement"),
+            [(f"Why nobody explains {w}", "curiosity"), (f"Investors rarely hear this {w} part", "stakes"), (f"The {w} story is missing", "direct_statement"),
              ("Nobody explains it to investors", "contrarian"), (f"A {w} story investors get wrong", "surprising_fact")]]
 
 
@@ -129,15 +129,18 @@ def test_a_failing_favorite_is_replaced_by_the_best_passing_option_and_the_subst
     assert any("favorite failed" in w for w in r["warnings"])
 
 
-def test_word_count_is_advisory_but_the_three_line_layout_is_a_hard_limit():
+def test_word_count_is_advisory_but_the_two_line_headline_box_is_a_hard_limit():
     pack = make_pack()
-    long9 = clip(1, 20, 27); long9["headlines"][0]["text"] = "Why nobody explains the capital story clearly to investors"           # 9 words, 3 lines of 22: allowed with a warning
+    long9 = clip(1, 20, 27); long9["headlines"][0]["text"] = "Why the story is told the same way here"       # 9 words but only 39 characters: fits two lines of 22, so it is a warning at most
     r = EL.validate(pack, answer(pack, long9))
-    assert r["ok"] and r["selection"]["clips"][0]["headline_options"][0]["text"].startswith("Why nobody") and any("preferred" in w for w in r["selection"]["clips"][0]["headline_options"][0]["warnings"] or ["preferred"])
-    huge = clip(1, 20, 27); huge["headlines"][0]["text"] = "Why nobody ever explains the capital story number twenty clearly to investors in plain words"
-    huge["headlines"][0]["text"] = " ".join(["investors"] * 9) + " explains clearly to investors again and again"
-    r2 = EL.validate(pack, answer(pack, huge))
-    assert r2["ok"] and any("would need" in x["problems"][0] for x in r2["selection"]["clips"][0]["headline_rejected"])
+    assert r["ok"] and r["selection"]["clips"][0]["headline_options"][0]["text"].startswith("Why the story")
+    too_long = clip(1, 20, 27); too_long["headlines"][0]["text"] = "Why nobody explains the capital story clearly to investors"           # 58 characters: the renderer would cut it
+    r2 = EL.validate(pack, answer(pack, too_long))
+    rej = r2["selection"]["clips"][0]["headline_rejected"]
+    assert r2["ok"] and rej and "would not fit the headline box" in rej[0]["problems"][0] and "ellipsis" in rej[0]["problems"][0]
+    all_long = clip(1, 20, 27)
+    for h in all_long["headlines"]: h["text"] = "Why nobody explains the capital story clearly to investors " + h["text"].split()[-1]
+    assert not EL.validate(pack, answer(pack, all_long))["ok"]
 
 
 def test_malformed_answers_never_crash_validation():

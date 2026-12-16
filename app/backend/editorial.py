@@ -187,7 +187,7 @@ def build_pack(session, settings: Settings, run: M.ProductionRun) -> dict:
         "constraints": {"max_clips": int(cfg.get("target_count", 3)), "max_clips_note": "a ceiling, not a quota: return fewer when fewer moments are genuinely strong",
                         "hard_duration_s": [lo, hi], "hard_duration_basis": basis,
                         "preferred_duration_s": (settings.owner_prefs or {}).get("owner_duration_s"), "preferred_basis": "the owner's soft preference; a story that needs more or less may leave it, with a reason",
-                        "headline": {"options": 5, "preferred_words": 8, "preferred_chars": 56, "line_chars": 22, "max_lines": 3, "note": "word and character counts are preferences; the 3-line layout, grounding and no-clickbait rules are hard"},
+                        "headline": {"options": 5, "preferred_words": 8, "preferred_chars": 56, "line_chars": 22, "max_lines": 2, "note": "the headline box holds 2 lines of 22 characters (about 44 characters in all); anything longer is cut by the renderer, so it is rejected. Word count is only a preference; grounding and no-clickbait rules are hard"},
                         "supported_edits": ["trim_start_s (-3..3)", "trim_end_s (-3..3)", "caption_fixes (misheard words)", "emphasis (words to highlight)"],
                         "advisory_only": ["internal_cuts", "music", "techniques"]},
         "transcript": [{"k": l["k"], "start": l["start"], "end": l["end"], "speaker": l.get("speaker"), "text": l["text"], "gap_after_s": l["gap_after_s"]} for l in lines],

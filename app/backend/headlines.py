@@ -11,7 +11,7 @@ from typing import Callable
 
 from .ollama import ModelUnavailable
 
-MAX_WORDS, MAX_CHARS, LINE_CHARS, MAX_LINES = 8, 56, 22, 3
+MAX_WORDS, MAX_CHARS, LINE_CHARS, MAX_LINES = 8, 56, 22, 2          # the renderer (clipper.captions.wrap_headline) shows at most 2 lines and cuts the rest with an ellipsis
 APPROACHES = {
     "curiosity": "opens a gap the clip then closes: a specific question or contrast the viewer wants answered",
     "specific_result": "leads with the concrete number, name or outcome stated in the clip",
@@ -57,13 +57,15 @@ def _content(s: str) -> set[str]:
 
 
 def layout_lines(text: str, width: int = LINE_CHARS) -> int:
-    lines, cur = 1, 0
-    for w in text.split():
-        if cur and cur + 1 + len(w) > width:
-            lines, cur = lines + 1, len(w)
-        else:
-            cur = cur + (1 if cur else 0) + len(w)
-    return lines
+    """Lines the renderer needs, using its own rule (clipper.captions.wrap_headline): one line if it fits, otherwise the most even two-line split; if even that is wider than
+    ``width`` the renderer would cut words and add an ellipsis, which is reported as 3 (does not fit)."""
+    words = (text or "").split()
+    if not words:
+        return 0
+    if len(" ".join(words)) <= width:
+        return 1
+    best = min((max(len(" ".join(words[:i])), len(" ".join(words[i:]))) for i in range(1, len(words))), default=10 ** 6)
+    return 2 if best <= width else 3
 
 
 def _clean(text: str) -> str:
@@ -141,9 +143,7 @@ def check_option(raw: dict, ctx: dict, aliases: dict, current: str, strict_lengt
         warnings.append("cited a line outside the clip; that line was ignored")
     n = layout_lines(text)
     if n > MAX_LINES:
-        problems.append(f"would need {n} lines on screen (the layout holds {MAX_LINES})")
-    elif n == MAX_LINES:
-        warnings.append("fills three lines on screen: check it against the speaker's face in the preview")
+        problems.append(f"would not fit the headline box ({LINE_CHARS} characters x {MAX_LINES} lines): the renderer would cut words and add an ellipsis")
     if _norm(text) == _norm(current) or (_content(text) and len(_content(text) & _content(current)) / len(_content(text) | _content(current)) >= 0.7):
         problems.append("is the current headline or nearly the same")
     appr = raw.get("approach") if raw.get("approach") in APPROACHES else "curiosity"
