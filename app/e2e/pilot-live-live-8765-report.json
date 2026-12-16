@@ -1,0 +1,45 @@
+{
+ "base": "http://127.0.0.1:8765",
+ "results": [
+  {
+   "name": "1 The normal app serves the intended build",
+   "ok": true,
+   "detail": "{\"commit\":\"6c18112\",\"frontend_assets\":[\"index-035rwkzM.js\",\"index-akDSozh2.css\"],\"db_revision\":\"0012\"}"
+  },
+  {
+   "name": "2 Today shows saved Promising Campaigns before any refresh, with provenance and unknowns",
+   "ok": true,
+   "detail": "12 cards shown of 60; last success 2026-12-16T01:49:27Z"
+  },
+  {
+   "name": "3 A legitimate LIVE refresh reads real listings (Content Rewards public pages only)",
+   "ok": true,
+   "detail": "listed 58, confirmed open 16, last success 2026-12-16T01:49:27Z (0.8 min ago; advanced from 2026-12-16T01:49:27Z: false)"
+  },
+  {
+   "name": "4 Open campaigns rank first, then by score; each card shows verified terms, unknowns, source status and last-checked time",
+   "ok": true,
+   "detail": "12 confirmed open ranked first (scores 85, 84.9, 70, 70, 66, 66, 64.1, 64.1, 64.1, 62, 61, 60.4)"
+  },
+  {
+   "name": "5 Original listing links open the exact campaign page in a NEW tab",
+   "ok": true,
+   "detail": "https://contentrewards.com/c/campaigns/491167cf-de51-4f1a-aa8a-e2d5dd1b3dad"
+  },
+  {
+   "name": "6 Inspect distinguishes confirmed terms from unknown and stale information",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "7 An imported campaign carries its information into intake: requirements, authorised source and a ready production form, with no re-entry",
+   "ok": true,
+   "detail": "campaign cmp_491167cfd: 1 source(s), authorised 1, can_start true, blockers []"
+  },
+  {
+   "name": "8 No browser errors",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

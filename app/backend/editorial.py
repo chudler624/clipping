@@ -610,6 +610,64 @@ def reuse(session, settings: Settings, run_id: str) -> dict:
     return submit(session, settings, run_id, "", alias, reused_from={"bytes": json.dumps(out).encode("utf-8"), "run_id": found["run_id"], "attempt": found["attempt"]})
 
 
+# ------------------------------------------------------------------------------------------------------------------------------ metrics
+def _dur(a, b) -> str:
+    if not a or not b:
+        return "unknown"
+    s = (b - a).total_seconds()
+    return f"{int(s // 60)} min {int(s % 60)} s" if s >= 60 else f"{s:.0f} s"
+
+
+def report(session, run_id: str) -> str:
+    """The pilot's measurements for one production, as plain text. Machine time and owner time are kept apart; a value that cannot be read from the records is printed as unknown, never estimated.
+    Nothing here predicts views, earnings or acceptance; 'selected' and 'rendered' are not 'approved' and not 'would post'."""
+    from . import services as S
+    run = session.get(M.ProductionRun, run_id)
+    if not run:
+        return f"No production {run_id}."
+    res, cfg = load_state(run), json.loads(run.config_json)
+    jobs = list(session.execute(select(M.Job).where(M.Job.subject_id == run.id, M.Job.subject_type == "production").order_by(M.Job.created_at)).scalars())
+    est = editorial_state(res)
+    lines = [f"# Production {run.id} ({run.label or 'no label'})", f"- campaign {run.campaign_id}, source {run.source_id}, editorial **{cfg.get('editorial', 'local')}**, template {cfg.get('brand', 'serhant-v4')}, status {run.status}", ""]
+    lines.append("## Machine time (unattended, from job records)")
+    for j in jobs:
+        lines.append(f"- {j.idempotency_key.split(':', 2)[2]}: {j.status}, {_dur(j.started_at, j.finished_at)}, attempts {j.attempts}")
+    if run.prepared_reused:
+        lines.append("- transcription/candidates: reused from earlier work (not repeated)")
+    att = est.get("attempts") or []
+    accepted = next((a for a in att if a["n"] == est.get("accepted_attempt")), None)
+    tj = next((j for j in jobs if j.idempotency_key.endswith(":transcript")), None)
+    if att:
+        from datetime import datetime
+        t_acc = datetime.fromisoformat(accepted["at"]) if accepted else None
+        lines += ["", "## Claude editorial (attended session)", f"- wait for the owner's session: {_dur(tj.finished_at, t_acc) if tj and t_acc else 'unknown (not accepted yet)'}",
+                  f"- attempts {len(att)} ({sum(1 for a in att if a['valid'])} valid); model {accepted['model_declared'] if accepted else 'n/a'}",
+                  f"- reported by the session: {accepted.get('reported_duration_s') or 'unknown'} s, {accepted.get('reported_tokens') or 'unknown'} tokens" if accepted else "- not accepted yet"]
+    clips = res.get("clips") or []
+    versions = []
+    for c in clips:
+        v = session.get(M.ClipVersion, c["version_id"])
+        if v:
+            versions.append((c, v))
+    lines += ["", "## Clips (technical, not creative)", f"- selected/queued {len(clips)}, rendered and registered {len(versions)}, failed {sum(1 for c in clips if (session.get(M.Job, c['job_id']).status == 'failed'))}"]
+    if versions:
+        first = min(v.created_at for _, v in versions)
+        last = max(v.created_at for _, v in versions)
+        lines += [f"- time from start to the FIRST playable draft: {_dur(run.created_at, first)}", f"- time from start to the last draft: {_dur(run.created_at, last)}"]
+    for c, v in versions:
+        rows = S.latest_checks(session, v.id)
+        summ = S.check_summary(rows)
+        ap = S.approval_state(session, v.id)["state"]
+        lines.append(f"- {c['code']} (rank {c.get('rank', '-')}): render {v.meta.get('render_wall_s', 'unknown')} s, {v.duration_s:.1f} s long, mandatory checks failed {summ['mandatory_failed']}, approval {ap}, selected by {(v.meta.get('provenance') or {}).get('selection', {}).get('by', 'unknown')}")
+    nrev = sum(1 for c, v in versions for x in session.execute(select(M.ClipVersion).where(M.ClipVersion.clip_id == v.clip_id)).scalars() if x.number > 1)
+    lines += ["", "## Owner judgement (only what the owner has actually recorded)", f"- revisions made after the first draft: {nrev}",
+              f"- clips approved: {sum(1 for _, v in versions if S.approval_state(session, v.id)['state'] == 'approved')} of {len(versions)} (approval is the owner's decision; 'would post' is recorded only when the owner says so)"]
+    w = [x for x in session.execute(select(M.WorkLog).where(M.WorkLog.campaign_id == run.campaign_id)).scalars() if (x.activity or "").startswith("pilot:")]
+    lines.append(f"- owner hands-on minutes logged for this campaign: {sum(x.minutes for x in w):g}" if w else "- owner hands-on minutes: unknown (none logged; the app does not estimate them)")
+    lines += ["", "## Reuse and retries", f"- retried stage jobs: {sum(1 for j in jobs if ':retry' in j.idempotency_key)}, failed stage jobs: {sum(1 for j in jobs if j.status == 'failed')}, reused: prepared={bool(run.prepared_reused)}, selection={bool(res.get('selection_reused_from'))}"]
+    return "\n".join(lines)
+
+
 # ------------------------------------------------------------------------------------------------------------------------------ CLI
 def _open(args):
     from .db import make_engine, make_session_factory
@@ -621,7 +679,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="backend.editorial")
     ap.add_argument("--data-dir", default=None)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("show", "status"):
+    for name in ("show", "status", "report"):
         p = sub.add_parser(name); p.add_argument("run_id"); p.add_argument("--data-dir", dest="data_dir2", default=None)
     p = sub.add_parser("lines"); p.add_argument("run_id"); p.add_argument("first", type=int); p.add_argument("last", type=int); p.add_argument("--data-dir", dest="data_dir2", default=None)
     p = sub.add_parser("submit"); p.add_argument("run_id"); p.add_argument("file"); p.add_argument("--model", required=True); p.add_argument("--duration-s", type=float, default=None)
@@ -655,6 +713,9 @@ def main(argv=None) -> int:
                      "rubric": str(SKILL_DIR / "rubric.md"), "write_answer_to": str(editorial_dir(settings, run.id) / f"answer-{n}.json"), "attempt": n, "prompt_version": PROMPT_VERSION,
                      "previous_errors": (last or {}).get("errors") or [], "submit_with": f'python -m backend.editorial submit {run.id} <answer file> --model sonnet|opus --data-dir "{settings.data_dir}"',
                      "reusable": find_reusable(s, run)})
+                return 0
+            if a.cmd == "report":
+                print(report(s, a.run_id))
                 return 0
             if a.cmd == "status":
                 out({"run_id": run.id, "status": run.status, "stage": run.stage, "editorial": {k: v for k, v in st.items() if k not in ("attempts",)}, "attempts": [{k: x.get(k) for k in ("n", "valid", "errors", "model_declared", "at")} for x in st.get("attempts") or []]})

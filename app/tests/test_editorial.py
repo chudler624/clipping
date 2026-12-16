@@ -424,3 +424,15 @@ def test_the_start_endpoint_passes_the_claude_choice_and_sharing_confirmation_th
     ok = c.post("/api/campaigns/cmp_n/productions", headers=H, json={"source_id": sid, "editorial": "claude", "share_transcript": SHARE})
     assert ok.status_code == 201, ok.text
     assert ok.json()["config"]["editorial"] == "claude" and ok.json()["config"]["brand"] == "business-tech-v1" and ok.json()["stages"][2]["id"] == "editorial"
+
+
+def test_the_pilot_report_keeps_machine_time_apart_and_never_invents_owner_numbers(session, settings, factory, world):
+    run = start_claude(session, settings, world); session.commit()
+    w = Worker(settings, factory); drain(w, session)
+    out, _ = real_answer(settings, run.id)
+    f = settings.work_dir / "ans.json"; f.write_text(json.dumps(out))
+    EL.submit(session, settings, run.id, f, "sonnet", duration_s=100.0, tokens=5000); session.commit(); drain(w, session)
+    text = EL.report(session, run.id)
+    assert "editorial **claude**" in text and "FIRST playable draft" in text and "rendered and registered 2" in text and "5000 tokens" in text
+    assert "owner hands-on minutes: unknown" in text and "clips approved: 0 of 2" in text and "prepared=" in text
+    assert EL.report(session, "run_0000000000").startswith("No production")

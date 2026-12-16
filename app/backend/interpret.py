@@ -454,6 +454,12 @@ def read_rules(instruction: str, *, base_spec: dict, sents: list[dict], clip_sta
                     big = sz.group(1) in {"bigger", "larger", "big", "large", "huge"}
                     op("nudge_style", c, target=f"{tgt}_size", steps=_amount_steps(cl) if big else -_amount_steps(cl))
                 continue
+        # --- a headline's LOOK (font, typeface, colour) is not its wording: say it is unsupported and never ask the model for new words
+        if re.search(HEADLINE_WORD, cl) and re.search(r"\b(fonts?|typefaces?|colou?rs?)\b", cl) and not quote_of(c):
+            why = next(w for t, rx, w in UNSUPPORTED if t == "font")
+            if "font" not in {u["topic"] for u in R["unsupported"]}:
+                R["unsupported"].append({"topic": "font", "text": show(c), "reason": why + " Your headline's words were not changed."})
+            continue
         # --- headline
         if re.search(HEADLINE_WORD, cl):
             q = quote_of(c)

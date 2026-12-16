@@ -239,3 +239,16 @@ def test_an_amount_trim_and_a_move_to_another_sentence_on_the_same_side_need_a_d
     assert r["status"] == "needs_clarification" and r.get("proposed_spec") is None
     assert any(i["kind"] == "ambiguous" and "say which comes first" in i["text"] for i in r["issues"])
     assert interp("trim 2 seconds from the start and 0.25 from the end")["status"] == "ready"                      # different sides: fine
+
+
+def test_headline_styling_requests_never_rewrite_the_headline_words():
+    """Wording and styling are separate: a size, position or font request leaves the headline text exactly as it was."""
+    for text in ("make the headline smaller", "move the headline higher", "make the headline a lot smaller"):
+        r = I.interpret_rules(text, base_spec=BASE, **CTX)
+        assert r["status"] == "ready", text
+        assert r["proposed_spec"]["headline"] == BASE["headline"], text
+        assert all(op != "set_headline" for op, _ in ops(r)), (text, ops(r))
+    r = I.interpret_rules("change the headline font", base_spec=BASE, **CTX)
+    assert r["status"] == "unsupported" and [u["topic"] for u in r["unsupported"]] == ["font"]
+    assert not r.get("proposed_spec") or r["proposed_spec"]["headline"] == BASE["headline"]
+    assert all(op != "set_headline" for op, _ in ops(r))
