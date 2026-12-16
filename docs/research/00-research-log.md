@@ -303,3 +303,12 @@ architecture were done by Opus in the main session.
 - VERIFIED (deployment): backup sha256 b8d17192...c2c600, integrity ok, rehearsal on a copy 0011->0012 with no row-count change; 30 pre-existing version files and 7 approvals identical after deploy. A stale duplicate worker (pid 53480, 12:05) was found polling the live DB and stopped with the app.
 - OBSERVED: the 15-step proof imported a real campaign (`cmp_c984f91ab`) into the live Campaigns; no delete control exists.
 - UNKNOWN: how the Samsung draft compares with what the campaign accepts (watermark rule, disclosure wording, brief text unread by the app).
+
+
+## 2026-12-15/16: hybrid pilot (Claude editorial session) 
+
+- VERIFIED (source inspection + execution): `sentences` and `verify_version` crashed for non-Serhant productions (`KeyError: 'files'`); fixed with tests; Serhant P05 hash identical (`pytest -m engine`).
+- VERIFIED (execution): Doctorow `run_baaa46f67e` resumed from import only; productions manifest unchanged; Claude pass on the same source (`run_4e81deca63`): first playable draft 4 min 29 s vs about 81 min local with no clip. Model identity is DECLARED by the session, not measured.
+- VERIFIED (source inspection `C:\dev\clipsmith\scripts\clipper\captions.py:103` + render check): headline box = 2 lines of 22 characters; longer text is cut with an ellipsis.
+- VERIFIED (official docs, checked 2026-12-15): Consumer Terms s3(7) bars automated access "except ... via an Anthropic API Key or where we otherwise explicitly permit it"; Claude Code docs describe a one-year subscription token for scripts; Agent SDK note forbids third-party claude.ai login. Decision: attended session only; headless deferred (D-1). URLs in the plan file.
+- VERIFIED (live :8765 browser, real network): Promising Campaigns refresh read 58 listings, 16 confirmed open; none matching business/tech/AI except Samsung (technology).

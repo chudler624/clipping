@@ -4,18 +4,18 @@ Plan: `C:\Users\chudl\.claude\plans\please-follow-the-attached-shimmering-dragon
 
 ## Where things are
 - Worktree `C:\dev\clipping-biz-pilot`, branch `app-pilot` (from `97021c1`). Junctions to `.venv`, `app\.venv`, `app\frontend\node_modules`, `runs`, `assets`, `tmp`, `campaigns\serhant-insidedeal`, `campaigns\higgsfield-20vc`. Never junction `app\data`.
-- Live app :8765 = `C:\dev\clipping-biz` on `app-content-ops` (commit a930956, DB revision 0012, data `app\data`). Do NOT switch that tree's branch while it runs.
+- **Live app :8765 now runs the pilot from the WORKTREE `C:\dev\clipping-biz-pilot`** (branch `app-pilot-wt`) with `CLIPOPS_DATA_DIR=C:\dev\clipping-biz\app\data` (DB revision 0012, unchanged). The main tree `C:\dev\clipping-biz` (branch app-content-ops) holds ANOTHER session's uncommitted edits; do not switch its branch or touch those files. Start: `cd C:\dev\clipping-biz-pilot\app; $env:CLIPOPS_DATA_DIR='C:\dev\clipping-biz\app\data'; .venv\Scripts\python -m backend.run --no-browser`. Rollback: stop the tree on 8765, then start `C:\dev\clipping-biz\app` the usual way. Backup: `app\data\deploy-pilot-20261215-204719\`.
 - Doctorow test instance :18785, data `C:\dev\clipping-biz\app\data-doctorow-local-test-20261215` (old code, still running until Checkpoint B).
 - Baseline: app suite 886 passed (-m "not engine"), engine identity test 1 passed (P05 byte-for-byte).
 
 ## Checkpoints
 - [x] A  repair non-Serhant import/verify (commit 3ca6c06)
 - [x] B  resume + Doctorow recovery (commit f14c4f8; recovery run on :18785)
-- [~] C  Claude editorial stage (backend+tests+skill+UI done; real Doctorow Claude pass in progress)
-- [ ] D  readiness + Promising Campaigns live acceptance
-- [ ] E  Business & Tech template, private download
-- [ ] G  deploy :8765
-- [ ] F  fresh-source go-live (needs owner)
+- [x] C  Claude editorial stage (real Doctorow Claude pass accepted; clips rendered)
+- [x] D  readiness (mode-aware) + Promising Campaigns live acceptance (8/8 on :8765)
+- [x] E  Business & Tech template (frame-inspected), private download
+- [x] G  deploy :8765 (from the worktree; see Where things are)
+- [ ] F  fresh-source go-live (BLOCKED on owner: see GO-LIVE-RUNBOOK.md)
 
 ## Log
 - A: failing tests written first (`tests/test_adapter_cli.py::test_sentences_command_works_for_a_non_serhant_production_profile`, `tests/test_worker.py::test_manual_reverify_*`), reproduced `KeyError: 'files'`; fixed `engine_adapter/render.py:load_engine` (default wm from profile) and `backend/worker.py:verify_version`. Targeted tests and the engine identity test pass.

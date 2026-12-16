@@ -1,0 +1,17 @@
+# Go-live runbook: your first fresh-source clips (about 45 minutes, about 30 of them waiting)
+
+Everything below is already built and deployed on **http://127.0.0.1:8765**. These steps need YOU (authorization, permission to share text, creative approval). Nothing is posted, submitted, joined or approved for you.
+
+Before you start (once): in claude.ai go to Settings > Privacy and turn **off** "Help improve Claude" (consumer plans use it for training when on). Open Claude Code in the folder shown on the production card ("Open Claude Code in ..."), normally `C:\dev\clipping-biz-pilot`.
+
+1. **Find a campaign.** Open Today > Promising Campaigns (it refreshes itself when the saved list is over 6 hours old, or press Refresh). Open campaigns are listed first. Press **Open original listing** (new tab) and read the brief. Pick one you can actually source (business, tech, AI, interviews and podcasts are your stated interests; on 2026-12-16 only the Samsung technology campaign matched, and its footage has no speech, so for Claude's transcript-based selection you need a campaign with a spoken source).
+2. **Import.** Press **Import into Campaigns** on the card, or paste the campaign link (and the separate requirements link if it has one) in Campaigns > Add. The app reads the public pages only; it does not join anything. Check "Not known" items; add only what is missing.
+3. **Get the official source file yourself** (the app never downloads from YouTube or Drive). Save it on this computer.
+4. **Register and authorize it** in the campaign's Source footage card: enter the full file path, then confirm where it came from and why you may use it (a real sentence).
+5. **Start production**: leave **Claude, in your Claude Code session** selected, tick the sharing box and say why sharing the *transcript text* (never the video) is allowed, then Start production. The app transcribes locally (about 4 minutes per hour of audio) and then shows **Waiting for Claude**.
+6. **Run the one command** shown on the card (press **Copy command**, paste it into Claude Code). Claude reads the transcript, chooses up to 3 clips, and submits them; the app validates every boundary and headline against the transcript and starts rendering by itself. If Claude's usage limit is reached, nothing is lost: run the same command later. Do not edit or move any file.
+7. **Review.** The first clip appears in Review while the others render. Open the **Origin** tab to see who chose what (Claude's model name is declared by the session, not measured) and Claude's recommendations with their true status. Try one revision (for example "start one sentence later" or "make the headline smaller": styling never changes the words). Approve the exact version you want.
+8. **Download.** For a campaign-ready file use Ready to Post (Prepare). For your own review use **Download private copy** (its name says it is not for posting). Both are checked against the recorded SHA-256 when handed over.
+9. **Measure.** In Claude Code or a terminal: `cd C:\dev\clipping-biz-pilot\app` then `.venv\Scripts\python.exe -m backend.editorial report <run id>` (add `--data-dir` only if the card's command had one). It prints machine time, time to first draft, and leaves your hands-on minutes as *unknown* unless you log them (Publish > minutes).
+
+If something fails, press **Resume** on the production card (it continues from the failed step and does not repeat finished work), or **Use local models instead** if Claude is unavailable (slower, weaker; it is labelled as local in Review).
