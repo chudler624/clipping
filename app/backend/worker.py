@@ -76,6 +76,8 @@ class Worker:
                 self.produce_stage(job, payload)
             elif job.kind == "produce_import":
                 self.produce_import(job, payload)
+            elif job.kind == "produce_transcript":
+                self.produce_transcript(job, payload)
             elif job.kind == "visual_draft":
                 self.visual_draft(job, payload)
             else:
@@ -86,7 +88,7 @@ class Worker:
         if payload.get("production_id"):
             with session_scope(self.factory) as s:
                 j = s.get(M.Job, job.id)
-                if j.status == "failed" and job.kind in {"produce_stage", "produce_import"}:
+                if j.status == "failed" and job.kind in {"produce_stage", "produce_import", "produce_transcript"}:
                     PR.fail_run(s, payload["production_id"], json.loads(j.error_json or "{}"))
                 PR.finish_if_done(s, payload["production_id"])
 
@@ -115,16 +117,45 @@ class Worker:
             S.succeed_job(s, job.id, {k: v for k, v in res.items() if k != "clips"} | {"clips": len(res.get("clips", []))}, None)
             PR.stage_done(s, self.settings, p["production_id"], p["stage"], res)
 
-    def produce_import(self, job: M.Job, p: dict) -> None:
-        """Import the source's sentence list (if new), then create clips from the plan and queue their renders."""
+    def _sentences(self, job: M.Job, p: dict):
+        """Run the adapter's `sentences` command for the production's profile; None (and the job failed with the reason) when it did not produce a list."""
         out = self.settings.work_dir / f"{job.id}-sentences.json"
         cmd = [*self.settings.adapter_command(), "sentences", "--profile", p["profile"], "--out", str(out), "--storage-root", str(self.settings.data_dir)]
         r = subprocess.run(cmd, cwd=APP_DIR, capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
         if r.returncode or not out.exists():
             with session_scope(self.factory) as s:
-                S.fail_job(s, job.id, {"code": "sentences_failed", "message": (r.stdout or r.stderr)[-400:], "stage": "import"})
+                S.fail_job(s, job.id, {"code": "sentences_failed", "message": (r.stdout or r.stderr)[-400:], "stage": p.get("stage", "import")})
+            return None
+        return json.loads(out.read_text(encoding="utf-8"))["sentences"]
+
+    def produce_transcript(self, job: M.Job, p: dict) -> None:
+        """Claude mode: store the source's sentence list, write the text-only evidence pack, and wait for the owner's Claude Code session. No clip exists yet and no model runs here."""
+        from . import editorial as EL
+        lines = self._sentences(job, p)
+        if lines is None:
             return
-        lines = json.loads(out.read_text(encoding="utf-8"))["sentences"]
+        with session_scope(self.factory) as s:
+            try:
+                PR.store_transcript(s, p["production_id"], lines)
+                info = EL.write_pack(s, self.settings, p["production_id"])
+            except (PR.ProductionError, EL.EditorialError) as e:
+                S.fail_job(s, job.id, {"code": e.code, "message": e.message, "stage": "transcript"})
+                return
+            run = s.get(M.ProductionRun, p["production_id"])
+            run.status, run.stage = EL.AWAITING, "editorial"
+            S.audit(s, "production.awaiting_editorial", "production", run.id, info)
+            S.succeed_job(s, job.id, {"lines": len(lines), **info}, None)
+
+    def produce_import(self, job: M.Job, p: dict) -> None:
+        """Create clips from the plan (local engine) or from Claude's validated selection, and queue their renders."""
+        if p.get("source") == "editorial":
+            with session_scope(self.factory) as s:
+                res = PR.register_editorial(s, self.settings, p["production_id"])
+                S.succeed_job(s, job.id, {"clips": len(res["made"]), "skipped": len(res["skipped"])}, None)
+            return
+        lines = self._sentences(job, p)
+        if lines is None:
+            return
         with session_scope(self.factory) as s:
             res = PR.register_plan(s, self.settings, p["production_id"], lines)
             S.succeed_job(s, job.id, {"clips": len(res["made"]), "skipped": len(res["skipped"])}, None)
@@ -188,6 +219,7 @@ class Worker:
                                        meta={"plan": plan, "engine": res["engine"], "preset_sha256": res["preset_sha256"], "operations": p.get("operations", []),
                                              "revision_id": p.get("revision_id"), "base_version_number": base.number if base else None, "render_wall_s": res["wall_s"],
                                              "artifacts": res["artifacts"], "watermark": res.get("watermark"), "disclosure_render": res.get("disclosure"), "change_note": p.get("change_note", ""),
+                                             **self._provenance_meta(p, base),
                                              **({"story_edit": {**res["story_edit"], "plan_id": p.get("plan_id"), "variant": p.get("variant"), "catalog_version": p.get("catalog_version"),
                                                                 "applied_edits": p.get("applied_edits", []), "rights_log": rights_log, "preference_version": p.get("preference_version")}} if res.get("story_edit") else {})})
             except S.DuplicateVersion as d:
@@ -196,13 +228,33 @@ class Worker:
             S.record_checks(s, v.id, vres["checks"], sha256=res["sha256"])
             S.succeed_job(s, job.id, {"version_id": v.id, "summary": vres["summary"]}, v.id)
             S.enqueue_assessment_job(s, version_id=v.id, priority=20 if p.get("kind") == "production" else 0)     # every new version is assessed on its own (nothing inherited); a production's scoring waits until its renders are done, so the first draft is never delayed
-            if p.get("kind") == "production" and p.get("headline_options", True):
-                S.enqueue_headline_job(s, clip_id=p["clip_id"], version_id=v.id)      # three options are waiting when the owner opens the clip; nothing is rendered or approved
+            if p.get("headline_set"):                                                   # Claude's five validated options arrive with the clip (one request, not five); no local headline job
+                S.store_headline_set(s, clip_id=p["clip_id"], version_id=v.id, direction="", result=p["headline_set"], job_id=job.id, revision_id=None)
+            elif p.get("kind") == "production" and p.get("headline_options", True):
+                S.enqueue_headline_job(s, clip_id=p["clip_id"], version_id=v.id)      # options are waiting when the owner opens the clip; nothing is rendered or approved
             if p.get("kind") == "production" and p.get("production_id"):
                 cfg = json.loads(s.get(M.ProductionRun, p["production_id"]).config_json)
                 if cfg.get("edit_mode") == "story":
                     var = "visuals_audio" if cfg.get("story_visuals", True) and cfg.get("story_audio", True) else "visuals" if cfg.get("story_visuals", True) else "audio"
                     S.enqueue_story_plan_job(s, version_id=v.id, production_id=p["production_id"], auto_variant=var)      # Story Edit production: the clean version stays; a Story version follows as a NEW version
+
+    @staticmethod
+    def _provenance_meta(p: dict, base) -> dict:
+        """Provenance (which component chose and made this clip) and Claude's advisory recommendations. A revision inherits both from the version it revises and records what changed; it never
+        claims anything new was chosen by a model."""
+        out = {}
+        prov = p.get("provenance")
+        if prov is None and base is not None and (base.meta or {}).get("provenance"):
+            prov = {**base.meta["provenance"], "revised_by": {"revision_id": p.get("revision_id"), "operations": p.get("operations", []), "kind": p.get("kind")}}
+        if prov:
+            out["provenance"] = prov
+        adv = p.get("advisory") if p.get("advisory") is not None else ((base.meta or {}).get("advisory") if base is not None else None)
+        if adv is not None:
+            out["advisory"] = adv
+        notes = p.get("assessment_notes") if p.get("assessment_notes") is not None else ((base.meta or {}).get("editorial_notes") if base is not None else None)
+        if notes is not None:
+            out["editorial_notes"] = notes
+        return out
 
     def headlines(self, job: M.Job, p: dict) -> None:
         """Headline Intelligence job: the local model proposes, the deterministic checks decide, the options are stored. No video is rendered."""

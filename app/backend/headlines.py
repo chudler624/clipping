@@ -106,7 +106,8 @@ def build_prompt(ctx: dict, *, current: str, direction: str = "", avoid=(), camp
     return SYSTEM, "\n\n".join(parts)
 
 
-def check_option(raw: dict, ctx: dict, aliases: dict, current: str) -> dict:
+def check_option(raw: dict, ctx: dict, aliases: dict, current: str, strict_length: bool = True) -> dict:
+    """strict_length=False makes the word and character preferences advisory (a warning); the real layout limit (lines on screen), grounding and clickbait checks stay hard."""
     from clipcore import editorial as E
     text = _clean(raw.get("text", ""))
     problems, warnings = [], []
@@ -114,7 +115,8 @@ def check_option(raw: dict, ctx: dict, aliases: dict, current: str) -> dict:
     if len(words) < 2:
         problems.append("too short to say anything")
     if len(words) > MAX_WORDS or len(text) > MAX_CHARS:
-        problems.append(f"{len(words)} words / {len(text)} characters: the limit is {MAX_WORDS} words and {MAX_CHARS} characters")
+        msg = f"{len(words)} words / {len(text)} characters: the limit is {MAX_WORDS} words and {MAX_CHARS} characters"
+        (problems if strict_length else warnings).append(msg if strict_length else msg.replace("the limit is", "the preferred limit is"))
     if re.search(r"[#\x00-\x1f\x7f<>\[\]{}]|\.\.\.|…", text) or re.search(r"[\U0001F300-\U0001FAFF]", text):
         problems.append("contains symbols, hashtags or emoji")
     letters = [c for c in text if c.isalpha()]

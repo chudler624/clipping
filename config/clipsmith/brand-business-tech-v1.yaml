@@ -1,0 +1,84 @@
+# BRAND TEMPLATE 'business-tech-v1' (pilot, 2026-12-15). A reusable look for business and tech interview clips. It is a BRAND template, not campaign rules:
+#  - no campaign watermark and no campaign wording live here (watermark treatment and disclosure wording are written per campaign by the app; campaign rules always win);
+#  - derived from campaign-serhant-v4.yaml (which stays unchanged): same face tracking, same layout band that keeps the headline above the speaker's head, same silence tightening and encoder;
+#  - changed: Segoe UI Bold headline on a deep navy box (no red), sentence-case captions in Arial Black with a sky-blue highlight, slightly smaller type, calmer outline.
+# Fonts are Windows system fonts (static files: libass ignores variable fonts). Nothing here is purchased or downloaded.
+whisper_model: large-v3-turbo
+whisper_device: cuda
+min_seconds: 30
+max_seconds: 60
+reframe: face
+face:
+  two_speaker: "off"        # cut between speakers instead of stacked panels (source has its own camera cuts)
+  min_shot_seconds: 3.2     # POLISH: hold a camera choice longer (default 2.0) -> fewer speaker switches
+  sample_every: 0.1         # follow the source's hard cuts within ~0.1 s
+  min_track_share: 0.05     # keep short wide-shot faces (patch 2)
+  zoom: auto                # patch 5: zoom from face size - typical face ~26% of the height, largest <= 33%
+  face_frac: 0.22           # SERHANT v4 (v3 POLISH: 0.30): less tight, captions clear of the chin
+  face_frac_max: 0.27       # SERHANT v4 (v3 POLISH: 0.36)
+  max_zoom: 1.5             # never more (4K source: 1.5x still >= 1080 px wide)
+  eye_line: 0.35            # POLISH: eyes at 35% (was 36%)
+  avoid_overlays: false     # SERHANT v4: no source overlay exists in this studio footage; the detector only found background objects
+  opening_window_seconds: 8.0      # V3: shots that start in the first 8 s ...
+  min_shot_opening_seconds: 4.0    # V3: ... must last 4 s (owner: 'very jumpy in the beginning')
+  energy_margin: 0.35              # V3: with no speaker->face mapping, one face must clearly lead on mouth movement
+  missing_face_hold_seconds: 1.0   # V3: a held speaker the detector misses on a frame stays the shot (no per-frame hops)
+layout:
+  top_reserve: 0.235         # SERHANT v4: share of the canvas height kept free above the speaker for disclosure + headline
+variation:
+  enabled: false
+zoom_punch: "off"
+captions:
+  preset: bold
+  enabled: true
+  burn: true
+  font: Arial Black         # static system font (libass ignores variable fonts)
+  font_size: 72
+  bold: true
+  uppercase: false
+  grouping: phrase          # patch 4: readable phrases, never ending on "the/to/of/..."
+  words_per_line: 3
+  max_chars: 16
+  pause_break: 0.3
+  position_y: 0.675         # SERHANT v4 (v3: 0.62): caption bottom at 67.5% height: below the chin, above the watermark
+  color: "#FFFFFF"
+  highlight_color: "#38BDF8"
+  keyword_color: "#38BDF8"
+  emphasis: selective       # at most one highlighted word per line, >= 2 s apart
+  emphasis_min_gap: 1.6     # POLISH
+  pop_in: true
+  karaoke: false
+  keywords: []
+  outline: 6
+  shadow: 2
+headline:                   # from the clip-editorial pass, grounded against the cut's transcript
+  enabled: true
+  seconds: 3.5
+  font: Segoe UI
+  font_size: 58
+  bold: true
+  uppercase: false
+  text_color: "#FFFFFF"
+  box_color: "#0F172A"
+  box_padding: 18
+  position_y: 0.150         # SERHANT v4 (v3: 0.167): a little higher so the headline's lower edge clears the speaker's hairline with the smaller band
+  max_chars_per_line: 22
+  fade_out: 0.3
+disclosure:
+  enabled: true
+  text: "#ad · paid promotion"
+  seconds: 3.0
+  position_y: 0.123
+  font_size: 38
+  fade_out: 0.3
+tighten:                    # reference edits shorten long silences and keep every word
+  enabled: true
+  filler_words: []
+  max_pause: 0.6
+  min_keep: 0.25
+  protect_first_seconds: 0
+video:
+  encoder: libx264
+  crf: 17
+  preset: slow
+  normalize_audio: true
