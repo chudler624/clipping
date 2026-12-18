@@ -298,7 +298,7 @@ def validate_operations(ops: list[dict], *, base_spec: dict, sents: list[dict], 
             changes.append({"field": STYLE_LABEL[t_], "from": f"{base_spec.get('style', {}).get(t_, 0):+d} steps", "to": f"{v_:+d} steps"})
     changed = {c["field"] for c in changes}
     kept = [("headline", "headline text"), ("start", "start of the clip"), ("end", "end of the clip")]
-    always = ["speaker framing and headroom", "platform watermark", "audio levels", "render preset (serhant-v4)"]
+    always = ["speaker framing and headroom", "platform watermark", "dialogue level", "render preset (serhant-v4)"]
     if not changed & {"caption words", "caption position", "caption size"}:
         always.insert(0, "captions (text, style, timing)")
     if "highlighted words" not in changed:
@@ -317,8 +317,69 @@ def validate_operations(ops: list[dict], *, base_spec: dict, sents: list[dict], 
         out_spec["caption_fixes"] = spec["caption_fixes"]
     if spec["style"]:
         out_spec["style"] = {k: v for k, v in sorted(spec["style"].items())}
+    # carry forward every decision this request did not touch (owner 2026-12-17: revisions must not silently drop music, edits,
+    # the watermark or the disclosure). Timed story events follow the clip's new start; anything that now falls outside the clip is
+    # removed AND reported as a change.
+    for k in ("watermark", "disclosure"):
+        if base_spec.get(k) is not None:
+            out_spec[k] = base_spec[k]
+    if base_spec.get("story"):
+        story, story_change = _carry_story(base_spec["story"], shift=round(plan["start"] - base_plan["start"], 3), duration=plan["duration"])
+        if story:
+            out_spec["story"] = story
+            au = story.get("audio") or {}
+            if au.get("music"):
+                preserved.append("music bed (track, level, fades)")
+            if au.get("sfx"):
+                preserved.append("sound effects")
+            if any(story.get(x) for x in ("zooms", "graphics", "cutaways")):
+                preserved.append("edit decisions (zooms, cards, cutaways)")
+        if story_change:
+            changes.append(story_change)
     return {"operations": [r for r in resolved if r], "proposed_spec": out_spec, "changes": changes, "warnings": warnings,
             "blockers": [w for w in warnings if w["blocking"]], "expected": expected, "preserved": preserved}
+
+
+def _carry_story(story: dict, *, shift: float, duration: float) -> tuple[dict, dict | None]:
+    """Move a story's clip-relative times by -shift (the clip now starts `shift` seconds later in the source) and drop events that
+    no longer fit inside [0, duration]. Returns (story, change record or None). Music always survives a timing change."""
+    out: dict = {}
+    removed: list[str] = []
+    for key in ("zooms", "graphics", "cutaways"):
+        kept = []
+        for e in story.get(key, []):
+            s, en = round(e["start"] - shift, 3), round(e["end"] - shift, 3)
+            if s < 0 or en > duration + 0.05:
+                removed.append(f"{key[:-1]} at {e['start']:.1f} s")
+                continue
+            kept.append({**e, "start": s, "end": en})
+        if kept:
+            out[key] = kept
+    au = story.get("audio") or {}
+    if au:
+        a: dict = {}
+        if au.get("music"):
+            m = dict(au["music"])
+            if "start_s" in m:
+                m["start_s"] = round(max(0.0, m["start_s"] - shift), 3)
+            a["music"] = m
+        sfx = []
+        for x in au.get("sfx", []):
+            t = round(x["t"] - shift, 3)
+            if 0 <= t <= duration:
+                sfx.append({**x, "t": t})
+            else:
+                removed.append(f"sound effect at {x['t']:.1f} s")
+        if sfx:
+            a["sfx"] = sfx
+        if a:
+            out["audio"] = a
+    change = None
+    if abs(shift) > 1e-6 or removed:
+        change = {"field": "story timing", "from": "edits, music and sound effects at their previous times",
+                  "to": (f"moved {-shift:+.2f} s with the new start" if abs(shift) > 1e-6 else "unchanged times")
+                        + (f"; removed (now outside the clip): {', '.join(removed)}" if removed else "")}
+    return out, change
 
 
 def _result(status, interpreter, instruction, **kw) -> dict:
