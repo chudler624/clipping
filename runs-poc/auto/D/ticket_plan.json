@@ -1,0 +1,6 @@
+{
+ "job": "runs-poc\\auto\\D",
+ "stage": "plan",
+ "model": "opus",
+ "instructions": "Read your instructions in C:\\dev\\clipping-biz-creative\\creative\\director\\director.md. Then read the request runs-poc\\auto\\D\\request_plan.json and every image it lists (contact sheets / frame sheets: look at them). Write your answer to runs-poc\\auto\\D\\response_plan.json and validate it with: C:\\dev\\clipsmith\\.venv\\Scripts\\python.exe -m creative.auto check runs-poc\\auto\\D plan  (working directory C:\\dev\\clipping-biz-creative). Fix only reported errors, at most 3 attempts. Do not modify any other file."
+}

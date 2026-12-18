@@ -1,0 +1,68 @@
+{
+ "file": "C:\\dev\\clipping-biz-creative\\runs-poc\\auto\\G2\\versions\\v1\\G2-PMF-v1.mp4",
+ "probe": {
+  "duration_s": 43.3,
+  "video": "h264 High 1080x1920 30/1 yuv420p",
+  "audio": "aac 48000 Hz 2 ch",
+  "bit_rate": "4560143",
+  "sample_aspect_ratio": "1:1"
+ },
+ "black_segments": [],
+ "freezes_start_s": [],
+ "loudness": {
+  "integrated_lufs": -13.9,
+  "true_peak_dbfs": -3.8
+ },
+ "silences_ge_0_4s": [],
+ "face_overlap_events": [
+  {
+   "t": 26.75,
+   "covered_fraction": 0.088
+  },
+  {
+   "t": 27.25,
+   "covered_fraction": 0.152
+  }
+ ],
+ "watermark_missing_at": [],
+ "overflow_at": [],
+ "fullscreen_cover_s_sampled": 0,
+ "no_face_on_plate_at": [
+  25.75,
+  26.25
+ ],
+ "checks": {
+  "format_1080x1920_30fps": true,
+  "square_pixels": true,
+  "duration_matches_plan": true,
+  "has_audio": true,
+  "full_decode_no_errors": true,
+  "no_black_frames": true,
+  "no_frozen_video_over_1_5s": true,
+  "loudness_-16_to_-12_lufs": true,
+  "true_peak_le_-1_dbtp": true,
+  "no_leading_silence": true,
+  "no_text_over_face_core": false,
+  "watermark_on_every_sample": true,
+  "overlay_inside_safe_width": true
+ },
+ "passed": false,
+ "sheet_times": [
+  0.3,
+  3.15,
+  5.99,
+  8.84,
+  11.69,
+  14.53,
+  17.38,
+  20.23,
+  23.07,
+  25.92,
+  28.77,
+  31.61,
+  34.46,
+  37.31,
+  40.15,
+  43.0
+ ]
+}

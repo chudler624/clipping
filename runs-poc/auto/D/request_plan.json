@@ -1,0 +1,1352 @@
+{
+ "stage": "plan",
+ "prompt_version": "creative-director/1.0.0",
+ "segment": {
+  "clip": "P03D",
+  "speaker": "Ryan Serhant (guest); host Sam Schneider",
+  "sentences": [
+   {
+    "k": 437,
+    "t0": 1829.82,
+    "t1": 1831.92,
+    "text": "And it was just like, it was crazy."
+   },
+   {
+    "k": 438,
+    "t0": 1832.24,
+    "t1": 1836.7,
+    "text": "You know, we did a property tour in LA and 20 million people watched it."
+   },
+   {
+    "k": 439,
+    "t0": 1836.7,
+    "t1": 1842.36,
+    "text": "And it's like, not that many people don't watch Bravo as a network."
+   },
+   {
+    "k": 440,
+    "t0": 1843.28,
+    "t1": 1848.58,
+    "text": "So the network has shifted and then COVID hits and we're starting the company and every"
+   },
+   {
+    "k": 441,
+    "t0": 1848.58,
+    "t1": 1851.78,
+    "text": "seller we had and every developer we had said, everything's got to be video."
+   },
+   {
+    "k": 442,
+    "t0": 1852.02,
+    "t1": 1858.32,
+    "text": "Every agent starts scrambling and I'm sitting there with a production company saying, thank"
+   },
+   {
+    "k": 443,
+    "t0": 1858.32,
+    "t1": 1858.54,
+    "text": "you."
+   },
+   {
+    "k": 444,
+    "t0": 1859.52,
+    "t1": 1865.14,
+    "text": "And we just became the go-to across the board in New York because we could just move the"
+   },
+   {
+    "k": 445,
+    "t0": 1865.14,
+    "t1": 1868.36,
+    "text": "absolute fastest and everything we had was already a video and it was just selling and"
+   },
+   {
+    "k": 446,
+    "t0": 1868.36,
+    "t1": 1868.86,
+    "text": "selling and selling."
+   },
+   {
+    "k": 447,
+    "t0": 1868.94,
+    "t1": 1870.12,
+    "text": "because people had to buy things sight unseen."
+   },
+   {
+    "k": 448,
+    "t0": 1870.4,
+    "t1": 1870.96,
+    "text": "It was crazy."
+   },
+   {
+    "k": 449,
+    "t0": 1871.14,
+    "t1": 1871.8,
+    "text": "It was craziness."
+   },
+   {
+    "k": 450,
+    "t0": 1872.32,
+    "t1": 1874.62,
+    "text": "But that was when, so like 13 years ago."
+   }
+  ],
+  "words": [
+   "And@1829.82",
+   "it@1830.22",
+   "was@1830.32",
+   "just@1830.44",
+   "like,@1830.62",
+   "it@1831.04",
+   "was@1831.44",
+   "crazy.@1831.52",
+   "You@1832.24",
+   "know,@1832.44",
+   "we@1832.58",
+   "did@1832.60",
+   "a@1832.74",
+   "property@1832.90",
+   "tour@1834.02",
+   "in@1834.30",
+   "LA@1834.70",
+   "and@1835.12",
+   "20@1835.34",
+   "million@1835.72",
+   "people@1835.94",
+   "watched@1836.22",
+   "it.@1836.50",
+   "And@1836.70",
+   "it's@1837.28",
+   "like,@1837.38",
+   "not@1837.84",
+   "that@1838.74",
+   "many@1839.30",
+   "people@1839.46",
+   "don't@1839.70",
+   "watch@1839.96",
+   "Bravo@1840.14",
+   "as@1840.58",
+   "a@1841.76",
+   "network.@1841.90",
+   "So@1843.28",
+   "the@1843.76",
+   "network@1844.20",
+   "has@1844.50",
+   "shifted@1844.74",
+   "and@1845.12",
+   "then@1845.66",
+   "COVID@1845.82",
+   "hits@1846.14",
+   "and@1846.46",
+   "we're@1846.58",
+   "starting@1846.70",
+   "the@1846.98",
+   "company@1847.14",
+   "and@1847.46",
+   "every@1848.14",
+   "seller@1848.58",
+   "we@1848.94",
+   "had@1849.18",
+   "and@1849.52",
+   "every@1849.72",
+   "developer@1849.86",
+   "we@1850.22",
+   "had@1850.38",
+   "said,@1850.66",
+   "everything's@1850.96",
+   "got@1851.24",
+   "to@1851.32",
+   "be@1851.38",
+   "video.@1851.48",
+   "Every@1852.02",
+   "agent@1852.50",
+   "starts@1852.80",
+   "scrambling@1853.08",
+   "and@1853.56",
+   "I'm@1854.06",
+   "sitting@1854.26",
+   "there@1854.50",
+   "with@1854.72",
+   "a@1854.88",
+   "production@1854.98",
+   "company@1855.30",
+   "saying,@1855.70",
+   "thank@1858.08",
+   "you.@1858.32",
+   "And@1859.52",
+   "we@1860.00",
+   "just@1860.38",
+   "became@1860.62",
+   "the@1861.00",
+   "go@1861.26",
+   "-to@1861.68",
+   "across@1861.94",
+   "the@1862.64",
+   "board@1862.92",
+   "in@1863.20",
+   "New@1863.44",
+   "York@1863.56",
+   "because@1863.82",
+   "we@1864.34",
+   "could@1864.56",
+   "just@1864.68",
+   "move@1864.82",
+   "the@1865.00",
+   "absolute@1865.14",
+   "fastest@1865.52",
+   "and@1865.88",
+   "everything@1866.24",
+   "we@1866.56",
+   "had@1866.72",
+   "was@1866.86",
+   "already@1867.02",
+   "a@1867.20",
+   "video@1867.30",
+   "and@1867.48",
+   "it@1867.66",
+   "was@1867.74",
+   "just@1867.86",
+   "selling@1867.98",
+   "and@1868.24",
+   "selling@1868.36",
+   "and@1868.56",
+   "selling.@1868.68",
+   "because@1868.94",
+   "people@1869.04",
+   "had@1869.22",
+   "to@1869.34",
+   "buy@1869.40",
+   "things@1869.54",
+   "sight@1869.74",
+   "unseen.@1869.92",
+   "It@1870.40",
+   "was@1870.58",
+   "crazy.@1870.66",
+   "It@1871.14",
+   "was@1871.32",
+   "craziness.@1871.40",
+   "But@1872.32",
+   "that@1872.76",
+   "was@1872.88",
+   "when,@1873.00",
+   "so@1873.34",
+   "like@1873.42",
+   "13@1873.60",
+   "years@1873.98",
+   "ago.@1874.32"
+  ],
+  "duration_s_before_tightening": 45.15
+ },
+ "campaign": {
+  "key": "serhant-insidedeal",
+  "name": "The Inside Deal (Ryan Serhant) / Content Rewards",
+  "platform": "Instagram",
+  "rules": [
+   "Use real campaign footage. AI-generated footage is prohibited.",
+   "Watermark visible for the whole clip, not in a corner",
+   "Music/SFX neither permitted nor prohibited by the brief"
+  ],
+  "music_rule": "not_stated",
+  "duration_s": null,
+  "music_allowed": true,
+  "glossary": {}
+ },
+ "preferences": [
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Keep the narrative flow and pacing of Version B: a visible change roughly every 2-4 s, each tied to the words, with room for key lines to breathe."
+  },
+  {
+   "scope": "global",
+   "strength": "avoid",
+   "rule": "Avoid small boxed/square images that pop onto the screen; visuals must feel part of the composition (full-screen inserts, split panels, full-width bands, layered compositions)."
+  },
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Use the top/bottom split composition (speaker top, full-width visual bottom) when a concrete subject deserves sustained attention while he keeps talking; it is a technique, not a template for the whole clip."
+  },
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Where campaign rules and the track licence allow, use a subtle background music bed ducked under the dialogue (about 11-13 LU under the voice); dialogue must stay clearly intelligible."
+  },
+  {
+   "scope": "global",
+   "strength": "must",
+   "rule": "B-roll must show what is being said (hierarchy: exact subject > exact person/company/product/property/place > exact event > strongly relevant context > graphic > stay on the speaker). Never insert generic imagery just to change the picture."
+  },
+  {
+   "scope": "global",
+   "strength": "never",
+   "rule": "Never present generic imagery in a way that implies it depicts a specific property, person or event it does not show."
+  },
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Transitions smooth and intentional; the speaker reframes with an eased move when a panel enters or leaves, never a snap."
+  },
+  {
+   "scope": "global",
+   "strength": "must",
+   "rule": "Sound effects only on visible events, synchronized, never overwhelming; some cuts stay silent."
+  },
+  {
+   "scope": "global",
+   "strength": "must",
+   "rule": "A revision changes only what was asked; music, captions, headline and unrelated decisions stay intact unless explicitly requested."
+  },
+  {
+   "scope": "campaign:serhant-insidedeal",
+   "strength": "never",
+   "rule": "No AI-generated footage or imagery (official brief: 'AI-generated footage is prohibited')."
+  }
+ ],
+ "profile": {
+  "contract": "editing-profile/1",
+  "id": "higgsfield-20vc-campaign-examples",
+  "sources": [
+   "campaigns/higgsfield-20vc/examples/01-google-and-openai.mp4",
+   "02-30000-on-ai.mp4",
+   "03-europe-beyond-ai-models.mp4",
+   "04-my-parents-sacrificed-everything.mp4"
+  ],
+  "provenance": "Official campaign example edits supplied by the Higgsfield x 20VC campaign (Content Rewards). Used to learn editing grammar only; no footage, graphics or branding copied.",
+  "method": {
+   "measured": "creative/refscan.py: histogram-based cut detection on the full frame and on each half separately, Haar faces per shot, ORB similarity transform per shot (zoom/pan), faster-whisper word timing, EBU R128 loudness, spectral-flux onsets, gap-vs-speech energy",
+   "observed": "Claude (Opus 5.5) inspected the shot contact sheets (one frame per detected shot, 54 frames in total), the timeline strips and spectrograms. Nobody listened to the audio."
+  },
+  "measured": {
+   "duration_s": [
+    47.6,
+    33.4,
+    74.3,
+    43.5
+   ],
+   "cuts_per_10s": [
+    3.15,
+    2.99,
+    2.69,
+    1.15
+   ],
+   "median_shot_s": [
+    2.1,
+    3.0,
+    3.38,
+    5.9
+   ],
+   "words_per_min": [
+    167.6,
+    174.2,
+    162.4,
+    189.1
+   ],
+   "integrated_lufs": [
+    -14.3,
+    -16.0,
+    -16.0,
+    -15.8
+   ],
+   "true_peak_dbfs": [
+    -0.9,
+    -6.5,
+    -6.6,
+    -6.9
+   ],
+   "stacked_lane_independence": [
+    0.235,
+    1.0,
+    0.75,
+    0.429
+   ],
+   "non_speech_onsets": "0-1 per clip (SFX are rare or absent)",
+   "music_bed": "no sustained tonal energy in word gaps on the spectrograms (INFERRED: dialogue-only or near-inaudible bed)"
+  },
+  "observed_grammar": {
+   "hook": "Red rounded pill headline, 3-6 words, sentence case, white bold, lower-middle of frame, visible ~0-5 s (refs 02, 03, 04). Ref 01 opens on a name lower-third instead.",
+   "captions": "1-2 words at a time, heavy bold (ref 01 upper-case, refs 02-04 italic sentence case), white with yellow for names, numbers and products; centred at 45-55% of frame height; soft shadow, no box.",
+   "camera": "Speaker always framed close; jump cuts alternate tighter/looser framings on sentence boundaries; reaction shots of the host inserted 0.3-1.7 s.",
+   "b_roll": {
+    "full_frame_cutaways": "ref 01: Times Square billboards, laptop with card, servers, code on screen; 0.3-5.6 s each, ~32% of runtime without a face",
+    "stacked_split": "ref 02: speaker top half, stock B-roll bottom half cut on its own rhythm (~3-6 s), captions on the seam",
+    "lower_half_cards": "refs 03/04: rounded cards over the speaker's torso: photo cards with a small upper-case label (ENERGY), logo cards (white), list cards (navy, yellow kicker, tiles added one by one as names are spoken), icon + stat cards (TOP 3; clock + 'Time is priceless')"
+   },
+   "motion": "Cards pop in with scale/slide; no flashy transitions between shots (hard cuts); slow zoom inside some shots (4 of 21 in ref 03).",
+   "density": "A visual change (cut, card, card update) every ~2-4 s; cards are on screen roughly 40-60% of the time in refs 03/04.",
+   "what_it_is_not": "No music-driven montage, no sound-effect bed, no transitions-as-decoration, no AI imagery."
+  },
+  "rules_for_the_director": [
+   "Every card must name or show something the speaker says within +-0.3 s.",
+   "Keep the face unobstructed; cards live below the chin.",
+   "Change something visible every 2-4 s; never more than ~5 s of unchanged frame.",
+   "Numbers and proper nouns get yellow in captions and, if they carry the story, a card.",
+   "Open with a stake headline unless the first spoken line is itself the hook."
+  ],
+  "limits": "Four examples from one campaign/channel; the grammar may be channel-specific. Retention effect of any element is unknown."
+ },
+ "techniques": {
+  "punch_in": {
+   "use": "Jump-cut reframing between medium and close framings on sentence boundaries; hides dead-air cuts; adds pace without graphics. Learned from references 01/03 (alternating tight/medium framings).",
+   "params": {
+    "zoom": "1.0 medium, 1.2-1.25 close, 1.4 extreme close for a reaction beat"
+   },
+   "constraints": [
+    "source must hold >= 1080 px width after crop (4K: zoom <= 1.8)",
+    "change only at a cut or sentence boundary"
+   ]
+  },
+  "hook_pill": {
+   "use": "Red rounded headline in the opening seconds stating the clip's stake in under 8 words. Seen in references 02/03/04 (0-5 s).",
+   "params": {
+    "y": "px top"
+   },
+   "constraints": [
+    "<= 8 words",
+    "grounded: every claim must be spoken in the clip",
+    "never over the face"
+   ]
+  },
+  "captions": {
+   "use": "Word-timed captions, 1-2 words per group, names and numbers in yellow (references 01-04).",
+   "params": {
+    "y": "centre px",
+    "size": "px",
+    "italic": "bool",
+    "upper": "bool",
+    "keywords": "list"
+   },
+   "constraints": [
+    "inside safe area 60-1020 px",
+    "never over the face box"
+   ]
+  },
+  "photo_card": {
+   "use": "Rounded photo card in the lower half with Ken Burns motion and a label; illustrates a concrete noun the speaker names (references 03/04).",
+   "params": {
+    "y": "px",
+    "h": "px",
+    "label": "<= 3 words",
+    "kb": "Ken Burns s0/s1/x0/x1/y0/y1"
+   },
+   "constraints": [
+    "one card at a time",
+    "label grounded in the words",
+    "owner 2026-12-17: small boxed photos that pop on read as disconnected; allowed only with params.deliberate_reason"
+   ]
+  },
+  "stamps": {
+   "use": "Kinetic stamp slammed on each repetition of a spoken word (visual metaphor for repetition); pairs with an impact SFX.",
+   "params": {
+    "items": "[{text, at, x, y, rot}]"
+   },
+   "constraints": [
+    "metaphor must match the words (e.g. 'selling' -> SOLD)",
+    "not over the face"
+   ]
+  },
+  "route_map": {
+   "use": "Two labelled pins and an animated arc between places the speaker names in sequence.",
+   "params": {
+    "a/b": "{label, x, y, at}"
+   },
+   "constraints": [
+    "only when the speaker actually connects the two places"
+   ]
+  },
+  "name_title": {
+   "use": "Who is speaking, for cold viewers (reference 01: name + role).",
+   "params": {
+    "y": "px"
+   },
+   "constraints": [
+    "role must be owner-verified before publication"
+   ]
+  },
+  "flash": {
+   "use": "Short white flash marking a time jump (cold open -> start).",
+   "params": {
+    "dur": "s",
+    "peak": "0-1"
+   },
+   "constraints": [
+    "<= 2 per clip"
+   ]
+  },
+  "sfx_accent": {
+   "use": "CC0 whoosh/pop/impact/tick aligned to a visual event; never on its own.",
+   "params": {
+    "gain_db": "relative to unity"
+   },
+   "constraints": [
+    "<= 1 per 3 s on average",
+    "never over a key word"
+   ]
+  },
+  "music_bed_ducked": {
+   "use": "Licensed bed under dialogue, sidechain-ducked, swelling in pauses.",
+   "params": {
+    "gain_db": "",
+    "duck_threshold": "",
+    "duck_ratio": ""
+   },
+   "constraints": [
+    "track licence must cover the destination platform",
+    "music never louder than speech"
+   ]
+  },
+  "split_panel": {
+   "use": "Animated top/bottom split: a full-width photo panel slides up into the bottom half while the speaker reframes smoothly into the top half (owner liked C's split composition; used when a concrete subject deserves sustained attention while he keeps talking). A technique, not a template.",
+   "params": {
+    "layered": "bool: blurred fill + sharp full photo for landscape images",
+    "doc": "{kicker,title} documentary caption grounded in metadata",
+    "enter/exit": "slide_up (default) | crossfade | wipe"
+   },
+   "constraints": [
+    "speaker reframe ramps 0.5 s starting ~0.28 s before the panel",
+    "captions move to the seam",
+    "no more than ~40% of the clip in split"
+   ]
+  },
+  "band": {
+   "use": "Full-width band with feathered edges across the lower frame: integrated stat (counter), list (tiles on spoken nouns), short text, or a wide photo strip. Replaces floating cards.",
+   "params": {
+    "value/from/prefix/suffix/sub": "stat",
+    "items": "[{text,at,accent}] list",
+    "text": "short line",
+    "photo": "optional background photo",
+    "kicker": "header",
+    "enter": "wipe|crossfade|slide_up"
+   },
+   "constraints": [
+    "numbers must equal the spoken figure",
+    "never a third restatement of the caption"
+   ]
+  },
+  "insert": {
+   "use": "Full-screen documentary insert of the exact subject/place/event, smooth transition (zoom/crossfade/slide/whip for a real topic change), optional layered composition and documentary caption; optional picture-in-picture of the speaker.",
+   "params": {
+    "layered": "bool",
+    "doc": "{kicker,title}",
+    "enter": "zoom|crossfade|slide_left|whip",
+    "exit": "crossfade|zoom|whip",
+    "pip": "{corner: top_left|top_right} speaker inset"
+   },
+   "constraints": [
+    "<= 30% of clip in total",
+    "speaker never absent > 3.5 s unless PiP",
+    "never during the payoff line"
+   ]
+  },
+  "kinetic": {
+   "use": "Kinetic text: words land one by one for an opening hook or one key line (grounded words only).",
+   "params": {
+    "text": "<= 8 words",
+    "accent": "indices of yellow words",
+    "y": "px",
+    "size": "px"
+   },
+   "constraints": [
+    "grounded",
+    "not over the face"
+   ]
+  }
+ },
+ "music_library": [
+  {
+   "track_id": "slow-it-down",
+   "file": "assets-poc/music/slow-it-down-instrumental.m4a",
+   "title": "Slow It Down (Instrumental)",
+   "artist": "Deuxhyun",
+   "licence": "Meta Sound Collection (Meta products only)",
+   "platform_scope": [
+    "Instagram",
+    "Facebook"
+   ],
+   "duration_s": 137.1,
+   "mood": "warm, laid-back, confident modern beat",
+   "sections": [
+    {
+     "t0": 0,
+     "t1": 22,
+     "energy": "quiet intro (~-32 dBFS)"
+    },
+    {
+     "t0": 22,
+     "t1": 137,
+     "energy": "full groove (~-15 dBFS)"
+    }
+   ],
+   "source": "owner-imported (app asset ast_dad2a44ae4)",
+   "allowed_here": true,
+   "why": "campaign silent on music; owner preference allows a labelled preview",
+   "publication_warning": "music not cleared for submission: the campaign brief does not state a music rule"
+  }
+ ],
+ "sfx_palette": [
+  {
+   "use": "soft whoosh: panel or insert moving in",
+   "file": "assets-poc/sfx-cc0/whoosh/fs-127197-fast-simple-chop-5-aif.ogg"
+  },
+  {
+   "use": "air whoosh (longer): full-screen insert / real spatial move",
+   "file": "assets-poc/sfx-cc0/kit/whoosh.ogg"
+  },
+  {
+   "use": "quick swipe: split panel slide",
+   "file": "assets-poc/sfx-cc0/transition/fs-702773-swipe-wav.ogg"
+  },
+  {
+   "use": "tick: list item or counter step",
+   "file": "assets-poc/sfx-cc0/tick/fs528561.ogg"
+  },
+  {
+   "use": "dry click: small UI-like landing",
+   "file": "assets-poc/sfx-cc0/click/kenney-interface-click-001.ogg"
+  },
+  {
+   "use": "warm confirmation tone: counter lands / check",
+   "file": "assets-poc/sfx-cc0/ding/fs-571513-soft-notifications-bell-ding-d.ogg"
+  },
+  {
+   "use": "soft low impact: turning point / reveal",
+   "file": "assets-poc/sfx-cc0/impact/kenney-impact-impactsoft-heavy-000.ogg"
+  },
+  {
+   "use": "stamp hit: stamps",
+   "file": "assets-poc/sfx-cc0/impact/kenney-impact-impactpunch-heavy-000.ogg"
+  },
+  {
+   "use": "short riser (2.5 s): build into a payoff, sparingly",
+   "file": "assets-poc/sfx-cc0/riser/fs-685256-riser-sound-effect-short-wav.ogg"
+  },
+  {
+   "use": "pop: hook pill entrance",
+   "file": "assets-poc/sfx-cc0/pop/fs-824189-pop-in-sfx.ogg"
+  }
+ ],
+ "layout": {
+  "canvas": [
+   1080,
+   1920
+  ],
+  "captions_default": {
+   "y": 945,
+   "size": 80
+  },
+  "split_seam_y": 960,
+  "lower_frame": [
+   1150,
+   1700
+  ],
+  "hook_y": [
+   1140,
+   1180
+  ],
+  "safe_x": [
+   60,
+   1020
+  ],
+  "platform_ui_bottom_from": 1700
+ },
+ "output": "response_plan.json per the plan schema in your instructions",
+ "director_read": {
+  "story": {
+   "promise": "How one LA property tour watched by 20 million people and the COVID shift to video made Serhant's new company the go-to in New York.",
+   "type": "business insight",
+   "register": "energetic, confident, quietly triumphant (right place, right time)",
+   "beats": [
+    {
+     "from": "You know, we did",
+     "to": "watched it.",
+     "beat": "setup: a single LA property tour reaches 20 million people"
+    },
+    {
+     "from": "And it's like,",
+     "to": "a network.",
+     "beat": "context: that audience rivals a TV network like Bravo"
+    },
+    {
+     "from": "So the network",
+     "to": "be video.",
+     "beat": "tension: the network shifts, COVID hits while he is starting the company, every seller and developer demands video"
+    },
+    {
+     "from": "Every agent starts",
+     "to": "thank you.",
+     "beat": "turn: agents scramble while he already has a production company"
+    },
+    {
+     "from": "And we just became",
+     "to": "sight unseen.",
+     "beat": "payoff: go-to in New York, everything already on video, selling sight unseen"
+    }
+   ],
+   "payoff_line": "everything we had was already a video and it was just selling and selling and selling."
+  },
+  "approach": {
+   "summary": "Numbers-led business insight: open on the 20 million figure as a counter band, keep the speaker close and confident, one documentary insert for the COVID turn, a split panel for New York while he explains why they won, and SOLD stamps on the triple 'selling' as the payoff metaphor.",
+   "why": "The clip's hook is a concrete number and its payoff is a repetition ('selling and selling and selling'), so the number becomes the image at the start and the repetition becomes the image at the end; the middle is a cause-and-effect explanation (network shift, COVID, everything must be video) best carried by the speaker with punch-ins on sentence boundaries and only exact visuals (Bravo, COVID-era New York, Manhattan).",
+   "split_use": "One split panel (about 4-5 s) on 'the go-to across the board in New York' with an exact Manhattan image while he explains the speed advantage; total split well under 40%.",
+   "music": {
+    "use": true,
+    "why": "Campaign is silent on music and the track is licensed for Instagram; a subtle warm bed (about -7 dB, ducked) fits the confident register. Preview only: publication warning stands until the music rule is cleared."
+   }
+  },
+  "hook": {
+   "frame1": "Speaker close (zoom 1.1) mid-sentence 'You know, we did a property tour in LA' with the red hook pill already on screen; the counter band lands on 20 million at 'million people watched it'.",
+   "text": "20 million people watched a property tour",
+   "why": "A specific, surprising number tied to a real estate video makes a cold viewer ask how and what came next; the clip pays it off with how video made his company the go-to in New York."
+  },
+  "needs": [
+   {
+    "need_id": "N1",
+    "words": "we did a property tour in LA and 20 million people watched it.",
+    "subject": "Ryan Serhant filming a property tour of a Los Angeles home",
+    "level_target": 2,
+    "queries": [
+     "Ryan Serhant Los Angeles house tour",
+     "Ryan Serhant YouTube property tour",
+     "Ryan Serhant filming listing"
+    ],
+    "must_show": "Ryan Serhant on a property tour or filming a listing video (verifiably him per metadata)",
+    "must_not_imply": "that the image is the specific LA tour watched by 20 million unless the metadata names it; no generic mansion presented as that property",
+    "fallback": "graphic"
+   },
+   {
+    "need_id": "N2",
+    "words": "don't watch Bravo as a network.",
+    "subject": "Bravo TV network (logo or Million Dollar Listing New York on Bravo)",
+    "level_target": 2,
+    "queries": [
+     "Bravo network logo",
+     "Million Dollar Listing New York Bravo",
+     "Bravo TV"
+    ],
+    "must_show": "the Bravo network brand or the Bravo show Serhant appeared on",
+    "must_not_imply": "any viewership figure for Bravo or the show; no comparison number beyond what he says",
+    "fallback": "speaker"
+   },
+   {
+    "need_id": "N3",
+    "words": "and then COVID hits",
+    "subject": "New York City during the 2020 COVID-19 lockdown (empty Manhattan streets)",
+    "level_target": 3,
+    "queries": [
+     "Manhattan COVID-19 lockdown 2020",
+     "Times Square empty March 2020",
+     "New York City pandemic 2020 street"
+    ],
+    "must_show": "New York in the 2020 COVID-19 pandemic, date-confirmed by metadata",
+    "must_not_imply": "a specific real estate deal, building or person connected to Serhant",
+    "fallback": "speaker"
+   },
+   {
+    "need_id": "N4",
+    "words": "we're starting the company",
+    "subject": "SERHANT. brokerage (company office, signage or branding in New York)",
+    "level_target": 2,
+    "queries": [
+     "SERHANT brokerage New York",
+     "SERHANT office Manhattan",
+     "SERHANT Studios"
+    ],
+    "must_show": "the SERHANT. company name or premises, confirmed by metadata",
+    "must_not_imply": "founding dates, sizes or results he does not say",
+    "fallback": "speaker"
+   },
+   {
+    "need_id": "N5",
+    "words": "across the board in New York",
+    "subject": "Manhattan residential skyline",
+    "level_target": 2,
+    "queries": [
+     "Manhattan skyline residential towers",
+     "Billionaires' Row Manhattan",
+     "Midtown Manhattan aerial"
+    ],
+    "must_show": "an identifiable Manhattan / New York City view",
+    "must_not_imply": "that any building shown was listed or sold by Serhant",
+    "fallback": "speaker"
+   }
+  ]
+ },
+ "candidates": [
+  {
+   "need_id": "N1",
+   "subject": "Ryan Serhant filming a property tour of a Los Angeles home",
+   "level_target": 2,
+   "sheet": "runs-poc/auto/D/candidates/n1.sheet.jpg",
+   "candidates": [
+    {
+     "cand_id": "n11",
+     "path": "assets-poc/photos/los-angeles-house/los-angeles-house-0625f3e189.jpg",
+     "title": "File:Exterior view of the Hollyhock House, Los Angeles, 1921 (shulman-1997-JS-223-ISLA).jpg",
+     "description": "Exterior view of the Hollyhock House, Los Angeles, 1921\nPhotograph of an exterior view of the Hollyhock House, Los Angeles. In the foreground, a huge lawn can be seen. In the middle, at center, a backside of the house can be seen with two wings that extend to the left and to the right. In the backgr",
+     "categories": "",
+     "tags": "",
+     "date": "",
+     "licence": "Public domain",
+     "source": "local library (originally Wikimedia Commons)",
+     "query": "Los Angeles house",
+     "metrics": {
+      "w": 1920,
+      "h": 1527,
+      "aspect": 1.26,
+      "orientation": "landscape",
+      "sharpness": 2163.7,
+      "brightness": 120.2,
+      "phash": 1482013116557272938
+     },
+     "recently_used_similar": [],
+     "library_match": 0.3
+    },
+    {
+     "cand_id": "n12",
+     "path": "assets-poc/photos/los-angeles-house/los-angeles-house-98b7397653.jpg",
+     "title": "File:Los Angeles CA 20190822 (13).jpg",
+     "description": "Los Angeles",
+     "categories": "",
+     "tags": "",
+     "date": "",
+     "licence": "CC0",
+     "source": "local library (originally Wikimedia Commons)",
+     "query": "Los Angeles house",
+     "metrics": {
+      "w": 1920,
+      "h": 1440,
+      "aspect": 1.33,
+      "orientation": "landscape",
+      "sharpness": 2526.7,
+      "brightness": 144.1,
+      "phash": 3330579521283990422
+     },
+     "recently_used_similar": [],
+     "library_match": 0.2
+    },
+    {
+     "cand_id": "n13",
+     "path": "assets-poc/photos/los-angeles-house/los-angeles-house-b42a5fe873.jpg",
+     "title": "File:Los Angeles CA 20190815 (8).jpg",
+     "description": "Los Angeles",
+     "categories": "",
+     "tags": "",
+     "date": "",
+     "licence": "CC0",
+     "source": "local library (originally Wikimedia Commons)",
+     "query": "Los Angeles house",
+     "metrics": {
+      "w": 1920,
+      "h": 1440,
+      "aspect": 1.33,
+      "orientation": "landscape",
+      "sharpness": 1635.5,
+      "brightness": 106.7,
+      "phash": 3420638066890109485
+     },
+     "recently_used_similar": [],
+     "library_match": 0.2
+    },
+    {
+     "cand_id": "n14",
+     "path": "assets-poc/photos/los-angeles-house/los-angeles-house-f26493a157.jpg",
+     "title": "File:Los Angeles CA 20230215 (23).jpg",
+     "description": "Los Angeles",
+     "categories": "",
+     "tags": "",
+     "date": "",
+     "licence": "CC0",
+     "source": "local library (originally Wikimedia Commons)",
+     "query": "Los Angeles house",
+     "metrics": {
+      "w": 1920,
+      "h": 1440,
+      "aspect": 1.33,
+      "orientation": "landscape",
+      "sharpness": 14414.7,
+      "brightness": 113.5,
+      "phash": 7966534802557800534
+     },
+     "recently_used_similar": [],
+     "library_match": 0.2
+    }
+   ],
+   "source_errors": []
+  },
+  {
+   "need_id": "N2",
+   "subject": "Bravo TV network (logo or Million Dollar Listing New York on Bravo)",
+   "level_target": 2,
+   "sheet": "runs-poc/auto/D/candidates/n2.sheet.jpg",
+   "candidates": [
+    {
+     "cand_id": "n21",
+     "path": "runs-poc/auto/D/candidates/n2/n2-bc9f091fdb.jpg",
+     "title": "File:Bravo 45 Years Logo (2025).png",
+     "description": "The logo of Bravo – American television channel",
+     "categories": "Text logos; With trademark; PD textlogo; 5 letter logos; Anniversary logos of the United States; SVG logos of NBCUniversal; 1980 logos; Bravo (U.S. TV network) logos",
+     "tags": "",
+     "date": "2024-08-30",
+     "licence": "Public domain",
+     "source": "Wikimedia Commons",
+     "query": "Bravo network logo",
+     "metrics": {
+      "w": 1920,
+      "h": 1080,
+      "aspect": 1.78,
+      "orientation": "landscape",
+      "sharpness": 1598.8,
+      "brightness": 235.4,
+      "phash": 3473514680699597787
+     },
+     "recently_used_similar": []
+    },
+    {
+     "cand_id": "n22",
+     "path": "runs-poc/auto/D/candidates/n2/n2-9c58864ae7.jpg",
+     "title": "File:Johnny Bravo first logo.png",
+     "description": "First logo of the animated series Johnny Bravo.",
+     "categories": "Text logos; Pop art; With trademark; PD textlogo; Logo images that should use vector graphics; PNG that should use vector graphics; Orange text logos; Logos with \"TM\" (trade mark); Johnny Bravo logos; Outlined letters",
+     "tags": "",
+     "date": "2020-09-25",
+     "licence": "Public domain",
+     "source": "Wikimedia Commons",
+     "query": "Bravo network logo",
+     "metrics": {
+      "w": 1920,
+      "h": 1382,
+      "aspect": 1.39,
+      "orientation": "landscape",
+      "sharpness": 1338.2,
+      "brightness": 67.7,
+      "phash": 5872889813719080581
+     },
+     "recently_used_similar": []
+    }
+   ],
+   "source_errors": []
+  },
+  {
+   "need_id": "N3",
+   "subject": "New York City during the 2020 COVID-19 lockdown (empty Manhattan streets)",
+   "level_target": 3,
+   "sheet": "runs-poc/auto/D/candidates/n3.sheet.jpg",
+   "candidates": [
+    {
+     "cand_id": "n31",
+     "path": "assets-poc/photos/times-square-covid-19/times-square-covid-19-54f6b87d56.jpg",
+     "title": "File:Times Square Pandemic Lockdown Dec. 31, 2020.jpg",
+     "description": "The global COVID-19 pandemic of 2020 was unprecedented. It brought many cities to a standstill. People were quarantining in place, and were limited as to when and how they could leave their dwelling -- sometimes by law, but also by fear. Hubbubs of tourism, like Times Square on New Year's Eve, were ",
+     "categories": "",
+     "tags": "",
+     "date": "",
+     "licence": "CC BY 4.0",
+     "source": "local library (originally Wikimedia Commons)",
+     "query": "Times Square COVID-19",
+     "metrics": {
+      "w": 1280,
+      "h": 1707,
+      "aspect": 0.75,
+      "orientation": "portrait",
+      "sharpness": 11081.7,
+      "brightness": 116.1,
+      "phash": 5444753343776074015
+     },
+     "recently_used_similar": [],
+     "library_match": 0.58
+    },
+    {
+     "cand_id": "n32",
+     "path": "assets-poc/photos/times-square-covid-19/times-square-covid-19-251083c3b9.jpg",
+     "title": "File:COVID-19 Testing Site in Times Square, New York City (51761106828).jpg",
+     "description": "COVID-19 Testing Site in Times Square, New York City",
+     "categories": "",
+     "tags": "",
+     "date": "",
+     "licence": "CC BY 2.0",
+     "source": "local library (originally Wikimedia Commons)",
+     "query": "Times Square COVID-19",
+     "metrics": {
+      "w": 1920,
+      "h": 1281,
+      "aspect": 1.5,
+      "orientation": "landscape",
+      "sharpness": 6885.0,
+      "brightness": 84.8,
+      "phash": 8765962493203433556
+     },
+     "recently_used_similar": [],
+     "library_match": 0.42
+    },
+    {
+     "cand_id": "n33",
+     "path": "assets-poc/photos/times-square-covid-19/times-square-covid-19-ac9a875f9d.jpg",
+     "title": "File:COVID-19 Testing Site in Times Square, New York City (51761516059).jpg",
+     "description": "COVID-19 Testing Site in Times Square, New York City",
+     "categories": "",
+     "tags": "",
+     "date": "",
+     "licence": "CC BY 2.0",
+     "source": "local library (originally Wikimedia Commons)",
+     "query": "Times Square COVID-19",
+     "metrics": {
+      "w": 1920,
+      "h": 1229,
+      "aspect": 1.56,
+      "orientation": "landscape",
+      "sharpness": 5508.2,
+      "brightness": 87.7,
+      "phash": 3731132538288309708
+     },
+     "recently_used_similar": [],
+     "library_match": 0.42
+    },
+    {
+     "cand_id": "n34",
+     "path": "assets-poc/photos/empty-street-pandemic-20/empty-street-pandemic-20-2f94f43452.jpg",
+     "title": "File:Empty street during the coronavirus pandemic in Marunouchi Nakadōri Street Chiyoda Tokyo Japan 20200405 121643.jpg",
+     "description": "The Marunouchi Nakadōri Street in Chiyoda city, Tokyo, Japan. Empty as a result of the request for self-control to go out decreed in Tokyo because of the Coronavirus of 2020",
+     "categories": "",
+     "tags": "",
+     "date": "",
+     "licence": "Public domain",
+     "source": "local library (originally Wikimedia Commons)",
+     "query": "empty street pandemic 2020",
+     "metrics": {
+      "w": 1920,
+      "h": 1280,
+      "aspect": 1.5,
+      "orientation": "landscape",
+      "sharpness": 10158.1,
+      "brightness": 91.8,
+      "phash": 5479922914739747093
+     },
+     "recently_used_similar": [],
+     "library_match": 0.33
+    },
+    {
+     "cand_id": "n35",
+     "path": "runs-poc/auto/D/candidates/n3/n3-4e3d0e1b58.jpg",
+     "title": "File:Flooding from Heavy Rains in Western Pakistan (MODIS 2022-07-11).jpg",
+     "description": "Pakistan sits at the crossroads of Asia and the Middle East, nestled between India (east), Iran and Afghanistan (west), and China to the north. One of the longest rivers in the world, the Indus River, rises from glaciers in the Himalaya and Karakoram mountain ranges, flows southward through Pakistan",
+     "categories": "PD NASA; 2022 Pakistan floods; Photographs taken on 2022-07-08; Satellite pictures of 2022 wildfires; 2022 MODIS images; Files from NASA with known IDs; Photos of lakes by the Aqua (satellite) MODIS; Photos of floods by the Aqua (satellite) MODIS; MODIS files uploaded by OptimusPrimeBot",
+     "tags": "",
+     "date": "Taken on 8 July 2022",
+     "licence": "Public domain",
+     "source": "Wikimedia Commons",
+     "query": "Times Square empty March 2020",
+     "metrics": {
+      "w": 1619,
+      "h": 1303,
+      "aspect": 1.24,
+      "orientation": "landscape",
+      "sharpness": 2949.5,
+      "brightness": 156.9,
+      "phash": 3706117254704113813
+     },
+     "recently_used_similar": []
+    }
+   ],
+   "source_errors": []
+  },
+  {
+   "need_id": "N4",
+   "subject": "SERHANT. brokerage (company office, signage or branding in New York)",
+   "level_target": 2,
+   "sheet": "runs-poc/auto/D/candidates/n4.sheet.jpg",
+   "candidates": [
+    {
+     "cand_id": "n41",
+     "path": "assets-poc/photos/manhattan-skyline/manhattan-skyline-78a6cfe33c.jpg",
+     "title": "File:Manhattan skyline from Upper New York Bay, 20231001 1042 0894.jpg",
+     "description": "Manhattan skyline from Upper New York Bay",
+     "categories": "",
+     "tags": "",
+     "date": "",
+     "licence": "CC BY 4.0",
+     "source": "local library (originally Wikimedia Commons)",
+     "query": "Manhattan skyline",
+     "metrics": {
+      "w": 1920,
+      "h": 1950,
+      "aspect": 0.98,
+      "orientation": "square",
+      "sharpness": 4572.8,
+      "brightness": 147.9,
+      "phash": 5963378806466159471
+     },
+     "recently_used_similar": [],
+     "library_match": 0.33
+    },
+    {
+     "cand_id": "n42",
+     "path": "assets-poc/photos/manhattan-skyline/manhattan-skyline-8cb4d154f2.jpg",
+     "title": "File:Manhattan skyline from Upper New York Bay, 20231001 1043 0903.jpg",
+     "description": "Manhattan skyline from Upper New York Bay",
+     "categories": "",
+     "tags": "",
+     "date": "",
+     "licence": "CC BY 4.0",
+     "source": "local library (originally Wikimedia Commons)",
+     "query": "Manhattan skyline",
+     "metrics": {
+      "w": 1920,
+      "h": 783,
+      "aspect": 2.45,
+      "orientation": "landscape",
+      "sharpness": 3498.1,
+      "brightness": 163.0,
+      "phash": 3067538957493526441
+     },
+     "recently_used_similar": [],
+     "library_match": 0.33
+    },
+    {
+     "cand_id": "n43",
+     "path": "assets-poc/photos/manhattan-skyline/manhattan-skyline-99a9fe8be2.jpg",
+     "title": "File:Manhattan skyline from Upper New York Bay, 20231001 1041 0889.jpg",
+     "description": "Manhattan skyline from Upper New York Bay",
+     "categories": "",
+     "tags": "",
+     "date": "",
+     "licence": "CC BY 4.0",
+     "source": "local library (originally Wikimedia Commons)",
+     "query": "Manhattan skyline",
+     "metrics": {
+      "w": 1920,
+      "h": 1024,
+      "aspect": 1.88,
+      "orientation": "landscape",
+      "sharpness": 4454.2,
+      "brightness": 161.1,
+      "phash": 4224377962008974199
+     },
+     "recently_used_similar": [],
+     "library_match": 0.33
+    }
+   ],
+   "source_errors": [
+    "openverse: HTTP Error 429: Too Many Requests"
+   ]
+  },
+  {
+   "need_id": "N5",
+   "subject": "Manhattan residential skyline",
+   "level_target": 2,
+   "sheet": "runs-poc/auto/D/candidates/n5.sheet.jpg",
+   "candidates": [
+    {
+     "cand_id": "n51",
+     "path": "assets-poc/photos/manhattan-skyline/manhattan-skyline-78a6cfe33c.jpg",
+     "title": "File:Manhattan skyline from Upper New York Bay, 20231001 1042 0894.jpg",
+     "description": "Manhattan skyline from Upper New York Bay",
+     "categories": "",
+     "tags": "",
+     "date": "",
+     "licence": "CC BY 4.0",
+     "source": "local library (originally Wikimedia Commons)",
+     "query": "Manhattan skyline",
+     "metrics": {
+      "w": 1920,
+      "h": 1950,
+      "aspect": 0.98,
+      "orientation": "square",
+      "sharpness": 4572.8,
+      "brightness": 147.9,
+      "phash": 5963378806466159471
+     },
+     "recently_used_similar": [],
+     "library_match": 0.25
+    },
+    {
+     "cand_id": "n52",
+     "path": "assets-poc/photos/manhattan-skyline/manhattan-skyline-8cb4d154f2.jpg",
+     "title": "File:Manhattan skyline from Upper New York Bay, 20231001 1043 0903.jpg",
+     "description": "Manhattan skyline from Upper New York Bay",
+     "categories": "",
+     "tags": "",
+     "date": "",
+     "licence": "CC BY 4.0",
+     "source": "local library (originally Wikimedia Commons)",
+     "query": "Manhattan skyline",
+     "metrics": {
+      "w": 1920,
+      "h": 783,
+      "aspect": 2.45,
+      "orientation": "landscape",
+      "sharpness": 3498.1,
+      "brightness": 163.0,
+      "phash": 3067538957493526441
+     },
+     "recently_used_similar": [],
+     "library_match": 0.25
+    },
+    {
+     "cand_id": "n53",
+     "path": "assets-poc/photos/manhattan-skyline/manhattan-skyline-99a9fe8be2.jpg",
+     "title": "File:Manhattan skyline from Upper New York Bay, 20231001 1041 0889.jpg",
+     "description": "Manhattan skyline from Upper New York Bay",
+     "categories": "",
+     "tags": "",
+     "date": "",
+     "licence": "CC BY 4.0",
+     "source": "local library (originally Wikimedia Commons)",
+     "query": "Manhattan skyline",
+     "metrics": {
+      "w": 1920,
+      "h": 1024,
+      "aspect": 1.88,
+      "orientation": "landscape",
+      "sharpness": 4454.2,
+      "brightness": 161.1,
+      "phash": 4224377962008974199
+     },
+     "recently_used_similar": [],
+     "library_match": 0.25
+    },
+    {
+     "cand_id": "n54",
+     "path": "assets-poc/photos/manhattan-skyline/manhattan-skyline-d2f3499893.jpg",
+     "title": "File:Manhattan skyline in 2023.jpg",
+     "description": "Manhattan skyline",
+     "categories": "",
+     "tags": "",
+     "date": "",
+     "licence": "CC BY 2.0",
+     "source": "local library (originally Wikimedia Commons)",
+     "query": "Manhattan skyline",
+     "metrics": {
+      "w": 1920,
+      "h": 1270,
+      "aspect": 1.51,
+      "orientation": "landscape",
+      "sharpness": 13357.4,
+      "brightness": 137.1,
+      "phash": 560645847551272327
+     },
+     "recently_used_similar": [],
+     "library_match": 0.25
+    },
+    {
+     "cand_id": "n55",
+     "path": "runs-poc/auto/D/candidates/n5/n5-e29b10e734.jpg",
+     "title": "File:8 Spruce Street (5064977842).jpg",
+     "description": "Frank Gehry's first residential tower in New York. Manhattan Bridge travellers best be advised to wear sunglasses going forward.",
+     "categories": "Taken with iPhone (original); Barclay Tower; 8 Spruce Street; Images with annotations; Flickr images reviewed by File Upload Bot (Magnus Manske); Lower Manhattan skylines; Photographs by Edward Russell; Views from 7 World Trade Center; Woolworth Building (New York City)",
+     "tags": "",
+     "date": "2010-10-09 09:51",
+     "licence": "CC BY 2.0",
+     "source": "Wikimedia Commons",
+     "query": "Manhattan skyline residential towers",
+     "metrics": {
+      "w": 1493,
+      "h": 2000,
+      "aspect": 0.75,
+      "orientation": "portrait",
+      "sharpness": 2556.1,
+      "brightness": 104.5,
+      "phash": 6459877480466243328
+     },
+     "recently_used_similar": []
+    },
+    {
+     "cand_id": "n56",
+     "path": "runs-poc/auto/D/candidates/n5/n5-f09e11d7a7.jpg",
+     "title": "File:Aerial photograph of Midtown Manhattan, New York--Unsplash.com--2016.jpg",
+     "description": "New York, United States",
+     "categories": "CC-Zero; Midtown Manhattan; MetLife Building; 1095 Avenue of the Americas; Images uploaded by Fæ; Images from Unsplash; Files with coordinates missing SDC location of creation; Aerial photographs of Midtown Manhattan",
+     "tags": "",
+     "date": "2017-01-05",
+     "licence": "CC0",
+     "source": "Wikimedia Commons",
+     "query": "Midtown Manhattan aerial",
+     "metrics": {
+      "w": 1920,
+      "h": 1280,
+      "aspect": 1.5,
+      "orientation": "landscape",
+      "sharpness": 23742.1,
+      "brightness": 101.6,
+      "phash": 459841930693593497
+     },
+     "recently_used_similar": []
+    },
+    {
+     "cand_id": "n57",
+     "path": "runs-poc/auto/D/candidates/n5/n5-d6da7afb04.jpg",
+     "title": "File:Aerial photograph of Midtown Manhattan, New York, USA - 2009,10.jpg",
+     "description": "Midtown, New York, NY, USA",
+     "categories": "MetLife Building; W. R. Grace Building; 1095 Avenue of the Americas; Bank of America Tower (Manhattan); Panoramio files uploaded by Panoramio upload bot; New York City photographs taken on 2009-10-29; Panoramio images reviewed by trusted users; Photos from Panoramio; Files with coordinates missing SDC location of creation; New York City skyline in 2009; United States photographs taken on 2009-10-2",
+     "tags": "",
+     "date": "Taken on 29 October 2009",
+     "licence": "CC BY 3.0",
+     "source": "Wikimedia Commons",
+     "query": "Midtown Manhattan aerial",
+     "metrics": {
+      "w": 1920,
+      "h": 1440,
+      "aspect": 1.33,
+      "orientation": "landscape",
+      "sharpness": 5488.9,
+      "brightness": 125.3,
+      "phash": 4147787053073273220
+     },
+     "recently_used_similar": []
+    },
+    {
+     "cand_id": "n58",
+     "path": "runs-poc/auto/D/candidates/n5/n5-ea166b3838.jpg",
+     "title": "File:Aerial photograph of Midtown Manhattan, New York -- panoramio.com -- 2014,01.jpg",
+     "description": "Midtown, New York, NY, USA",
+     "categories": "Midtown Manhattan; W. R. Grace Building; 1095 Avenue of the Americas; Bank of America Tower (Manhattan); Panoramio files uploaded by Panoramio upload bot; Panoramio images reviewed by trusted users; Photos from Panoramio; Files with coordinates missing SDC location of creation; United States photographs taken on 2014-01-13; Aerial photographs of Midtown Manhattan",
+     "tags": "",
+     "date": "Taken on 13 January 2014",
+     "licence": "CC BY 3.0",
+     "source": "Wikimedia Commons",
+     "query": "Midtown Manhattan aerial",
+     "metrics": {
+      "w": 1333,
+      "h": 2000,
+      "aspect": 0.67,
+      "orientation": "portrait",
+      "sharpness": 6103.1,
+      "brightness": 118.2,
+      "phash": 1643131784353613586
+     },
+     "recently_used_similar": []
+    },
+    {
+     "cand_id": "n59",
+     "path": "runs-poc/auto/D/candidates/n5/n5-dbc8968bae.jpg",
+     "title": "File:Aerial photograph of Midtown Manhattan, New York -- panoramio.com -- 2009,10.jpg",
+     "description": "Midtown, New York, NY, USA",
+     "categories": "W. R. Grace Building; 1095 Avenue of the Americas; Panoramio files uploaded by Panoramio upload bot; New York City photographs taken on 2009-10-29; Panoramio images reviewed by trusted users; Photos from Panoramio; Files with coordinates missing SDC location of creation; New York City skyline in 2009; United States photographs taken on 2009-10-29; Midtown Manhattan in 2009; October 2009 in Manhatt",
+     "tags": "",
+     "date": "Taken on 29 October 2009",
+     "licence": "CC BY 3.0",
+     "source": "Wikimedia Commons",
+     "query": "Midtown Manhattan aerial",
+     "metrics": {
+      "w": 1920,
+      "h": 1440,
+      "aspect": 1.33,
+      "orientation": "landscape",
+      "sharpness": 18483.9,
+      "brightness": 132.7,
+      "phash": 8397481637632663896
+     },
+     "recently_used_similar": []
+    }
+   ],
+   "source_errors": [
+    "openverse: HTTP Error 429: Too Many Requests"
+   ]
+  }
+ ],
+ "contact_sheets": [
+  "runs-poc/auto/D/candidates/n1.sheet.jpg",
+  "runs-poc/auto/D/candidates/n2.sheet.jpg",
+  "runs-poc/auto/D/candidates/n3.sheet.jpg",
+  "runs-poc/auto/D/candidates/n4.sheet.jpg",
+  "runs-poc/auto/D/candidates/n5.sheet.jpg"
+ ]
+}

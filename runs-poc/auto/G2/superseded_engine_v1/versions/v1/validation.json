@@ -1,0 +1,189 @@
+{
+ "plan": "G2-PMF-v1",
+ "validation": {
+  "ok": true,
+  "errors": [],
+  "warnings": [
+   "D3: kinetic lasts 4.63s, above 4s",
+   "music not cleared for submission: the campaign brief does not state a music rule"
+  ],
+  "fallbacks": [],
+  "duration_s": 43.3,
+  "fullscreen_share": 0.0,
+  "split_share": 0.0,
+  "decisions": 4,
+  "music": {
+   "allowed": true,
+   "why": "campaign silent on music; owner preference allows a labelled preview",
+   "publication_warning": "music not cleared for submission: the campaign brief does not state a music rule"
+  }
+ },
+ "edl": [
+  {
+   "tag": "main",
+   "src_in": 575.74,
+   "src_out": 577.4733333333334,
+   "frames": 52,
+   "out_in": 0.0,
+   "out_out": 1.7333333333333334
+  },
+  {
+   "tag": "main",
+   "src_in": 577.64,
+   "src_out": 585.7066666666667,
+   "frames": 242,
+   "out_in": 1.7333333333333334,
+   "out_out": 9.8
+  },
+  {
+   "tag": "main",
+   "src_in": 586.14,
+   "src_out": 593.3733333333333,
+   "frames": 217,
+   "out_in": 9.8,
+   "out_out": 17.033333333333335
+  },
+  {
+   "tag": "main",
+   "src_in": 593.64,
+   "src_out": 598.0733333333333,
+   "frames": 133,
+   "out_in": 17.033333333333335,
+   "out_out": 21.466666666666665
+  },
+  {
+   "tag": "main",
+   "src_in": 598.9799999999999,
+   "src_out": 599.6133333333332,
+   "frames": 19,
+   "out_in": 21.466666666666665,
+   "out_out": 22.1
+  },
+  {
+   "tag": "main",
+   "src_in": 599.74,
+   "src_out": 606.9066666666666,
+   "frames": 215,
+   "out_in": 22.1,
+   "out_out": 29.266666666666666
+  },
+  {
+   "tag": "main",
+   "src_in": 607.36,
+   "src_out": 613.8933333333333,
+   "frames": 196,
+   "out_in": 29.266666666666666,
+   "out_out": 35.8
+  },
+  {
+   "tag": "main",
+   "src_in": 614.36,
+   "src_out": 615.8933333333333,
+   "frames": 46,
+   "out_in": 35.8,
+   "out_out": 37.333333333333336
+  },
+  {
+   "tag": "main",
+   "src_in": 616.06,
+   "src_out": 618.8599999999999,
+   "frames": 84,
+   "out_in": 37.333333333333336,
+   "out_out": 40.13333333333333
+  },
+  {
+   "tag": "main",
+   "src_in": 620.14,
+   "src_out": 623.3066666666666,
+   "frames": 95,
+   "out_in": 40.13333333333333,
+   "out_out": 43.3
+  }
+ ],
+ "framing": [
+  {
+   "at": "start",
+   "zoom": 1.1,
+   "why": "opening question plays on the source wide shot for ~2 s under the hook pill; base framing",
+   "_t": 0.0
+  },
+  {
+   "at": "So we felt",
+   "zoom": 1.22,
+   "why": "tension peak 'one attempt left' lands close on his face after the money band resolves",
+   "_t": 17.0333
+  },
+  {
+   "at": "And frankly,",
+   "zoom": 1.1,
+   "why": "source cuts to the wide two-shot for the turn; return to base framing, the kinetic key line carries the stretch",
+   "_t": 20.2
+  },
+  {
+   "at": "I was so much",
+   "zoom": 1.2,
+   "why": "close framing as the payoff begins on his face (source close-up returns)",
+   "_t": 31.9333
+  },
+  {
+   "at": "like everything instead",
+   "zoom": 1.28,
+   "why": "hides the 1.8 s pause cut and lands the payoff contrast tight",
+   "_t": 40.1333
+  }
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "technique": "hook_pill",
+   "_t0": 0.0,
+   "_t1": 4.113,
+   "_spoken": "Did we have immediate product market fit? No. Actually, we spent",
+   "purpose": "Frame 1 states the concrete stake (money and a last chance) built only from spoken words; paid off by the counter band and 'one attempt left'. Also gives the ~2 s source wide two-shot under the opening question a clear focus.",
+   "confidence": 0.8,
+   "_fallback": null,
+   "asset_level": 5,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D2",
+   "technique": "band",
+   "_t0": 10.36,
+   "_t1": 17.36,
+   "_spoken": "burned more than $10 million out of $16 million raised in seed fundraising.",
+   "purpose": "Make the money the image: evidence of how close they were to running out (N2 fallback graphic, no photo).",
+   "confidence": 0.75,
+   "_fallback": null,
+   "asset_level": 5,
+   "relevance": "counter lands on the spoken $10 million; sub line carries the spoken $16 million raised; no figure beyond the spoken ones",
+   "asset": null
+  },
+  {
+   "id": "D3",
+   "technique": "kinetic",
+   "_t0": 22.81,
+   "_t1": 27.44,
+   "_spoken": "I am responsible because I was focusing on the wrong things.",
+   "purpose": "The turn of the story as the one kinetic key line. The source camera is on the wide two-shot (host listening, chin in hand) for this stretch; kept deliberately as a listening beat and the kinetic line keeps the focus on his admission.",
+   "confidence": 0.65,
+   "_fallback": null,
+   "asset_level": 5,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D4",
+   "technique": "band",
+   "_t0": 34.107,
+   "_t1": 40.353,
+   "_spoken": "what's hype today, what's the right narrative, how we can hijack the attention, all these things really,",
+   "purpose": "Structure the payoff list; covers the source cut to the wide two-shot (from 'how we can hijack') so the stretch has one element in focus while the host listens.",
+   "confidence": 0.7,
+   "_fallback": null,
+   "asset_level": 5,
+   "relevance": "tiles appear on the three things he names as what he optimized for",
+   "asset": null
+  }
+ ]
+}

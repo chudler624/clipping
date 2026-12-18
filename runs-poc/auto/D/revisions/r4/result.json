@@ -1,0 +1,7 @@
+{
+ "interpreter": "claude",
+ "ops": [],
+ "no_change": true,
+ "explanation": "The B-roll at 27 s is D4 (split_panel, 25.13-30.51 s, Manhattan skyline over 'the go-to across the board in New York ... absolute fastest'). The owner wants a more relevant image: per the hierarchy that means Ryan Serhant / the SERHANT. brokerage itself, or a real New York listing-video shoot. The follow-up search for that subject (R4) found 0 candidates, and every remaining pool candidate (n41-n43, n52-n59) is another generic Manhattan skyline or aerial view, no more relevant than the current one (n55, 8 Spruce Street, is a specific residential tower and would wrongly imply it is his property). No candidate fits, so no change is made.",
+ "kept": "Everything is unchanged: D1-D5 (including D4's current Manhattan skyline), music, captions, framing, style and SFX. The search for a Serhant/SERHANT. brokerage image returned nothing usable."
+}

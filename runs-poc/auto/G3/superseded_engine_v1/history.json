@@ -1,0 +1,26 @@
+[
+ {
+  "version": "v1",
+  "parent": null,
+  "why": {
+   "by": "director"
+  },
+  "final": {
+   "path": "runs-poc\\auto\\G3\\versions\\v1\\G3-6M-v1.mp4",
+   "sha256": "c90ab9880fb3e8a02255d3c936ab14629a999eb20766d98c9e16243a5ac38df8"
+  },
+  "qa_passed": false,
+  "failed_checks": [
+   "no_text_over_face_core"
+  ],
+  "timings": {
+   "plate_s": 20.9,
+   "overlay_s": 37.6,
+   "audio_s": 6.5,
+   "compose_s": 6.9,
+   "total_s": 71.9
+  },
+  "wall_s": 190.0,
+  "plan_sha256": "acc0a8ef32c46aa219d651b367a7387d3f33ad1490b91f3e85b9135e0e37eb82"
+ }
+]

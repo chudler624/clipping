@@ -1,0 +1,178 @@
+[
+ {
+  "job": "D",
+  "stage": "read",
+  "provider": "session-subagent",
+  "model": "opus",
+  "tokens": 72183,
+  "duration_s": 36.6,
+  "check_attempts": 2
+ },
+ {
+  "job": "G1",
+  "stage": "read",
+  "provider": "session-subagent",
+  "model": "opus",
+  "tokens": 72326,
+  "duration_s": 39.2,
+  "check_attempts": 2,
+  "note": "used an inline python edit on its own response file (outside the allowed command); headless provider tool restrictions would block this"
+ },
+ {
+  "job": "G2",
+  "stage": "read",
+  "provider": "session-subagent",
+  "model": "opus",
+  "tokens": 72756,
+  "duration_s": 40.4,
+  "check_attempts": 1
+ },
+ {
+  "job": "G3",
+  "stage": "read",
+  "provider": "session-subagent",
+  "model": "opus",
+  "tokens": 72404,
+  "duration_s": 33.3,
+  "check_attempts": 1
+ },
+ {
+  "job": "D",
+  "stage": "plan (run 1, superseded after the local-library source was added)",
+  "provider": "session-subagent",
+  "model": "opus",
+  "tokens": 87925,
+  "duration_s": 113.6,
+  "check_attempts": 2,
+  "note": "rejected Bravo logo with printed text, a Johnny Bravo cartoon logo and a Pakistan-flood satellite image returned for 'COVID New York'; used 1 photo; plan kept in runs-poc/auto/D/superseded/"
+ },
+ {
+  "job": "G1",
+  "stage": "plan",
+  "provider": "session-subagent",
+  "model": "opus",
+  "tokens": 88149,
+  "duration_s": 100.4,
+  "check_attempts": 3,
+  "note": "anchor failed on ASR-split hyphenated word (engine fixed: character-stream matching); used PowerShell edits on its own response (BOM) beyond the allowed command"
+ },
+ {
+  "job": "G1",
+  "stage": "critic",
+  "provider": "session-subagent",
+  "model": "opus",
+  "tokens": 77051,
+  "duration_s": 64.2,
+  "check_attempts": 1,
+  "note": "saw the second person after the cut but treated it as framing; ran before the who-is-on-screen rule was added"
+ },
+ {
+  "job": "D",
+  "stage": "plan",
+  "provider": "session-subagent",
+  "model": "opus",
+  "tokens": 99208,
+  "duration_s": 108.9,
+  "check_attempts": 2
+ },
+ {
+  "job": "G3",
+  "stage": "plan",
+  "provider": "session-subagent",
+  "model": "opus",
+  "tokens": 84939,
+  "duration_s": 108.6,
+  "check_attempts": 1
+ },
+ {
+  "job": "G2",
+  "stage": "plan",
+  "provider": "session-subagent",
+  "model": "opus",
+  "tokens": 86365,
+  "duration_s": 130.4,
+  "check_attempts": 1
+ },
+ {
+  "job": "G1",
+  "stage": "plan (run 2, with source shot map)",
+  "provider": "session-subagent",
+  "model": "opus",
+  "tokens": 84144,
+  "duration_s": 78.1,
+  "check_attempts": 1
+ },
+ {
+  "job": "G1",
+  "stage": "critic (run 2)",
+  "provider": "session-subagent",
+  "model": "opus",
+  "tokens": 74408,
+  "duration_s": 44.2,
+  "check_attempts": 1,
+  "note": "ship_to_review, 0 ops; flagged last frame shows host (engine tail pad crossed a camera cut; fixed in engine)"
+ },
+ {
+  "job": "D",
+  "stage": "critic",
+  "provider": "session-subagent",
+  "model": "opus",
+  "tokens": 84639,
+  "duration_s": 62.0,
+  "check_attempts": 2
+ },
+ {
+  "job": "G2",
+  "stage": "critic",
+  "provider": "session-subagent",
+  "model": "opus",
+  "tokens": 74465,
+  "duration_s": 86.7,
+  "check_attempts": 1
+ },
+ {
+  "job": "G3",
+  "stage": "critic",
+  "provider": "session-subagent",
+  "model": "opus",
+  "tokens": 73774,
+  "duration_s": 87.5,
+  "check_attempts": 1
+ },
+ {
+  "job": "D",
+  "stage": "revise (heading)",
+  "provider": "session-subagent",
+  "model": "opus",
+  "tokens": 72814,
+  "duration_s": 10.5,
+  "check_attempts": 1
+ },
+ {
+  "job": "D",
+  "stage": "revise (replace B-roll, asked for a search)",
+  "provider": "session-subagent",
+  "model": "opus",
+  "tokens": 76841,
+  "duration_s": 19.6,
+  "check_attempts": 1
+ },
+ {
+  "job": "D",
+  "stage": "revise (after search: no change)",
+  "provider": "session-subagent",
+  "model": "opus",
+  "tokens": 75787,
+  "duration_s": 17.3,
+  "check_attempts": 1
+ },
+ {
+  "job": "D",
+  "stage": "revise (smoother transition)",
+  "provider": "session-subagent",
+  "model": "opus",
+  "tokens": 73173,
+  "duration_s": 12.5,
+  "check_attempts": 1
+ }
+]

@@ -1,0 +1,22 @@
+{
+ "contract": "critic/1",
+ "scores": {"hook": 4, "relevance": 4, "presentation": 3, "pacing": 4, "captions": 4, "audio": 4},
+ "problems": [
+  {"t": 32.97, "decision": "D5", "severity": "medium", "what": "Second SOLD stamp runs off the right edge of the frame (QA overlay_inside_safe_width failed).", "evidence": "Strip D5 32.97s: the stamp at the right shows only 'SOL', clipped by the frame edge; stamps render about 410 px wide from their x (first stamp at x=300 spans roughly 300-710), so x=780 ends near 1190 px."},
+  {"t": 22.75, "decision": null, "severity": "medium", "what": "The 1.32 punch-in on 'thank you.' is the tightest framing in the clip; as it eases in, the enlarged face drops onto the caption line (QA no_text_over_face_core failed at 22.75 and 25.25, the latter as D4's split reframes the still-zoomed speaker).", "evidence": "Overview 23.10s: very tight face with the caption 'company saying,' directly under the chin; strip D4 25.38s: caption 'the go' sits at the chin line where the split panel begins."},
+  {"t": 33.25, "decision": null, "severity": "medium", "what": "The 1.25 punch-in on 'because people had' pushes the chin into the caption band (QA face overlap 0.028 at 33.25).", "evidence": "Overview 34.50s: large face, caption 'sight unseen.' touching the chin and mouth area."},
+  {"t": 2.35, "decision": "D1", "severity": "low", "what": "The counter reaches '20 million' about 0.9 s before he says '20 million' (2.84-3.22 s), so the number lands ahead of the word.", "evidence": "Strip D1 2.35s and overview 2.58s already show the final '20 million' while the caption still reads 'LA and'."},
+  {"t": 14.76, "decision": "D3", "severity": "low", "what": "D3 band shows an empty dark bar with only the kicker for about 0.4 s before the first tile; the kicker 'Then COVID hits' repeats what D2 just showed.", "evidence": "Strip D3 14.76s: dark band with only 'THEN COVID HITS' and no tiles."}
+ ],
+ "patch": [
+  {"op": "set_param", "id": "D5", "key": "items", "value": [
+   {"text": "SOLD", "at": "selling", "x": 300, "y": 1300, "rot": -8},
+   {"text": "SOLD", "at": "selling#2", "x": 560, "y": 1380, "rot": 6},
+   {"text": "SOLD", "at": "selling#3", "x": 200, "y": 1520, "rot": -4}
+  ]},
+  {"op": "set_framing", "at": "thank you.", "zoom": 1.22},
+  {"op": "set_framing", "at": "because people had", "zoom": 1.15}
+ ],
+ "verdict": "revise",
+ "notes": "A solid, well-paced cut: the counter hook in frame 1, the dated Times Square lockdown photo on 'COVID hits', the seller/developer/video tiles and the Manhattan split all show what is being said, and the measured audio is on target (-14.2 LUFS, -1.4 dBTP, 13.0 LU dialogue over music). The two failed QA checks can be fixed with small patches: the second SOLD stamp is clipped off the right edge, so pull it to x=560 and move the third to x=200 to keep a readable pile inside the safe width; and soften the two tightest punch-ins (thank you 1.32 to 1.22, because people had 1.25 to 1.15) so the face stays above the caption line, which should also clear the 25.25 overlap during D4's reframe. The early counter landing and the brief empty D3 band are minor and left alone."
+}

@@ -1,0 +1,175 @@
+{
+ "plan": "G1-P05-v1",
+ "validation": {
+  "ok": true,
+  "errors": [],
+  "warnings": [
+   "music not cleared for submission: the campaign brief does not state a music rule"
+  ],
+  "fallbacks": [],
+  "duration_s": 37.933,
+  "fullscreen_share": 0.0,
+  "split_share": 0.11,
+  "decisions": 5,
+  "music": {
+   "allowed": true,
+   "why": "campaign silent on music; owner preference allows a labelled preview",
+   "publication_warning": "music not cleared for submission: the campaign brief does not state a music rule"
+  }
+ },
+ "edl": [
+  {
+   "tag": "main",
+   "src_in": 2935.09,
+   "src_out": 2953.0233333333335,
+   "frames": 538,
+   "out_in": 0.0,
+   "out_out": 17.933333333333334
+  },
+  {
+   "tag": "main",
+   "src_in": 2953.23,
+   "src_out": 2956.1633333333334,
+   "frames": 88,
+   "out_in": 17.933333333333334,
+   "out_out": 20.866666666666667
+  },
+  {
+   "tag": "main",
+   "src_in": 2956.4900000000002,
+   "src_out": 2957.956666666667,
+   "frames": 44,
+   "out_in": 20.866666666666667,
+   "out_out": 22.333333333333332
+  },
+  {
+   "tag": "main",
+   "src_in": 2958.69,
+   "src_out": 2966.1566666666668,
+   "frames": 224,
+   "out_in": 22.333333333333332,
+   "out_out": 29.8
+  },
+  {
+   "tag": "main",
+   "src_in": 2966.4700000000003,
+   "src_out": 2974.6033333333335,
+   "frames": 244,
+   "out_in": 29.8,
+   "out_out": 37.93333333333333
+  }
+ ],
+ "framing": [
+  {
+   "at": "start",
+   "zoom": 1.1,
+   "why": "close medium on Ryan for the setup",
+   "_t": 0.0
+  },
+  {
+   "_t": 5.1,
+   "zoom": 1.32,
+   "target_y": 0.24,
+   "ramp_s": 0.5,
+   "why": "auto: split D2"
+  },
+  {
+   "_t": 9.5,
+   "zoom": 1.1,
+   "target_y": null,
+   "ramp_s": 0.5,
+   "why": "auto: end split D2"
+  },
+  {
+   "at": "everyone should",
+   "zoom": 1.2,
+   "why": "closer as he turns the example into a rule for everyone",
+   "_t": 15.8667
+  },
+  {
+   "at": "I'd rather regret",
+   "zoom": 1.26,
+   "why": "the personal conviction line gets a close framing",
+   "_t": 22.3333
+  },
+  {
+   "at": "You're never going",
+   "zoom": 1.12,
+   "why": "release to medium for the reframe about being 24",
+   "_t": 26.6
+  },
+  {
+   "at": "What's going to matter",
+   "zoom": 1.3,
+   "why": "payoff line plays close on his face",
+   "_t": 31.1333
+  }
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "technique": "hook_pill",
+   "_t0": 0.0,
+   "_t1": 4.94,
+   "_spoken": "My brother -in -law is a surgical oncologist for breast cancer",
+   "purpose": "Frame 1 promises a specific piece of advice from Ryan Serhant; paid off verbatim at 'That is my best advice to anyone' and by the payoff line.",
+   "confidence": 0.8,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D2",
+   "technique": "split_panel",
+   "_t0": 5.38,
+   "_t1": 9.56,
+   "_spoken": "Memorial Sloan Kettering. And his residency program, same thing.",
+   "purpose": "Makes the credibility anchor concrete for ~3 s while he keeps talking about the residency program; speaker stays visible in the top half.",
+   "confidence": 0.75,
+   "_fallback": null,
+   "asset_level": 2,
+   "relevance": "Exterior wall signage reading 'Memorial Sloan Kettering Cancer Center' with the MSK logo; metadata (Wikimedia Commons, category Memorial Sloan Kettering Cancer Center, Manhattan) confirms the institution he names. Shows the place only, not his brother-in-law.",
+   "asset": "runs-poc/auto/G1/candidates/n1/n1-f79841e756.jpg"
+  },
+  {
+   "id": "D3",
+   "technique": "band",
+   "_t0": 9.74,
+   "_t1": 15.88,
+   "_spoken": "surgery, you're in trauma, you're in plastics, you're in pediatrics. To see where are you going to fit the most,",
+   "purpose": "The rotations are the evidence of the model he proposes; each tile lands on its spoken word so the list builds as he names it.",
+   "confidence": 0.75,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D4",
+   "technique": "band",
+   "_t0": 17.813,
+   "_t1": 22.547,
+   "_spoken": "Go into brokerage, go into development, go into lending, see what you like.",
+   "purpose": "The turn: the same rotation applied to real estate tracks; the second list mirrors the first so the analogy reads visually.",
+   "confidence": 0.75,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D5",
+   "technique": "kinetic",
+   "_t0": 24.903,
+   "_t1": 26.753,
+   "_spoken": "That is my best advice to anyone.",
+   "purpose": "Pays off the hook pill verbatim at the moment he says it; marks the shift from example to conviction.",
+   "confidence": 0.7,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  }
+ ]
+}

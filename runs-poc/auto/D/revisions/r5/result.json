@@ -1,0 +1,35 @@
+{
+ "interpreter": "claude",
+ "ops": [
+  {
+   "op": "set_param",
+   "id": "D2",
+   "key": "enter",
+   "value": "crossfade"
+  },
+  {
+   "op": "set_param",
+   "id": "D2",
+   "key": "ein",
+   "value": 0.6
+  }
+ ],
+ "diff": {
+  "changed_decisions": [
+   "D2"
+  ],
+  "removed_decisions": [],
+  "added_decisions": [],
+  "changed_parts": [],
+  "unchanged_decisions": [
+   "D1",
+   "D3",
+   "D4",
+   "D5"
+  ],
+  "music_unchanged": true,
+  "music_present": true,
+  "plan_sha256": "cdeb6b1923382a399c722d317b2314344d00eec258a226f7b864022a719c0830"
+ },
+ "new_version": "v6"
+}

@@ -359,6 +359,7 @@ def face_track(src: Path, t0: float, t1: float, fps: float = 5.0) -> dict:
     cuts = [0] + [i for i in range(1, n) if float(np.abs(small[i] - small[i - 1]).mean()) > 22] + [n]
     ts = np.array([t0 + i / fps for i in range(n)])
     xs, ys, hs = np.full(n, np.nan), np.full(n, np.nan), np.full(n, np.nan)
+    nf = np.zeros(n)
     for a_, b_ in zip(cuts, cuts[1:]):
         prev = None
         for i in range(a_, b_):
@@ -373,6 +374,7 @@ def face_track(src: Path, t0: float, t1: float, fps: float = 5.0) -> dict:
                 if not len(found):
                     fl = prof.detectMultiScale(cv2.flip(g, 1), 1.1, 5, minSize=(40, 40))
                     found = [(W - x - w, y, w, h) for (x, y, w, h) in fl]
+            nf[i] = len(found)
             if len(found):
                 if prev is not None:
                     x, y, w, h = min(found, key=lambda bb: abs((bb[0] + bb[2] / 2) / W - prev[0]) + abs((bb[1] + bb[3] / 2) / H - prev[1]))
@@ -396,7 +398,7 @@ def face_track(src: Path, t0: float, t1: float, fps: float = 5.0) -> dict:
             out[a_:b_] = np.convolve(np.pad(seg, 6, mode="edge"), k, mode="valid")
         return out
     return {"t": ts.tolist(), "cx": fill_smooth(xs, gx).tolist(), "cy": fill_smooth(ys, gy).tolist(), "h": float(np.nanmedian(hs)),
-            "hs": fill_smooth(hs, float(np.nanmedian(hs))).tolist(), "det": (~np.isnan(xs)).tolist(),
+            "hs": fill_smooth(hs, float(np.nanmedian(hs))).tolist(), "det": (~np.isnan(xs)).tolist(), "nfaces": nf.tolist(), "cx_raw": [None if np.isnan(v) else float(v) for v in xs],
             "cuts_s": [round(float(ts[c]), 3) for c in cuts[1:-1]], "detected_share": round(float((~np.isnan(xs)).mean()), 3), "samples": int(n)}
 
 
@@ -462,8 +464,12 @@ def plate(plan: dict, edl: list[dict], framing: list[dict], face: dict, out: Pat
                 msk = (ft_ >= ss) & (ft_ <= ss + seg_d)
                 fh = float(np.median(hs_[msk])) if msk.any() else face["h"]
                 share = float(det_[msk].mean()) if msk.any() else 1.0
-                if share < 0.5 or fh < 0.065:
-                    mode = "fit"                     # wide angle / no reliable face: show the whole frame over a blurred fill
+                nfm = float(np.median(np.array(face.get("nfaces", [1] * len(ft_)))[msk])) if msk.any() else 1.0
+                cxr = [v for v, m_ in zip(face.get("cx_raw", []), msk) if m_ and v is not None]
+                edge = bool(cxr) and fh < 0.12 and (np.median(cxr) < 0.25 or np.median(cxr) > 0.75)
+                two = len(cxr) >= 4 and (np.percentile(cxr, 90) - np.percentile(cxr, 10)) > 0.3     # detections alternate between two people
+                if share < 0.5 or fh < 0.065 or nfm >= 2 or edge or two:
+                    mode = "fit"                     # wide/two-shot/edge/no reliable face: show the whole frame over a blurred fill
                 elif fh < 0.10:
                     z = max(z, min(1.7, z * 0.13 / fh))
             knots = set(np.round(np.arange(0, seg_d + 0.4, 0.4), 3).tolist())

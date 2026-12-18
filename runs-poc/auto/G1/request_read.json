@@ -1,0 +1,660 @@
+{
+ "stage": "read",
+ "prompt_version": "creative-director/1.0.0",
+ "segment": {
+  "clip": "G1-P05",
+  "speaker": "Ryan Serhant (guest); host Sam Schneider",
+  "sentences": [
+   {
+    "k": 705,
+    "t0": 2929.99,
+    "t1": 2934.99,
+    "text": "20-hour days in every part of the bank to kind of figure out where they want to go."
+   },
+   {
+    "k": 706,
+    "t0": 2935.17,
+    "t1": 2941.65,
+    "text": "My brother-in-law is a surgical oncologist for breast cancer at Memorial Sloan Kettering."
+   },
+   {
+    "k": 707,
+    "t0": 2941.91,
+    "t1": 2946.91,
+    "text": "And his residency program, same thing. You're in surgery, you're in trauma, you're in plastics,"
+   },
+   {
+    "k": 708,
+    "t0": 2947.13,
+    "t1": 2952.65,
+    "text": "you're in pediatrics. To see where are you going to fit the most, everyone should do that for three"
+   },
+   {
+    "k": 709,
+    "t0": 2952.65,
+    "t1": 2959.29,
+    "text": "years. Go into brokerage, go into development, go into lending, see what you like. I'd rather"
+   },
+   {
+    "k": 710,
+    "t0": 2959.29,
+    "t1": 2963.33,
+    "text": "regret the things I did than the things I never tried. That is my best advice to anyone. You're"
+   },
+   {
+    "k": 711,
+    "t0": 2963.33,
+    "t1": 2968.39,
+    "text": "never going to remember what you did when you're 24. It's not going to matter. What's going to"
+   },
+   {
+    "k": 712,
+    "t0": 2968.39,
+    "t1": 2973.47,
+    "text": "matter is what you didn't do, what you didn't learn, and how that didn't affect the foundation"
+   },
+   {
+    "k": 713,
+    "t0": 2973.47,
+    "t1": 2978.37,
+    "text": "that you went on to build. Use your 20s. It doesn't matter how much you make in your 20s."
+   },
+   {
+    "k": 714,
+    "t0": 2978.43,
+    "t1": 2981.45,
+    "text": "It's the knowledge and the relationships you make in your 20s that allow you to actually"
+   }
+  ],
+  "words": [
+   "20@2929.99",
+   "-hour@2930.39",
+   "days@2930.59",
+   "in@2931.01",
+   "every@2931.67",
+   "part@2932.33",
+   "of@2932.59",
+   "the@2932.69",
+   "bank@2932.77",
+   "to@2933.07",
+   "kind@2933.81",
+   "of@2933.95",
+   "figure@2934.05",
+   "out@2934.25",
+   "where@2934.37",
+   "they@2934.47",
+   "want@2934.59",
+   "to@2934.73",
+   "go.@2934.81",
+   "My@2935.17",
+   "brother@2935.53",
+   "-in@2935.73",
+   "-law@2935.87",
+   "is@2935.99",
+   "a@2936.15",
+   "surgical@2936.37",
+   "oncologist@2936.87",
+   "for@2937.69",
+   "breast@2938.69",
+   "cancer@2939.09",
+   "at@2939.93",
+   "Memorial@2940.67",
+   "Sloan@2940.95",
+   "Kettering.@2941.23",
+   "And@2941.91",
+   "his@2942.31",
+   "residency@2943.11",
+   "program,@2943.53",
+   "same@2943.97",
+   "thing.@2944.09",
+   "You're@2944.53",
+   "in@2944.93",
+   "surgery,@2945.03",
+   "you're@2945.55",
+   "in@2945.67",
+   "trauma,@2945.79",
+   "you're@2946.27",
+   "in@2946.39",
+   "plastics,@2946.47",
+   "you're@2947.13",
+   "in@2947.19",
+   "pediatrics.@2947.33",
+   "To@2948.21",
+   "see@2948.51",
+   "where@2948.79",
+   "are@2949.19",
+   "you@2949.49",
+   "going@2949.69",
+   "to@2949.95",
+   "fit@2950.15",
+   "the@2950.31",
+   "most,@2950.45",
+   "everyone@2951.01",
+   "should@2951.57",
+   "do@2951.85",
+   "that@2952.01",
+   "for@2952.25",
+   "three@2952.45",
+   "years.@2952.65",
+   "Go@2953.31",
+   "into@2953.67",
+   "brokerage,@2953.81",
+   "go@2954.39",
+   "into@2954.47",
+   "development,@2954.63",
+   "go@2955.41",
+   "into@2955.49",
+   "lending,@2955.71",
+   "see@2956.57",
+   "what@2957.15",
+   "you@2957.37",
+   "like.@2957.49",
+   "I'd@2958.77",
+   "rather@2959.13",
+   "regret@2959.29",
+   "the@2959.57",
+   "things@2959.71",
+   "I@2959.89",
+   "did@2959.99",
+   "than@2960.13",
+   "the@2960.27",
+   "things@2960.37",
+   "I@2960.51",
+   "never@2960.63",
+   "tried.@2960.81",
+   "That@2961.41",
+   "is@2961.57",
+   "my@2961.69",
+   "best@2961.81",
+   "advice@2962.11",
+   "to@2962.37",
+   "anyone.@2962.51",
+   "You're@2963.01",
+   "never@2963.33",
+   "going@2963.49",
+   "to@2963.65",
+   "remember@2963.73",
+   "what@2964.09",
+   "you@2964.39",
+   "did@2964.53",
+   "when@2964.75",
+   "you're@2964.95",
+   "24.@2965.17",
+   "It's@2966.55",
+   "not@2966.87",
+   "going@2966.97",
+   "to@2967.09",
+   "matter.@2967.17",
+   "What's@2967.87",
+   "going@2968.23",
+   "to@2968.31",
+   "matter@2968.39",
+   "is@2968.63",
+   "what@2968.87",
+   "you@2969.05",
+   "didn't@2969.19",
+   "do,@2969.69",
+   "what@2970.23",
+   "you@2970.45",
+   "didn't@2970.57",
+   "learn,@2970.89",
+   "and@2971.37",
+   "how@2971.57",
+   "that@2971.73",
+   "didn't@2971.99",
+   "affect@2972.51",
+   "the@2972.83",
+   "foundation@2973.03",
+   "that@2973.47",
+   "you@2973.67",
+   "went@2973.75",
+   "on@2973.89",
+   "to@2974.01",
+   "build.@2974.13",
+   "Use@2974.33",
+   "your@2974.55",
+   "20s.@2974.71",
+   "It@2976.59",
+   "doesn't@2976.95",
+   "matter@2977.11",
+   "how@2977.27",
+   "much@2977.37",
+   "you@2977.51",
+   "make@2977.61",
+   "in@2977.81",
+   "your@2977.89",
+   "20s.@2977.99",
+   "It's@2978.43",
+   "the@2978.63",
+   "knowledge@2978.73",
+   "and@2979.07",
+   "the@2979.23",
+   "relationships@2979.37",
+   "you@2979.77",
+   "make@2979.93",
+   "in@2980.11",
+   "your@2980.21",
+   "20s@2980.29",
+   "that@2980.61",
+   "allow@2980.71",
+   "you@2980.85",
+   "to@2980.97",
+   "actually@2981.09",
+   "succeed@2981.45"
+  ],
+  "duration_s_before_tightening": 51.81
+ },
+ "campaign": {
+  "key": "serhant-insidedeal",
+  "name": "The Inside Deal (Ryan Serhant) / Content Rewards",
+  "platform": "Instagram",
+  "rules": [
+   "Use real campaign footage. AI-generated footage is prohibited.",
+   "Watermark visible for the whole clip, not in a corner",
+   "Music/SFX neither permitted nor prohibited by the brief"
+  ],
+  "music_rule": "not_stated",
+  "duration_s": null,
+  "music_allowed": true,
+  "glossary": {}
+ },
+ "preferences": [
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Keep the narrative flow and pacing of Version B: a visible change roughly every 2-4 s, each tied to the words, with room for key lines to breathe."
+  },
+  {
+   "scope": "global",
+   "strength": "avoid",
+   "rule": "Avoid small boxed/square images that pop onto the screen; visuals must feel part of the composition (full-screen inserts, split panels, full-width bands, layered compositions)."
+  },
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Use the top/bottom split composition (speaker top, full-width visual bottom) when a concrete subject deserves sustained attention while he keeps talking; it is a technique, not a template for the whole clip."
+  },
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Where campaign rules and the track licence allow, use a subtle background music bed ducked under the dialogue (about 11-13 LU under the voice); dialogue must stay clearly intelligible."
+  },
+  {
+   "scope": "global",
+   "strength": "must",
+   "rule": "B-roll must show what is being said (hierarchy: exact subject > exact person/company/product/property/place > exact event > strongly relevant context > graphic > stay on the speaker). Never insert generic imagery just to change the picture."
+  },
+  {
+   "scope": "global",
+   "strength": "never",
+   "rule": "Never present generic imagery in a way that implies it depicts a specific property, person or event it does not show."
+  },
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Transitions smooth and intentional; the speaker reframes with an eased move when a panel enters or leaves, never a snap."
+  },
+  {
+   "scope": "global",
+   "strength": "must",
+   "rule": "Sound effects only on visible events, synchronized, never overwhelming; some cuts stay silent."
+  },
+  {
+   "scope": "global",
+   "strength": "must",
+   "rule": "A revision changes only what was asked; music, captions, headline and unrelated decisions stay intact unless explicitly requested."
+  },
+  {
+   "scope": "campaign:serhant-insidedeal",
+   "strength": "never",
+   "rule": "No AI-generated footage or imagery (official brief: 'AI-generated footage is prohibited')."
+  }
+ ],
+ "profile": {
+  "contract": "editing-profile/1",
+  "id": "higgsfield-20vc-campaign-examples",
+  "sources": [
+   "campaigns/higgsfield-20vc/examples/01-google-and-openai.mp4",
+   "02-30000-on-ai.mp4",
+   "03-europe-beyond-ai-models.mp4",
+   "04-my-parents-sacrificed-everything.mp4"
+  ],
+  "provenance": "Official campaign example edits supplied by the Higgsfield x 20VC campaign (Content Rewards). Used to learn editing grammar only; no footage, graphics or branding copied.",
+  "method": {
+   "measured": "creative/refscan.py: histogram-based cut detection on the full frame and on each half separately, Haar faces per shot, ORB similarity transform per shot (zoom/pan), faster-whisper word timing, EBU R128 loudness, spectral-flux onsets, gap-vs-speech energy",
+   "observed": "Claude (Opus 5.5) inspected the shot contact sheets (one frame per detected shot, 54 frames in total), the timeline strips and spectrograms. Nobody listened to the audio."
+  },
+  "measured": {
+   "duration_s": [
+    47.6,
+    33.4,
+    74.3,
+    43.5
+   ],
+   "cuts_per_10s": [
+    3.15,
+    2.99,
+    2.69,
+    1.15
+   ],
+   "median_shot_s": [
+    2.1,
+    3.0,
+    3.38,
+    5.9
+   ],
+   "words_per_min": [
+    167.6,
+    174.2,
+    162.4,
+    189.1
+   ],
+   "integrated_lufs": [
+    -14.3,
+    -16.0,
+    -16.0,
+    -15.8
+   ],
+   "true_peak_dbfs": [
+    -0.9,
+    -6.5,
+    -6.6,
+    -6.9
+   ],
+   "stacked_lane_independence": [
+    0.235,
+    1.0,
+    0.75,
+    0.429
+   ],
+   "non_speech_onsets": "0-1 per clip (SFX are rare or absent)",
+   "music_bed": "no sustained tonal energy in word gaps on the spectrograms (INFERRED: dialogue-only or near-inaudible bed)"
+  },
+  "observed_grammar": {
+   "hook": "Red rounded pill headline, 3-6 words, sentence case, white bold, lower-middle of frame, visible ~0-5 s (refs 02, 03, 04). Ref 01 opens on a name lower-third instead.",
+   "captions": "1-2 words at a time, heavy bold (ref 01 upper-case, refs 02-04 italic sentence case), white with yellow for names, numbers and products; centred at 45-55% of frame height; soft shadow, no box.",
+   "camera": "Speaker always framed close; jump cuts alternate tighter/looser framings on sentence boundaries; reaction shots of the host inserted 0.3-1.7 s.",
+   "b_roll": {
+    "full_frame_cutaways": "ref 01: Times Square billboards, laptop with card, servers, code on screen; 0.3-5.6 s each, ~32% of runtime without a face",
+    "stacked_split": "ref 02: speaker top half, stock B-roll bottom half cut on its own rhythm (~3-6 s), captions on the seam",
+    "lower_half_cards": "refs 03/04: rounded cards over the speaker's torso: photo cards with a small upper-case label (ENERGY), logo cards (white), list cards (navy, yellow kicker, tiles added one by one as names are spoken), icon + stat cards (TOP 3; clock + 'Time is priceless')"
+   },
+   "motion": "Cards pop in with scale/slide; no flashy transitions between shots (hard cuts); slow zoom inside some shots (4 of 21 in ref 03).",
+   "density": "A visual change (cut, card, card update) every ~2-4 s; cards are on screen roughly 40-60% of the time in refs 03/04.",
+   "what_it_is_not": "No music-driven montage, no sound-effect bed, no transitions-as-decoration, no AI imagery."
+  },
+  "rules_for_the_director": [
+   "Every card must name or show something the speaker says within +-0.3 s.",
+   "Keep the face unobstructed; cards live below the chin.",
+   "Change something visible every 2-4 s; never more than ~5 s of unchanged frame.",
+   "Numbers and proper nouns get yellow in captions and, if they carry the story, a card.",
+   "Open with a stake headline unless the first spoken line is itself the hook."
+  ],
+  "limits": "Four examples from one campaign/channel; the grammar may be channel-specific. Retention effect of any element is unknown."
+ },
+ "techniques": {
+  "punch_in": {
+   "use": "Jump-cut reframing between medium and close framings on sentence boundaries; hides dead-air cuts; adds pace without graphics. Learned from references 01/03 (alternating tight/medium framings).",
+   "params": {
+    "zoom": "1.0 medium, 1.2-1.25 close, 1.4 extreme close for a reaction beat"
+   },
+   "constraints": [
+    "source must hold >= 1080 px width after crop (4K: zoom <= 1.8)",
+    "change only at a cut or sentence boundary"
+   ]
+  },
+  "hook_pill": {
+   "use": "Red rounded headline in the opening seconds stating the clip's stake in under 8 words. Seen in references 02/03/04 (0-5 s).",
+   "params": {
+    "y": "px top"
+   },
+   "constraints": [
+    "<= 8 words",
+    "grounded: every claim must be spoken in the clip",
+    "never over the face"
+   ]
+  },
+  "captions": {
+   "use": "Word-timed captions, 1-2 words per group, names and numbers in yellow (references 01-04).",
+   "params": {
+    "y": "centre px",
+    "size": "px",
+    "italic": "bool",
+    "upper": "bool",
+    "keywords": "list"
+   },
+   "constraints": [
+    "inside safe area 60-1020 px",
+    "never over the face box"
+   ]
+  },
+  "photo_card": {
+   "use": "Rounded photo card in the lower half with Ken Burns motion and a label; illustrates a concrete noun the speaker names (references 03/04).",
+   "params": {
+    "y": "px",
+    "h": "px",
+    "label": "<= 3 words",
+    "kb": "Ken Burns s0/s1/x0/x1/y0/y1"
+   },
+   "constraints": [
+    "one card at a time",
+    "label grounded in the words",
+    "owner 2026-12-17: small boxed photos that pop on read as disconnected; allowed only with params.deliberate_reason"
+   ]
+  },
+  "stamps": {
+   "use": "Kinetic stamp slammed on each repetition of a spoken word (visual metaphor for repetition); pairs with an impact SFX.",
+   "params": {
+    "items": "[{text, at, x, y, rot}]"
+   },
+   "constraints": [
+    "metaphor must match the words (e.g. 'selling' -> SOLD)",
+    "not over the face"
+   ]
+  },
+  "route_map": {
+   "use": "Two labelled pins and an animated arc between places the speaker names in sequence.",
+   "params": {
+    "a/b": "{label, x, y, at}"
+   },
+   "constraints": [
+    "only when the speaker actually connects the two places"
+   ]
+  },
+  "name_title": {
+   "use": "Who is speaking, for cold viewers (reference 01: name + role).",
+   "params": {
+    "y": "px"
+   },
+   "constraints": [
+    "role must be owner-verified before publication"
+   ]
+  },
+  "flash": {
+   "use": "Short white flash marking a time jump (cold open -> start).",
+   "params": {
+    "dur": "s",
+    "peak": "0-1"
+   },
+   "constraints": [
+    "<= 2 per clip"
+   ]
+  },
+  "sfx_accent": {
+   "use": "CC0 whoosh/pop/impact/tick aligned to a visual event; never on its own.",
+   "params": {
+    "gain_db": "relative to unity"
+   },
+   "constraints": [
+    "<= 1 per 3 s on average",
+    "never over a key word"
+   ]
+  },
+  "music_bed_ducked": {
+   "use": "Licensed bed under dialogue, sidechain-ducked, swelling in pauses.",
+   "params": {
+    "gain_db": "",
+    "duck_threshold": "",
+    "duck_ratio": ""
+   },
+   "constraints": [
+    "track licence must cover the destination platform",
+    "music never louder than speech"
+   ]
+  },
+  "split_panel": {
+   "use": "Animated top/bottom split: a full-width photo panel slides up into the bottom half while the speaker reframes smoothly into the top half (owner liked C's split composition; used when a concrete subject deserves sustained attention while he keeps talking). A technique, not a template.",
+   "params": {
+    "layered": "bool: blurred fill + sharp full photo for landscape images",
+    "doc": "{kicker,title} documentary caption grounded in metadata",
+    "enter/exit": "slide_up (default) | crossfade | wipe"
+   },
+   "constraints": [
+    "speaker reframe ramps 0.5 s starting ~0.28 s before the panel",
+    "captions move to the seam",
+    "no more than ~40% of the clip in split"
+   ]
+  },
+  "band": {
+   "use": "Full-width band with feathered edges across the lower frame: integrated stat (counter), list (tiles on spoken nouns), short text, or a wide photo strip. Replaces floating cards.",
+   "params": {
+    "value/from/prefix/suffix/sub": "stat",
+    "items": "[{text,at,accent}] list",
+    "text": "short line",
+    "photo": "optional background photo",
+    "kicker": "header",
+    "enter": "wipe|crossfade|slide_up"
+   },
+   "constraints": [
+    "numbers must equal the spoken figure",
+    "never a third restatement of the caption"
+   ]
+  },
+  "insert": {
+   "use": "Full-screen documentary insert of the exact subject/place/event, smooth transition (zoom/crossfade/slide/whip for a real topic change), optional layered composition and documentary caption; optional picture-in-picture of the speaker.",
+   "params": {
+    "layered": "bool",
+    "doc": "{kicker,title}",
+    "enter": "zoom|crossfade|slide_left|whip",
+    "exit": "crossfade|zoom|whip",
+    "pip": "{corner: top_left|top_right} speaker inset"
+   },
+   "constraints": [
+    "<= 30% of clip in total",
+    "speaker never absent > 3.5 s unless PiP",
+    "never during the payoff line"
+   ]
+  },
+  "kinetic": {
+   "use": "Kinetic text: words land one by one for an opening hook or one key line (grounded words only).",
+   "params": {
+    "text": "<= 8 words",
+    "accent": "indices of yellow words",
+    "y": "px",
+    "size": "px"
+   },
+   "constraints": [
+    "grounded",
+    "not over the face"
+   ]
+  }
+ },
+ "music_library": [
+  {
+   "track_id": "slow-it-down",
+   "file": "assets-poc/music/slow-it-down-instrumental.m4a",
+   "title": "Slow It Down (Instrumental)",
+   "artist": "Deuxhyun",
+   "licence": "Meta Sound Collection (Meta products only)",
+   "platform_scope": [
+    "Instagram",
+    "Facebook"
+   ],
+   "duration_s": 137.1,
+   "mood": "warm, laid-back, confident modern beat",
+   "sections": [
+    {
+     "t0": 0,
+     "t1": 22,
+     "energy": "quiet intro (~-32 dBFS)"
+    },
+    {
+     "t0": 22,
+     "t1": 137,
+     "energy": "full groove (~-15 dBFS)"
+    }
+   ],
+   "source": "owner-imported (app asset ast_dad2a44ae4)",
+   "allowed_here": true,
+   "why": "campaign silent on music; owner preference allows a labelled preview",
+   "publication_warning": "music not cleared for submission: the campaign brief does not state a music rule"
+  }
+ ],
+ "sfx_palette": [
+  {
+   "use": "soft whoosh: panel or insert moving in",
+   "file": "assets-poc/sfx-cc0/whoosh/fs-127197-fast-simple-chop-5-aif.ogg"
+  },
+  {
+   "use": "air whoosh (longer): full-screen insert / real spatial move",
+   "file": "assets-poc/sfx-cc0/kit/whoosh.ogg"
+  },
+  {
+   "use": "quick swipe: split panel slide",
+   "file": "assets-poc/sfx-cc0/transition/fs-702773-swipe-wav.ogg"
+  },
+  {
+   "use": "tick: list item or counter step",
+   "file": "assets-poc/sfx-cc0/tick/fs528561.ogg"
+  },
+  {
+   "use": "dry click: small UI-like landing",
+   "file": "assets-poc/sfx-cc0/click/kenney-interface-click-001.ogg"
+  },
+  {
+   "use": "warm confirmation tone: counter lands / check",
+   "file": "assets-poc/sfx-cc0/ding/fs-571513-soft-notifications-bell-ding-d.ogg"
+  },
+  {
+   "use": "soft low impact: turning point / reveal",
+   "file": "assets-poc/sfx-cc0/impact/kenney-impact-impactsoft-heavy-000.ogg"
+  },
+  {
+   "use": "stamp hit: stamps",
+   "file": "assets-poc/sfx-cc0/impact/kenney-impact-impactpunch-heavy-000.ogg"
+  },
+  {
+   "use": "short riser (2.5 s): build into a payoff, sparingly",
+   "file": "assets-poc/sfx-cc0/riser/fs-685256-riser-sound-effect-short-wav.ogg"
+  },
+  {
+   "use": "pop: hook pill entrance",
+   "file": "assets-poc/sfx-cc0/pop/fs-824189-pop-in-sfx.ogg"
+  }
+ ],
+ "layout": {
+  "canvas": [
+   1080,
+   1920
+  ],
+  "captions_default": {
+   "y": 945,
+   "size": 80
+  },
+  "split_seam_y": 960,
+  "lower_frame": [
+   1150,
+   1700
+  ],
+  "hook_y": [
+   1140,
+   1180
+  ],
+  "safe_x": [
+   60,
+   1020
+  ],
+  "platform_ui_bottom_from": 1700
+ },
+ "output": "response_read.json: {story:{promise,type,register,beats:[{from,to,beat}],payoff_line}, approach:{summary,why,split_use,music:{use,why}}, hook:{frame1,text,why}, needs:[{need_id,words,subject,level_target,queries,must_show,must_not_imply,fallback}]}"
+}

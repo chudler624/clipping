@@ -1,0 +1,711 @@
+{
+ "stage": "critic",
+ "version": "v1",
+ "frame_images": [
+  "runs-poc\\auto\\G1\\versions\\v1\\overview.png",
+  "runs-poc\\auto\\G1\\versions\\v1\\strips_1.png",
+  "runs-poc\\auto\\G1\\versions\\v1\\strips_2.png"
+ ],
+ "qa": {
+  "probe": {
+   "duration_s": 45.0,
+   "video": "h264 High 1080x1920 30/1 yuv420p",
+   "audio": "aac 48000 Hz 2 ch",
+   "bit_rate": "6702083",
+   "sample_aspect_ratio": "1:1"
+  },
+  "loudness": {
+   "integrated_lufs": -14.2,
+   "true_peak_dbfs": -1.4
+  },
+  "checks": {
+   "format_1080x1920_30fps": true,
+   "square_pixels": true,
+   "duration_matches_plan": true,
+   "has_audio": true,
+   "full_decode_no_errors": true,
+   "no_black_frames": true,
+   "no_frozen_video_over_1_5s": true,
+   "loudness_-16_to_-12_lufs": true,
+   "true_peak_le_-1_dbtp": true,
+   "no_leading_silence": true,
+   "no_text_over_face_core": true,
+   "watermark_on_every_sample": true,
+   "overlay_inside_safe_width": true
+  },
+  "face_overlap_events": []
+ },
+ "audio_stems": {
+  "dialogue_lufs": -15.83,
+  "background_lufs": -30.92,
+  "dialogue_minus_background_lu": 15.1
+ },
+ "decisions": [
+  {
+   "id": "D1",
+   "technique": "hook_pill",
+   "_t0": 0.08,
+   "_t1": 4.94,
+   "_spoken": "My brother -in -law is a surgical oncologist for breast cancer",
+   "purpose": "States the stake in his own words ('That is my best advice to anyone') so a cold viewer knows the example is heading to advice the clip pays off.",
+   "confidence": 0.8,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D2",
+   "technique": "split_panel",
+   "_t0": 4.64,
+   "_t1": 9.0,
+   "_spoken": "at Memorial Sloan Kettering. And his residency program,",
+   "purpose": "Makes the credibility anchor of his example concrete and keeps it on screen while he introduces the residency program.",
+   "confidence": 0.75,
+   "_fallback": null,
+   "asset_level": 2,
+   "relevance": "Sharp photo of the 'Memorial Sloan Kettering Cancer Center' name and logo on the building wall in Manhattan (metadata: MSK category, Manhattan, NYC); it shows exactly the institution he names, with no people, surgery or brother-in-law implied.",
+   "asset": "runs-poc/auto/G1/candidates/n1/n1-f79841e756.jpg"
+  },
+  {
+   "id": "D3",
+   "technique": "band",
+   "_t0": 9.24,
+   "_t1": 15.88,
+   "_spoken": "You're in surgery, you're in trauma, you're in plastics, you're in pediatrics. To see where are you going to fit the most,",
+   "purpose": "The rotations are the evidence of the method: tiles land on each spoken rotation and resolve as he says 'where are you going to fit the most'.",
+   "confidence": 0.75,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D4",
+   "technique": "band",
+   "_t0": 16.96,
+   "_t1": 22.547,
+   "_spoken": "for three years. Go into brokerage, go into development, go into lending, see what you like.",
+   "purpose": "Translates the residency model into his real-estate prescription: the three tracks appear on his words and the band resolves on 'see what you like'.",
+   "confidence": 0.75,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D5",
+   "technique": "kinetic",
+   "_t0": 37.323,
+   "_t1": 39.733,
+   "_spoken": "Use your 20s.",
+   "purpose": "The one imperative of the clip lands word by word in the kept pause before the payoff; no SFX on this quiet beat.",
+   "confidence": 0.65,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  }
+ ],
+ "plan": {
+  "decisions": [
+   {
+    "id": "D1",
+    "technique": "hook_pill",
+    "from": "My brother",
+    "to": "breast cancer",
+    "lead": 0.0,
+    "lag": 0.1,
+    "params": {
+     "text": "My best advice to anyone",
+     "y": 1160
+    },
+    "purpose": "States the stake in his own words ('That is my best advice to anyone') so a cold viewer knows the example is heading to advice the clip pays off.",
+    "confidence": 0.8,
+    "sfx": [
+     {
+      "at": "start",
+      "file": "assets-poc/sfx-cc0/pop/fs-824189-pop-in-sfx.ogg",
+      "gain_db": -20
+     }
+    ]
+   },
+   {
+    "id": "D2",
+    "technique": "split_panel",
+    "from": "at Memorial Sloan Kettering.",
+    "to": "residency program,",
+    "lead": -0.2,
+    "lag": 0.2,
+    "params": {
+     "photo": "runs-poc/auto/G1/candidates/n1/n1-f79841e756.jpg",
+     "layered": true,
+     "enter": "slide_up",
+     "exit": "crossfade",
+     "kb": {
+      "s0": 1.0,
+      "s1": 1.06
+     },
+     "doc": {
+      "kicker": "Manhattan, New York",
+      "title": "Memorial Sloan Kettering Cancer Center"
+     }
+    },
+    "asset_level": 2,
+    "relevance": "Sharp photo of the 'Memorial Sloan Kettering Cancer Center' name and logo on the building wall in Manhattan (metadata: MSK category, Manhattan, NYC); it shows exactly the institution he names, with no people, surgery or brother-in-law implied.",
+    "candidate_id": "n13",
+    "purpose": "Makes the credibility anchor of his example concrete and keeps it on screen while he introduces the residency program.",
+    "confidence": 0.75,
+    "fallback": {
+     "technique": "skip",
+     "why": "stay on speaker"
+    },
+    "sfx": [
+     {
+      "at": "start",
+      "file": "assets-poc/sfx-cc0/transition/fs-702773-swipe-wav.ogg",
+      "gain_db": -18
+     }
+    ]
+   },
+   {
+    "id": "D3",
+    "technique": "band",
+    "from": "You're in surgery,",
+    "to": "fit the most,",
+    "lead": -0.2,
+    "lag": 0.2,
+    "params": {
+     "kicker": "His residency program",
+     "items": [
+      {
+       "text": "Surgery",
+       "at": "surgery,"
+      },
+      {
+       "text": "Trauma",
+       "at": "trauma,"
+      },
+      {
+       "text": "Plastics",
+       "at": "plastics,"
+      },
+      {
+       "text": "Pediatrics",
+       "at": "pediatrics."
+      }
+     ],
+     "enter": "wipe"
+    },
+    "purpose": "The rotations are the evidence of the method: tiles land on each spoken rotation and resolve as he says 'where are you going to fit the most'.",
+    "confidence": 0.75,
+    "sfx": [
+     {
+      "at": "start",
+      "file": "assets-poc/sfx-cc0/tick/fs528561.ogg",
+      "gain_db": -20
+     }
+    ]
+   },
+   {
+    "id": "D4",
+    "technique": "band",
+    "from": "for three years.",
+    "to": "see what you like.",
+    "lead": -0.2,
+    "lag": 0.3,
+    "params": {
+     "kicker": "For three years",
+     "items": [
+      {
+       "text": "Brokerage",
+       "at": "brokerage,"
+      },
+      {
+       "text": "Development",
+       "at": "development,"
+      },
+      {
+       "text": "Lending",
+       "at": "lending,"
+      }
+     ],
+     "enter": "wipe"
+    },
+    "purpose": "Translates the residency model into his real-estate prescription: the three tracks appear on his words and the band resolves on 'see what you like'.",
+    "confidence": 0.75,
+    "sfx": [
+     {
+      "at": "start",
+      "file": "assets-poc/sfx-cc0/tick/fs528561.ogg",
+      "gain_db": -20
+     }
+    ]
+   },
+   {
+    "id": "D5",
+    "technique": "kinetic",
+    "from": "Use your 20s.",
+    "to": "Use your 20s.",
+    "lead": -0.15,
+    "lag": 1.2,
+    "params": {
+     "text": "Use your 20s.",
+     "accent": [
+      2
+     ],
+     "y": 1170,
+     "size": 110
+    },
+    "purpose": "The one imperative of the clip lands word by word in the kept pause before the payoff; no SFX on this quiet beat.",
+    "confidence": 0.65
+   }
+  ],
+  "framing": [
+   {
+    "at": "start",
+    "zoom": 1.1,
+    "why": "close base framing; the hook pill and his opening example carry frame 1"
+   },
+   {
+    "at": "To see where",
+    "zoom": 1.18,
+    "why": "pivot from the hospital analogy to the rule for everyone"
+   },
+   {
+    "at": "I'd rather regret",
+    "zoom": 1.24,
+    "why": "personal conviction line: tighten onto his face"
+   },
+   {
+    "at": "You're never going to remember",
+    "zoom": 1.12,
+    "why": "breathe out for the reframe after 'my best advice'"
+   },
+   {
+    "at": "What's going to matter",
+    "zoom": 1.22,
+    "why": "turn of the argument: what you didn't do"
+   },
+   {
+    "at": "Use your 20s.",
+    "zoom": 1.3,
+    "why": "the imperative key line, closest framing"
+   },
+   {
+    "at": "It's the knowledge",
+    "zoom": 1.2,
+    "why": "payoff line plays on his face with a fresh framing"
+   }
+  ],
+  "audio": {
+   "music": {
+    "file": "assets-poc/music/slow-it-down-instrumental.m4a",
+    "gain_db": -8,
+    "offset_s": 20.5,
+    "fade_in": 0.4,
+    "fade_out": 1.3,
+    "duck_threshold": 0.03,
+    "duck_ratio": 3,
+    "duck_release_ms": 350,
+    "track_id": "slow-it-down"
+   },
+   "lufs": -14.0
+  },
+  "style": {
+   "captions": {
+    "y": 945,
+    "size": 80,
+    "italic": true,
+    "upper": false,
+    "max_words": 2,
+    "max_chars": 16,
+    "kw_color": "#FFD21F",
+    "keywords": [
+     "Memorial",
+     "Sloan",
+     "Kettering.",
+     "surgery,",
+     "trauma,",
+     "plastics,",
+     "pediatrics.",
+     "three",
+     "years.",
+     "brokerage,",
+     "development,",
+     "lending,",
+     "regret",
+     "best",
+     "advice",
+     "24.",
+     "20s.",
+     "knowledge",
+     "relationships",
+     "succeed"
+    ],
+    "fixes": {}
+   },
+   "gradient": {
+    "y0": 760,
+    "y1": 1920,
+    "alpha": 0.4
+   }
+  }
+ },
+ "transcript_out": [
+  "My@0.08",
+  "brother@0.44",
+  "-in@0.64",
+  "-law@0.78",
+  "is@0.90",
+  "a@1.06",
+  "surgical@1.28",
+  "oncologist@1.78",
+  "for@2.60",
+  "breast@3.60",
+  "cancer@4.00",
+  "at@4.84",
+  "Memorial@5.58",
+  "Sloan@5.86",
+  "Kettering.@6.14",
+  "And@6.82",
+  "his@7.22",
+  "residency@8.02",
+  "program,@8.44",
+  "same@8.88",
+  "thing.@9.00",
+  "You're@9.44",
+  "in@9.84",
+  "surgery,@9.94",
+  "you're@10.46",
+  "in@10.58",
+  "trauma,@10.70",
+  "you're@11.18",
+  "in@11.30",
+  "plastics,@11.38",
+  "you're@12.04",
+  "in@12.10",
+  "pediatrics.@12.24",
+  "To@13.12",
+  "see@13.42",
+  "where@13.70",
+  "are@14.10",
+  "you@14.40",
+  "going@14.60",
+  "to@14.86",
+  "fit@15.06",
+  "the@15.22",
+  "most,@15.36",
+  "everyone@15.92",
+  "should@16.48",
+  "do@16.76",
+  "that@16.92",
+  "for@17.16",
+  "three@17.36",
+  "years.@17.56",
+  "Go@18.01",
+  "into@18.37",
+  "brokerage,@18.51",
+  "go@19.09",
+  "into@19.17",
+  "development,@19.33",
+  "go@20.11",
+  "into@20.19",
+  "lending,@20.41",
+  "see@20.95",
+  "what@21.53",
+  "you@21.75",
+  "like.@21.87",
+  "I'd@22.41",
+  "rather@22.77",
+  "regret@22.93",
+  "the@23.21",
+  "things@23.35",
+  "I@23.53",
+  "did@23.63",
+  "than@23.77",
+  "the@23.91",
+  "things@24.01",
+  "I@24.15",
+  "never@24.27",
+  "tried.@24.45",
+  "That@25.05",
+  "is@25.21",
+  "my@25.33",
+  "best@25.45",
+  "advice@25.75",
+  "to@26.01",
+  "anyone.@26.15",
+  "You're@26.65",
+  "never@26.97",
+  "going@27.13",
+  "to@27.29",
+  "remember@27.37",
+  "what@27.73",
+  "you@28.03",
+  "did@28.17",
+  "when@28.39",
+  "you're@28.59",
+  "24.@28.81",
+  "It's@29.88",
+  "not@30.20",
+  "going@30.30",
+  "to@30.42",
+  "matter.@30.50",
+  "What's@31.01",
+  "going@31.37",
+  "to@31.45",
+  "matter@31.53",
+  "is@31.77",
+  "what@32.01",
+  "you@32.19",
+  "didn't@32.33",
+  "do,@32.83",
+  "what@33.37",
+  "you@33.59",
+  "didn't@33.71",
+  "learn,@34.03",
+  "and@34.51",
+  "how@34.71",
+  "that@34.87",
+  "didn't@35.13",
+  "affect@35.65",
+  "the@35.97",
+  "foundation@36.17",
+  "that@36.61",
+  "you@36.81",
+  "went@36.89",
+  "on@37.03",
+  "to@37.15",
+  "build.@37.27",
+  "Use@37.47",
+  "your@37.69",
+  "20s.@37.85",
+  "It@39.13",
+  "doesn't@39.49",
+  "matter@39.65",
+  "how@39.81",
+  "much@39.91",
+  "you@40.05",
+  "make@40.15",
+  "in@40.35",
+  "your@40.43",
+  "20s.@40.53",
+  "It's@40.97",
+  "the@41.17",
+  "knowledge@41.27",
+  "and@41.61",
+  "the@41.77",
+  "relationships@41.91",
+  "you@42.31",
+  "make@42.47",
+  "in@42.65",
+  "your@42.75",
+  "20s@42.83",
+  "that@43.15",
+  "allow@43.25",
+  "you@43.39",
+  "to@43.51",
+  "actually@43.63",
+  "succeed@43.99"
+ ],
+ "candidate_pool": [
+  {
+   "need_id": "N1",
+   "subject": "Memorial Sloan Kettering Cancer Center building in Manhattan, New York (exterior with visible name/signage)",
+   "level_target": 2,
+   "sheet": "runs-poc/auto/G1/candidates/n1.sheet.jpg",
+   "candidates": [
+    {
+     "cand_id": "n11",
+     "path": "runs-poc/auto/G1/candidates/n1/n1-619648677d.jpg",
+     "title": "File:Memorial Sloan-Kettering Rockefeller Outpatient Pavilion.jpg",
+     "description": "Entrance to the Memorial Sloan-Kettering Cancer Center, Rockefeller Outpatient Pavilion, 160 E 53rd Street.",
+     "categories": "53rd Street (Manhattan); Memorial Sloan Kettering Cancer Center; Self-published work; New York City photographs taken on 2023-12-08; Images by kzirkel; Files with coordinates missing SDC location of creation; December 2023 in Manhattan, New York City",
+     "tags": "",
+     "date": "2023-12-08 10:21:15",
+     "licence": "CC BY 4.0",
+     "source": "Wikimedia Commons",
+     "query": "Memorial Sloan Kettering Cancer Center",
+     "metrics": {
+      "w": 1920,
+      "h": 874,
+      "aspect": 2.2,
+      "orientation": "landscape",
+      "sharpness": 7687.8,
+      "brightness": 116.2,
+      "phash": 8240055843816317779
+     },
+     "recently_used_similar": []
+    },
+    {
+     "cand_id": "n12",
+     "path": "runs-poc/auto/G1/candidates/n1/n1-c832d06057.jpg",
+     "title": "File:Memorial sloan-kettering cancer center.jpg",
+     "description": "Title Memorial Sloan-Kettering Cancer Center\nDescription New York Cancer Hospital in 1884 (precursor of MSK) and Memorial Sloan-Kettering Cancer Center in 1939 and 1968.\nTopics/Categories  Historical, Graphics Locations, Clinic/Hospital\nType B&W, Photo\nSource Memorial Sloan Kettering",
+     "categories": "National Institutes of Health images; Images uploaded by Fæ; Memorial Sloan Kettering Cancer Center; PD US NIH; Unknown date; Template Unknown (artist); CC-PD-Mark; Media from National Cancer Institute Visuals Online; Media from National Cancer Institute Visuals Online with known IDs",
+     "tags": "",
+     "date": "Unknown date",
+     "licence": "Public domain",
+     "source": "Wikimedia Commons",
+     "query": "Memorial Sloan Kettering Cancer Center",
+     "metrics": {
+      "w": 1920,
+      "h": 1280,
+      "aspect": 1.5,
+      "orientation": "landscape",
+      "sharpness": 5467.2,
+      "brightness": 154.2,
+      "phash": 5380079844467256021
+     },
+     "recently_used_similar": []
+    },
+    {
+     "cand_id": "n13",
+     "path": "runs-poc/auto/G1/candidates/n1/n1-f79841e756.jpg",
+     "title": "File:Memorial Sloan Kettering Cancer Center (51923067618).jpg",
+     "description": "Comprehensive Cancer Centers, MSK, MSKCC, Manhattan, Memorial Sloan Kettering Cancer Center, NYC, New York, Tri-Institutional MD",
+     "categories": "Memorial Sloan Kettering Cancer Center; Files with coordinates missing SDC location of creation; Flickr images reviewed by FlickreviewR 2; 2026 in the Upper East Side; August 2026 in Manhattan, New York City; New York City photographs taken on 2026-08-24; 2026 New York City photographs by ajay suresh; Hospitals in New York City photographed in 2026",
+     "tags": "",
+     "date": "2022-03-06 17:37:38",
+     "licence": "CC BY 2.0",
+     "source": "Wikimedia Commons",
+     "query": "Memorial Sloan Kettering Cancer Center",
+     "metrics": {
+      "w": 1920,
+      "h": 1080,
+      "aspect": 1.78,
+      "orientation": "landscape",
+      "sharpness": 3192.4,
+      "brightness": 189.6,
+      "phash": 3957831473101759269
+     },
+     "recently_used_similar": []
+    },
+    {
+     "cand_id": "n14",
+     "path": "runs-poc/auto/G1/candidates/n1/n1-3f7aa71057.jpg",
+     "title": "File:Bendheim Sloan-Kettering 1 Av 74 St jeh.jpg",
+     "description": "Looking north across 74th and up 1st at a former bank, now used by Memorial Sloan-Kettering.",
+     "categories": "1st Avenue (Manhattan); 74th Street (Manhattan); Memorial Sloan Kettering Cancer Center; Self-published work; PD-self; Buildings in the Upper East Side; Files with coordinates missing SDC location of creation; April 2010 in Manhattan, New York City; April 2010 photos by Jim.henderson; Bank buildings in Manhattan, New York City; 2010 Manhattan photos by Jim.henderson; United States photos taken wit",
+     "tags": "",
+     "date": "2010-04-18",
+     "licence": "Public domain",
+     "source": "Wikimedia Commons",
+     "query": "Memorial Sloan Kettering Cancer Center",
+     "metrics": {
+      "w": 1728,
+      "h": 2000,
+      "aspect": 0.86,
+      "orientation": "portrait",
+      "sharpness": 4272.8,
+      "brightness": 145.8,
+      "phash": 8045730850407351510
+     },
+     "recently_used_similar": []
+    },
+    {
+     "cand_id": "n16",
+     "path": "runs-poc/auto/G1/candidates/n1/n1-967f89a509.jpg",
+     "title": "Cervical lymph nodes and levels",
+     "description": "",
+     "categories": "",
+     "tags": "",
+     "date": "",
+     "licence": "CC0",
+     "source": "Openverse",
+     "query": "Memorial Sloan Kettering Cancer Center",
+     "metrics": {
+      "w": 1449,
+      "h": 780,
+      "aspect": 1.86,
+      "orientation": "landscape",
+      "sharpness": 16882.4,
+      "brightness": 202.4,
+      "phash": 3768681827427938445
+     },
+     "recently_used_similar": []
+    },
+    {
+     "cand_id": "n18",
+     "path": "runs-poc/auto/G1/candidates/n1/n1-03c3d9d6f7.jpg",
+     "title": "Bendheim Center",
+     "description": "",
+     "categories": "",
+     "tags": "",
+     "date": "",
+     "licence": "CC BY 2.0",
+     "source": "Openverse",
+     "query": "Memorial Sloan Kettering Cancer Center",
+     "metrics": {
+      "w": 1500,
+      "h": 2000,
+      "aspect": 0.75,
+      "orientation": "portrait",
+      "sharpness": 2621.6,
+      "brightness": 110.1,
+      "phash": 2703528038047269841
+     },
+     "recently_used_similar": []
+    }
+   ],
+   "source_errors": [
+    "openverse: HTTP Error 429: Too Many Requests",
+    "openverse: HTTP Error 429: Too Many Requests"
+   ]
+  }
+ ],
+ "preferences": [
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Keep the narrative flow and pacing of Version B: a visible change roughly every 2-4 s, each tied to the words, with room for key lines to breathe."
+  },
+  {
+   "scope": "global",
+   "strength": "avoid",
+   "rule": "Avoid small boxed/square images that pop onto the screen; visuals must feel part of the composition (full-screen inserts, split panels, full-width bands, layered compositions)."
+  },
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Use the top/bottom split composition (speaker top, full-width visual bottom) when a concrete subject deserves sustained attention while he keeps talking; it is a technique, not a template for the whole clip."
+  },
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Where campaign rules and the track licence allow, use a subtle background music bed ducked under the dialogue (about 11-13 LU under the voice); dialogue must stay clearly intelligible."
+  },
+  {
+   "scope": "global",
+   "strength": "must",
+   "rule": "B-roll must show what is being said (hierarchy: exact subject > exact person/company/product/property/place > exact event > strongly relevant context > graphic > stay on the speaker). Never insert generic imagery just to change the picture."
+  },
+  {
+   "scope": "global",
+   "strength": "never",
+   "rule": "Never present generic imagery in a way that implies it depicts a specific property, person or event it does not show."
+  },
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Transitions smooth and intentional; the speaker reframes with an eased move when a panel enters or leaves, never a snap."
+  },
+  {
+   "scope": "global",
+   "strength": "must",
+   "rule": "Sound effects only on visible events, synchronized, never overwhelming; some cuts stay silent."
+  },
+  {
+   "scope": "global",
+   "strength": "must",
+   "rule": "A revision changes only what was asked; music, captions, headline and unrelated decisions stay intact unless explicitly requested."
+  },
+  {
+   "scope": "campaign:serhant-insidedeal",
+   "strength": "never",
+   "rule": "No AI-generated footage or imagery (official brief: 'AI-generated footage is prohibited')."
+  }
+ ],
+ "duration_s": 45.0
+}

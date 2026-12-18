@@ -322,3 +322,10 @@ architecture were done by Opus in the main session.
 - *Environment*: Playwright 1.65.2 global + chromium-1255, Chrome installed; FFmpeg has scdet/zoompan/xfade/sidechaincompress; clipsmith venv has OpenCV + faster-whisper (CUDA DLL path needed).
 - Blocked: Unsplash connector (account email unconfirmed); Wikimedia Commons returned HTTP 429 once (respected; paced fetcher).
 - Pricing used for estimates: claude-api skill model table (cached 2026-11-03), not fetched live.
+
+## 2026-12-18: Creative engine iteration 2 (Opus 5.5)
+
+- *Source inspection*: nateherkai/herk-edit-kit (HEAD 10511e5, read-only) and cob-g copy; findings in docs/creative-engine/herk-kit-assessment.md.
+- *Doc review* (official pages fetched 2026-12-17): Claude Code authentication/headless/legal-and-compliance, Consumer Terms, AUP, Agent SDK, Pro/Max support article; summary in docs/creative-engine/runtime-and-cost.md.
+- *Execution tests*: 4 automated jobs (D, G1-G3), 19 Claude subagent calls (~1.5M tokens incl. subagent overhead), 18 renders, QA on every file, review pages verified in Chrome (20 videos decode at 1080x1920). App suite 934 passed; creative suite 23 passed.
+- Blocked/limited: Openverse anonymous quota (HTTP 429 often), no licensed images of exact people/companies; Unsplash connector still blocked (email unconfirmed).

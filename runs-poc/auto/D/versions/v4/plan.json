@@ -1,0 +1,343 @@
+{
+ "contract": "creative-plan/2",
+ "id": "P03D-v4",
+ "title": "How one LA property tour watched by 20 million people and the COVID shift to video made Serhant's new company the go-to in New York.",
+ "author": {
+  "by": "claude",
+  "runner": "session",
+  "prompt_version": "creative-director/1.0.0"
+ },
+ "source": {
+  "path": "C:/dev/clipping-biz/campaigns/serhant-insidedeal/source/idp-serhant-release-4k.mp4",
+  "transcript": "C:/dev/clipping-biz/runs/v33/serhant/serhant/prepared/transcript.json",
+  "start": 1829.77,
+  "end": 1874.92
+ },
+ "campaign": {
+  "key": "serhant-insidedeal",
+  "platform": "Instagram",
+  "music_rule": "not_stated",
+  "watermark": {
+   "file": "C:/dev/clipping-biz/campaigns/serhant-insidedeal/watermarks/converted/f3350f37-6cfc-4d0b-b14e-b3e2e33452d1.png",
+   "w": 430,
+   "y": 1100
+  },
+  "disclosure": {
+   "text": "#ad · paid promotion",
+   "y": 1142,
+   "seconds": 3.0
+  }
+ },
+ "layout": "full",
+ "limits": {
+  "max_fullscreen_share": 0.3,
+  "max_split_share": 0.45,
+  "max_duration_s": 90
+ },
+ "edl": {
+  "range": {
+   "from": "we did a property tour",
+   "to": "things sight unseen."
+  },
+  "max_gap": 0.3,
+  "pad": 0.08,
+  "keep_pauses": [
+   {
+    "after": "saying,",
+    "max": 0.6
+   }
+  ]
+ },
+ "style": {
+  "captions": {
+   "y": 945,
+   "size": 80,
+   "italic": true,
+   "upper": false,
+   "max_words": 2,
+   "max_chars": 16,
+   "kw_color": "#FFD21F",
+   "keywords": [
+    "20 million",
+    "LA",
+    "Bravo",
+    "COVID",
+    "video",
+    "production company",
+    "thank you",
+    "New York",
+    "fastest",
+    "selling",
+    "sight unseen"
+   ],
+   "fixes": {}
+  },
+  "gradient": {
+   "y0": 760,
+   "y1": 1920,
+   "alpha": 0.4
+  }
+ },
+ "framing": [
+  {
+   "at": "start",
+   "zoom": 1.1,
+   "why": "medium-close base while the counter band carries the hook"
+  },
+  {
+   "at": "that many people",
+   "zoom": 1.24,
+   "why": "close on the Bravo comparison after the band leaves; lands on an existing pause cut"
+  },
+  {
+   "at": "So the network",
+   "zoom": 1.1,
+   "why": "reset on the sentence boundary as the story turns to the network shift and COVID"
+  },
+  {
+   "at": "Every agent starts",
+   "zoom": 1.2,
+   "why": "tighten for the turn: agents scramble while he already has a production company"
+  },
+  {
+   "at": "thank you.",
+   "zoom": 1.22
+  },
+  {
+   "at": "because people had",
+   "zoom": 1.15
+  }
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "technique": "band",
+   "from": "we did a property",
+   "to": "watched it.",
+   "lead": -0.2,
+   "lag": 0.5,
+   "params": {
+    "kicker": "Property tour in LA",
+    "value": 20,
+    "from": 0,
+    "suffix": " million",
+    "sub": "people watched it",
+    "at": "million",
+    "enter": "wipe",
+    "y": 1180
+   },
+   "asset_level": 5,
+   "purpose": "Hook: frame 1 shows the stake as a counter that lands exactly on the spoken '20 million'; replaces the rejected generic LA-house images (N1 fallback graphic).",
+   "confidence": 0.8,
+   "sfx": [
+    {
+     "at": "million",
+     "file": "assets-poc/sfx-cc0/ding/fs-571513-soft-notifications-bell-ding-d.ogg",
+     "gain_db": -18
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "technique": "insert",
+   "from": "COVID hits",
+   "to": "the company",
+   "lead": -0.2,
+   "lag": 0.2,
+   "params": {
+    "photo": "assets-poc/photos/times-square-covid-19/times-square-covid-19-54f6b87d56.jpg",
+    "layered": false,
+    "enter": "zoom",
+    "exit": "crossfade",
+    "kb": {
+     "s0": 1.0,
+     "s1": 1.06
+    },
+    "doc": {
+     "kicker": "Dec. 31, 2020",
+     "title": "Times Square pandemic lockdown"
+    }
+   },
+   "asset_level": 3,
+   "relevance": "Metadata title 'Times Square Pandemic Lockdown Dec. 31, 2020': New York during the 2020 COVID-19 lockdown, the event he names in 'COVID hits'; the dated caption keeps it from implying anything about his company.",
+   "candidate_id": "n31",
+   "purpose": "Documentary evidence of the COVID turn in his city; sharp portrait photo fills the vertical frame without layering.",
+   "confidence": 0.65,
+   "sfx": [
+    {
+     "at": "start",
+     "file": "assets-poc/sfx-cc0/whoosh/fs-127197-fast-simple-chop-5-aif.ogg",
+     "gain_db": -17
+    }
+   ],
+   "fallback": {
+    "technique": "skip",
+    "why": "stay on speaker"
+   }
+  },
+  {
+   "id": "D3",
+   "technique": "band",
+   "from": "every seller",
+   "to": "be video.",
+   "lead": -0.2,
+   "lag": 0.6,
+   "params": {
+    "kicker": "Then COVID hits",
+    "items": [
+     {
+      "text": "Every seller",
+      "at": "seller"
+     },
+     {
+      "text": "Every developer",
+      "at": "developer"
+     },
+     {
+      "text": "Everything's got to be video",
+      "at": "video.",
+      "accent": true
+     }
+    ],
+    "enter": "slide_up",
+    "y": 1200
+   },
+   "asset_level": 5,
+   "purpose": "Structure the demand shift: tiles land on the spoken nouns and resolve on 'video', the cause of everything that follows.",
+   "confidence": 0.7,
+   "sfx": [
+    {
+     "at": "seller",
+     "file": "assets-poc/sfx-cc0/tick/fs528561.ogg",
+     "gain_db": -20
+    },
+    {
+     "at": "developer",
+     "file": "assets-poc/sfx-cc0/tick/fs528561.ogg",
+     "gain_db": -20
+    }
+   ]
+  },
+  {
+   "id": "D4",
+   "technique": "split_panel",
+   "from": "the go-to across",
+   "to": "absolute fastest",
+   "lead": -0.2,
+   "lag": 0.3,
+   "params": {
+    "photo": "assets-poc/photos/manhattan-skyline/manhattan-skyline-78a6cfe33c.jpg",
+    "layered": false,
+    "enter": "slide_up",
+    "exit": "crossfade",
+    "doc": {
+     "kicker": "Upper New York Bay",
+     "title": "Manhattan skyline"
+    }
+   },
+   "asset_level": 2,
+   "relevance": "Metadata 'Manhattan skyline from Upper New York Bay': an identifiable New York view for 'the go-to across the board in New York'; near-square image fills the bottom half; no building is labelled or implied as his listing.",
+   "candidate_id": "n51",
+   "purpose": "Keep the place he won on screen (about 5 s) while he explains the speed advantage.",
+   "confidence": 0.7,
+   "sfx": [
+    {
+     "at": "start",
+     "file": "assets-poc/sfx-cc0/transition/fs-702773-swipe-wav.ogg",
+     "gain_db": -18
+    }
+   ],
+   "fallback": {
+    "technique": "skip",
+    "why": "stay on speaker"
+   }
+  },
+  {
+   "id": "D5",
+   "technique": "stamps",
+   "from": "just selling",
+   "to": "selling.",
+   "lead": -0.1,
+   "lag": 0.6,
+   "params": {
+    "items": [
+     {
+      "text": "SOLD",
+      "at": "selling",
+      "x": 300,
+      "y": 1300,
+      "rot": -8
+     },
+     {
+      "text": "SOLD",
+      "at": "selling#2",
+      "x": 560,
+      "y": 1380,
+      "rot": 6
+     },
+     {
+      "text": "SOLD",
+      "at": "selling#3",
+      "x": 200,
+      "y": 1520,
+      "rot": -4
+     }
+    ]
+   },
+   "asset_level": 5,
+   "purpose": "Payoff metaphor: each spoken 'selling' slams a SOLD stamp below the face.",
+   "confidence": 0.75,
+   "sfx": [
+    {
+     "at": "selling",
+     "file": "assets-poc/sfx-cc0/impact/kenney-impact-impactpunch-heavy-000.ogg",
+     "gain_db": -16
+    },
+    {
+     "at": "selling#2",
+     "file": "assets-poc/sfx-cc0/impact/kenney-impact-impactpunch-heavy-000.ogg",
+     "gain_db": -16
+    },
+    {
+     "at": "selling#3",
+     "file": "assets-poc/sfx-cc0/impact/kenney-impact-impactpunch-heavy-000.ogg",
+     "gain_db": -16
+    }
+   ]
+  }
+ ],
+ "audio": {
+  "music": {
+   "file": "assets-poc/music/slow-it-down-instrumental.m4a",
+   "gain_db": -7,
+   "offset_s": 21.7,
+   "fade_in": 0.4,
+   "fade_out": 1.2,
+   "duck_threshold": 0.03,
+   "duck_ratio": 3,
+   "duck_release_ms": 350,
+   "track_id": "slow-it-down",
+   "target_margin_lu": 15.0
+  },
+  "lufs": -14.0
+ },
+ "story": {
+  "promise": "How one LA property tour watched by 20 million people and the COVID shift to video made Serhant's new company the go-to in New York.",
+  "type": "business insight (numbers-led)",
+  "approach": "The number is the hook and the image: a full-width counter band lands on 20 million from frame 1. The middle (network shift, COVID, everyone demands video) is carried by the speaker with punch-ins on cuts, one date-confirmed COVID-era Times Square insert and a list band for seller / developer / video. A split panel holds an identifiable Manhattan skyline while he explains why they won New York; the triple 'selling' becomes SOLD stamps as the payoff metaphor; close punch-in on 'sight unseen'.",
+  "payoff_line": "everything we had was already a video and it was just selling and selling and selling."
+ },
+ "self_check": [
+  "first 3 s: frame 1 shows the 'Property tour in LA' counter band rolling to 20 million while he says it; no bumper or silence",
+  "every visual tied to words: counter on '20 million', Times Square lockdown on 'COVID hits', tiles on seller/developer/video, Manhattan on 'New York', SOLD on each 'selling'",
+  "no generic imagery: generic LA houses, Bravo anniversary logo, Johnny Bravo and non-SERHANT skylines rejected; doc captions use only metadata-confirmed place/date",
+  "speaker presence: only one full-screen insert (~2.2 s); split keeps him in the top half; payoff line plays on his face with stamps below the chin",
+  "pacing: a visible change roughly every 2-4 s (band, counter, punch-ins, insert, list tiles, split, stamps); the held pause before 'thank you' is a deliberate comic beat",
+  "lower frame: D1, D3, D4 and D5 do not overlap in time; the insert overlaps nothing",
+  "audio: subtle ducked bed (-7 dB) entering the groove at the start; 9 SFX over ~35 s, none on emotional beats; music is preview-only until the campaign's music rule is cleared"
+ ],
+ "_prefs": {
+  "music_when_campaign_silent": "preview_with_label",
+  "learn_promotion_min_clips": 3
+ }
+}

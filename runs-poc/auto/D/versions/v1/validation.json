@@ -1,0 +1,181 @@
+{
+ "plan": "P03D-v1",
+ "validation": {
+  "ok": true,
+  "errors": [],
+  "warnings": [
+   "music not cleared for submission: the campaign brief does not state a music rule"
+  ],
+  "fallbacks": [],
+  "duration_s": 34.8,
+  "fullscreen_share": 0.059,
+  "split_share": 0.155,
+  "decisions": 5,
+  "music": {
+   "allowed": true,
+   "why": "campaign silent on music; owner preference allows a labelled preview",
+   "publication_warning": "music not cleared for submission: the campaign brief does not state a music rule"
+  }
+ },
+ "edl": [
+  {
+   "tag": "main",
+   "src_in": 1832.5,
+   "src_out": 1837.6,
+   "frames": 153,
+   "out_in": 0.0,
+   "out_out": 5.1
+  },
+  {
+   "tag": "main",
+   "src_in": 1837.76,
+   "src_out": 1842.4266666666667,
+   "frames": 140,
+   "out_in": 5.1,
+   "out_out": 9.766666666666667
+  },
+  {
+   "tag": "main",
+   "src_in": 1843.2,
+   "src_out": 1856.3666666666668,
+   "frames": 395,
+   "out_in": 9.766666666666667,
+   "out_out": 22.933333333333334
+  },
+  {
+   "tag": "main",
+   "src_in": 1857.78,
+   "src_out": 1858.6133333333332,
+   "frames": 25,
+   "out_in": 22.933333333333334,
+   "out_out": 23.766666666666666
+  },
+  {
+   "tag": "main",
+   "src_in": 1859.44,
+   "src_out": 1870.4733333333334,
+   "frames": 331,
+   "out_in": 23.766666666666666,
+   "out_out": 34.8
+  }
+ ],
+ "framing": [
+  {
+   "at": "start",
+   "zoom": 1.1,
+   "why": "medium-close base while the counter band carries the hook",
+   "_t": 0.0
+  },
+  {
+   "at": "that many people",
+   "zoom": 1.24,
+   "why": "close on the Bravo comparison after the band leaves; lands on an existing pause cut",
+   "_t": 6.0
+  },
+  {
+   "at": "So the network",
+   "zoom": 1.1,
+   "why": "reset on the sentence boundary as the story turns to the network shift and COVID",
+   "_t": 9.7667
+  },
+  {
+   "at": "Every agent starts",
+   "zoom": 1.2,
+   "why": "tighten for the turn: agents scramble while he already has a production company",
+   "_t": 18.5333
+  },
+  {
+   "at": "thank you.",
+   "zoom": 1.32,
+   "why": "close on the punchline after the held pause (cut exists before 'thank')",
+   "_t": 23.1667
+  },
+  {
+   "_t": 24.833333333333332,
+   "zoom": 1.32,
+   "target_y": 0.24,
+   "ramp_s": 0.5,
+   "why": "auto: split D4"
+  },
+  {
+   "_t": 30.466666666666665,
+   "zoom": 1.32,
+   "target_y": null,
+   "ramp_s": 0.5,
+   "why": "auto: end split D4"
+  },
+  {
+   "at": "because people had",
+   "zoom": 1.25,
+   "why": "close on the closing reason 'sight unseen' after the SOLD stamps",
+   "_t": 33.2
+  }
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "technique": "band",
+   "_t0": 0.0,
+   "_t1": 4.7,
+   "_spoken": "we did a property tour in LA and 20 million people watched it.",
+   "purpose": "Hook: frame 1 shows the stake as a counter that lands exactly on the spoken '20 million'; replaces the rejected generic LA-house images (N1 fallback graphic).",
+   "confidence": 0.8,
+   "_fallback": null,
+   "asset_level": 5,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D2",
+   "technique": "insert",
+   "_t0": 12.187,
+   "_t1": 14.227,
+   "_spoken": "COVID hits and we're starting the company",
+   "purpose": "Documentary evidence of the COVID turn in his city; sharp portrait photo fills the vertical frame without layering.",
+   "confidence": 0.65,
+   "_fallback": null,
+   "asset_level": 3,
+   "relevance": "Metadata title 'Times Square Pandemic Lockdown Dec. 31, 2020': New York during the 2020 COVID-19 lockdown, the event he names in 'COVID hits'; the dated caption keeps it from implying anything about his company.",
+   "asset": "assets-poc/photos/times-square-covid-19/times-square-covid-19-54f6b87d56.jpg"
+  },
+  {
+   "id": "D3",
+   "technique": "band",
+   "_t0": 14.507,
+   "_t1": 18.947,
+   "_spoken": "every seller we had and every developer we had said, everything's got to be video.",
+   "purpose": "Structure the demand shift: tiles land on the spoken nouns and resolve on 'video', the cause of everything that follows.",
+   "confidence": 0.7,
+   "_fallback": null,
+   "asset_level": 5,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D4",
+   "technique": "split_panel",
+   "_t0": 25.127,
+   "_t1": 30.507,
+   "_spoken": "the go -to across the board in New York because we could just move the absolute fastest",
+   "purpose": "Keep the place he won on screen (about 5 s) while he explains the speed advantage.",
+   "confidence": 0.7,
+   "_fallback": null,
+   "asset_level": 2,
+   "relevance": "Metadata 'Manhattan skyline from Upper New York Bay': an identifiable New York view for 'the go-to across the board in New York'; near-square image fills the bottom half; no building is labelled or implied as his listing.",
+   "asset": "assets-poc/photos/manhattan-skyline/manhattan-skyline-78a6cfe33c.jpg"
+  },
+  {
+   "id": "D5",
+   "technique": "stamps",
+   "_t0": 32.087,
+   "_t1": 33.167,
+   "_spoken": "just selling",
+   "purpose": "Payoff metaphor: each spoken 'selling' slams a SOLD stamp below the face.",
+   "confidence": 0.75,
+   "_fallback": null,
+   "asset_level": 5,
+   "relevance": null,
+   "asset": null
+  }
+ ]
+}

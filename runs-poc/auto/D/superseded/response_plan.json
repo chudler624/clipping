@@ -1,0 +1,146 @@
+{
+ "contract": "director-plan/1",
+ "story": {
+  "promise": "How one LA property tour watched by 20 million people and the COVID shift to video made Serhant's new company the go-to in New York.",
+  "type": "business insight",
+  "approach": "Numbers-led business insight: the 20 million figure becomes the image as a counter band right after the hook pill; the cause-and-effect middle (network shift, COVID, everything must be video) is carried by the speaker with punch-ins on sentence boundaries and one list band for who demanded video; one split panel with an identifiable Lower Manhattan view while he explains why they became the go-to in New York; SOLD stamps on the triple 'selling' as the payoff metaphor. No generic imagery: Bravo, COVID-era New York and SERHANT. company visuals were unavailable or wrong, so those beats stay on the speaker.",
+  "payoff_line": "everything we had was already a video and it was just selling and selling and selling."
+ },
+ "edl": {
+  "range": {"from": "we did a property tour", "to": "things sight unseen."},
+  "max_gap": 0.3,
+  "pad": 0.08,
+  "keep_pauses": [{"after": "saying,", "max": 0.6}],
+  "cold_open": null
+ },
+ "style": {
+  "captions": {
+   "y": 945,
+   "size": 80,
+   "italic": true,
+   "upper": false,
+   "keywords": ["20", "million", "LA", "Bravo", "COVID", "video", "production", "New York", "fastest", "selling", "sight unseen"]
+  }
+ },
+ "framing": [
+  {"at": "start", "zoom": 1.1, "why": "close confident base framing for the hook"},
+  {"at": "And it's like,", "zoom": 1.2, "why": "punch in on the Bravo comparison after the counter band resolves"},
+  {"at": "So the network", "zoom": 1.1, "why": "reset as the story pivots to the network shift and COVID"},
+  {"at": "Every agent starts", "zoom": 1.22, "why": "tighten on the turn: agents scramble while he already has a production company"},
+  {"at": "thank you.", "zoom": 1.32, "why": "close on the 'thank you' beat after the held pause; his face carries the line"},
+  {"at": "because people had", "zoom": 1.15, "why": "looser final framing so the SOLD stamps and the closing line read together"}
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "technique": "hook_pill",
+   "from": "we did a property",
+   "to": "in LA",
+   "lead": -0.15,
+   "lag": 0.25,
+   "params": {"text": "20 million people watched a property tour", "y": 1140},
+   "purpose": "Frame 1 states the surprising stake (a single property tour reached 20 million people) so a cold viewer wants to know what came next; exits just before the counter band lands the number.",
+   "confidence": 0.8,
+   "sfx": [{"at": "start", "file": "assets-poc/sfx-cc0/pop/fs-824189-pop-in-sfx.ogg", "gain_db": -18}]
+  },
+  {
+   "id": "D2",
+   "technique": "band",
+   "from": "20 million",
+   "to": "watched it.",
+   "lead": -0.2,
+   "lag": 0.7,
+   "params": {"value": 20, "from": 0, "suffix": " million", "sub": "people watched it", "kicker": "property tour in LA", "enter": "wipe", "y": 1250},
+   "asset_level": 5,
+   "purpose": "Make the number the image: a counter landing exactly on the spoken '20 million' gives the hook figure visual weight (N1 had no verifiable image of the tour, so its graphic fallback is used).",
+   "confidence": 0.75,
+   "sfx": [{"at": "start", "file": "assets-poc/sfx-cc0/whoosh/fs-127197-fast-simple-chop-5-aif.ogg", "gain_db": -20}]
+  },
+  {
+   "id": "D3",
+   "technique": "band",
+   "from": "every seller",
+   "to": "be video.",
+   "lead": -0.2,
+   "lag": 0.6,
+   "params": {
+    "kicker": "said",
+    "items": [
+     {"text": "Every seller", "at": "seller"},
+     {"text": "Every developer", "at": "developer"},
+     {"text": "Everything's got to be video", "at": "video.", "accent": true}
+    ],
+    "enter": "slide_up",
+    "y": 1250
+   },
+   "asset_level": 5,
+   "purpose": "Structure the cause: tiles land as he names who demanded video, resolving on the demand itself ('everything's got to be video'), which sets up his production-company advantage.",
+   "confidence": 0.65,
+   "sfx": [
+    {"at": "seller", "file": "assets-poc/sfx-cc0/tick/fs528561.ogg", "gain_db": -20},
+    {"at": "developer", "file": "assets-poc/sfx-cc0/tick/fs528561.ogg", "gain_db": -20}
+   ]
+  },
+  {
+   "id": "D4",
+   "technique": "split_panel",
+   "from": "across the board",
+   "to": "absolute fastest",
+   "lead": -0.2,
+   "lag": 0.3,
+   "params": {
+    "photo": "runs-poc/auto/D/candidates/n5/n5-e29b10e734.jpg",
+    "layered": false,
+    "enter": "slide_up",
+    "exit": "slide_up",
+    "doc": {"kicker": "New York", "title": "Lower Manhattan"}
+   },
+   "asset_level": 2,
+   "relevance": "Sharp, uncluttered Lower Manhattan skyline (Woolworth Building, 8 Spruce Street, East River per Wikimedia categories 'Lower Manhattan skylines'); shows the exact place he names ('across the board in New York') without implying any building was his listing.",
+   "candidate_id": "n51",
+   "purpose": "Keep New York on screen while he explains why they won (they could move the absolute fastest); the speaker stays visible in the top half.",
+   "confidence": 0.7,
+   "fallback": {"technique": "skip", "why": "stay on speaker"},
+   "sfx": [{"at": "start", "file": "assets-poc/sfx-cc0/transition/fs-702773-swipe-wav.ogg", "gain_db": -18}]
+  },
+  {
+   "id": "D5",
+   "technique": "stamps",
+   "from": "just selling",
+   "to": "things sight unseen.",
+   "lead": 0,
+   "lag": 0.3,
+   "params": {
+    "items": [
+     {"text": "SOLD", "at": "selling", "x": 290, "y": 1330, "rot": -8},
+     {"text": "SOLD", "at": "selling#2", "x": 560, "y": 1430, "rot": 5},
+     {"text": "SOLD", "at": "selling#3", "x": 800, "y": 1340, "rot": -4}
+    ]
+   },
+   "purpose": "Visual metaphor for the payoff repetition: a SOLD stamp lands on each 'selling' and stays through 'sight unseen', closing the clip on the result.",
+   "confidence": 0.75,
+   "sfx": [
+    {"at": "selling", "file": "assets-poc/sfx-cc0/impact/kenney-impact-impactpunch-heavy-000.ogg", "gain_db": -18},
+    {"at": "selling#2", "file": "assets-poc/sfx-cc0/impact/kenney-impact-impactpunch-heavy-000.ogg", "gain_db": -16},
+    {"at": "selling#3", "file": "assets-poc/sfx-cc0/impact/kenney-impact-impactpunch-heavy-000.ogg", "gain_db": -14}
+   ]
+  }
+ ],
+ "audio": {
+  "music": {"track_id": "slow-it-down", "gain_db": -7, "offset_s": 21.7, "fade_in": 0.4, "fade_out": 1.2}
+ },
+ "rejected": [
+  {"need_id": "N1", "why": "no candidates returned for Serhant filming the LA tour -> graphic fallback (20 million counter band, D2)"},
+  {"need_id": "N2", "why": "n21 is the Bravo logo but carries burned-in '45 Years Est. 1980' (unspoken numbers) on a flat white slide that would read as a pasted card; n22 is the Johnny Bravo cartoon logo (wrong subject) -> stayed on speaker with a punch-in"},
+  {"need_id": "N3", "why": "n31 is a NASA satellite image of 2022 floods in Pakistan, not New York during COVID-19 -> stayed on speaker"},
+  {"need_id": "N4", "why": "no candidates returned (source rate-limited) for SERHANT. company premises -> stayed on speaker"}
+ ],
+ "self_check": [
+  "first 3 s: frame 1 shows him close with the hook pill stating 20 million watched a property tour; the counter band lands on 'million' at ~3 s",
+  "every visual tied to words: counter on '20 million', list tiles on 'seller'/'developer'/'video', Lower Manhattan on 'New York', SOLD on each 'selling'",
+  "no generic imagery: only one photo used (metadata-confirmed Lower Manhattan); Bravo, COVID and company needs rejected rather than filled with wrong or generic images",
+  "speaker presence: always visible (no full-screen inserts); split panel ~5 s (~14% of clip)",
+  "pacing: changes roughly every 2-5 s via pill, bands, punch-ins, split and stamps; the 'thank you' beat breathes on his face",
+  "audio: subtle ducked bed at -7 dB with groove from the start; SFX only on visible events (pop, whoosh, two ticks, swipe, three stamp hits), none on the 'thank you' or COVID beats"
+ ]
+}

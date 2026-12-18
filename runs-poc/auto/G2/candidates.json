@@ -1,0 +1,22 @@
+[
+ {
+  "need_id": "N1",
+  "subject": "Higgsfield AI's early product (its first consumer app, e.g. the Diffuse app) as it looked around its launch",
+  "level_target": 2,
+  "sheet": null,
+  "candidates": [],
+  "source_errors": [
+   "openverse: HTTP Error 429: Too Many Requests"
+  ]
+ },
+ {
+  "need_id": "N2",
+  "subject": "Higgsfield AI company identity (logo or official brand mark) to sit behind the $10M / $16M counter band",
+  "level_target": 2,
+  "sheet": null,
+  "candidates": [],
+  "source_errors": [
+   "openverse: HTTP Error 429: Too Many Requests"
+  ]
+ }
+]

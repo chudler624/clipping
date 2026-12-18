@@ -1,0 +1,446 @@
+{
+ "stage": "critic",
+ "version": "v1",
+ "frame_images": [
+  "runs-poc\\auto\\G3\\versions\\v1\\overview.png",
+  "runs-poc\\auto\\G3\\versions\\v1\\strips_1.png"
+ ],
+ "qa": {
+  "probe": {
+   "duration_s": 34.467,
+   "video": "h264 High 1080x1920 30/1 yuv420p",
+   "audio": "aac 48000 Hz 2 ch",
+   "bit_rate": "5253290",
+   "sample_aspect_ratio": "1:1"
+  },
+  "loudness": {
+   "integrated_lufs": -14.0,
+   "true_peak_dbfs": -4.7
+  },
+  "checks": {
+   "format_1080x1920_30fps": true,
+   "square_pixels": true,
+   "duration_matches_plan": true,
+   "has_audio": true,
+   "full_decode_no_errors": true,
+   "no_black_frames": true,
+   "no_frozen_video_over_1_5s": true,
+   "loudness_-16_to_-12_lufs": true,
+   "true_peak_le_-1_dbtp": true,
+   "no_leading_silence": true,
+   "no_text_over_face_core": false,
+   "watermark_on_every_sample": true,
+   "overlay_inside_safe_width": true
+  },
+  "face_overlap_events": [
+   {
+    "t": 29.25,
+    "covered_fraction": 0.065
+   }
+  ]
+ },
+ "audio_stems": {
+  "dialogue_lufs": -14.31,
+  "background_lufs": -29.93,
+  "dialogue_minus_background_lu": 15.6
+ },
+ "decisions": [
+  {
+   "id": "D1",
+   "technique": "hook_pill",
+   "_t0": 0.0,
+   "_t1": 4.88,
+   "_spoken": "I always love to study stories of the largest customers on the platform.",
+   "purpose": "states the gap between the two spoken figures in frame 1; the clip pays it off with the deal and the founder's reaction",
+   "confidence": 0.8,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D2",
+   "technique": "band",
+   "_t0": 10.38,
+   "_t1": 13.42,
+   "_spoken": "$99 a month,",
+   "purpose": "the tiny starting point becomes the image: counter lands on the spoken $99 and holds through the repetition",
+   "confidence": 0.8,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D3",
+   "technique": "band",
+   "_t0": 16.893,
+   "_t1": 21.193,
+   "_spoken": "deal over 6 million. 6 million. 6 million a year, right?",
+   "purpose": "the turn: counter lands on the spoken 6 million and holds through both repetitions ending on 'a year'; also carries the stretch where the source camera is on the wide two-shot",
+   "confidence": 0.8,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D4",
+   "technique": "band",
+   "_t0": 21.893,
+   "_t1": 26.313,
+   "_spoken": "this level of acceleration is something which",
+   "purpose": "shows what 'this level of acceleration' refers to: the two spoken figures side by side; resolves before 'mind blowing to me' so his reaction plays clean",
+   "confidence": 0.65,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  }
+ ],
+ "plan": {
+  "decisions": [
+   {
+    "id": "D1",
+    "technique": "hook_pill",
+    "from": "I always love to study",
+    "to": "on the platform.",
+    "lead": -0.15,
+    "lag": 0.1,
+    "params": {
+     "text": "$99 a month. Now 6 million a year.",
+     "y": 1150
+    },
+    "purpose": "states the gap between the two spoken figures in frame 1; the clip pays it off with the deal and the founder's reaction",
+    "confidence": 0.8,
+    "sfx": [
+     {
+      "at": "start",
+      "file": "assets-poc/sfx-cc0/pop/fs-824189-pop-in-sfx.ogg",
+      "gain_db": -20
+     }
+    ]
+   },
+   {
+    "id": "D2",
+    "technique": "band",
+    "from": "$99 a month,",
+    "to": "$99 a month.",
+    "lead": -0.2,
+    "lag": 0.3,
+    "params": {
+     "value": 99,
+     "from": 0,
+     "prefix": "$",
+     "sub": "a month",
+     "kicker": "Six months ago",
+     "enter": "wipe"
+    },
+    "purpose": "the tiny starting point becomes the image: counter lands on the spoken $99 and holds through the repetition",
+    "confidence": 0.8,
+    "sfx": [
+     {
+      "at": "start",
+      "file": "assets-poc/sfx-cc0/whoosh/fs-127197-fast-simple-chop-5-aif.ogg",
+      "gain_db": -18
+     }
+    ]
+   },
+   {
+    "id": "D3",
+    "technique": "band",
+    "from": "deal over 6 million.",
+    "to": "a year, right?",
+    "lead": -0.2,
+    "lag": 0.1,
+    "params": {
+     "value": 6,
+     "from": 0,
+     "suffix": " million",
+     "sub": "a year",
+     "kicker": "Deal signed",
+     "enter": "wipe"
+    },
+    "purpose": "the turn: counter lands on the spoken 6 million and holds through both repetitions ending on 'a year'; also carries the stretch where the source camera is on the wide two-shot",
+    "confidence": 0.8,
+    "sfx": [
+     {
+      "at": "start",
+      "file": "assets-poc/sfx-cc0/whoosh/fs-127197-fast-simple-chop-5-aif.ogg",
+      "gain_db": -18
+     }
+    ]
+   },
+   {
+    "id": "D4",
+    "technique": "band",
+    "from": "this level of acceleration",
+    "to": "is something which",
+    "lead": -0.2,
+    "lag": 0.2,
+    "params": {
+     "kicker": "In six months",
+     "items": [
+      {
+       "text": "$99 a month",
+       "at": "this level"
+      },
+      {
+       "text": "6 million a year",
+       "at": "of acceleration",
+       "accent": true
+      }
+     ],
+     "enter": "crossfade"
+    },
+    "purpose": "shows what 'this level of acceleration' refers to: the two spoken figures side by side; resolves before 'mind blowing to me' so his reaction plays clean",
+    "confidence": 0.65,
+    "sfx": [
+     {
+      "at": "start",
+      "file": "assets-poc/sfx-cc0/tick/fs528561.ogg",
+      "gain_db": -20
+     }
+    ]
+   }
+  ],
+  "framing": [
+   {
+    "at": "start",
+    "zoom": 1.2,
+    "why": "close on the founder for the hook; frame 1 is him talking about his largest customers"
+   },
+   {
+    "at": "So one customer started",
+    "zoom": 1.1,
+    "why": "eases out as the customer story begins; a visible change after the hook pill leaves"
+   },
+   {
+    "at": "And now we just signed",
+    "zoom": 1.25,
+    "why": "close for the turn from $99 to the deal"
+   },
+   {
+    "at": "So yeah, this level",
+    "zoom": 1.32,
+    "why": "close on the founder's own reaction (payoff emotion) while the comparison band sits below"
+   },
+   {
+    "at": "Dude, what are they",
+    "zoom": 1.15,
+    "why": "source cuts to the host asking; looser framing for his question"
+   },
+   {
+    "at": "That's like a Hollywood",
+    "zoom": 1.25,
+    "why": "close on the host's disbelief for the button line"
+   }
+  ],
+  "audio": {
+   "music": {
+    "file": "assets-poc/music/slow-it-down-instrumental.m4a",
+    "gain_db": -7,
+    "offset_s": 17.5,
+    "fade_in": 0.4,
+    "fade_out": 1.2,
+    "duck_threshold": 0.03,
+    "duck_ratio": 3,
+    "duck_release_ms": 350,
+    "track_id": "slow-it-down"
+   },
+   "lufs": -14.0
+  },
+  "style": {
+   "captions": {
+    "y": 945,
+    "size": 80,
+    "italic": true,
+    "upper": false,
+    "max_words": 2,
+    "max_chars": 16,
+    "kw_color": "#FFD21F",
+    "keywords": [
+     "largest",
+     "customers",
+     "six",
+     "$99",
+     "6",
+     "million",
+     "year,",
+     "acceleration",
+     "mind",
+     "blowing",
+     "Hollywood"
+    ],
+    "fixes": {
+     "hicksfield": "Higgsfield",
+     "higgs field": "Higgsfield",
+     "hixfield": "Higgsfield",
+     "higgsfeld": "Higgsfield",
+     "20 vc": "20VC",
+     "twenty vc": "20VC",
+     "open ai": "OpenAI"
+    }
+   },
+   "gradient": {
+    "y0": 760,
+    "y1": 1920,
+    "alpha": 0.4
+   }
+  }
+ },
+ "transcript_out": [
+  "I@0.08",
+  "always@0.72",
+  "love@1.12",
+  "to@1.42",
+  "study@1.66",
+  "stories@2.42",
+  "of@2.88",
+  "the@3.12",
+  "largest@3.24",
+  "customers@3.56",
+  "on@4.06",
+  "the@4.26",
+  "platform.@4.36",
+  "So@4.78",
+  "one@5.44",
+  "customer@5.76",
+  "started@6.22",
+  "six@6.66",
+  "months@7.72",
+  "ago,@8.02",
+  "spending@8.58",
+  "just@9.46",
+  "subscription@10.10",
+  "$99@10.58",
+  "a@11.48",
+  "month,@12.82",
+  "$99@13.28",
+  "a@13.82",
+  "month.@14.24",
+  "And@14.61",
+  "now@15.05",
+  "we@15.41",
+  "just@15.99",
+  "signed@16.27",
+  "a@16.91",
+  "deal@17.09",
+  "over@17.43",
+  "6@18.27",
+  "million.@18.61",
+  "6@19.11",
+  "million.@19.57",
+  "6@19.97",
+  "million@20.09",
+  "a@20.31",
+  "year,@20.47",
+  "right?@20.95",
+  "So@21.25",
+  "yeah,@21.35",
+  "this@22.09",
+  "level@22.99",
+  "of@23.33",
+  "acceleration@23.53",
+  "is@24.03",
+  "something@25.27",
+  "which@25.73",
+  "really@26.11",
+  "like@26.65",
+  "mind@27.11",
+  "blowing@27.37",
+  "to@27.61",
+  "me.@27.85",
+  "Dude,@28.49",
+  "what@28.77",
+  "are@28.83",
+  "they@28.95",
+  "getting@29.09",
+  "for@29.47",
+  "6@29.73",
+  "million@30.11",
+  "a@30.77",
+  "year?@31.05",
+  "That's@31.41",
+  "like@31.63",
+  "a@31.81",
+  "Hollywood@32.35",
+  "content@32.71",
+  "team@33.23",
+  "almost.@33.67"
+ ],
+ "candidate_pool": [
+  {
+   "need_id": "N1",
+   "subject": "Higgsfield AI platform (official product interface or company logo/wordmark)",
+   "level_target": 2,
+   "sheet": null,
+   "candidates": [],
+   "source_errors": [
+    "openverse: HTTP Error 429: Too Many Requests",
+    "openverse: HTTP Error 429: Too Many Requests",
+    "openverse: HTTP Error 429: Too Many Requests"
+   ]
+  },
+  {
+   "need_id": "N2",
+   "subject": "Hollywood sign, Los Angeles (exact place named in the analogy)",
+   "level_target": 4,
+   "sheet": null,
+   "candidates": [],
+   "source_errors": [
+    "openverse: HTTP Error 429: Too Many Requests",
+    "openverse: HTTP Error 429: Too Many Requests",
+    "openverse: HTTP Error 429: Too Many Requests"
+   ]
+  }
+ ],
+ "preferences": [
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Keep the narrative flow and pacing of Version B: a visible change roughly every 2-4 s, each tied to the words, with room for key lines to breathe."
+  },
+  {
+   "scope": "global",
+   "strength": "avoid",
+   "rule": "Avoid small boxed/square images that pop onto the screen; visuals must feel part of the composition (full-screen inserts, split panels, full-width bands, layered compositions)."
+  },
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Use the top/bottom split composition (speaker top, full-width visual bottom) when a concrete subject deserves sustained attention while he keeps talking; it is a technique, not a template for the whole clip."
+  },
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Where campaign rules and the track licence allow, use a subtle background music bed ducked under the dialogue (about 11-13 LU under the voice); dialogue must stay clearly intelligible."
+  },
+  {
+   "scope": "global",
+   "strength": "must",
+   "rule": "B-roll must show what is being said (hierarchy: exact subject > exact person/company/product/property/place > exact event > strongly relevant context > graphic > stay on the speaker). Never insert generic imagery just to change the picture."
+  },
+  {
+   "scope": "global",
+   "strength": "never",
+   "rule": "Never present generic imagery in a way that implies it depicts a specific property, person or event it does not show."
+  },
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Transitions smooth and intentional; the speaker reframes with an eased move when a panel enters or leaves, never a snap."
+  },
+  {
+   "scope": "global",
+   "strength": "must",
+   "rule": "Sound effects only on visible events, synchronized, never overwhelming; some cuts stay silent."
+  },
+  {
+   "scope": "global",
+   "strength": "must",
+   "rule": "A revision changes only what was asked; music, captions, headline and unrelated decisions stay intact unless explicitly requested."
+  }
+ ],
+ "duration_s": 34.467
+}

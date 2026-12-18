@@ -1,0 +1,146 @@
+[
+ {
+  "need_id": "N1",
+  "subject": "Memorial Sloan Kettering Cancer Center building in Manhattan, New York (exterior with visible name/signage)",
+  "level_target": 2,
+  "sheet": "runs-poc/auto/G1/candidates/n1.sheet.jpg",
+  "candidates": [
+   {
+    "cand_id": "n11",
+    "path": "runs-poc/auto/G1/candidates/n1/n1-619648677d.jpg",
+    "title": "File:Memorial Sloan-Kettering Rockefeller Outpatient Pavilion.jpg",
+    "description": "Entrance to the Memorial Sloan-Kettering Cancer Center, Rockefeller Outpatient Pavilion, 160 E 53rd Street.",
+    "categories": "53rd Street (Manhattan); Memorial Sloan Kettering Cancer Center; Self-published work; New York City photographs taken on 2023-12-08; Images by kzirkel; Files with coordinates missing SDC location of creation; December 2023 in Manhattan, New York City",
+    "tags": "",
+    "date": "2023-12-08 10:21:15",
+    "licence": "CC BY 4.0",
+    "source": "Wikimedia Commons",
+    "query": "Memorial Sloan Kettering Cancer Center",
+    "metrics": {
+     "w": 1920,
+     "h": 874,
+     "aspect": 2.2,
+     "orientation": "landscape",
+     "sharpness": 7687.8,
+     "brightness": 116.2,
+     "phash": 8240055843816317779
+    },
+    "recently_used_similar": []
+   },
+   {
+    "cand_id": "n12",
+    "path": "runs-poc/auto/G1/candidates/n1/n1-c832d06057.jpg",
+    "title": "File:Memorial sloan-kettering cancer center.jpg",
+    "description": "Title Memorial Sloan-Kettering Cancer Center\nDescription New York Cancer Hospital in 1884 (precursor of MSK) and Memorial Sloan-Kettering Cancer Center in 1939 and 1968.\nTopics/Categories  Historical, Graphics Locations, Clinic/Hospital\nType B&W, Photo\nSource Memorial Sloan Kettering",
+    "categories": "National Institutes of Health images; Images uploaded by Fæ; Memorial Sloan Kettering Cancer Center; PD US NIH; Unknown date; Template Unknown (artist); CC-PD-Mark; Media from National Cancer Institute Visuals Online; Media from National Cancer Institute Visuals Online with known IDs",
+    "tags": "",
+    "date": "Unknown date",
+    "licence": "Public domain",
+    "source": "Wikimedia Commons",
+    "query": "Memorial Sloan Kettering Cancer Center",
+    "metrics": {
+     "w": 1920,
+     "h": 1280,
+     "aspect": 1.5,
+     "orientation": "landscape",
+     "sharpness": 5467.2,
+     "brightness": 154.2,
+     "phash": 5380079844467256021
+    },
+    "recently_used_similar": []
+   },
+   {
+    "cand_id": "n13",
+    "path": "runs-poc/auto/G1/candidates/n1/n1-f79841e756.jpg",
+    "title": "File:Memorial Sloan Kettering Cancer Center (51923067618).jpg",
+    "description": "Comprehensive Cancer Centers, MSK, MSKCC, Manhattan, Memorial Sloan Kettering Cancer Center, NYC, New York, Tri-Institutional MD",
+    "categories": "Memorial Sloan Kettering Cancer Center; Files with coordinates missing SDC location of creation; Flickr images reviewed by FlickreviewR 2; 2026 in the Upper East Side; August 2026 in Manhattan, New York City; New York City photographs taken on 2026-08-24; 2026 New York City photographs by ajay suresh; Hospitals in New York City photographed in 2026",
+    "tags": "",
+    "date": "2022-03-06 17:37:38",
+    "licence": "CC BY 2.0",
+    "source": "Wikimedia Commons",
+    "query": "Memorial Sloan Kettering Cancer Center",
+    "metrics": {
+     "w": 1920,
+     "h": 1080,
+     "aspect": 1.78,
+     "orientation": "landscape",
+     "sharpness": 3192.4,
+     "brightness": 189.6,
+     "phash": 3957831473101759269
+    },
+    "recently_used_similar": []
+   },
+   {
+    "cand_id": "n14",
+    "path": "runs-poc/auto/G1/candidates/n1/n1-3f7aa71057.jpg",
+    "title": "File:Bendheim Sloan-Kettering 1 Av 74 St jeh.jpg",
+    "description": "Looking north across 74th and up 1st at a former bank, now used by Memorial Sloan-Kettering.",
+    "categories": "1st Avenue (Manhattan); 74th Street (Manhattan); Memorial Sloan Kettering Cancer Center; Self-published work; PD-self; Buildings in the Upper East Side; Files with coordinates missing SDC location of creation; April 2010 in Manhattan, New York City; April 2010 photos by Jim.henderson; Bank buildings in Manhattan, New York City; 2010 Manhattan photos by Jim.henderson; United States photos taken wit",
+    "tags": "",
+    "date": "2010-04-18",
+    "licence": "Public domain",
+    "source": "Wikimedia Commons",
+    "query": "Memorial Sloan Kettering Cancer Center",
+    "metrics": {
+     "w": 1728,
+     "h": 2000,
+     "aspect": 0.86,
+     "orientation": "portrait",
+     "sharpness": 4272.8,
+     "brightness": 145.8,
+     "phash": 8045730850407351510
+    },
+    "recently_used_similar": []
+   },
+   {
+    "cand_id": "n16",
+    "path": "runs-poc/auto/G1/candidates/n1/n1-967f89a509.jpg",
+    "title": "Cervical lymph nodes and levels",
+    "description": "",
+    "categories": "",
+    "tags": "",
+    "date": "",
+    "licence": "CC0",
+    "source": "Openverse",
+    "query": "Memorial Sloan Kettering Cancer Center",
+    "metrics": {
+     "w": 1449,
+     "h": 780,
+     "aspect": 1.86,
+     "orientation": "landscape",
+     "sharpness": 16882.4,
+     "brightness": 202.4,
+     "phash": 3768681827427938445
+    },
+    "recently_used_similar": []
+   },
+   {
+    "cand_id": "n18",
+    "path": "runs-poc/auto/G1/candidates/n1/n1-03c3d9d6f7.jpg",
+    "title": "Bendheim Center",
+    "description": "",
+    "categories": "",
+    "tags": "",
+    "date": "",
+    "licence": "CC BY 2.0",
+    "source": "Openverse",
+    "query": "Memorial Sloan Kettering Cancer Center",
+    "metrics": {
+     "w": 1500,
+     "h": 2000,
+     "aspect": 0.75,
+     "orientation": "portrait",
+     "sharpness": 2621.6,
+     "brightness": 110.1,
+     "phash": 2703528038047269841
+    },
+    "recently_used_similar": []
+   }
+  ],
+  "source_errors": [
+   "openverse: HTTP Error 429: Too Many Requests",
+   "openverse: HTTP Error 429: Too Many Requests"
+  ]
+ }
+]

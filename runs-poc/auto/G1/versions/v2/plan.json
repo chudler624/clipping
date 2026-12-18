@@ -1,0 +1,306 @@
+{
+ "contract": "creative-plan/2",
+ "id": "G1-P05-v2",
+ "title": "Ryan Serhant's best career advice for your 20s: rotate through every part of the business like a medical resident, because what you never tried is what you'll regret.",
+ "author": {
+  "by": "claude",
+  "runner": "session",
+  "prompt_version": "creative-director/1.0.0"
+ },
+ "source": {
+  "path": "C:/dev/clipping-biz/campaigns/serhant-insidedeal/source/idp-serhant-release-4k.mp4",
+  "transcript": "C:/dev/clipping-biz/runs/v33/serhant/serhant/prepared/transcript.json",
+  "start": 2929.94,
+  "end": 2981.75
+ },
+ "campaign": {
+  "key": "serhant-insidedeal",
+  "platform": "Instagram",
+  "music_rule": "not_stated",
+  "watermark": {
+   "file": "C:/dev/clipping-biz/campaigns/serhant-insidedeal/watermarks/converted/f3350f37-6cfc-4d0b-b14e-b3e2e33452d1.png",
+   "w": 430,
+   "y": 1100
+  },
+  "disclosure": {
+   "text": "#ad · paid promotion",
+   "y": 1142,
+   "seconds": 3.0
+  }
+ },
+ "layout": "full",
+ "limits": {
+  "max_fullscreen_share": 0.3,
+  "max_split_share": 0.45,
+  "max_duration_s": 90
+ },
+ "edl": {
+  "range": {
+   "from": "My brother-in-law is",
+   "to": "went on to build."
+  },
+  "max_gap": 0.3,
+  "pad": 0.08,
+  "keep_pauses": [
+   {
+    "after": "tried.",
+    "max": 0.5
+   },
+   {
+    "after": "anyone.",
+    "max": 0.5
+   },
+   {
+    "after": "matter.",
+    "max": 0.6
+   }
+  ]
+ },
+ "style": {
+  "captions": {
+   "y": 945,
+   "size": 80,
+   "italic": true,
+   "upper": false,
+   "max_words": 2,
+   "max_chars": 16,
+   "kw_color": "#FFD21F",
+   "keywords": [
+    "Memorial",
+    "Sloan",
+    "Kettering",
+    "surgery",
+    "trauma",
+    "plastics",
+    "pediatrics",
+    "three",
+    "brokerage",
+    "development",
+    "lending",
+    "regret",
+    "never",
+    "best",
+    "24",
+    "learn",
+    "foundation"
+   ],
+   "fixes": {}
+  },
+  "gradient": {
+   "y0": 760,
+   "y1": 1920,
+   "alpha": 0.4
+  }
+ },
+ "framing": [
+  {
+   "at": "start",
+   "zoom": 1.1,
+   "why": "close medium on Ryan for the setup"
+  },
+  {
+   "at": "everyone should",
+   "zoom": 1.2,
+   "why": "closer as he turns the example into a rule for everyone"
+  },
+  {
+   "at": "I'd rather regret",
+   "zoom": 1.26,
+   "why": "the personal conviction line gets a close framing"
+  },
+  {
+   "at": "You're never going",
+   "zoom": 1.12,
+   "why": "release to medium for the reframe about being 24"
+  },
+  {
+   "at": "What's going to matter",
+   "zoom": 1.3,
+   "why": "payoff line plays close on his face"
+  }
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "technique": "hook_pill",
+   "from": "My brother-in-law is",
+   "to": "breast cancer",
+   "lead": -0.15,
+   "lag": 0.1,
+   "params": {
+    "text": "My best advice to anyone",
+    "y": 1140
+   },
+   "purpose": "Frame 1 promises a specific piece of advice from Ryan Serhant; paid off verbatim at 'That is my best advice to anyone' and by the payoff line.",
+   "confidence": 0.8,
+   "sfx": [
+    {
+     "at": "start",
+     "file": "assets-poc/sfx-cc0/pop/fs-824189-pop-in-sfx.ogg",
+     "gain_db": -18
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "technique": "split_panel",
+   "from": "Memorial Sloan",
+   "to": "same thing.",
+   "lead": -0.2,
+   "lag": 0.3,
+   "params": {
+    "photo": "runs-poc/auto/G1/candidates/n1/n1-f79841e756.jpg",
+    "layered": true,
+    "enter": "slide_up",
+    "exit": "crossfade",
+    "kb": {
+     "s0": 1.0,
+     "s1": 1.06
+    }
+   },
+   "asset_level": 2,
+   "relevance": "Exterior wall signage reading 'Memorial Sloan Kettering Cancer Center' with the MSK logo; metadata (Wikimedia Commons, category Memorial Sloan Kettering Cancer Center, Manhattan) confirms the institution he names. Shows the place only, not his brother-in-law.",
+   "candidate_id": "n13",
+   "purpose": "Makes the credibility anchor concrete for ~3 s while he keeps talking about the residency program; speaker stays visible in the top half.",
+   "confidence": 0.75,
+   "fallback": {
+    "technique": "skip",
+    "why": "stay on speaker"
+   },
+   "sfx": [
+    {
+     "at": "start",
+     "file": "assets-poc/sfx-cc0/transition/fs-702773-swipe-wav.ogg",
+     "gain_db": -18
+    }
+   ]
+  },
+  {
+   "id": "D3",
+   "technique": "band",
+   "from": "surgery,",
+   "to": "fit the most,",
+   "lead": -0.2,
+   "lag": 0.2,
+   "params": {
+    "kicker": "Residency",
+    "items": [
+     {
+      "text": "Surgery",
+      "at": "surgery,"
+     },
+     {
+      "text": "Trauma",
+      "at": "trauma,"
+     },
+     {
+      "text": "Plastics",
+      "at": "plastics,"
+     },
+     {
+      "text": "Pediatrics",
+      "at": "pediatrics."
+     }
+    ],
+    "enter": "wipe"
+   },
+   "purpose": "The rotations are the evidence of the model he proposes; each tile lands on its spoken word so the list builds as he names it.",
+   "confidence": 0.75,
+   "sfx": [
+    {
+     "at": "start",
+     "file": "assets-poc/sfx-cc0/whoosh/fs-127197-fast-simple-chop-5-aif.ogg",
+     "gain_db": -20
+    }
+   ]
+  },
+  {
+   "id": "D4",
+   "technique": "band",
+   "from": "Go into brokerage,",
+   "to": "see what you like.",
+   "lead": -0.2,
+   "lag": 0.3,
+   "params": {
+    "kicker": "For three years",
+    "items": [
+     {
+      "text": "Brokerage",
+      "at": "brokerage,"
+     },
+     {
+      "text": "Development",
+      "at": "development,"
+     },
+     {
+      "text": "Lending",
+      "at": "lending,"
+     }
+    ],
+    "enter": "wipe"
+   },
+   "purpose": "The turn: the same rotation applied to real estate tracks; the second list mirrors the first so the analogy reads visually.",
+   "confidence": 0.75,
+   "sfx": [
+    {
+     "at": "start",
+     "file": "assets-poc/sfx-cc0/whoosh/fs-127197-fast-simple-chop-5-aif.ogg",
+     "gain_db": -20
+    }
+   ]
+  },
+  {
+   "id": "D5",
+   "technique": "kinetic",
+   "from": "That is my best advice",
+   "to": "to anyone.",
+   "lead": -0.15,
+   "lag": 0.3,
+   "params": {
+    "text": "That is my best advice to anyone",
+    "accent": [
+     3,
+     4
+    ],
+    "y": 1160,
+    "size": 84
+   },
+   "purpose": "Pays off the hook pill verbatim at the moment he says it; marks the shift from example to conviction.",
+   "confidence": 0.7
+  }
+ ],
+ "audio": {
+  "music": {
+   "file": "assets-poc/music/slow-it-down-instrumental.m4a",
+   "gain_db": -7,
+   "offset_s": 19.5,
+   "fade_in": 0.4,
+   "fade_out": 1.2,
+   "duck_threshold": 0.03,
+   "duck_ratio": 3,
+   "duck_release_ms": 350,
+   "track_id": "slow-it-down"
+  },
+  "lufs": -14.0
+ },
+ "story": {
+  "promise": "Ryan Serhant's best career advice for your 20s: rotate through every part of the business like a medical resident, because what you never tried is what you'll regret.",
+  "type": "advice",
+  "approach": "Speaker-led advice clip with structure: one exact visual (Memorial Sloan Kettering signage) as a short split panel while he sets up the residency analogy, two full-width list bands whose tiles land on the spoken rotations (surgery/trauma/plastics/pediatrics, then brokerage/development/lending), then the conviction and payoff play on his face with tightening reframes and one kinetic line for 'my best advice'. The clip ends on 'went on to build.' because the source camera cuts to the host (and diarization switches speaker) at 2974.3 s.",
+  "payoff_line": "What's going to matter is what you didn't do, what you didn't learn, and how that didn't affect the foundation that you went on to build."
+ },
+ "self_check": [
+  "first 3 s: Ryan close, already naming a credible example, with the 'My best advice to anyone' pill promising the advice the clip pays off.",
+  "every visual tied to words: MSK signage on 'Memorial Sloan Kettering'; tiles land on each spoken rotation and real estate track; kinetic line is the spoken sentence.",
+  "no generic imagery: only one metadata-confirmed image of the named institution; no hospital/young-professional stock; split shows the place only, not his brother-in-law.",
+  "speaker presence: no full-screen inserts; speaker on screen throughout (top half during the ~3 s split).",
+  "camera shows the other person: source shot 2 (host Sam Schneider on camera from 2974.34 s, diarization switches speaker at 2974.01 s) is excluded by ending the clip on 'went on to build.' (2974.13 s); 'Use your 20s...' is not used because it falls on the host shot and its attribution is uncertain.",
+  "pacing: change roughly every 2-4 s (hook, split, band 1 tiles, reframe, band 2 tiles, reframe, kinetic, reframe, payoff reframe); payoff line breathes on his face with no graphics.",
+  "music: Instagram is inside the track's Meta scope; subtle ducked bed with the groove starting ~2.5 s in; publication warning stands: music not cleared for submission.",
+  "SFX: 4 total, only on visible entrances (pill, split, two bands); none on the conviction or payoff lines."
+ ],
+ "_prefs": {
+  "music_when_campaign_silent": "preview_with_label",
+  "learn_promotion_min_clips": 3
+ }
+}

@@ -1,0 +1,477 @@
+{
+ "stage": "critic",
+ "version": "v1",
+ "frame_images": [
+  "runs-poc\\auto\\G2\\versions\\v1\\overview.png",
+  "runs-poc\\auto\\G2\\versions\\v1\\strips_1.png"
+ ],
+ "qa": {
+  "probe": {
+   "duration_s": 43.3,
+   "video": "h264 High 1080x1920 30/1 yuv420p",
+   "audio": "aac 48000 Hz 2 ch",
+   "bit_rate": "4560143",
+   "sample_aspect_ratio": "1:1"
+  },
+  "loudness": {
+   "integrated_lufs": -13.9,
+   "true_peak_dbfs": -3.8
+  },
+  "checks": {
+   "format_1080x1920_30fps": true,
+   "square_pixels": true,
+   "duration_matches_plan": true,
+   "has_audio": true,
+   "full_decode_no_errors": true,
+   "no_black_frames": true,
+   "no_frozen_video_over_1_5s": true,
+   "loudness_-16_to_-12_lufs": true,
+   "true_peak_le_-1_dbtp": true,
+   "no_leading_silence": true,
+   "no_text_over_face_core": false,
+   "watermark_on_every_sample": true,
+   "overlay_inside_safe_width": true
+  },
+  "face_overlap_events": [
+   {
+    "t": 26.75,
+    "covered_fraction": 0.088
+   },
+   {
+    "t": 27.25,
+    "covered_fraction": 0.152
+   }
+  ]
+ },
+ "audio_stems": {
+  "dialogue_lufs": -14.75,
+  "background_lufs": -31.6,
+  "dialogue_minus_background_lu": 16.9
+ },
+ "decisions": [
+  {
+   "id": "D1",
+   "technique": "hook_pill",
+   "_t0": 0.0,
+   "_t1": 4.113,
+   "_spoken": "Did we have immediate product market fit? No. Actually, we spent",
+   "purpose": "Frame 1 states the concrete stake (money and a last chance) built only from spoken words; paid off by the counter band and 'one attempt left'. Also gives the ~2 s source wide two-shot under the opening question a clear focus.",
+   "confidence": 0.8,
+   "_fallback": null,
+   "asset_level": 5,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D2",
+   "technique": "band",
+   "_t0": 10.36,
+   "_t1": 17.36,
+   "_spoken": "burned more than $10 million out of $16 million raised in seed fundraising.",
+   "purpose": "Make the money the image: evidence of how close they were to running out (N2 fallback graphic, no photo).",
+   "confidence": 0.75,
+   "_fallback": null,
+   "asset_level": 5,
+   "relevance": "counter lands on the spoken $10 million; sub line carries the spoken $16 million raised; no figure beyond the spoken ones",
+   "asset": null
+  },
+  {
+   "id": "D3",
+   "technique": "kinetic",
+   "_t0": 22.81,
+   "_t1": 27.44,
+   "_spoken": "I am responsible because I was focusing on the wrong things.",
+   "purpose": "The turn of the story as the one kinetic key line. The source camera is on the wide two-shot (host listening, chin in hand) for this stretch; kept deliberately as a listening beat and the kinetic line keeps the focus on his admission.",
+   "confidence": 0.65,
+   "_fallback": null,
+   "asset_level": 5,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D4",
+   "technique": "band",
+   "_t0": 34.107,
+   "_t1": 40.353,
+   "_spoken": "what's hype today, what's the right narrative, how we can hijack the attention, all these things really,",
+   "purpose": "Structure the payoff list; covers the source cut to the wide two-shot (from 'how we can hijack') so the stretch has one element in focus while the host listens.",
+   "confidence": 0.7,
+   "_fallback": null,
+   "asset_level": 5,
+   "relevance": "tiles appear on the three things he names as what he optimized for",
+   "asset": null
+  }
+ ],
+ "plan": {
+  "decisions": [
+   {
+    "id": "D1",
+    "technique": "hook_pill",
+    "from": "Did we have",
+    "to": "we spent",
+    "lead": -0.15,
+    "lag": 0.1,
+    "params": {
+     "text": "$10 million burned. One attempt left.",
+     "y": 1140
+    },
+    "asset_level": 5,
+    "purpose": "Frame 1 states the concrete stake (money and a last chance) built only from spoken words; paid off by the counter band and 'one attempt left'. Also gives the ~2 s source wide two-shot under the opening question a clear focus.",
+    "confidence": 0.8,
+    "sfx": [
+     {
+      "at": "start",
+      "file": "assets-poc/sfx-cc0/pop/fs-824189-pop-in-sfx.ogg",
+      "gain_db": -18
+     }
+    ]
+   },
+   {
+    "id": "D2",
+    "technique": "band",
+    "from": "burned more than",
+    "to": "seed fundraising.",
+    "lead": -0.2,
+    "lag": 0.4,
+    "params": {
+     "value": 10,
+     "from": 0,
+     "prefix": "$",
+     "suffix": "M",
+     "sub": "burned out of $16M raised",
+     "kicker": "SEED FUNDRAISING",
+     "enter": "wipe"
+    },
+    "asset_level": 5,
+    "relevance": "counter lands on the spoken $10 million; sub line carries the spoken $16 million raised; no figure beyond the spoken ones",
+    "purpose": "Make the money the image: evidence of how close they were to running out (N2 fallback graphic, no photo).",
+    "confidence": 0.75,
+    "sfx": [
+     {
+      "at": "start",
+      "file": "assets-poc/sfx-cc0/whoosh/fs-127197-fast-simple-chop-5-aif.ogg",
+      "gain_db": -18
+     }
+    ],
+    "fallback": {
+     "technique": "skip",
+     "why": "stay on speaker; captions carry the numbers in yellow"
+    }
+   },
+   {
+    "id": "D3",
+    "technique": "kinetic",
+    "from": "I am responsible",
+    "to": "the wrong things.",
+    "lead": -0.15,
+    "lag": 0.3,
+    "params": {
+     "text": "I am responsible",
+     "accent": [
+      2
+     ],
+     "y": 1160,
+     "size": 96
+    },
+    "asset_level": 5,
+    "purpose": "The turn of the story as the one kinetic key line. The source camera is on the wide two-shot (host listening, chin in hand) for this stretch; kept deliberately as a listening beat and the kinetic line keeps the focus on his admission.",
+    "confidence": 0.65
+   },
+   {
+    "id": "D4",
+    "technique": "band",
+    "from": "what's hype today,",
+    "to": "things really,",
+    "lead": -0.2,
+    "lag": 0.3,
+    "params": {
+     "kicker": "OPTIMIZING FOR",
+     "items": [
+      {
+       "text": "Hype",
+       "at": "hype"
+      },
+      {
+       "text": "Narrative",
+       "at": "narrative,"
+      },
+      {
+       "text": "Attention",
+       "at": "attention,"
+      }
+     ],
+     "enter": "wipe"
+    },
+    "asset_level": 5,
+    "relevance": "tiles appear on the three things he names as what he optimized for",
+    "purpose": "Structure the payoff list; covers the source cut to the wide two-shot (from 'how we can hijack') so the stretch has one element in focus while the host listens.",
+    "confidence": 0.7,
+    "sfx": [
+     {
+      "at": "start",
+      "file": "assets-poc/sfx-cc0/whoosh/fs-127197-fast-simple-chop-5-aif.ogg",
+      "gain_db": -20
+     }
+    ]
+   }
+  ],
+  "framing": [
+   {
+    "at": "start",
+    "zoom": 1.1,
+    "why": "opening question plays on the source wide shot for ~2 s under the hook pill; base framing"
+   },
+   {
+    "at": "So we felt",
+    "zoom": 1.22,
+    "why": "tension peak 'one attempt left' lands close on his face after the money band resolves"
+   },
+   {
+    "at": "And frankly,",
+    "zoom": 1.1,
+    "why": "source cuts to the wide two-shot for the turn; return to base framing, the kinetic key line carries the stretch"
+   },
+   {
+    "at": "I was so much",
+    "zoom": 1.2,
+    "why": "close framing as the payoff begins on his face (source close-up returns)"
+   },
+   {
+    "at": "like everything instead",
+    "zoom": 1.28,
+    "why": "hides the 1.8 s pause cut and lands the payoff contrast tight"
+   }
+  ],
+  "audio": {
+   "music": {
+    "file": "assets-poc/music/slow-it-down-instrumental.m4a",
+    "gain_db": -8,
+    "offset_s": 14.0,
+    "fade_in": 0.4,
+    "fade_out": 1.2,
+    "duck_threshold": 0.03,
+    "duck_ratio": 3,
+    "duck_release_ms": 350,
+    "track_id": "slow-it-down"
+   },
+   "lufs": -14.0
+  },
+  "style": {
+   "captions": {
+    "y": 945,
+    "size": 80,
+    "italic": true,
+    "upper": false,
+    "max_words": 2,
+    "max_chars": 16,
+    "kw_color": "#FFD21F",
+    "keywords": [
+     "product market fit?",
+     "No.",
+     "year",
+     "$10 million",
+     "$16 million",
+     "seed",
+     "one attempt",
+     "responsible",
+     "wrong things.",
+     "reality",
+     "hype",
+     "narrative,",
+     "attention,",
+     "good product."
+    ],
+    "fixes": {
+     "hicksfield": "Higgsfield",
+     "higgs field": "Higgsfield",
+     "hixfield": "Higgsfield",
+     "higgsfeld": "Higgsfield",
+     "20 vc": "20VC",
+     "twenty vc": "20VC",
+     "open ai": "OpenAI"
+    }
+   },
+   "gradient": {
+    "y0": 760,
+    "y1": 1920,
+    "alpha": 0.4
+   }
+  }
+ },
+ "transcript_out": [
+  "Did@0.08",
+  "we@0.16",
+  "have@0.28",
+  "immediate@0.46",
+  "product@0.80",
+  "market@1.06",
+  "fit?@1.40",
+  "No.@1.81",
+  "Actually,@2.79",
+  "we@3.21",
+  "spent@3.55",
+  "more@4.01",
+  "than@5.67",
+  "a@5.87",
+  "year@6.07",
+  "in@6.53",
+  "a@7.27",
+  "search@7.39",
+  "of@7.77",
+  "a@8.19",
+  "product@8.37",
+  "which@8.69",
+  "could@8.95",
+  "work.@9.23",
+  "We@9.88",
+  "burned@10.56",
+  "more@11.06",
+  "than@11.46",
+  "$10@11.72",
+  "million@12.12",
+  "out@12.60",
+  "of@13.12",
+  "$16@13.38",
+  "million@13.88",
+  "raised@14.44",
+  "in@15.28",
+  "seed@15.64",
+  "fundraising.@16.04",
+  "So@17.11",
+  "we@17.79",
+  "felt@18.11",
+  "we@18.51",
+  "have@18.77",
+  "just@18.95",
+  "one@19.27",
+  "attempt@19.57",
+  "left.@19.95",
+  "And@20.27",
+  "frankly,@21.55",
+  "I@22.18",
+  "feel@22.42",
+  "I@22.96",
+  "am@23.78",
+  "responsible@24.02",
+  "because@24.56",
+  "I@25.02",
+  "was@25.32",
+  "focusing@25.60",
+  "on@26.08",
+  "the@26.38",
+  "wrong@26.48",
+  "things.@26.60",
+  "I@27.32",
+  "think@27.60",
+  "I@27.92",
+  "just@28.94",
+  "lost@29.35",
+  "the@29.95",
+  "touch@30.19",
+  "with@30.47",
+  "reality@30.71",
+  "back@31.15",
+  "then.@31.45",
+  "I@31.99",
+  "was@32.45",
+  "so@32.69",
+  "much@32.91",
+  "optimizing@33.17",
+  "for@33.57",
+  "what's@34.31",
+  "hype@35.07",
+  "today,@35.37",
+  "what's@35.88",
+  "the@36.36",
+  "right@36.46",
+  "narrative,@36.68",
+  "how@37.41",
+  "we@37.51",
+  "can@37.67",
+  "hijack@37.83",
+  "the@38.33",
+  "attention,@38.47",
+  "all@39.05",
+  "these@39.19",
+  "things@39.41",
+  "really,@39.69",
+  "like@40.21",
+  "everything@40.81",
+  "instead@41.27",
+  "of@41.61",
+  "building@41.91",
+  "a@42.29",
+  "good@42.45",
+  "product.@42.59"
+ ],
+ "candidate_pool": [
+  {
+   "need_id": "N1",
+   "subject": "Higgsfield AI's early product (its first consumer app, e.g. the Diffuse app) as it looked around its launch",
+   "level_target": 2,
+   "sheet": null,
+   "candidates": [],
+   "source_errors": [
+    "openverse: HTTP Error 429: Too Many Requests"
+   ]
+  },
+  {
+   "need_id": "N2",
+   "subject": "Higgsfield AI company identity (logo or official brand mark) to sit behind the $10M / $16M counter band",
+   "level_target": 2,
+   "sheet": null,
+   "candidates": [],
+   "source_errors": [
+    "openverse: HTTP Error 429: Too Many Requests"
+   ]
+  }
+ ],
+ "preferences": [
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Keep the narrative flow and pacing of Version B: a visible change roughly every 2-4 s, each tied to the words, with room for key lines to breathe."
+  },
+  {
+   "scope": "global",
+   "strength": "avoid",
+   "rule": "Avoid small boxed/square images that pop onto the screen; visuals must feel part of the composition (full-screen inserts, split panels, full-width bands, layered compositions)."
+  },
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Use the top/bottom split composition (speaker top, full-width visual bottom) when a concrete subject deserves sustained attention while he keeps talking; it is a technique, not a template for the whole clip."
+  },
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Where campaign rules and the track licence allow, use a subtle background music bed ducked under the dialogue (about 11-13 LU under the voice); dialogue must stay clearly intelligible."
+  },
+  {
+   "scope": "global",
+   "strength": "must",
+   "rule": "B-roll must show what is being said (hierarchy: exact subject > exact person/company/product/property/place > exact event > strongly relevant context > graphic > stay on the speaker). Never insert generic imagery just to change the picture."
+  },
+  {
+   "scope": "global",
+   "strength": "never",
+   "rule": "Never present generic imagery in a way that implies it depicts a specific property, person or event it does not show."
+  },
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Transitions smooth and intentional; the speaker reframes with an eased move when a panel enters or leaves, never a snap."
+  },
+  {
+   "scope": "global",
+   "strength": "must",
+   "rule": "Sound effects only on visible events, synchronized, never overwhelming; some cuts stay silent."
+  },
+  {
+   "scope": "global",
+   "strength": "must",
+   "rule": "A revision changes only what was asked; music, captions, headline and unrelated decisions stay intact unless explicitly requested."
+  }
+ ],
+ "duration_s": 43.3
+}

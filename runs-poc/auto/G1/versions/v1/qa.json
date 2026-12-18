@@ -1,0 +1,59 @@
+{
+ "file": "C:\\dev\\clipping-biz-creative\\runs-poc\\auto\\G1\\versions\\v1\\G1-P05-v1.mp4",
+ "probe": {
+  "duration_s": 37.933,
+  "video": "h264 High 1080x1920 30/1 yuv420p",
+  "audio": "aac 48000 Hz 2 ch",
+  "bit_rate": "6788449",
+  "sample_aspect_ratio": "1:1"
+ },
+ "black_segments": [],
+ "freezes_start_s": [],
+ "loudness": {
+  "integrated_lufs": -14.3,
+  "true_peak_dbfs": -1.4
+ },
+ "silences_ge_0_4s": [],
+ "face_overlap_events": [],
+ "watermark_missing_at": [],
+ "overflow_at": [],
+ "fullscreen_cover_s_sampled": 0,
+ "no_face_on_plate_at": [
+  0.25,
+  29.25
+ ],
+ "checks": {
+  "format_1080x1920_30fps": true,
+  "square_pixels": true,
+  "duration_matches_plan": true,
+  "has_audio": true,
+  "full_decode_no_errors": true,
+  "no_black_frames": true,
+  "no_frozen_video_over_1_5s": true,
+  "loudness_-16_to_-12_lufs": true,
+  "true_peak_le_-1_dbtp": true,
+  "no_leading_silence": true,
+  "no_text_over_face_core": true,
+  "watermark_on_every_sample": true,
+  "overlay_inside_safe_width": true
+ },
+ "passed": true,
+ "sheet_times": [
+  0.3,
+  2.79,
+  5.28,
+  7.77,
+  10.26,
+  12.74,
+  15.23,
+  17.72,
+  20.21,
+  22.7,
+  25.19,
+  27.68,
+  30.17,
+  32.66,
+  35.14,
+  37.63
+ ]
+}

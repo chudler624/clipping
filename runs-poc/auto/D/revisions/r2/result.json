@@ -1,0 +1,29 @@
+{
+ "interpreter": "claude",
+ "ops": [
+  {
+   "op": "set_param",
+   "id": "D3",
+   "key": "kicker",
+   "value": "What our clients said"
+  }
+ ],
+ "diff": {
+  "changed_decisions": [
+   "D3"
+  ],
+  "removed_decisions": [],
+  "added_decisions": [],
+  "changed_parts": [],
+  "unchanged_decisions": [
+   "D1",
+   "D2",
+   "D4",
+   "D5"
+  ],
+  "music_unchanged": true,
+  "music_present": true,
+  "plan_sha256": "fd6221a30a5a5eff2847e71135b5b3e33797cb8ca343033496199d646e5ee7ea"
+ },
+ "new_version": "v5"
+}

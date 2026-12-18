@@ -1,0 +1,130 @@
+[
+ {
+  "version": "v1",
+  "parent": null,
+  "why": {
+   "by": "director"
+  },
+  "final": {
+   "path": "runs-poc\\auto\\G1\\versions\\v1\\G1-P05-v1.mp4",
+   "sha256": "0716e1f985264fe656e2683eeeb72d75dcb2badd4dea937165190f06bb7ce73d"
+  },
+  "qa_passed": true,
+  "failed_checks": [],
+  "timings": {
+   "plate_s": 25.2,
+   "overlay_s": 54.6,
+   "audio_s": 7.9,
+   "compose_s": 9.6,
+   "total_s": 97.3
+  },
+  "wall_s": 246.4,
+  "plan_sha256": "ff2dcd29627d86696c9c78cde619dc004a79dbe3a0dd3dea6d670e3faa4cf0d5"
+ },
+ {
+  "version": "v2",
+  "parent": "v1",
+  "why": {
+   "by": "critic",
+   "problems": [
+    {
+     "t": 38.78,
+     "decision": null,
+     "severity": "medium",
+     "what": "After the cut to the second speaker, the 1.3 zoom set for 'Use your 20s.' crops his face badly: it sits at the far left edge with cheek and nose cut off by the frame.",
+     "evidence": "Strip D5 37.57/38.53/39.53 and overview 38.78: the second man's face is jammed against the left border, only about half the face is in frame, and the right of the frame is mostly sweater."
+    },
+    {
+     "t": 41.74,
+     "decision": null,
+     "severity": "medium",
+     "what": "The 1.2 framing on 'It's the knowledge' keeps the second speaker's face clipped at the left edge for the payoff line.",
+     "evidence": "Overview 41.74 and 44.70: his left cheek and ear are cut by the left border while empty background and shoulder fill the right side."
+    },
+    {
+     "t": 4.74,
+     "decision": "D1",
+     "severity": "medium",
+     "what": "The hook pill is still on screen while the D2 split panel slides up, so two overlays stack and the pill ghosts over the photo.",
+     "evidence": "Strip D1 4.74 and D2 4.89: the red 'My best advice to anyone' pill sits on top of the rising MSK photo, then shows semi-transparent over the sign text."
+    },
+    {
+     "t": 20.0,
+     "decision": null,
+     "severity": "medium",
+     "what": "The music bed is too quiet compared with the owner's target: dialogue minus background is 15.1 LU against a target of about 11-13 LU.",
+     "evidence": "QA audio stems: dialogue -15.83 LUFS, background -30.92 LUFS, margin 15.1 LU."
+    },
+    {
+     "t": 37.57,
+     "decision": "D5",
+     "severity": "low",
+     "what": "The kinetic 'Use your 20s.' repeats exactly what the caption shows directly above it, so the same words appear twice at once.",
+     "evidence": "Strip D5 37.57/38.53: caption 'Use your' / '20s.' sits just above the large kinetic 'Use your 20s.'."
+    },
+    {
+     "t": 17.21,
+     "decision": "D4",
+     "severity": "low",
+     "what": "The band opens empty with only the tiny kicker for about 1.5 s before the first tile lands on 'brokerage'.",
+     "evidence": "Strip D4 17.21: dark full-width band with only 'FOR THREE YEARS' in small caps; the first tile appears at 19.75."
+    },
+    {
+     "t": 19.75,
+     "decision": "D4",
+     "severity": "low",
+     "what": "The 'Development' tile text runs edge to edge with no padding, and the band kickers are very small.",
+     "evidence": "Strip D4 19.75/22.35: 'Development' touches both sides of its white tile; 'HIS RESIDENCY PROGRAM' / 'FOR THREE YEARS' are tiny caps."
+    },
+    {
+     "t": 8.94,
+     "decision": "D2",
+     "severity": "low",
+     "what": "The D2 crossfade exit leaves a ghosted MSK photo over the speaker and mic as the D3 band begins.",
+     "evidence": "Strip D3 8.94: a semi-transparent MSK sign and title show over his jacket and microphone."
+    },
+    {
+     "t": 0.0,
+     "decision": "D1",
+     "severity": "low",
+     "what": "Frame 1 shows only the speaker and the tiny '#ad - paid promotion' tag. The hook pill and first caption arrive a few frames later, and the disclosure tag is very small.",
+     "evidence": "Strip D1 0.00: no pill and no caption, just a small '#ad' label under the watermark; the pill is visible at 0.33."
+    }
+   ],
+   "diff": {
+    "changed_decisions": [
+     "D1"
+    ],
+    "removed_decisions": [],
+    "added_decisions": [],
+    "changed_parts": [
+     "audio",
+     "framing"
+    ],
+    "unchanged_decisions": [
+     "D2",
+     "D3",
+     "D4",
+     "D5"
+    ],
+    "music_kept": false,
+    "plan_sha256": "13e055ab02b49c80a318fdb5c7d626c26b26023ed368a8d536031556545cbc01"
+   }
+  },
+  "final": {
+   "path": "runs-poc\\auto\\G1\\versions\\v2\\G1-P05-v2.mp4",
+   "sha256": "4b4949cce617bc0d2f0db9460a364c04f230c6fbf654ee94f84a3bd874931d22"
+  },
+  "qa_passed": true,
+  "failed_checks": [],
+  "timings": {
+   "plate_s": 24.8,
+   "overlay_s": 55.0,
+   "audio_s": 7.9,
+   "compose_s": 9.8,
+   "total_s": 97.4
+  },
+  "wall_s": 246.9,
+  "plan_sha256": "e57a75b2b1493375c3d269d93753b5f85ac45991878f926ed2d959a277c98060"
+ }
+]

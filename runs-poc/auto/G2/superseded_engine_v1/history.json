@@ -1,0 +1,26 @@
+[
+ {
+  "version": "v1",
+  "parent": null,
+  "why": {
+   "by": "director"
+  },
+  "final": {
+   "path": "runs-poc\\auto\\G2\\versions\\v1\\G2-PMF-v1.mp4",
+   "sha256": "eee99df7647046dcd792f449c0f6b88bc763881cb9986795a06fad6df177b41f"
+  },
+  "qa_passed": false,
+  "failed_checks": [
+   "no_text_over_face_core"
+  ],
+  "timings": {
+   "plate_s": 25.3,
+   "overlay_s": 46.5,
+   "audio_s": 7.0,
+   "compose_s": 7.9,
+   "total_s": 86.7
+  },
+  "wall_s": 230.8,
+  "plan_sha256": "5af18d7ba5c1baf63bfc3271f907c3fa8c422004d394b7daedebd2099e30e738"
+ }
+]

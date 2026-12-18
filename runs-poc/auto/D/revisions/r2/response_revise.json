@@ -1,0 +1,14 @@
+{
+ "contract": "revise/1",
+ "interpretation": "Replace the band heading (kicker) on D3, the seller/developer list at 14.5-18.9 s, which reads 'Then COVID hits', with a heading that matches what he says there: every seller and developer they had told them everything had to be video.",
+ "targets": ["D3"],
+ "assumptions": [
+  "'The heading on the list of sellers and developers' is the kicker param of band decision D3 (window 14.507-18.947 s, contains at_s 16.5).",
+  "New kicker 'What our clients said' frames the three tiles (Every seller / Every developer / Everything's got to be video) as the demand he describes, at a length similar to the old kicker."
+ ],
+ "patch": [
+  {"op": "set_param", "id": "D3", "key": "kicker", "value": "What our clients said"}
+ ],
+ "kept": "D3 tiles, timing, enter animation, position and tick SFX; all other decisions (D1, D2, D4, D5), framing, music, captions, gradient and headline unchanged.",
+ "needs_search": null
+}

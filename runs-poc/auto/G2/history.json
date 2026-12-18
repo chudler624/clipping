@@ -1,0 +1,162 @@
+[
+ {
+  "version": "v1",
+  "parent": null,
+  "why": {
+   "by": "director"
+  },
+  "final": {
+   "path": "runs-poc\\auto\\G2\\versions\\v1\\G2-PMF-v1.mp4",
+   "sha256": "6e689b5cbbb25418b8ef30dc0e5c77195cc1eaf970361fb9ce76c053413a5d76"
+  },
+  "qa_passed": false,
+  "failed_checks": [
+   "no_text_over_face_core"
+  ],
+  "timings": {
+   "plate_s": 19.4,
+   "overlay_s": 46.8,
+   "audio_s": 7.0,
+   "compose_s": 7.8,
+   "total_s": 90.3
+  },
+  "wall_s": 234.3,
+  "plan_sha256": "8ad6991ccb7f4340c62e60bafd670f465ceab52e2a003d69c1c6c937b7d34e4b"
+ },
+ {
+  "version": "v2",
+  "parent": "v1",
+  "why": {
+   "by": "critic",
+   "problems": [
+    {
+     "t": 26.75,
+     "decision": "D3",
+     "severity": "high",
+     "what": "The kinetic line 'I am responsible' stays on screen after the source leaves the speaker. The text is still up over the host's listening shot, so it reads as if the host is saying it. This is also where the QA check no_text_over_face_core fails (26.75 s and 27.25 s).",
+     "evidence": "Strip D3 27.24s: the host in a dark polo, chin in hand, fills the frame and 'I am responsible' sits large under his face. Overview 25.92s: the crop shows an empty desk and mic with no person, and the kinetic line is still on screen."
+    },
+    {
+     "t": 12.0,
+     "decision": null,
+     "severity": "medium",
+     "what": "The music bed is too quiet. Dialogue minus background is 16.9 LU against the preferred 11-13 LU, so the bed is barely there.",
+     "evidence": "QA audio_stems: dialogue -14.75 LUFS, background -31.6 LUFS, margin 16.9 LU."
+    },
+    {
+     "t": 7.0,
+     "decision": null,
+     "severity": "medium",
+     "what": "Dead stretch. From the end of the hook pill at about 4.1 s to the band at 10.36 s (about 6.2 s), nothing changes but the captions on a static close-up. That breaks the 'visible change every 2-4 s' preference.",
+     "evidence": "Overview 5.99s and 8.84s show the same framing of the same close-up with only the caption words changing."
+    },
+    {
+     "t": 25.92,
+     "decision": "D3",
+     "severity": "medium",
+     "what": "Bad crop. On the source's wide angle, the 9:16 crop lands between the two people and shows no one for a moment. A patch op cannot fix the horizontal crop; it needs a look at the reframe/tracking stage.",
+     "evidence": "Overview 25.92s: striped wall, a mic arm and the desk. Nobody is in frame."
+    },
+    {
+     "t": 37.31,
+     "decision": "D4",
+     "severity": "low",
+     "what": "When the source cuts to the wide angle, the crop briefly cuts off the speaker's head at the right edge.",
+     "evidence": "Overview 37.31s: mostly dark background, and only part of the speaker's head is visible at the right edge above 'right narrative,'."
+    },
+    {
+     "t": 34.0,
+     "decision": "D4",
+     "severity": "low",
+     "what": "The D4 band enters about 1 s before its first tile, so an empty dark band with only the 'OPTIMIZING FOR' kicker sits on screen.",
+     "evidence": "Strip D4 33.81s and 34.36s: the band shows the kicker only, with no tiles yet."
+    },
+    {
+     "t": 0.0,
+     "decision": "D1",
+     "severity": "low",
+     "what": "Frame 1 is a small wide shot with no hook pill yet. The pill only appears by 0.25 s. The '#ad - paid promotion' disclosure line is very small.",
+     "evidence": "Strip D1 0.00s: wide shot, watermark and a tiny disclosure line, no pill. D1 0.25s: the pill is visible."
+    },
+    {
+     "t": 3.15,
+     "decision": null,
+     "severity": "low",
+     "what": "The source's sponsor text 'Model ML / Flex' is cut off at the bottom edge in many close-ups and looks like clutter.",
+     "evidence": "Overview 3.15s, 8.84s, 11.69s and 28.77s: 'Model ML' and 'Flex' are clipped by the bottom frame edge."
+    }
+   ],
+   "diff": {
+    "changed_decisions": [
+     "D3"
+    ],
+    "removed_decisions": [],
+    "added_decisions": [],
+    "changed_parts": [
+     "audio",
+     "framing"
+    ],
+    "unchanged_decisions": [
+     "D1",
+     "D2",
+     "D4"
+    ],
+    "music_kept": false,
+    "plan_sha256": "ae3d8bad06b22a438131c19dd863ed38f0e1e64f3d3d6ab4033aeae12a51ba66"
+   }
+  },
+  "final": {
+   "path": "runs-poc\\auto\\G2\\versions\\v2\\G2-PMF-v2.mp4",
+   "sha256": "84cfc9e6e7f0599659d5272a34bb8c6cecf75879244b90a20f0a6106e97ed87d"
+  },
+  "qa_passed": true,
+  "failed_checks": [],
+  "timings": {
+   "plate_s": 20.5,
+   "overlay_s": 46.9,
+   "audio_s": 14.0,
+   "compose_s": 7.9,
+   "total_s": 102.7
+  },
+  "wall_s": 246.0,
+  "plan_sha256": "e006eabfb61a849910d846bc8981e58a6eed3c44bc1e04cd33db783bc2d0bb63"
+ },
+ {
+  "version": "v3",
+  "parent": "v2",
+  "why": {
+   "by": "engine_update",
+   "note": "engine: two-shot / face-less angles render as full frame",
+   "diff": {
+    "changed_decisions": [],
+    "removed_decisions": [],
+    "added_decisions": [],
+    "changed_parts": [],
+    "unchanged_decisions": [
+     "D1",
+     "D2",
+     "D3",
+     "D4"
+    ],
+    "music_unchanged": true,
+    "music_present": true,
+    "plan_sha256": "e006eabfb61a849910d846bc8981e58a6eed3c44bc1e04cd33db783bc2d0bb63"
+   }
+  },
+  "final": {
+   "path": "runs-poc\\auto\\G2\\versions\\v3\\G2-PMF-v3.mp4",
+   "sha256": "1ec43cd70d281ee1a118a094af40005fe1d4edde3662f1499f781b35aa9500c6"
+  },
+  "qa_passed": true,
+  "failed_checks": [],
+  "timings": {
+   "plate_s": 22.4,
+   "overlay_s": 47.0,
+   "audio_s": 14.6,
+   "compose_s": 7.7,
+   "total_s": 106.0
+  },
+  "wall_s": 252.9,
+  "plan_sha256": "4083339c685bda5bb41369014ac7f9077ec51ea360df09cf47475565f95b2732"
+ }
+]

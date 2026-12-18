@@ -406,11 +406,31 @@ def revise(job: Path, text: str, at: float | None = None, element: str | None = 
             PV.run(job, "revise")
         r = rd(job / "response_revise.json")
         if r.get("needs_search"):
-            return f"needs_search: {r['needs_search']}"
+            # the interpreter found nothing good enough in the pool: search for exactly what it asked for, then ask again
+            ns = r["needs_search"]
+            nid = f"R{len(list(job.glob('revisions/r*'))) + 1}"
+            new = A.fetch_needs([{"need_id": nid, "subject": ns.get("subject"), "queries": ns.get("queries", [])[:3], "level_target": 2}],
+                                job / "candidates", rd(job / "segment.json")["clip"])
+            pool = rd(job / "candidates.json") + new
+            wr(job / "candidates.json", pool)
+            req = rd(job / "request_revise.json")
+            req["candidate_pool"] = pool
+            req["contact_sheets"] = [c["sheet"] for c in pool if c["sheet"]]
+            req["search_done"] = {"need_id": nid, "found": len(new[0]["candidates"]), "errors": new[0]["source_errors"],
+                                  "note": "A new search was run for your request; if still nothing fits, return an empty patch and say so."}
+            wr(job / "request_revise.json", req)
+            shutil.move(str(job / "response_revise.json"), str(job / f"response_revise.search_{nid}.json"))
+            PV.run(job, "revise")
         ops = r["patch"]
         shutil.move(str(job / "response_revise.json"), str(rdir / "response_revise.json"))
         if (job / "request_revise.json").exists():
             shutil.move(str(job / "request_revise.json"), str(rdir / "request_revise.json"))
+    if not ops:                                   # the interpreter found no change worth making: say why, keep the version
+        why = rd(rdir / "response_revise.json") if (rdir / "response_revise.json").exists() else {}
+        wr(rdir / "result.json", {"interpreter": interp, "ops": [], "no_change": True, "explanation": why.get("interpretation"), "kept": why.get("kept")})
+        seg = rd(job / "segment.json")
+        PF.record_feedback({"type": "revision", "clip": seg["clip"], "request": text, "kinds": ["no_change"], "version": cur_v, "at": time.strftime("%Y-%m-%d")})
+        return f"NO CHANGE ({cur_v} stays current): {why.get('interpretation', '')}"
     new, diff = P.apply(plan, ops)
     new["_prefs"] = PF.load()["settings"]
     nv = f"v{len(st['versions']) + 1}"

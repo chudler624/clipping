@@ -23,6 +23,7 @@ def main() -> None:
     ap.add_argument("--a-scan", required=True)
     ap.add_argument("--runs", nargs="+", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--d-version", help="add Version D (runs-poc/auto/D/versions/<v>) as a fourth column")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -60,23 +61,34 @@ def main() -> None:
         if plan["audio"].get("music"):
             m = plan["audio"]["music"]["file"]
             assets[m] = json.loads((ROOT / (m + ".rights.json")).read_text(encoding="utf-8"))
+    if a.d_version:
+        vd = ROOT / "runs-poc" / "auto" / "D" / "versions" / a.d_version
+        q = json.loads((vd / "qa.json").read_text(encoding="utf-8"))
+        b = json.loads((vd / "build.json").read_text(encoding="utf-8"))
+        shutil.copy(Path(q["file"]), out / "D.mp4")
+        st = b["audio"].get("stems") or {}
+        cards.append({"id": "D", "title": "Version D: automated director + critic (B's flow, C's composition, your feedback)", "file": "D.mp4", "sha": sha(out / "D.mp4"),
+                      "facts": [f"{len(b['decisions'])} director decisions; {q['loudness']['integrated_lufs']} LUFS, TP {q['loudness']['true_peak_dbfs']} dBTP",
+                                f"music bed {st.get('dialogue_minus_background_lu')} LU under the voice (calibrated)",
+                                "plan written by an automated director, reviewed by an automated critic; details and revisions on v2.html"],
+                      "decisions": [], "qa": q})
     E = html.escape
     parts = ["""<!DOCTYPE html><html><head><meta charset="utf-8"><title>P03 A/B/C creative proof of concept</title>
 <style>body{font:15px/1.45 system-ui,Segoe UI,Arial;background:#0e1116;color:#e8ecf1;margin:0;padding:24px 28px 60px}
 h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 8px}.muted{color:#9aa4b2}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;align-items:start}
 .card{background:#161b23;border:1px solid #232b37;border-radius:12px;padding:12px}
 video{width:100%;border-radius:8px;background:#000;aspect-ratio:9/16}
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-top:1px solid #232b37;padding:5px 6px;text-align:left;vertical-align:top}
 .ok{color:#5bd38b}.bad{color:#ff6b6b}button{background:#2b6ef2;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
 code{font-size:12px;color:#b9c3d0;word-break:break-all}.warn{background:#2a2112;border:1px solid #5c4413;border-radius:10px;padding:10px 14px}</style></head><body>
-<h1>P03 "20M watched our LA property tour": Version A vs B vs C</h1>
+<h1>P03 "20M watched our LA property tour": Version A vs B vs C vs D</h1><p><a href="v2.html" style="color:#8ab4ff">Version D in detail, revisions, and the automated generalization test (G1-G3)</a></p>
 <div class="muted">Same source segment (Inside Deal, Ryan Serhant, 1832.12-1870.35 s). PRIVATE PROOF OF CONCEPT. NOT CAMPAIGN-READY. Do not post. Nobody has listened to B or C yet.</div>
 <p><button onclick="document.querySelectorAll('video').forEach(v=>{v.currentTime=0;v.play()})">Play all from start</button>
 <button onclick="document.querySelectorAll('video').forEach(v=>v.pause())">Pause all</button>
 <span class="muted"> Each player has its own sound; mute two to compare audio.</span></p><div class="grid">"""]
     for c in cards:
-        parts.append(f'<div class="card"><b>{E(c["title"])}</b><video src="{c["file"]}" controls preload="metadata"></video>'
+        parts.append(f'<div class="card"><b>{E(c["title"])}</b><video src="{c["file"]}#t=0.6" controls preload="metadata"></video>'
                      f'<ul>{"".join(f"<li>{E(x)}</li>" for x in c["facts"])}</ul><div class="muted">sha256 <code>{c["sha"]}</code></div>')
         if c["qa"]:
             q = c["qa"]

@@ -1,0 +1,188 @@
+[
+ {
+  "version": "v1",
+  "parent": null,
+  "why": {
+   "by": "director"
+  },
+  "final": {
+   "path": "runs-poc\\auto\\G3\\versions\\v1\\G3-6M-v1.mp4",
+   "sha256": "601c22e0a113389c8849689553add7fb9373bbb276ef459883af543a188ecb10"
+  },
+  "qa_passed": false,
+  "failed_checks": [
+   "no_text_over_face_core"
+  ],
+  "timings": {
+   "plate_s": 13.6,
+   "overlay_s": 37.9,
+   "audio_s": 6.5,
+   "compose_s": 6.8,
+   "total_s": 74.9
+  },
+  "wall_s": 192.6,
+  "plan_sha256": "e0f7b3859bb9578776ce662f89f2759e19184a703ef0d42c2317fe508aff369b"
+ },
+ {
+  "version": "v2",
+  "parent": "v1",
+  "why": {
+   "by": "critic",
+   "problems": [
+    {
+     "t": 22.14,
+     "decision": "D4",
+     "severity": "high",
+     "what": "From about 22.1 s to 28.4 s ('this level of acceleration is something which really like mind blowing to me') the vertical crop shows an empty microphone and desk. The speaker is off-frame for about 6 s, exactly where the plan wanted a close-up of his reaction. The D4 comparison band sits over an empty set.",
+     "evidence": "Frames 22.14, 22.88, 24.10, 26.11 and 27.39 show only a mic arm, studio slats and the desk. At 25.14 just a sliver of his arm shows at the left edge. At 21.59 he is still visible at the left before the source angle changes. The 1.32 zoom at 'So yeah, this level' narrows the crop onto the empty mic."
+    },
+    {
+     "t": 29.25,
+     "decision": null,
+     "severity": "medium",
+     "what": "Technical QA failed no_text_over_face_core: at 29.25 the caption block (y 945) covers 6.5% of the host's face core while his head is tilted down with a hand on his forehead.",
+     "evidence": "At 29.65 the caption 'for 6' and the HIGGSFIELD AI / 20VC PODCAST tag sit on the host's chin and jaw. His face fills the upper-middle of the frame at zoom 1.15."
+    },
+    {
+     "t": 11.59,
+     "decision": "D2",
+     "severity": "medium",
+     "what": "The D2 counter lands about 1.2 s after '$99' is spoken (10.58). It shows $2 at 10.63 and $98 at 11.59, and reaches $99 only around 11.9, which misses the planned 'counter lands on the spoken $99'.",
+     "evidence": "Strip frames: 10.63 shows '$2', 11.59 (overview) shows '$98', 11.90 shows '$99'."
+    },
+    {
+     "t": 10.0,
+     "decision": null,
+     "severity": "medium",
+     "what": "The music bed sits 15.6 LU under dialogue, below the owner's preferred margin of about 11 to 13 LU, so the bed is barely present.",
+     "evidence": "audio_stems: dialogue -14.31 LUFS, background -29.93 LUFS, margin 15.6 LU. Music gain_db is -7."
+    },
+    {
+     "t": 17.14,
+     "decision": "D3",
+     "severity": "low",
+     "what": "As the source cuts to the wide two-shot, one frame shows the founder's face sliced by the right edge before the crop settles.",
+     "evidence": "Strip frame D3 17.14: half a face at the right edge with the counter at '1 million'. By 18.36 he is framed properly."
+    },
+    {
+     "t": 9.33,
+     "decision": null,
+     "severity": "low",
+     "what": "The studio's sponsor wordmarks ('Model ML', 'Flex') on the set are visible and partly cut at the bottom of many frames ('odel ML', 'Mc'), which looks untidy in a sponsored clip.",
+     "evidence": "Bottom of frames 4.82 to 13.85, 22.88, 25.14, 27.39 and 34.17. This is in the source set and not fixable with a patch op."
+    }
+   ],
+   "diff": {
+    "changed_decisions": [
+     "D2"
+    ],
+    "removed_decisions": [],
+    "added_decisions": [],
+    "changed_parts": [
+     "audio",
+     "framing"
+    ],
+    "unchanged_decisions": [
+     "D1",
+     "D3",
+     "D4"
+    ],
+    "music_kept": false,
+    "plan_sha256": "46290d85614a7bb32b46d983b9044bb677ef3a0e95bbe0ec46f8923d5b630167"
+   }
+  },
+  "final": {
+   "path": "runs-poc\\auto\\G3\\versions\\v2\\G3-6M-v2.mp4",
+   "sha256": "82de5fe03f6b3de5e72bd3d056484d5a1cc1d323d5588e64ebf5b3784841ce6e"
+  },
+  "qa_passed": false,
+  "failed_checks": [
+   "no_text_over_face_core"
+  ],
+  "timings": {
+   "plate_s": 14.3,
+   "overlay_s": 38.0,
+   "audio_s": 8.9,
+   "compose_s": 6.5,
+   "total_s": 82.9
+  },
+  "wall_s": 200.1,
+  "plan_sha256": "d350eff4b100621a5b4252abee4311cf62c33b44976f7adb55e4d4a7d00daf48"
+ },
+ {
+  "version": "v3",
+  "parent": "v2",
+  "why": {
+   "by": "engine_update",
+   "note": "engine: two-shots and edge faces render as full frame",
+   "diff": {
+    "changed_decisions": [],
+    "removed_decisions": [],
+    "added_decisions": [],
+    "changed_parts": [],
+    "unchanged_decisions": [
+     "D1",
+     "D2",
+     "D3",
+     "D4"
+    ],
+    "music_kept": true,
+    "plan_sha256": "d350eff4b100621a5b4252abee4311cf62c33b44976f7adb55e4d4a7d00daf48"
+   }
+  },
+  "final": {
+   "path": "runs-poc\\auto\\G3\\versions\\v3\\G3-6M-v3.mp4",
+   "sha256": "36efb51e6bed85f410a17cac28635cdf25918e519c760a3c4e8d72e1d4977a2d"
+  },
+  "qa_passed": false,
+  "failed_checks": [
+   "no_text_over_face_core"
+  ],
+  "timings": {
+   "plate_s": 14.8,
+   "overlay_s": 38.1,
+   "audio_s": 9.4,
+   "compose_s": 6.8,
+   "total_s": 84.9
+  },
+  "wall_s": 205.5,
+  "plan_sha256": "c7d8aa4dfa156b1c21581d151224ce5c341297a16c8a1fec0e7ce0ddebb320c8"
+ },
+ {
+  "version": "v4",
+  "parent": "v3",
+  "why": {
+   "by": "engine_update",
+   "note": "engine: shots where detections alternate between two people render as full frame",
+   "diff": {
+    "changed_decisions": [],
+    "removed_decisions": [],
+    "added_decisions": [],
+    "changed_parts": [],
+    "unchanged_decisions": [
+     "D1",
+     "D2",
+     "D3",
+     "D4"
+    ],
+    "music_kept": true,
+    "plan_sha256": "c7d8aa4dfa156b1c21581d151224ce5c341297a16c8a1fec0e7ce0ddebb320c8"
+   }
+  },
+  "final": {
+   "path": "runs-poc\\auto\\G3\\versions\\v4\\G3-6M-v4.mp4",
+   "sha256": "199ae1c626917e287464ee3174b506a753a2fa436e26f8c5551fa5431aea177b"
+  },
+  "qa_passed": true,
+  "failed_checks": [],
+  "timings": {
+   "plate_s": 17.1,
+   "overlay_s": 38.1,
+   "audio_s": 9.2,
+   "compose_s": 6.1,
+   "total_s": 85.8
+  },
+  "wall_s": 206.0,
+  "plan_sha256": "3805b2827c4e8093e2c20c0cbb55f50c41a1177209e22e59b3c07bc77313860a"
+ }
+]

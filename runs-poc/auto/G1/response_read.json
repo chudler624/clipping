@@ -1,0 +1,70 @@
+{
+ "story": {
+  "promise": "Ryan Serhant's best career advice for your 20s: try every part of the business before you pick one, because what you never tried is what you'll regret.",
+  "type": "advice",
+  "register": "earnest, mentoring, quietly emphatic; builds from a concrete example to a personal conviction",
+  "beats": [
+   {
+    "from": "My brother-in-law is",
+    "to": "Sloan Kettering.",
+    "beat": "setup: a concrete, credible example (surgical oncologist at Memorial Sloan Kettering)"
+   },
+   {
+    "from": "And his residency program,",
+    "to": "you're in pediatrics.",
+    "beat": "setup: residency rotations as the model (surgery, trauma, plastics, pediatrics)"
+   },
+   {
+    "from": "To see where",
+    "to": "see what you like.",
+    "beat": "turn: apply it to real estate, three years rotating through brokerage, development, lending"
+   },
+   {
+    "from": "I'd rather regret",
+    "to": "advice to anyone.",
+    "beat": "tension/conviction: regret what you did, not what you never tried; 'my best advice'"
+   },
+   {
+    "from": "You're never going to",
+    "to": "went on to build.",
+    "beat": "reframe: what you did at 24 won't matter; what you didn't learn shapes your foundation"
+   },
+   {
+    "from": "Use your 20s.",
+    "to": "actually succeed",
+    "beat": "payoff: money in your 20s doesn't matter; knowledge and relationships do"
+   }
+  ],
+  "payoff_line": "It doesn't matter how much you make in your 20s. It's the knowledge and the relationships you make in your 20s that allow you to actually succeed"
+ },
+ "approach": {
+  "summary": "Advice clip with a concrete structure: speaker-led, close framing that tightens toward the conviction and payoff lines; one exact documentary insert for Memorial Sloan Kettering; a full-width band with tiles landing on the spoken rotations (surgery, trauma, plastics, pediatrics), then a second band update for brokerage / development / lending; the payoff plays on his face with a punch-in and yellow keywords, no graphics.",
+  "why": "The segment is a list-driven argument (rotations -> real estate tracks) that resolves in a personal conviction. Lists earn tiles that appear on the spoken words (evidence, not decoration); the only nameable place is Memorial Sloan Kettering, so it gets the one exact visual. Everything after 'I'd rather regret' is emotional conviction and should play on the speaker with reframes, not imagery; generic 'young professional' or 'hospital corridor' b-roll would violate the owner's must-rule.",
+  "split_use": "Optional and short: if the Memorial Sloan Kettering candidate is a strong landscape exterior, it may sit as a split panel for 2-4 s while he names the residency program; otherwise a <= 3 s layered insert. No split elsewhere; total split well under 40%.",
+  "music": {
+   "use": "slow-it-down, subtle ducked bed (~-7 dB, ~11-13 LU under voice), offset so the full groove starts near the turn into the conviction lines",
+   "why": "Campaign is on Instagram (inside the track's Meta scope) and silent on music; owner prefers a subtle bed. Warm, confident mood fits mentoring advice. Flag the publication warning: music not cleared for submission."
+  }
+ },
+ "hook": {
+  "frame1": "Speaker close (zoom ~1.1) already talking: 'My brother-in-law is a surgical oncologist...' with a red hook pill stating the stake in the lower-middle frame.",
+  "text": "My best advice to anyone",
+  "why": "Built from the spoken words ('That is my best advice to anyone'); promises a specific piece of advice from Ryan Serhant that the clip pays off with 'try everything in your 20s' and the knowledge/relationships line."
+ },
+ "needs": [
+  {
+   "need_id": "N1",
+   "words": "at Memorial Sloan Kettering.",
+   "subject": "Memorial Sloan Kettering Cancer Center building in Manhattan, New York (exterior with visible name/signage)",
+   "level_target": 2,
+   "queries": [
+    "Memorial Sloan Kettering Cancer Center",
+    "Memorial Sloan Kettering Manhattan building",
+    "MSKCC York Avenue New York"
+   ],
+   "must_show": "The actual Memorial Sloan Kettering Cancer Center building or its signage, confirmed by metadata",
+   "must_not_imply": "That it shows his brother-in-law, a specific surgery, patients, or any other hospital; no generic hospital stock presented as MSK",
+   "fallback": "speaker"
+  }
+ ]
+}

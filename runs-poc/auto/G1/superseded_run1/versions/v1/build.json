@@ -1,0 +1,470 @@
+{
+ "plan": "G1-P05-v1",
+ "validation": {
+  "ok": true,
+  "errors": [],
+  "warnings": [
+   "music not cleared for submission: the campaign brief does not state a music rule"
+  ],
+  "fallbacks": [],
+  "duration_s": 45.0,
+  "fullscreen_share": 0.0,
+  "split_share": 0.097,
+  "decisions": 5,
+  "music": {
+   "allowed": true,
+   "why": "campaign silent on music; owner preference allows a labelled preview",
+   "publication_warning": "music not cleared for submission: the campaign brief does not state a music rule"
+  }
+ },
+ "edl": [
+  {
+   "tag": "main",
+   "src_in": 2935.09,
+   "src_out": 2953.0233333333335,
+   "frames": 538,
+   "out_in": 0.0,
+   "out_out": 17.933333333333334
+  },
+  {
+   "tag": "main",
+   "src_in": 2953.23,
+   "src_out": 2956.1633333333334,
+   "frames": 88,
+   "out_in": 17.933333333333334,
+   "out_out": 20.866666666666667
+  },
+  {
+   "tag": "main",
+   "src_in": 2956.4900000000002,
+   "src_out": 2957.956666666667,
+   "frames": 44,
+   "out_in": 20.866666666666667,
+   "out_out": 22.333333333333332
+  },
+  {
+   "tag": "main",
+   "src_in": 2958.69,
+   "src_out": 2966.1566666666668,
+   "frames": 224,
+   "out_in": 22.333333333333332,
+   "out_out": 29.8
+  },
+  {
+   "tag": "main",
+   "src_in": 2966.4700000000003,
+   "src_out": 2967.6033333333335,
+   "frames": 34,
+   "out_in": 29.8,
+   "out_out": 30.933333333333334
+  },
+  {
+   "tag": "main",
+   "src_in": 2967.79,
+   "src_out": 2975.69,
+   "frames": 237,
+   "out_in": 30.933333333333334,
+   "out_out": 38.833333333333336
+  },
+  {
+   "tag": "main",
+   "src_in": 2976.29,
+   "src_out": 2982.4566666666665,
+   "frames": 185,
+   "out_in": 38.833333333333336,
+   "out_out": 45.0
+  }
+ ],
+ "framing": [
+  {
+   "at": "start",
+   "zoom": 1.1,
+   "why": "close base framing; the hook pill and his opening example carry frame 1",
+   "_t": 0.0
+  },
+  {
+   "_t": 4.366666666666666,
+   "zoom": 1.32,
+   "target_y": 0.24,
+   "ramp_s": 0.5,
+   "why": "auto: split D2"
+  },
+  {
+   "_t": 8.933333333333334,
+   "zoom": 1.1,
+   "target_y": null,
+   "ramp_s": 0.5,
+   "why": "auto: end split D2"
+  },
+  {
+   "at": "To see where",
+   "zoom": 1.18,
+   "why": "pivot from the hospital analogy to the rule for everyone",
+   "_t": 13.0667
+  },
+  {
+   "at": "I'd rather regret",
+   "zoom": 1.24,
+   "why": "personal conviction line: tighten onto his face",
+   "_t": 22.3333
+  },
+  {
+   "at": "You're never going to remember",
+   "zoom": 1.12,
+   "why": "breathe out for the reframe after 'my best advice'",
+   "_t": 26.6
+  },
+  {
+   "at": "What's going to matter",
+   "zoom": 1.22,
+   "why": "turn of the argument: what you didn't do",
+   "_t": 30.9333
+  },
+  {
+   "at": "Use your 20s.",
+   "zoom": 1.3,
+   "why": "the imperative key line, closest framing",
+   "_t": 37.4
+  },
+  {
+   "at": "It's the knowledge",
+   "zoom": 1.2,
+   "why": "payoff line plays on his face with a fresh framing",
+   "_t": 40.9
+  }
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "technique": "hook_pill",
+   "_t0": 0.08,
+   "_t1": 4.94,
+   "_spoken": "My brother -in -law is a surgical oncologist for breast cancer",
+   "purpose": "States the stake in his own words ('That is my best advice to anyone') so a cold viewer knows the example is heading to advice the clip pays off.",
+   "confidence": 0.8,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D2",
+   "technique": "split_panel",
+   "_t0": 4.64,
+   "_t1": 9.0,
+   "_spoken": "at Memorial Sloan Kettering. And his residency program,",
+   "purpose": "Makes the credibility anchor of his example concrete and keeps it on screen while he introduces the residency program.",
+   "confidence": 0.75,
+   "_fallback": null,
+   "asset_level": 2,
+   "relevance": "Sharp photo of the 'Memorial Sloan Kettering Cancer Center' name and logo on the building wall in Manhattan (metadata: MSK category, Manhattan, NYC); it shows exactly the institution he names, with no people, surgery or brother-in-law implied.",
+   "asset": "runs-poc/auto/G1/candidates/n1/n1-f79841e756.jpg"
+  },
+  {
+   "id": "D3",
+   "technique": "band",
+   "_t0": 9.24,
+   "_t1": 15.88,
+   "_spoken": "You're in surgery, you're in trauma, you're in plastics, you're in pediatrics. To see where are you going to fit the most,",
+   "purpose": "The rotations are the evidence of the method: tiles land on each spoken rotation and resolve as he says 'where are you going to fit the most'.",
+   "confidence": 0.75,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D4",
+   "technique": "band",
+   "_t0": 16.96,
+   "_t1": 22.547,
+   "_spoken": "for three years. Go into brokerage, go into development, go into lending, see what you like.",
+   "purpose": "Translates the residency model into his real-estate prescription: the three tracks appear on his words and the band resolves on 'see what you like'.",
+   "confidence": 0.75,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D5",
+   "technique": "kinetic",
+   "_t0": 37.323,
+   "_t1": 39.733,
+   "_spoken": "Use your 20s.",
+   "purpose": "The one imperative of the clip lands word by word in the kept pause before the payoff; no SFX on this quiet beat.",
+   "confidence": 0.65,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  }
+ ],
+ "plate": {
+  "segments": [
+   {
+    "out_t0": 0.0,
+    "out_t1": 4.367,
+    "src_t0": 2935.09,
+    "zoom": 1.1,
+    "target_y": null,
+    "crop": [
+     1102,
+     1962,
+     1357,
+     193
+    ],
+    "frames": 131
+   },
+   {
+    "out_t0": 4.367,
+    "out_t1": 8.933,
+    "src_t0": 2939.457,
+    "zoom": 1.32,
+    "target_y": 0.24,
+    "crop": [
+     1102,
+     1962,
+     1304,
+     156
+    ],
+    "frames": 137
+   },
+   {
+    "out_t0": 8.933,
+    "out_t1": 13.067,
+    "src_t0": 2944.023,
+    "zoom": 1.1,
+    "target_y": null,
+    "crop": [
+     920,
+     1636,
+     1428,
+     344
+    ],
+    "frames": 124
+   },
+   {
+    "out_t0": 13.067,
+    "out_t1": 17.933,
+    "src_t0": 2948.157,
+    "zoom": 1.18,
+    "target_y": null,
+    "crop": [
+     1028,
+     1830,
+     1398,
+     256
+    ],
+    "frames": 146
+   },
+   {
+    "out_t0": 17.933,
+    "out_t1": 20.867,
+    "src_t0": 2953.23,
+    "zoom": 1.18,
+    "target_y": null,
+    "crop": [
+     1028,
+     1830,
+     1332,
+     138
+    ],
+    "frames": 88
+   },
+   {
+    "out_t0": 20.867,
+    "out_t1": 22.333,
+    "src_t0": 2956.49,
+    "zoom": 1.18,
+    "target_y": null,
+    "crop": [
+     1028,
+     1830,
+     1327,
+     205
+    ],
+    "frames": 44
+   },
+   {
+    "out_t0": 22.333,
+    "out_t1": 26.6,
+    "src_t0": 2958.69,
+    "zoom": 1.24,
+    "target_y": null,
+    "crop": [
+     978,
+     1740,
+     1401,
+     225
+    ],
+    "frames": 128
+   },
+   {
+    "out_t0": 26.6,
+    "out_t1": 29.8,
+    "src_t0": 2962.957,
+    "zoom": 1.12,
+    "target_y": null,
+    "crop": [
+     1084,
+     1928,
+     1336,
+     121
+    ],
+    "frames": 96
+   },
+   {
+    "out_t0": 29.8,
+    "out_t1": 30.933,
+    "src_t0": 2966.47,
+    "zoom": 1.12,
+    "target_y": null,
+    "crop": [
+     1084,
+     1928,
+     1367,
+     109
+    ],
+    "frames": 34
+   },
+   {
+    "out_t0": 30.933,
+    "out_t1": 37.4,
+    "src_t0": 2967.79,
+    "zoom": 1.22,
+    "target_y": null,
+    "crop": [
+     994,
+     1770,
+     1326,
+     154
+    ],
+    "frames": 194
+   },
+   {
+    "out_t0": 37.4,
+    "out_t1": 38.833,
+    "src_t0": 2974.257,
+    "zoom": 1.3,
+    "target_y": null,
+    "crop": [
+     932,
+     1660,
+     1433,
+     189
+    ],
+    "frames": 43
+   },
+   {
+    "out_t0": 38.833,
+    "out_t1": 40.9,
+    "src_t0": 2976.29,
+    "zoom": 1.3,
+    "target_y": null,
+    "crop": [
+     932,
+     1660,
+     1748,
+     288
+    ],
+    "frames": 62
+   },
+   {
+    "out_t0": 40.9,
+    "out_t1": 45.0,
+    "src_t0": 2978.357,
+    "zoom": 1.2,
+    "target_y": null,
+    "crop": [
+     1012,
+     1800,
+     1708,
+     246
+    ],
+    "frames": 123
+   }
+  ],
+  "face": {
+   "h": 0.34814814814814815,
+   "detected_share": 0.846,
+   "samples": 259,
+   "cuts_s": [
+    2974.34
+   ]
+  },
+  "layout": "full"
+ },
+ "overlay": {
+  "frames": 1350,
+  "fps": 30,
+  "seconds": 51.158,
+  "ffmpeg_exit": 0,
+  "blocked_requests": 0
+ },
+ "audio": {
+  "pre_mix": {
+   "input_i": -15.84,
+   "input_tp": -2.38,
+   "input_lra": 3.4,
+   "input_thresh": -25.91,
+   "target_offset": -0.14
+  },
+  "target_lufs": -14.0,
+  "music": true,
+  "sfx_events": 4,
+  "stems": {
+   "dialogue_lufs": -15.83,
+   "background_lufs": -30.92,
+   "dialogue_minus_background_lu": 15.1
+  }
+ },
+ "sfx": [
+  {
+   "t": 0.08,
+   "file": "assets-poc/sfx-cc0/pop/fs-824189-pop-in-sfx.ogg",
+   "gain_db": -20,
+   "why": "D1"
+  },
+  {
+   "t": 4.64,
+   "file": "assets-poc/sfx-cc0/transition/fs-702773-swipe-wav.ogg",
+   "gain_db": -18,
+   "why": "D2"
+  },
+  {
+   "t": 9.24,
+   "file": "assets-poc/sfx-cc0/tick/fs528561.ogg",
+   "gain_db": -20,
+   "why": "D3"
+  },
+  {
+   "t": 16.96,
+   "file": "assets-poc/sfx-cc0/tick/fs528561.ogg",
+   "gain_db": -20,
+   "why": "D4"
+  }
+ ],
+ "timings": {
+  "plate_s": 25.2,
+  "overlay_s": 54.6,
+  "audio_s": 7.9,
+  "compose_s": 9.6,
+  "total_s": 97.3
+ },
+ "final": {
+  "path": "runs-poc\\auto\\G1\\versions\\v1\\G1-P05-v1.mp4",
+  "sha256": "0716e1f985264fe656e2683eeeb72d75dcb2badd4dea937165190f06bb7ce73d"
+ },
+ "overlay_spec_layers": [
+  "gradient",
+  "split_panel",
+  "band",
+  "band",
+  "hook_pill",
+  "kinetic",
+  "captions",
+  "disclosure",
+  "watermark"
+ ]
+}

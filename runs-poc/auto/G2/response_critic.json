@@ -1,0 +1,21 @@
+{
+ "contract": "critic/1",
+ "scores": {"hook": 4, "relevance": 3, "presentation": 3, "pacing": 3, "captions": 3, "audio": 3},
+ "problems": [
+  {"t": 26.75, "decision": "D3", "severity": "high", "what": "The kinetic line 'I am responsible' stays on screen after the source leaves the speaker. The text is still up over the host's listening shot, so it reads as if the host is saying it. This is also where the QA check no_text_over_face_core fails (26.75 s and 27.25 s).", "evidence": "Strip D3 27.24s: the host in a dark polo, chin in hand, fills the frame and 'I am responsible' sits large under his face. Overview 25.92s: the crop shows an empty desk and mic with no person, and the kinetic line is still on screen."},
+  {"t": 12.0, "decision": null, "severity": "medium", "what": "The music bed is too quiet. Dialogue minus background is 16.9 LU against the preferred 11-13 LU, so the bed is barely there.", "evidence": "QA audio_stems: dialogue -14.75 LUFS, background -31.6 LUFS, margin 16.9 LU."},
+  {"t": 7.0, "decision": null, "severity": "medium", "what": "Dead stretch. From the end of the hook pill at about 4.1 s to the band at 10.36 s (about 6.2 s), nothing changes but the captions on a static close-up. That breaks the 'visible change every 2-4 s' preference.", "evidence": "Overview 5.99s and 8.84s show the same framing of the same close-up with only the caption words changing."},
+  {"t": 25.92, "decision": "D3", "severity": "medium", "what": "Bad crop. On the source's wide angle, the 9:16 crop lands between the two people and shows no one for a moment. A patch op cannot fix the horizontal crop; it needs a look at the reframe/tracking stage.", "evidence": "Overview 25.92s: striped wall, a mic arm and the desk. Nobody is in frame."},
+  {"t": 37.31, "decision": "D4", "severity": "low", "what": "When the source cuts to the wide angle, the crop briefly cuts off the speaker's head at the right edge.", "evidence": "Overview 37.31s: mostly dark background, and only part of the speaker's head is visible at the right edge above 'right narrative,'."},
+  {"t": 34.0, "decision": "D4", "severity": "low", "what": "The D4 band enters about 1 s before its first tile, so an empty dark band with only the 'OPTIMIZING FOR' kicker sits on screen.", "evidence": "Strip D4 33.81s and 34.36s: the band shows the kicker only, with no tiles yet."},
+  {"t": 0.0, "decision": "D1", "severity": "low", "what": "Frame 1 is a small wide shot with no hook pill yet. The pill only appears by 0.25 s. The '#ad - paid promotion' disclosure line is very small.", "evidence": "Strip D1 0.00s: wide shot, watermark and a tiny disclosure line, no pill. D1 0.25s: the pill is visible."},
+  {"t": 3.15, "decision": null, "severity": "low", "what": "The source's sponsor text 'Model ML / Flex' is cut off at the bottom edge in many close-ups and looks like clutter.", "evidence": "Overview 3.15s, 8.84s, 11.69s and 28.77s: 'Model ML' and 'Flex' are clipped by the bottom frame edge."}
+ ],
+ "patch": [
+  {"op": "retime", "id": "D3", "to": "because", "lag": 0.3},
+  {"op": "set_music", "key": "gain_db", "value": -4},
+  {"op": "set_framing", "at": "search of a", "zoom": 1.2}
+ ],
+ "verdict": "revise",
+ "notes": "The hook is strong and concrete: '$10 million burned. One attempt left.' is built from spoken words and paid off by the counter band. The money band and the three-tile list are clean, well timed, keep clear of the face, and their SFX sit on visible events. The main defect is D3. Its first-person kinetic line outlasts the speaker's shot and lands over the host's listening reaction, which also fails the QA face-overlap check at 26.75-27.25 s. Ending it right after 'because' (about 25.3 s) keeps the admission on the speaker and clears the overlap. If the overlap still shows after this fix, the cause is the captions over the host's chin. The music bed is about 4-5 LU too quiet for the preferred margin, so raising it 4 dB should bring the margin to about 12-13 LU. A gentle push-in at 'search of a' breaks the 6 s static stretch before the band. Two crop problems need a fix in the reframe stage, not here: the empty frame at about 25.9 s and the head cut off at about 37.3 s."
+}

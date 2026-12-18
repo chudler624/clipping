@@ -1,0 +1,48 @@
+{
+ "story": {
+  "promise": "One Higgsfield customer went from a $99-a-month subscription to a deal worth over 6 million a year in six months.",
+  "type": "numbers/facts (business insight told as one customer story)",
+  "register": "energised disbelief: calm founder setup, rising numbers, the CEO himself calls it mind blowing, host reacts",
+  "beats": [
+   {"from": "what's very interesting for us", "to": "revenue expansion.", "beat": "setup: significant revenue expansion inside the business"},
+   {"from": "So one customer started", "to": "month, $99 a month.", "beat": "tension: the tiny starting point, six months ago, $99 a month"},
+   {"from": "And now we just signed", "to": "a year, right?", "beat": "turn: a deal over 6 million, repeated three times, 6 million a year"},
+   {"from": "So yeah, this level", "to": "mind blowing to me.", "beat": "payoff: the founder's own reaction to the acceleration"},
+   {"from": "Dude, what are they getting", "to": "content team almost.", "beat": "button: host's disbelief, what does 6 million a year buy"}
+  ],
+  "payoff_line": "And now we just signed a deal over 6 million. 6 million. 6 million a year, right?"
+ },
+ "approach": {
+  "summary": "Make the numbers the image. Speaker-led, close framing; a full-width band counter for $99 a month landing on the spoken figure, then a second band counter that lands on 6 million on 'million' and updates to '6 million a year' on the repetition; punch-ins on each repetition of '6 million' and a close reframe for 'mind blowing'; a host reaction beat for 'Dude, what are they getting'. At most one documentary visual of the Higgsfield platform itself on 'the platform'; no generic imagery.",
+  "why": "The story is two numbers and the gap between them; a counter that lands exactly on each spoken figure carries it better than any photo. The repetition of '6 million' is a natural rhythm for reframes. 'Hollywood content team' is the host's analogy, not a real event, so it stays on the speaker rather than being illustrated with a generic Hollywood image.",
+  "split_use": "Only if a real Higgsfield platform image is found: a short split panel (2-4 s) on 'largest customers on the platform' while he keeps explaining; otherwise no split. The numbers use bands, not splits.",
+  "music": {"use": "slow-it-down as a subtle ducked bed (~-7 dB), offset so the groove (t >= 22 s in the track) is already running under the story; fade in 0.4 s, out 1.2 s", "why": "campaign allows music in preview; owner prefers a subtle bed; the confident modern beat fits a growth story. Publication warning: music not cleared for submission."}
+ },
+ "hook": {
+  "frame1": "Speaker close (zoom ~1.2) mid-sentence with a red hook pill in the lower-middle frame stating the gap between the two numbers.",
+  "text": "$99 a month. Now 6 million a year.",
+  "why": "Both figures are spoken in the clip; the gap is a specific question (how?) the clip answers within ~25 s with the deal and the founder's own reaction."
+ },
+ "needs": [
+  {
+   "need_id": "N1",
+   "words": "largest customers on the platform.",
+   "subject": "Higgsfield AI platform (official product interface or company logo/wordmark)",
+   "level_target": 2,
+   "queries": ["Higgsfield AI", "Higgsfield AI logo", "Higgsfield AI video generation platform"],
+   "must_show": "the actual Higgsfield product interface or the Higgsfield company mark",
+   "must_not_imply": "that the image shows the specific customer, the deal, or any revenue figure; no AI-generated imagery",
+   "fallback": "speaker"
+  },
+  {
+   "need_id": "N2",
+   "words": "That's like a Hollywood content team almost.",
+   "subject": "Hollywood sign, Los Angeles (exact place named in the analogy)",
+   "level_target": 4,
+   "queries": ["Hollywood Sign", "Hollywood Sign Mount Lee", "Hollywood Los Angeles sign"],
+   "must_show": "the Hollywood sign itself, sharp and uncluttered",
+   "must_not_imply": "that the customer is a Hollywood studio or based in Hollywood; it only illustrates the host's comparison",
+   "fallback": "speaker"
+  }
+ ]
+}

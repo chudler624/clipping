@@ -1,0 +1,363 @@
+{
+ "plan": "G3-6M-v1",
+ "validation": {
+  "ok": true,
+  "errors": [],
+  "warnings": [
+   "music not cleared for submission: the campaign brief does not state a music rule"
+  ],
+  "fallbacks": [],
+  "duration_s": 34.467,
+  "fullscreen_share": 0.0,
+  "split_share": 0.0,
+  "decisions": 4,
+  "music": {
+   "allowed": true,
+   "why": "campaign silent on music; owner preference allows a labelled preview",
+   "publication_warning": "music not cleared for submission: the campaign brief does not state a music rule"
+  }
+ },
+ "edl": [
+  {
+   "tag": "main",
+   "src_in": 1004.38,
+   "src_out": 1017.58,
+   "frames": 396,
+   "out_in": 0.0,
+   "out_out": 13.2
+  },
+  {
+   "tag": "main",
+   "src_in": 1017.78,
+   "src_out": 1019.1133333333333,
+   "frames": 40,
+   "out_in": 13.2,
+   "out_out": 14.533333333333333
+  },
+  {
+   "tag": "main",
+   "src_in": 1019.24,
+   "src_out": 1023.74,
+   "frames": 135,
+   "out_in": 14.533333333333333,
+   "out_out": 19.033333333333335
+  },
+  {
+   "tag": "main",
+   "src_in": 1023.9,
+   "src_out": 1039.3333333333333,
+   "frames": 463,
+   "out_in": 19.033333333333335,
+   "out_out": 34.46666666666667
+  }
+ ],
+ "framing": [
+  {
+   "at": "start",
+   "zoom": 1.2,
+   "why": "close on the founder for the hook; frame 1 is him talking about his largest customers",
+   "_t": 0.0
+  },
+  {
+   "at": "So one customer started",
+   "zoom": 1.1,
+   "why": "eases out as the customer story begins; a visible change after the hook pill leaves",
+   "_t": 4.7
+  },
+  {
+   "at": "And now we just signed",
+   "zoom": 1.25,
+   "why": "close for the turn from $99 to the deal",
+   "_t": 14.5333
+  },
+  {
+   "at": "So yeah, this level",
+   "zoom": 1.32,
+   "why": "close on the founder's own reaction (payoff emotion) while the comparison band sits below",
+   "_t": 21.2
+  },
+  {
+   "at": "Dude, what are they",
+   "zoom": 1.15,
+   "why": "source cuts to the host asking; looser framing for his question",
+   "_t": 28.4333
+  },
+  {
+   "at": "That's like a Hollywood",
+   "zoom": 1.25,
+   "why": "close on the host's disbelief for the button line",
+   "_t": 31.3333
+  }
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "technique": "hook_pill",
+   "_t0": 0.0,
+   "_t1": 4.88,
+   "_spoken": "I always love to study stories of the largest customers on the platform.",
+   "purpose": "states the gap between the two spoken figures in frame 1; the clip pays it off with the deal and the founder's reaction",
+   "confidence": 0.8,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D2",
+   "technique": "band",
+   "_t0": 10.38,
+   "_t1": 13.42,
+   "_spoken": "$99 a month,",
+   "purpose": "the tiny starting point becomes the image: counter lands on the spoken $99 and holds through the repetition",
+   "confidence": 0.8,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D3",
+   "technique": "band",
+   "_t0": 16.893,
+   "_t1": 21.193,
+   "_spoken": "deal over 6 million. 6 million. 6 million a year, right?",
+   "purpose": "the turn: counter lands on the spoken 6 million and holds through both repetitions ending on 'a year'; also carries the stretch where the source camera is on the wide two-shot",
+   "confidence": 0.8,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  },
+  {
+   "id": "D4",
+   "technique": "band",
+   "_t0": 21.893,
+   "_t1": 26.313,
+   "_spoken": "this level of acceleration is something which",
+   "purpose": "shows what 'this level of acceleration' refers to: the two spoken figures side by side; resolves before 'mind blowing to me' so his reaction plays clean",
+   "confidence": 0.65,
+   "_fallback": null,
+   "asset_level": null,
+   "relevance": null,
+   "asset": null
+  }
+ ],
+ "plate": {
+  "segments": [
+   {
+    "out_t0": 0.0,
+    "out_t1": 4.7,
+    "src_t0": 1004.38,
+    "zoom": 1.2,
+    "target_y": null,
+    "crop": [
+     1012,
+     1800,
+     1392,
+     128
+    ],
+    "frames": 141
+   },
+   {
+    "out_t0": 4.7,
+    "out_t1": 13.2,
+    "src_t0": 1009.08,
+    "zoom": 1.1,
+    "target_y": null,
+    "crop": [
+     1102,
+     1962,
+     1338,
+     88
+    ],
+    "frames": 255
+   },
+   {
+    "out_t0": 13.2,
+    "out_t1": 14.533,
+    "src_t0": 1017.78,
+    "zoom": 1.1,
+    "target_y": null,
+    "crop": [
+     1102,
+     1962,
+     1401,
+     144
+    ],
+    "frames": 40
+   },
+   {
+    "out_t0": 14.533,
+    "out_t1": 17.4,
+    "src_t0": 1019.24,
+    "zoom": 1.25,
+    "target_y": null,
+    "crop": [
+     972,
+     1728,
+     1427,
+     215
+    ],
+    "frames": 86
+   },
+   {
+    "out_t0": 17.4,
+    "out_t1": 19.033,
+    "src_t0": 1022.107,
+    "zoom": 1.25,
+    "target_y": null,
+    "crop": [
+     972,
+     1728,
+     196,
+     432
+    ],
+    "frames": 49
+   },
+   {
+    "out_t0": 19.033,
+    "out_t1": 21.2,
+    "src_t0": 1023.9,
+    "zoom": 1.25,
+    "target_y": null,
+    "crop": [
+     972,
+     1728,
+     215,
+     428
+    ],
+    "frames": 65
+   },
+   {
+    "out_t0": 21.2,
+    "out_t1": 28.433,
+    "src_t0": 1026.067,
+    "zoom": 1.32,
+    "target_y": null,
+    "crop": [
+     920,
+     1636,
+     240,
+     447
+    ],
+    "frames": 217
+   },
+   {
+    "out_t0": 28.433,
+    "out_t1": 31.333,
+    "src_t0": 1033.3,
+    "zoom": 1.15,
+    "target_y": null,
+    "crop": [
+     1056,
+     1878,
+     1554,
+     124
+    ],
+    "frames": 87
+   },
+   {
+    "out_t0": 31.333,
+    "out_t1": 34.467,
+    "src_t0": 1036.2,
+    "zoom": 1.25,
+    "target_y": null,
+    "crop": [
+     972,
+     1728,
+     1627,
+     186
+    ],
+    "frames": 94
+   }
+  ],
+  "face": {
+   "h": 0.2833333333333333,
+   "detected_share": 0.806,
+   "samples": 422,
+   "cuts_s": [
+    990.09,
+    1001.49,
+    1022.09,
+    1033.29,
+    1039.69,
+    1044.49,
+    1046.09,
+    1065.09
+   ]
+  },
+  "layout": "full"
+ },
+ "overlay": {
+  "frames": 1034,
+  "fps": 30,
+  "seconds": 34.474,
+  "ffmpeg_exit": 0,
+  "blocked_requests": 0
+ },
+ "audio": {
+  "pre_mix": {
+   "input_i": -14.42,
+   "input_tp": -4.9,
+   "input_lra": 2.5,
+   "input_thresh": -24.6,
+   "target_offset": -0.28
+  },
+  "target_lufs": -14.0,
+  "music": true,
+  "sfx_events": 4,
+  "stems": {
+   "dialogue_lufs": -14.31,
+   "background_lufs": -29.93,
+   "dialogue_minus_background_lu": 15.6
+  }
+ },
+ "sfx": [
+  {
+   "t": 0.0,
+   "file": "assets-poc/sfx-cc0/pop/fs-824189-pop-in-sfx.ogg",
+   "gain_db": -20,
+   "why": "D1"
+  },
+  {
+   "t": 10.38,
+   "file": "assets-poc/sfx-cc0/whoosh/fs-127197-fast-simple-chop-5-aif.ogg",
+   "gain_db": -18,
+   "why": "D2"
+  },
+  {
+   "t": 16.893,
+   "file": "assets-poc/sfx-cc0/whoosh/fs-127197-fast-simple-chop-5-aif.ogg",
+   "gain_db": -18,
+   "why": "D3"
+  },
+  {
+   "t": 21.893,
+   "file": "assets-poc/sfx-cc0/tick/fs528561.ogg",
+   "gain_db": -20,
+   "why": "D4"
+  }
+ ],
+ "timings": {
+  "plate_s": 13.6,
+  "overlay_s": 37.9,
+  "audio_s": 6.5,
+  "compose_s": 6.8,
+  "total_s": 74.9
+ },
+ "final": {
+  "path": "runs-poc\\auto\\G3\\versions\\v1\\G3-6M-v1.mp4",
+  "sha256": "601c22e0a113389c8849689553add7fb9373bbb276ef459883af543a188ecb10"
+ },
+ "overlay_spec_layers": [
+  "gradient",
+  "band",
+  "band",
+  "band",
+  "hook_pill",
+  "captions",
+  "disclosure",
+  "watermark"
+ ]
+}

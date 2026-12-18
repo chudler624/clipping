@@ -1,0 +1,52 @@
+{
+ "story": {
+  "promise": "Higgsfield's CEO admits there was no product market fit at launch: they burned $10 million of a $16 million seed in a year, had one attempt left, and he blames himself for chasing hype instead of building a good product.",
+  "type": "personal story (founder confession) carried by numbers",
+  "register": "candid, sober, self-critical; tension from the money running out, release in an honest admission",
+  "beats": [
+   {"from": "Did we have immediate", "to": "No.", "beat": "setup: the question every founder faces, answered with a flat No"},
+   {"from": "Actually, we spent", "to": "could work.", "beat": "setup: more than a year searching for a product that works"},
+   {"from": "We burned more", "to": "seed fundraising.", "beat": "tension: $10 million burned out of $16 million raised"},
+   {"from": "So we felt", "to": "one attempt left.", "beat": "tension peak: only one attempt left"},
+   {"from": "And frankly,", "to": "wrong things.", "beat": "turn: he takes responsibility"},
+   {"from": "I think I just", "to": "good product.", "beat": "payoff: he lost touch with reality, optimizing for hype and narrative instead of building a good product"}
+  ],
+  "payoff_line": "I was so much optimizing for what's hype today, what's the right narrative, how we can hijack the attention ... instead of building a good product."
+ },
+ "approach": {
+  "summary": "Intimate confession with numbers as the spine. Open on a tight frame with a hook pill over 'Did we have immediate product market fit? No.' Make the money the image: a full-width band whose counter lands on $10 million and then shows 'of $16 million' as he says it. One split panel showing Higgsfield's own early product while he describes the year-long search, only if an exact image exists. From 'And frankly' to the end stay on his face with gentle punch-ins on sentence boundaries; the confession and payoff play on the speaker with no inserts. Likely clip range: 'Did we have immediate product market fit?' to 'instead of building a good product.' (~47 s before tightening).",
+  "why": "The segment is a personal admission whose credibility lives in his face and in two hard numbers. Graphics belong to the numbers (evidence), not to the hype/attention words, which could only be illustrated with generic imagery. Keeping the second half on the speaker lets the responsibility line breathe.",
+  "split_use": "At most one split panel (~3-5 s) on 'a year in a search of a product which could work' showing an exact Higgsfield early product screenshot or app page; if none is exact, stay on the speaker. No split during the confession or payoff.",
+  "music": {
+   "use": "slow-it-down as a subtle bed (~-8 dB, ducked), quiet intro under the opening question, groove arriving around the money beat; fade out after 'good product.'",
+   "why": "Campaign allows music for preview; a warm, restrained bed supports a sober confession without making it a montage. Marked as not cleared for submission per the library's publication warning."
+  }
+ },
+ "hook": {
+  "frame1": "Speaker in a close frame (zoom ~1.2) already speaking 'Did we have immediate product market fit?', red hook pill in the lower frame.",
+  "text": "$10 million burned. One attempt left.",
+  "why": "States a concrete stake (money and a last chance) that the clip pays off within 20 s, and it is built only from his spoken words ('burned', '$10 million', 'one attempt left')."
+ },
+ "needs": [
+  {
+   "need_id": "N1",
+   "words": "we spent more than a year in a search of a product which could work.",
+   "subject": "Higgsfield AI's early product (its first consumer app, e.g. the Diffuse app) as it looked around its launch",
+   "level_target": 2,
+   "queries": ["Higgsfield AI Diffuse app", "Higgsfield AI app 2024", "Higgsfield AI"],
+   "must_show": "Higgsfield's own app or product interface, identifiable from metadata as Higgsfield",
+   "must_not_imply": "that a generic phone/app screenshot is Higgsfield's product; that the current product is the one that failed",
+   "fallback": "speaker"
+  },
+  {
+   "need_id": "N2",
+   "words": "We burned more than $10 million out of $16 million raised in seed fundraising.",
+   "subject": "Higgsfield AI company identity (logo or official brand mark) to sit behind the $10M / $16M counter band",
+   "level_target": 2,
+   "queries": ["Higgsfield AI logo", "Higgsfield AI company", "Higgsfield AI Alex Mashrabov"],
+   "must_show": "the Higgsfield AI name or logo, metadata-confirmed",
+   "must_not_imply": "any investor, round size, valuation or date beyond the spoken figures; any figure other than $10 million burned of $16 million raised",
+   "fallback": "graphic"
+  }
+ ]
+}

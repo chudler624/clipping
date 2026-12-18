@@ -1,0 +1,56 @@
+{
+ "contract": "critic/1",
+ "scores": {"hook": 4, "relevance": 4, "presentation": 2, "pacing": 4, "captions": 3, "audio": 4},
+ "problems": [
+  {
+   "t": 22.14,
+   "decision": "D4",
+   "severity": "high",
+   "what": "From about 22.1 s to 28.4 s ('this level of acceleration is something which really like mind blowing to me') the vertical crop shows an empty microphone and desk. The speaker is off-frame for about 6 s, exactly where the plan wanted a close-up of his reaction. The D4 comparison band sits over an empty set.",
+   "evidence": "Frames 22.14, 22.88, 24.10, 26.11 and 27.39 show only a mic arm, studio slats and the desk. At 25.14 just a sliver of his arm shows at the left edge. At 21.59 he is still visible at the left before the source angle changes. The 1.32 zoom at 'So yeah, this level' narrows the crop onto the empty mic."
+  },
+  {
+   "t": 29.25,
+   "decision": null,
+   "severity": "medium",
+   "what": "Technical QA failed no_text_over_face_core: at 29.25 the caption block (y 945) covers 6.5% of the host's face core while his head is tilted down with a hand on his forehead.",
+   "evidence": "At 29.65 the caption 'for 6' and the HIGGSFIELD AI / 20VC PODCAST tag sit on the host's chin and jaw. His face fills the upper-middle of the frame at zoom 1.15."
+  },
+  {
+   "t": 11.59,
+   "decision": "D2",
+   "severity": "medium",
+   "what": "The D2 counter lands about 1.2 s after '$99' is spoken (10.58). It shows $2 at 10.63 and $98 at 11.59, and reaches $99 only around 11.9, which misses the planned 'counter lands on the spoken $99'.",
+   "evidence": "Strip frames: 10.63 shows '$2', 11.59 (overview) shows '$98', 11.90 shows '$99'."
+  },
+  {
+   "t": 10.0,
+   "decision": null,
+   "severity": "medium",
+   "what": "The music bed sits 15.6 LU under dialogue, below the owner's preferred margin of about 11 to 13 LU, so the bed is barely present.",
+   "evidence": "audio_stems: dialogue -14.31 LUFS, background -29.93 LUFS, margin 15.6 LU. Music gain_db is -7."
+  },
+  {
+   "t": 17.14,
+   "decision": "D3",
+   "severity": "low",
+   "what": "As the source cuts to the wide two-shot, one frame shows the founder's face sliced by the right edge before the crop settles.",
+   "evidence": "Strip frame D3 17.14: half a face at the right edge with the counter at '1 million'. By 18.36 he is framed properly."
+  },
+  {
+   "t": 9.33,
+   "decision": null,
+   "severity": "low",
+   "what": "The studio's sponsor wordmarks ('Model ML', 'Flex') on the set are visible and partly cut at the bottom of many frames ('odel ML', 'Mc'), which looks untidy in a sponsored clip.",
+   "evidence": "Bottom of frames 4.82 to 13.85, 22.88, 25.14, 27.39 and 34.17. This is in the source set and not fixable with a patch op."
+  }
+ ],
+ "patch": [
+  {"op": "set_framing", "at": "So yeah, this level", "zoom": 1.0},
+  {"op": "set_framing", "at": "Dude, what are they", "zoom": 1.0},
+  {"op": "retime", "id": "D2", "lead": -1.0},
+  {"op": "set_music", "key": "gain_db", "value": -4}
+ ],
+ "verdict": "revise",
+ "notes": "Strong hook: frame 1 is the founder mid-sentence, the '#ad - paid promotion' disclosure is visible for the first 3 s, and the red pill states the $99 to 6 million gap by 0.25 s. The D2, D3 and D4 bands are exact, spoken-figure graphics with no generic imagery, and the clip changes visibly every 2 to 5 s. The main fault is 22 to 28 s: the source switches to an angle where the founder sits far left, and the 1.32 zoom crops onto an empty microphone. His 'mind blowing' payoff plays with no one on screen. Widening that framing to 1.0 is the only available op and may recover only part of him. If the re-render still shows the empty desk, the reframe's horizontal target for this shot needs fixing upstream (no patch op covers crop x). The other fixes are smaller: loosen the host framing at 28.5 s to clear the QA face-overlap failure, start the $99 counter earlier so it lands on the word, and raise the music bed about 3 dB toward the 11 to 13 LU margin. Captions are otherwise legible and inside safe areas. Loudness (-14 LUFS, -4.7 dBTP) is fine. The three SFX sit on band and pill entrances only."
+}

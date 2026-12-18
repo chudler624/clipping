@@ -1,0 +1,22 @@
+{
+ "contract": "revise/1",
+ "interpretation": "Replace the photo in D4 (split_panel, 25.1-30.5 s, 'the go-to across the board in New York because we could just move the absolute fastest'), currently a generic Manhattan skyline from the bay, with an image more specific to what he says: his brokerage / himself as the go-to in New York real estate. Every candidate in the pool (n41-n43, n51-n59) is another generic skyline or Midtown aerial, the same relevance level as the current photo, so none is a real improvement; requesting a new search.",
+ "targets": ["D4"],
+ "assumptions": [
+  "'The B-roll at 27 seconds' is D4, the only visual whose window (25.127-30.507 s) contains 27.0 s.",
+  "'More relevant' means higher on the relevance hierarchy (exact person/company > place), not another skyline; swapping to a different Manhattan skyline or aerial would not satisfy the request.",
+  "Technique (split_panel), timing, sfx, music, captions, framing and all other decisions stay as they are; only the photo (and its doc label/relevance) will change once suitable candidates arrive."
+ ],
+ "patch": [],
+ "kept": "Everything: D1-D5 timing and techniques, D4 split_panel layout and swipe sfx, music bed and level, captions, gradient, framing. No change is applied until a more relevant candidate is found.",
+ "needs_search": {
+  "subject": "Ryan Serhant or his SERHANT. brokerage in New York (the person/company he says became the go-to across New York real estate); fallback: a real photo of a New York real-estate video/listing shoot that does not imply a specific property",
+  "queries": [
+   "Ryan Serhant",
+   "SERHANT. brokerage New York office",
+   "Ryan Serhant Million Dollar Listing New York",
+   "SERHANT real estate signage Manhattan",
+   "real estate video shoot New York apartment"
+  ]
+ }
+}

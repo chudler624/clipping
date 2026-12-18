@@ -6,35 +6,135 @@
   "learn_promotion_min_clips": 3
  },
  "items": [
-  {"id": "g-pacing-b", "scope": "global", "kind": "pacing", "strength": "prefer",
+  {
+   "id": "g-pacing-b",
+   "scope": "global",
+   "kind": "pacing",
+   "strength": "prefer",
    "rule": "Keep the narrative flow and pacing of Version B: a visible change roughly every 2-4 s, each tied to the words, with room for key lines to breathe.",
-   "source": {"type": "owner_feedback", "date": "2026-12-17", "ref": "PoC review: liked B's flow, pacing, narrative progression"}, "status": "active"},
-  {"id": "g-no-small-cards", "scope": "global", "kind": "presentation", "strength": "avoid",
+   "source": {
+    "type": "owner_feedback",
+    "date": "2026-12-17",
+    "ref": "PoC review: liked B's flow, pacing, narrative progression"
+   },
+   "status": "active"
+  },
+  {
+   "id": "g-no-small-cards",
+   "scope": "global",
+   "kind": "presentation",
+   "strength": "avoid",
    "rule": "Avoid small boxed/square images that pop onto the screen; visuals must feel part of the composition (full-screen inserts, split panels, full-width bands, layered compositions).",
-   "source": {"type": "owner_feedback", "date": "2026-12-17", "ref": "PoC review: disliked B's small squares that abruptly popped on"}, "status": "active"},
-  {"id": "g-split-composition", "scope": "global", "kind": "presentation", "strength": "prefer",
+   "source": {
+    "type": "owner_feedback",
+    "date": "2026-12-17",
+    "ref": "PoC review: disliked B's small squares that abruptly popped on"
+   },
+   "status": "active"
+  },
+  {
+   "id": "g-split-composition",
+   "scope": "global",
+   "kind": "presentation",
+   "strength": "prefer",
    "rule": "Use the top/bottom split composition (speaker top, full-width visual bottom) when a concrete subject deserves sustained attention while he keeps talking; it is a technique, not a template for the whole clip.",
-   "source": {"type": "owner_feedback", "date": "2026-12-17", "ref": "PoC review: liked C's split screen and dynamic use of space; 'split-screen should be an available technique, not mandatory'"}, "status": "active"},
-  {"id": "g-music-subtle", "scope": "global", "kind": "music", "strength": "prefer",
+   "source": {
+    "type": "owner_feedback",
+    "date": "2026-12-17",
+    "ref": "PoC review: liked C's split screen and dynamic use of space; 'split-screen should be an available technique, not mandatory'"
+   },
+   "status": "active"
+  },
+  {
+   "id": "g-music-subtle",
+   "scope": "global",
+   "kind": "music",
+   "strength": "prefer",
    "rule": "Where campaign rules and the track licence allow, use a subtle background music bed ducked under the dialogue (about 11-13 LU under the voice); dialogue must stay clearly intelligible.",
-   "source": {"type": "owner_feedback", "date": "2026-12-17", "ref": "PoC review: liked C's low-volume music; disliked B having none"}, "status": "active"},
-  {"id": "g-broll-relevance", "scope": "global", "kind": "broll", "strength": "must",
+   "source": {
+    "type": "owner_feedback",
+    "date": "2026-12-17",
+    "ref": "PoC review: liked C's low-volume music; disliked B having none"
+   },
+   "status": "active"
+  },
+  {
+   "id": "g-broll-relevance",
+   "scope": "global",
+   "kind": "broll",
+   "strength": "must",
    "rule": "B-roll must show what is being said (hierarchy: exact subject > exact person/company/product/property/place > exact event > strongly relevant context > graphic > stay on the speaker). Never insert generic imagery just to change the picture.",
-   "source": {"type": "owner_feedback", "date": "2026-12-17", "ref": "PoC review: some of C's B-roll generic or disconnected; brief section 3"}, "status": "active"},
-  {"id": "g-no-false-specificity", "scope": "global", "kind": "broll", "strength": "never",
+   "source": {
+    "type": "owner_feedback",
+    "date": "2026-12-17",
+    "ref": "PoC review: some of C's B-roll generic or disconnected; brief section 3"
+   },
+   "status": "active"
+  },
+  {
+   "id": "g-no-false-specificity",
+   "scope": "global",
+   "kind": "broll",
+   "strength": "never",
    "rule": "Never present generic imagery in a way that implies it depicts a specific property, person or event it does not show.",
-   "source": {"type": "owner_feedback", "date": "2026-12-17", "ref": "brief section 3"}, "status": "active"},
-  {"id": "g-smooth-transitions", "scope": "global", "kind": "presentation", "strength": "prefer",
+   "source": {
+    "type": "owner_feedback",
+    "date": "2026-12-17",
+    "ref": "brief section 3"
+   },
+   "status": "active"
+  },
+  {
+   "id": "g-smooth-transitions",
+   "scope": "global",
+   "kind": "presentation",
+   "strength": "prefer",
    "rule": "Transitions smooth and intentional; the speaker reframes with an eased move when a panel enters or leaves, never a snap.",
-   "source": {"type": "owner_feedback", "date": "2026-12-17", "ref": "brief sections 2 and 4"}, "status": "active"},
-  {"id": "g-sfx-intentional", "scope": "global", "kind": "sfx", "strength": "must",
+   "source": {
+    "type": "owner_feedback",
+    "date": "2026-12-17",
+    "ref": "brief sections 2 and 4"
+   },
+   "status": "active"
+  },
+  {
+   "id": "g-sfx-intentional",
+   "scope": "global",
+   "kind": "sfx",
+   "strength": "must",
    "rule": "Sound effects only on visible events, synchronized, never overwhelming; some cuts stay silent.",
-   "source": {"type": "owner_feedback", "date": "2026-12-17", "ref": "brief section 5"}, "status": "active"},
-  {"id": "g-revisions-preserve", "scope": "global", "kind": "revision", "strength": "must",
+   "source": {
+    "type": "owner_feedback",
+    "date": "2026-12-17",
+    "ref": "brief section 5"
+   },
+   "status": "active"
+  },
+  {
+   "id": "g-revisions-preserve",
+   "scope": "global",
+   "kind": "revision",
+   "strength": "must",
    "rule": "A revision changes only what was asked; music, captions, headline and unrelated decisions stay intact unless explicitly requested.",
-   "source": {"type": "owner_feedback", "date": "2026-12-17", "ref": "brief section 7"}, "status": "active"},
-  {"id": "c-serhant-no-ai-footage", "scope": "campaign:serhant-insidedeal", "kind": "broll", "strength": "never",
+   "source": {
+    "type": "owner_feedback",
+    "date": "2026-12-17",
+    "ref": "brief section 7"
+   },
+   "status": "active"
+  },
+  {
+   "id": "c-serhant-no-ai-footage",
+   "scope": "campaign:serhant-insidedeal",
+   "kind": "broll",
+   "strength": "never",
    "rule": "No AI-generated footage or imagery (official brief: 'AI-generated footage is prohibited').",
-   "source": {"type": "campaign_brief", "date": "2026-12-14", "ref": "campaigns/serhant-insidedeal/brief/official-brief-2026-12-14.md"}, "status": "active"}
+   "source": {
+    "type": "campaign_brief",
+    "date": "2026-12-14",
+    "ref": "campaigns/serhant-insidedeal/brief/official-brief-2026-12-14.md"
+   },
+   "status": "active"
+  }
  ]
 }

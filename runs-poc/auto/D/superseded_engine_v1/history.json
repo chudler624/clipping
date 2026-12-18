@@ -1,0 +1,27 @@
+[
+ {
+  "version": "v1",
+  "parent": null,
+  "why": {
+   "by": "director"
+  },
+  "final": {
+   "path": "runs-poc\\auto\\D\\versions\\v1\\P03D-v1.mp4",
+   "sha256": "230e907b41cdff4122d59b511360f3304b5d4b56d31eea8e6ff4e9fade5892de"
+  },
+  "qa_passed": false,
+  "failed_checks": [
+   "no_text_over_face_core",
+   "overlay_inside_safe_width"
+  ],
+  "timings": {
+   "plate_s": 20.8,
+   "overlay_s": 45.8,
+   "audio_s": 7.1,
+   "compose_s": 7.9,
+   "total_s": 81.7
+  },
+  "wall_s": 201.5,
+  "plan_sha256": "cca1632fcb939a2af203fd2c85ad5a16d09d74301b5a11a1c52608e2c10d0789"
+ }
+]

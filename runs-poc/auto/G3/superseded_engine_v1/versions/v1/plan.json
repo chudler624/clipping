@@ -1,0 +1,263 @@
+{
+ "contract": "creative-plan/2",
+ "id": "G3-6M-v1",
+ "title": "One Higgsfield customer went from a $99-a-month subscription to a deal over 6 million a year in six months.",
+ "author": {
+  "by": "claude",
+  "runner": "session",
+  "prompt_version": "creative-director/1.0.0"
+ },
+ "source": {
+  "path": "C:/dev/clipping-biz/campaigns/higgsfield-20vc/source/higgsfield-mashrabov-4k.mp4",
+  "transcript": "C:/dev/clipping-biz/runs/bench-creative-v1/armA/ep/transcript.json",
+  "start": 989.29,
+  "end": 1073.73
+ },
+ "campaign": {
+  "key": "higgsfield-20vc",
+  "platform": "Instagram",
+  "music_rule": "not_stated",
+  "watermark": {
+   "file": "C:/dev/clipping-biz/campaigns/higgsfield-20vc/watermarks/original/20vc-podcast-higgsfield-black.png",
+   "w": 300,
+   "y": 1075
+  },
+  "disclosure": {
+   "text": "#ad · paid promotion",
+   "y": 1140,
+   "seconds": 3.0
+  }
+ },
+ "layout": "full",
+ "limits": {
+  "max_fullscreen_share": 0.3,
+  "max_split_share": 0.45,
+  "max_duration_s": 60
+ },
+ "edl": {
+  "range": {
+   "from": "I always love to study",
+   "to": "content team almost."
+  },
+  "max_gap": 0.3,
+  "pad": 0.08,
+  "keep_pauses": [
+   {
+    "after": "right?",
+    "max": 0.4
+   },
+   {
+    "after": "me.",
+    "max": 0.6
+   }
+  ]
+ },
+ "style": {
+  "captions": {
+   "y": 945,
+   "size": 80,
+   "italic": true,
+   "upper": false,
+   "max_words": 2,
+   "max_chars": 16,
+   "kw_color": "#FFD21F",
+   "keywords": [
+    "largest",
+    "customers",
+    "six",
+    "$99",
+    "6",
+    "million",
+    "year,",
+    "acceleration",
+    "mind",
+    "blowing",
+    "Hollywood"
+   ],
+   "fixes": {
+    "hicksfield": "Higgsfield",
+    "higgs field": "Higgsfield",
+    "hixfield": "Higgsfield",
+    "higgsfeld": "Higgsfield",
+    "20 vc": "20VC",
+    "twenty vc": "20VC",
+    "open ai": "OpenAI"
+   }
+  },
+  "gradient": {
+   "y0": 760,
+   "y1": 1920,
+   "alpha": 0.4
+  }
+ },
+ "framing": [
+  {
+   "at": "start",
+   "zoom": 1.2,
+   "why": "close on the founder for the hook; frame 1 is him talking about his largest customers"
+  },
+  {
+   "at": "So one customer started",
+   "zoom": 1.1,
+   "why": "eases out as the customer story begins; a visible change after the hook pill leaves"
+  },
+  {
+   "at": "And now we just signed",
+   "zoom": 1.25,
+   "why": "close for the turn from $99 to the deal"
+  },
+  {
+   "at": "So yeah, this level",
+   "zoom": 1.32,
+   "why": "close on the founder's own reaction (payoff emotion) while the comparison band sits below"
+  },
+  {
+   "at": "Dude, what are they",
+   "zoom": 1.15,
+   "why": "source cuts to the host asking; looser framing for his question"
+  },
+  {
+   "at": "That's like a Hollywood",
+   "zoom": 1.25,
+   "why": "close on the host's disbelief for the button line"
+  }
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "technique": "hook_pill",
+   "from": "I always love to study",
+   "to": "on the platform.",
+   "lead": -0.15,
+   "lag": 0.1,
+   "params": {
+    "text": "$99 a month. Now 6 million a year.",
+    "y": 1150
+   },
+   "purpose": "states the gap between the two spoken figures in frame 1; the clip pays it off with the deal and the founder's reaction",
+   "confidence": 0.8,
+   "sfx": [
+    {
+     "at": "start",
+     "file": "assets-poc/sfx-cc0/pop/fs-824189-pop-in-sfx.ogg",
+     "gain_db": -20
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "technique": "band",
+   "from": "$99 a month,",
+   "to": "$99 a month.",
+   "lead": -0.2,
+   "lag": 0.3,
+   "params": {
+    "value": 99,
+    "from": 0,
+    "prefix": "$",
+    "sub": "a month",
+    "kicker": "Six months ago",
+    "enter": "wipe"
+   },
+   "purpose": "the tiny starting point becomes the image: counter lands on the spoken $99 and holds through the repetition",
+   "confidence": 0.8,
+   "sfx": [
+    {
+     "at": "start",
+     "file": "assets-poc/sfx-cc0/whoosh/fs-127197-fast-simple-chop-5-aif.ogg",
+     "gain_db": -18
+    }
+   ]
+  },
+  {
+   "id": "D3",
+   "technique": "band",
+   "from": "deal over 6 million.",
+   "to": "a year, right?",
+   "lead": -0.2,
+   "lag": 0.1,
+   "params": {
+    "value": 6,
+    "from": 0,
+    "suffix": " million",
+    "sub": "a year",
+    "kicker": "Deal signed",
+    "enter": "wipe"
+   },
+   "purpose": "the turn: counter lands on the spoken 6 million and holds through both repetitions ending on 'a year'; also carries the stretch where the source camera is on the wide two-shot",
+   "confidence": 0.8,
+   "sfx": [
+    {
+     "at": "start",
+     "file": "assets-poc/sfx-cc0/whoosh/fs-127197-fast-simple-chop-5-aif.ogg",
+     "gain_db": -18
+    }
+   ]
+  },
+  {
+   "id": "D4",
+   "technique": "band",
+   "from": "this level of acceleration",
+   "to": "is something which",
+   "lead": -0.2,
+   "lag": 0.2,
+   "params": {
+    "kicker": "In six months",
+    "items": [
+     {
+      "text": "$99 a month",
+      "at": "this level"
+     },
+     {
+      "text": "6 million a year",
+      "at": "of acceleration",
+      "accent": true
+     }
+    ],
+    "enter": "crossfade"
+   },
+   "purpose": "shows what 'this level of acceleration' refers to: the two spoken figures side by side; resolves before 'mind blowing to me' so his reaction plays clean",
+   "confidence": 0.65,
+   "sfx": [
+    {
+     "at": "start",
+     "file": "assets-poc/sfx-cc0/tick/fs528561.ogg",
+     "gain_db": -20
+    }
+   ]
+  }
+ ],
+ "audio": {
+  "music": {
+   "file": "assets-poc/music/slow-it-down-instrumental.m4a",
+   "gain_db": -7,
+   "offset_s": 17.5,
+   "fade_in": 0.4,
+   "fade_out": 1.2,
+   "duck_threshold": 0.03,
+   "duck_ratio": 3,
+   "duck_release_ms": 350,
+   "track_id": "slow-it-down"
+  },
+  "lufs": -14.0
+ },
+ "story": {
+  "promise": "One Higgsfield customer went from a $99-a-month subscription to a deal over 6 million a year in six months.",
+  "type": "numbers/facts (business insight told as one customer story)",
+  "approach": "Make the numbers the image: speaker-led close framing, a band counter landing on $99 a month, a second band counter landing on 6 million (a year), then a two-tile band juxtaposing both spoken figures on 'this level of acceleration'; the founder's 'mind blowing' and the host's disbelief play on faces. No photos: no candidate was fetched (rate-limited) and the Hollywood line is an analogy, so nothing generic is inserted.",
+  "payoff_line": "And now we just signed a deal over 6 million. 6 million. 6 million a year, right?"
+ },
+ "self_check": [
+  "first 3 s: starts on a self-contained sentence about his largest customers, close framing, hook pill states the $99 -> 6 million a year gap (both spoken)",
+  "every visual tied to words: D2 counter lands on spoken $99, D3 on spoken 6 million (a year), D4 juxtaposes those same spoken figures on 'this level of acceleration'; no invented numbers",
+  "no generic imagery: no photos used; both needs had zero candidates and fell back to speaker",
+  "speaker presence: speaker visible the whole clip; bands live in the lower frame",
+  "camera: source shot 3 (close on Alex) covers 1004.5-1022.1; shot 4 (1022.1-1033.3) is a wide two-shot of both men while Alex announces the deal and reacts - kept deliberately as the host's listening reaction that sets up his 'Dude' question, with the D3 and D4 number bands carrying the content below and a close reframe at 'So yeah'; shot 5 shows the host while the host speaks (correct); the clip ends at 1038.98 before shot 7 where the camera is on the host while Alex talks",
+  "pace: changes at ~0, 4.7, 10.3, 14.6, 14.9, 17.6, 18.3, 21.5, 22.3, 25.8, 28.9, 31.8 s (clip time, before tightening); 'mind blowing to me' breathes on his face",
+  "sfx: 4 cues on visible entrances only, none over a key word; music bed -7 dB, groove arrives as the customer story starts"
+ ],
+ "_prefs": {
+  "music_when_campaign_silent": "preview_with_label",
+  "learn_promotion_min_clips": 3
+ }
+}

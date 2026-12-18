@@ -50,8 +50,8 @@ def job_section(job: str, title: str, out: Path) -> str:
         st = b["audio"].get("stems") or {}
         why = h["why"]
         label = {"director": "director's edit", "critic": "after the automated critic's fixes", "owner_revision": "owner revision: " + why.get("request", ""),
-                 "owner_rollback": f"rollback to {why.get('to')}"}.get(why.get("by"), why.get("by"))
-        parts.append(f'<div class="card"><b>{E(job)} {v}</b> <span class="muted">({E(label)})</span><video src="{dst}" controls preload="metadata"></video>'
+                 "owner_rollback": f"rollback to {why.get('to')}", "engine_update": "re-rendered with engine fixes, same plan"}.get(why.get("by"), why.get("by"))
+        parts.append(f'<div class="card"><b>{E(job)} {v}</b> <span class="muted">({E(label)})</span><video src="{dst}#t=0.6" controls preload="metadata"></video>'
                      f'<ul><li>{q["probe"]["duration_s"]} s · {q["loudness"]["integrated_lufs"]} LUFS · TP {q["loudness"]["true_peak_dbfs"]} dBTP</li>'
                      f'<li>dialogue vs music+SFX margin: {st.get("dialogue_minus_background_lu")} LU · music {"yes" if b["audio"]["music"] else "no"} · {b["audio"]["sfx_events"]} SFX</li>'
                      f'<li>QA: <span class="{"ok" if q["passed"] else "bad"}">{"all checks pass" if q["passed"] else "FAILED " + ", ".join(k for k, x in q["checks"].items() if not x)}</span></li>'
@@ -59,7 +59,7 @@ def job_section(job: str, title: str, out: Path) -> str:
         if why.get("diff"):
             d = why["diff"]
             parts.append(f'<div class="muted">changed: {E(", ".join(d["changed_decisions"] + d["changed_parts"]) or "-")} · removed: {E(", ".join(d["removed_decisions"]) or "-")} · '
-                         f'unchanged decisions: {len(d["unchanged_decisions"])} · music kept: {d["music_kept"]}</div>')
+                         f'unchanged decisions: {len(d["unchanged_decisions"])} · music unchanged: {d.get("music_unchanged", d.get("music_kept"))} · music present: {d.get("music_present", True)}</div>')
         parts.append(f'<div class="muted">sha256 <code>{sha(out / dst)}</code></div></div>')
     parts.append("</div>")
     # images: chosen and rejected
@@ -92,6 +92,21 @@ def job_section(job: str, title: str, out: Path) -> str:
         parts.append(f"<h3>Automated critic (on {E(hist[0]['version'])}): verdict {E(critic.get('verdict', ''))}</h3><p>scores: "
                      + " · ".join(f"{E(k)} {v}" for k, v in sc.items()) + f"</p><p class='muted'>{E(critic.get('notes', ''))}</p><ul>"
                      + "".join(f"<li>{p.get('t')} s {E(str(p.get('decision') or ''))} [{E(p.get('severity', ''))}]: {E(p.get('what', ''))}</li>" for p in critic.get("problems", [])) + "</ul>")
+    revs = sorted(jd.glob("revisions/r*/result.json"), key=lambda p: int(p.parent.name[1:]))
+    if revs:
+        parts.append("<h3>Natural-language revisions (owner-style requests)</h3><table><tr><th>request</th><th>interpreter</th><th>ops</th><th>outcome</th></tr>")
+        for rp in revs:
+            res = rd(rp)
+            req = rd(rp.parent / "request.json")
+            if res.get("no_change"):
+                out = "no change: " + (res.get("explanation") or "")
+            else:
+                d = res["diff"]
+                out = (f"{res['new_version']}: changed {', '.join(d['changed_decisions'] + d['changed_parts']) or '-'}; "
+                       f"unchanged {', '.join(d['unchanged_decisions'])}; music present {d.get('music_present', True)}")
+            parts.append(f"<tr><td>{E(req['text'])}{(' (at ' + str(req['at_s']) + ' s)') if req.get('at_s') else ''}</td><td>{E(res['interpreter'])}</td>"
+                         f"<td><code>{E(json.dumps(res['ops']))}</code></td><td>{E(out)}</td></tr>")
+        parts.append("</table>")
     return "".join(parts)
 
 
@@ -116,7 +131,19 @@ Nobody hand-authored a clip-specific plan. A, B and C stay unchanged on <a href=
 <div class="warn" style="margin-top:12px">Before posting anything: music is the owner's Meta Sound Collection track (Instagram/Facebook only),
 and both briefs are silent on music. Licensed stock and Commons photos are not "campaign footage": an open question for Serhant. CC BY images
 need attribution in the caption.</div>"""
-    body = [job_section("D", "Version D: P03 (Serhant), combining B's flow with C's composition", out),
+    finals = {}
+    for j in ("D", "G1", "G2", "G3"):
+        hist = rd(AUTO / j / "history.json")
+        auto_v = [h for h in hist if h["why"].get("by") in ("director", "critic", "engine_update")][-1]["version"]
+        finals[j] = auto_v
+    watch = ("<h2>Watch these first</h2><ul>"
+             f"<li><b>Version D</b> (P03, automated): <a href='D-{finals['D']}.mp4'>D-{finals['D']}.mp4</a>, then the revision demos D-v4 to D-v6 below</li>"
+             f"<li><b>G1</b> personal story / advice (Serhant): <a href='G1-{finals['G1']}.mp4'>G1-{finals['G1']}.mp4</a></li>"
+             f"<li><b>G2</b> business insight (Higgsfield): <a href='G2-{finals['G2']}.mp4'>G2-{finals['G2']}.mp4</a></li>"
+             f"<li><b>G3</b> numbers (Higgsfield): <a href='G3-{finals['G3']}.mp4'>G3-{finals['G3']}.mp4</a></li></ul>"
+             "<p class='muted'>Earlier versions in each section show the pipeline at work: the director's first render (v1), the automated critic's fixes, and engine "
+             "fixes the critics' findings led to. Every version is immutable; nothing was deleted.</p>")
+    body = [watch, job_section("D", "Version D: P03 (Serhant), combining B's flow with C's composition", out),
             job_section("G1", "Generalization 1: personal story / advice (Serhant, P05 segment)", out),
             job_section("G2", "Generalization 2: business insight (Higgsfield: searching for product-market fit)", out),
             job_section("G3", "Generalization 3: numbers (Higgsfield: $99 a month to $6M a year)", out)]

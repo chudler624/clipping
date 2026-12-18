@@ -1,0 +1,30 @@
+{
+ "shots": [
+  {
+   "shot": 1,
+   "src_t0": 2929.94,
+   "src_t1": 2974.34,
+   "dur_s": 44.4
+  },
+  {
+   "shot": 2,
+   "src_t0": 2974.34,
+   "src_t1": 2981.75,
+   "dur_s": 7.41
+  }
+ ],
+ "sheet": "runs-poc/auto/G1/source_shots.jpg",
+ "speaker_turns": [
+  {
+   "src_t0": 2872.11,
+   "src_t1": 2974.01,
+   "speaker": "S1"
+  },
+  {
+   "src_t0": 2974.01,
+   "src_t1": 2993.57,
+   "speaker": "S2"
+  }
+ ],
+ "note": "Thumbnails show what the source camera shows. The plate follows the face IN SHOT: if the camera is on the other person while the speaker talks, the clip shows that person. Cover such stretches with a visual, end/start the clip elsewhere, or keep it deliberately (a reaction). Speaker labels come from automatic diarization (may be wrong)."
+}

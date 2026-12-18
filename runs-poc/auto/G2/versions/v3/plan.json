@@ -1,0 +1,272 @@
+{
+ "contract": "creative-plan/2",
+ "id": "G2-PMF-v3",
+ "title": "Higgsfield's CEO admits there was no product market fit at launch: $10 million of a $16 million seed burned, one attempt left, and he blames himself for chasing hype instead of building a good product.",
+ "author": {
+  "by": "claude",
+  "runner": "session",
+  "prompt_version": "creative-director/1.0.0"
+ },
+ "source": {
+  "path": "C:/dev/clipping-biz/campaigns/higgsfield-20vc/source/higgsfield-mashrabov-4k.mp4",
+  "transcript": "C:/dev/clipping-biz/runs/bench-creative-v1/armA/ep/transcript.json",
+  "start": 560.43,
+  "end": 640.32
+ },
+ "campaign": {
+  "key": "higgsfield-20vc",
+  "platform": "Instagram",
+  "music_rule": "not_stated",
+  "watermark": {
+   "file": "C:/dev/clipping-biz/campaigns/higgsfield-20vc/watermarks/original/20vc-podcast-higgsfield-black.png",
+   "w": 300,
+   "y": 1094
+  },
+  "disclosure": {
+   "text": "#ad · paid promotion",
+   "y": 1148,
+   "seconds": 3.0
+  }
+ },
+ "layout": "full",
+ "limits": {
+  "max_fullscreen_share": 0.3,
+  "max_split_share": 0.45,
+  "max_duration_s": 60
+ },
+ "edl": {
+  "range": {
+   "from": "Did we have immediate",
+   "to": "a good product."
+  },
+  "max_gap": 0.3,
+  "pad": 0.08,
+  "keep_pauses": [
+   {
+    "after": "No.",
+    "max": 0.5
+   },
+   {
+    "after": "left.",
+    "max": 0.6
+   }
+  ]
+ },
+ "style": {
+  "captions": {
+   "y": 945,
+   "size": 80,
+   "italic": true,
+   "upper": false,
+   "max_words": 2,
+   "max_chars": 16,
+   "kw_color": "#FFD21F",
+   "keywords": [
+    "product market fit?",
+    "No.",
+    "year",
+    "$10 million",
+    "$16 million",
+    "seed",
+    "one attempt",
+    "responsible",
+    "wrong things.",
+    "reality",
+    "hype",
+    "narrative,",
+    "attention,",
+    "good product."
+   ],
+   "fixes": {
+    "hicksfield": "Higgsfield",
+    "higgs field": "Higgsfield",
+    "hixfield": "Higgsfield",
+    "higgsfeld": "Higgsfield",
+    "20 vc": "20VC",
+    "twenty vc": "20VC",
+    "open ai": "OpenAI"
+   }
+  },
+  "gradient": {
+   "y0": 760,
+   "y1": 1920,
+   "alpha": 0.4
+  }
+ },
+ "framing": [
+  {
+   "at": "start",
+   "zoom": 1.1,
+   "why": "opening question plays on the source wide shot for ~2 s under the hook pill; base framing"
+  },
+  {
+   "at": "So we felt",
+   "zoom": 1.22,
+   "why": "tension peak 'one attempt left' lands close on his face after the money band resolves"
+  },
+  {
+   "at": "And frankly,",
+   "zoom": 1.1,
+   "why": "source cuts to the wide two-shot for the turn; return to base framing, the kinetic key line carries the stretch"
+  },
+  {
+   "at": "I was so much",
+   "zoom": 1.2,
+   "why": "close framing as the payoff begins on his face (source close-up returns)"
+  },
+  {
+   "at": "like everything instead",
+   "zoom": 1.28,
+   "why": "hides the 1.8 s pause cut and lands the payoff contrast tight"
+  },
+  {
+   "at": "search of a",
+   "zoom": 1.2
+  }
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "technique": "hook_pill",
+   "from": "Did we have",
+   "to": "we spent",
+   "lead": -0.15,
+   "lag": 0.1,
+   "params": {
+    "text": "$10 million burned. One attempt left.",
+    "y": 1140
+   },
+   "asset_level": 5,
+   "purpose": "Frame 1 states the concrete stake (money and a last chance) built only from spoken words; paid off by the counter band and 'one attempt left'. Also gives the ~2 s source wide two-shot under the opening question a clear focus.",
+   "confidence": 0.8,
+   "sfx": [
+    {
+     "at": "start",
+     "file": "assets-poc/sfx-cc0/pop/fs-824189-pop-in-sfx.ogg",
+     "gain_db": -18
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "technique": "band",
+   "from": "burned more than",
+   "to": "seed fundraising.",
+   "lead": -0.2,
+   "lag": 0.4,
+   "params": {
+    "value": 10,
+    "from": 0,
+    "prefix": "$",
+    "suffix": "M",
+    "sub": "burned out of $16M raised",
+    "kicker": "SEED FUNDRAISING",
+    "enter": "wipe"
+   },
+   "asset_level": 5,
+   "relevance": "counter lands on the spoken $10 million; sub line carries the spoken $16 million raised; no figure beyond the spoken ones",
+   "purpose": "Make the money the image: evidence of how close they were to running out (N2 fallback graphic, no photo).",
+   "confidence": 0.75,
+   "sfx": [
+    {
+     "at": "start",
+     "file": "assets-poc/sfx-cc0/whoosh/fs-127197-fast-simple-chop-5-aif.ogg",
+     "gain_db": -18
+    }
+   ],
+   "fallback": {
+    "technique": "skip",
+    "why": "stay on speaker; captions carry the numbers in yellow"
+   }
+  },
+  {
+   "id": "D3",
+   "technique": "kinetic",
+   "from": "I am responsible",
+   "to": "because",
+   "lead": -0.15,
+   "lag": 0.3,
+   "params": {
+    "text": "I am responsible",
+    "accent": [
+     2
+    ],
+    "y": 1160,
+    "size": 96
+   },
+   "asset_level": 5,
+   "purpose": "The turn of the story as the one kinetic key line. The source camera is on the wide two-shot (host listening, chin in hand) for this stretch; kept deliberately as a listening beat and the kinetic line keeps the focus on his admission.",
+   "confidence": 0.65
+  },
+  {
+   "id": "D4",
+   "technique": "band",
+   "from": "what's hype today,",
+   "to": "things really,",
+   "lead": -0.2,
+   "lag": 0.3,
+   "params": {
+    "kicker": "OPTIMIZING FOR",
+    "items": [
+     {
+      "text": "Hype",
+      "at": "hype"
+     },
+     {
+      "text": "Narrative",
+      "at": "narrative,"
+     },
+     {
+      "text": "Attention",
+      "at": "attention,"
+     }
+    ],
+    "enter": "wipe"
+   },
+   "asset_level": 5,
+   "relevance": "tiles appear on the three things he names as what he optimized for",
+   "purpose": "Structure the payoff list; covers the source cut to the wide two-shot (from 'how we can hijack') so the stretch has one element in focus while the host listens.",
+   "confidence": 0.7,
+   "sfx": [
+    {
+     "at": "start",
+     "file": "assets-poc/sfx-cc0/whoosh/fs-127197-fast-simple-chop-5-aif.ogg",
+     "gain_db": -20
+    }
+   ]
+  }
+ ],
+ "audio": {
+  "music": {
+   "file": "assets-poc/music/slow-it-down-instrumental.m4a",
+   "gain_db": -4,
+   "offset_s": 14.0,
+   "fade_in": 0.4,
+   "fade_out": 1.2,
+   "duck_threshold": 0.03,
+   "duck_ratio": 3,
+   "duck_release_ms": 350,
+   "track_id": "slow-it-down"
+  },
+  "lufs": -14.0
+ },
+ "story": {
+  "promise": "Higgsfield's CEO admits there was no product market fit at launch: $10 million of a $16 million seed burned, one attempt left, and he blames himself for chasing hype instead of building a good product.",
+  "type": "personal story (founder confession) carried by numbers",
+  "approach": "Intimate confession with the money as the spine. Hook pill over the flat 'No.'; a full-width counter band makes $10M of $16M the image; the confession stays on the speaker with eased punch-ins on sentence boundaries; one kinetic key line and one list band carry the two stretches where the source camera cuts to the wide two-shot. No photo b-roll: no candidate images were returned, and generic imagery would break the owner's must-rule.",
+  "payoff_line": "I was so much optimizing for what's hype today, what's the right narrative, how we can hijack the attention ... instead of building a good product."
+ },
+ "self_check": [
+  "first 3 s: hook pill states the stake ($10M burned, one attempt left) over 'Did we have immediate product market fit? No.'",
+  "every visual tied to words: counter lands on spoken $10 million with spoken $16 million; kinetic uses his exact words; list tiles land on hype/narrative/attention",
+  "no generic imagery: no photo b-roll at all; both needs fell back (no candidates)",
+  "speaker presence: no inserts or splits; speaker always on screen",
+  "wrong-person camera: source wide two-shot at start (~2 s, under hook pill), at 'And frankly ... I think' (~5.5 s after tightening, kept as a listening beat with the kinetic 'I am responsible'), and from 'how we can hijack' to the end (~5 s, list band then tight punch-in on the payoff)",
+  "music: subtle ducked bed, groove arrives near the money beat; not cleared for submission (preview only)",
+  "sfx: 3 soft events on visible entrances, none on the confession or payoff"
+ ],
+ "_prefs": {
+  "music_when_campaign_silent": "preview_with_label",
+  "learn_promotion_min_clips": 3
+ }
+}

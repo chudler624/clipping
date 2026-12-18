@@ -1,0 +1,16 @@
+{
+ "contract": "revise/1",
+ "interpretation": "Soften the entry of the Times Square COVID insert (D2): replace the zoom-in entrance with a longer crossfade so the photo dissolves in over the speaker instead of punching in.",
+ "targets": ["D2"],
+ "assumptions": [
+  "'The Times Square photo' is D2 (the only Times Square image, 12.19-14.23 s).",
+  "'Transition into' means the entrance only; the existing crossfade exit is left as is.",
+  "Entry lengthened from the 0.38 s default to 0.6 s; the whoosh SFX on the cut is kept since only the visual transition was mentioned."
+ ],
+ "patch": [
+  {"op": "set_param", "id": "D2", "key": "enter", "value": "crossfade"},
+  {"op": "set_param", "id": "D2", "key": "ein", "value": 0.6}
+ ],
+ "kept": "Photo, timing, Ken Burns, doc caption, exit transition and SFX of D2; all other decisions (D1, D3, D4, D5), framing, music, captions, headline and style unchanged.",
+ "needs_search": null
+}

@@ -1,0 +1,26 @@
+[
+ {
+  "need_id": "N1",
+  "subject": "Higgsfield AI platform (official product interface or company logo/wordmark)",
+  "level_target": 2,
+  "sheet": null,
+  "candidates": [],
+  "source_errors": [
+   "openverse: HTTP Error 429: Too Many Requests",
+   "openverse: HTTP Error 429: Too Many Requests",
+   "openverse: HTTP Error 429: Too Many Requests"
+  ]
+ },
+ {
+  "need_id": "N2",
+  "subject": "Hollywood sign, Los Angeles (exact place named in the analogy)",
+  "level_target": 4,
+  "sheet": null,
+  "candidates": [],
+  "source_errors": [
+   "openverse: HTTP Error 429: Too Many Requests",
+   "openverse: HTTP Error 429: Too Many Requests",
+   "openverse: HTTP Error 429: Too Many Requests"
+  ]
+ }
+]

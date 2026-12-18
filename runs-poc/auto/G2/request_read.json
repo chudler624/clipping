@@ -1,0 +1,711 @@
+{
+ "stage": "read",
+ "prompt_version": "creative-director/1.0.0",
+ "segment": {
+  "clip": "G2-PMF",
+  "speaker": "Alex Mashrabov (Higgsfield co-founder and CEO, guest); host Harry Stebbings (20VC)",
+  "sentences": [
+   {
+    "k": 133,
+    "t0": 560.48,
+    "t1": 568.08,
+    "text": "amazing media for social media. But it wasn't a hit from day one. And I spoke to Amy at Menlo,"
+   },
+   {
+    "k": 134,
+    "t0": 568.08,
+    "t1": 573.1,
+    "text": "who mentioned a couple of pivots before and the meandering that we had."
+   },
+   {
+    "k": 135,
+    "t0": 573.64,
+    "t1": 575.64,
+    "text": "So what happened when we launched?"
+   },
+   {
+    "k": 136,
+    "t0": 575.82,
+    "t1": 577.4,
+    "text": "Did we have immediate product market fit?"
+   },
+   {
+    "k": 137,
+    "t0": 577.72,
+    "t1": 578.4,
+    "text": "No."
+   },
+   {
+    "k": 138,
+    "t0": 578.7,
+    "t1": 585.62,
+    "text": "Actually, we spent more than a year in a search of a product which could work."
+   },
+   {
+    "k": 139,
+    "t0": 586.22,
+    "t1": 593.3,
+    "text": "We burned more than $10 million out of $16 million raised in seed fundraising."
+   },
+   {
+    "k": 140,
+    "t0": 593.72,
+    "t1": 596.88,
+    "text": "So we felt we have just one attempt left."
+   },
+   {
+    "k": 141,
+    "t0": 596.88,
+    "t1": 606.84,
+    "text": "And frankly, I feel I am responsible because I was focusing on the wrong things. I think I just"
+   },
+   {
+    "k": 142,
+    "t0": 607.44,
+    "t1": 613.82,
+    "text": "lost the touch with reality back then. I was so much optimizing for what's hype today,"
+   },
+   {
+    "k": 143,
+    "t0": 614.44,
+    "t1": 618.78,
+    "text": "what's the right narrative, how we can hijack the attention, all these things really,"
+   },
+   {
+    "k": 144,
+    "t0": 620.22,
+    "t1": 626.22,
+    "text": "like everything instead of building a good product. So when we had less than 6 million"
+   },
+   {
+    "k": 145,
+    "t0": 626.22,
+    "t1": 630.98,
+    "text": "left i guess it was slightly less than five actually i realized that the only thing which"
+   },
+   {
+    "k": 146,
+    "t0": 630.98,
+    "t1": 640.02,
+    "text": "we can be focused on is to lean into the product plg and just finally set belief that the best"
+   }
+  ],
+  "words": [
+   "amazing@560.48",
+   "media@560.90",
+   "for@561.20",
+   "social@561.36",
+   "media.@561.68",
+   "But@563.30",
+   "it@563.74",
+   "wasn't@563.86",
+   "a@564.24",
+   "hit@564.40",
+   "from@564.62",
+   "day@564.86",
+   "one.@565.04",
+   "And@565.98",
+   "I@566.42",
+   "spoke@566.50",
+   "to@566.68",
+   "Amy@566.84",
+   "at@567.24",
+   "Menlo,@567.68",
+   "who@568.08",
+   "mentioned@568.58",
+   "a@568.98",
+   "couple@569.54",
+   "of@569.82",
+   "pivots@569.98",
+   "before@570.38",
+   "and@570.80",
+   "the@571.20",
+   "meandering@571.64",
+   "that@572.46",
+   "we@572.66",
+   "had.@572.78",
+   "So@573.64",
+   "what@574.32",
+   "happened@574.56",
+   "when@574.90",
+   "we@575.10",
+   "launched?@575.24",
+   "Did@575.82",
+   "we@575.90",
+   "have@576.02",
+   "immediate@576.20",
+   "product@576.54",
+   "market@576.80",
+   "fit?@577.14",
+   "No.@577.72",
+   "Actually,@578.70",
+   "we@579.12",
+   "spent@579.46",
+   "more@579.92",
+   "than@581.58",
+   "a@581.78",
+   "year@581.98",
+   "in@582.44",
+   "a@583.18",
+   "search@583.30",
+   "of@583.68",
+   "a@584.10",
+   "product@584.28",
+   "which@584.60",
+   "could@584.86",
+   "work.@585.14",
+   "We@586.22",
+   "burned@586.90",
+   "more@587.40",
+   "than@587.80",
+   "$10@588.06",
+   "million@588.46",
+   "out@588.94",
+   "of@589.46",
+   "$16@589.72",
+   "million@590.22",
+   "raised@590.78",
+   "in@591.62",
+   "seed@591.98",
+   "fundraising.@592.38",
+   "So@593.72",
+   "we@594.40",
+   "felt@594.72",
+   "we@595.12",
+   "have@595.38",
+   "just@595.56",
+   "one@595.88",
+   "attempt@596.18",
+   "left.@596.56",
+   "And@596.88",
+   "frankly,@599.06",
+   "I@599.82",
+   "feel@600.06",
+   "I@600.60",
+   "am@601.42",
+   "responsible@601.66",
+   "because@602.20",
+   "I@602.66",
+   "was@602.96",
+   "focusing@603.24",
+   "on@603.72",
+   "the@604.02",
+   "wrong@604.12",
+   "things.@604.24",
+   "I@604.96",
+   "think@605.24",
+   "I@605.56",
+   "just@606.58",
+   "lost@607.44",
+   "the@608.04",
+   "touch@608.28",
+   "with@608.56",
+   "reality@608.80",
+   "back@609.24",
+   "then.@609.54",
+   "I@610.08",
+   "was@610.54",
+   "so@610.78",
+   "much@611.00",
+   "optimizing@611.26",
+   "for@611.66",
+   "what's@612.40",
+   "hype@613.16",
+   "today,@613.46",
+   "what's@614.44",
+   "the@614.92",
+   "right@615.02",
+   "narrative,@615.24",
+   "how@616.14",
+   "we@616.24",
+   "can@616.40",
+   "hijack@616.56",
+   "the@617.06",
+   "attention,@617.20",
+   "all@617.78",
+   "these@617.92",
+   "things@618.14",
+   "really,@618.42",
+   "like@620.22",
+   "everything@620.82",
+   "instead@621.28",
+   "of@621.62",
+   "building@621.92",
+   "a@622.30",
+   "good@622.46",
+   "product.@622.60",
+   "So@623.18",
+   "when@623.74",
+   "we@624.18",
+   "had@624.34",
+   "less@624.68",
+   "than@625.26",
+   "6@625.60",
+   "million@625.94",
+   "left@626.22",
+   "i@626.52",
+   "guess@626.72",
+   "it@626.90",
+   "was@627.00",
+   "slightly@627.12",
+   "less@627.36",
+   "than@627.68",
+   "five@627.82",
+   "actually@628.06",
+   "i@628.48",
+   "realized@629.22",
+   "that@629.58",
+   "the@629.98",
+   "only@630.16",
+   "thing@630.48",
+   "which@630.76",
+   "we@630.98",
+   "can@631.10",
+   "be@631.26",
+   "focused@631.40",
+   "on@631.80",
+   "is@632.18",
+   "to@632.96",
+   "lean@633.28",
+   "into@633.70",
+   "the@634.22",
+   "product@634.48",
+   "plg@634.98",
+   "and@635.70",
+   "just@636.56",
+   "finally@636.72",
+   "set@637.26",
+   "belief@638.20",
+   "that@638.98",
+   "the@639.46",
+   "best@639.74",
+   "product@640.02"
+  ],
+  "duration_s_before_tightening": 79.89
+ },
+ "campaign": {
+  "key": "higgsfield-20vc",
+  "name": "Higgsfield x 20VC (Clip Farm) / Content Rewards",
+  "platform": "Instagram",
+  "rules": [
+   "Original, short, accurate captions; no clickbait; no claim that the speaker endorses a product",
+   "Watermark required (official Higgsfield AI / 20VC Podcast mark)",
+   "Brief lists no audio rule"
+  ],
+  "music_rule": "not_stated",
+  "duration_s": [
+   30,
+   60
+  ],
+  "music_allowed": true,
+  "glossary": {
+   "Higgsfield": [
+    "Hicksfield",
+    "Higgs field",
+    "Hixfield",
+    "Higgsfeld"
+   ],
+   "20VC": [
+    "20 VC",
+    "Twenty VC"
+   ],
+   "OpenAI": [
+    "Open AI"
+   ]
+  }
+ },
+ "preferences": [
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Keep the narrative flow and pacing of Version B: a visible change roughly every 2-4 s, each tied to the words, with room for key lines to breathe."
+  },
+  {
+   "scope": "global",
+   "strength": "avoid",
+   "rule": "Avoid small boxed/square images that pop onto the screen; visuals must feel part of the composition (full-screen inserts, split panels, full-width bands, layered compositions)."
+  },
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Use the top/bottom split composition (speaker top, full-width visual bottom) when a concrete subject deserves sustained attention while he keeps talking; it is a technique, not a template for the whole clip."
+  },
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Where campaign rules and the track licence allow, use a subtle background music bed ducked under the dialogue (about 11-13 LU under the voice); dialogue must stay clearly intelligible."
+  },
+  {
+   "scope": "global",
+   "strength": "must",
+   "rule": "B-roll must show what is being said (hierarchy: exact subject > exact person/company/product/property/place > exact event > strongly relevant context > graphic > stay on the speaker). Never insert generic imagery just to change the picture."
+  },
+  {
+   "scope": "global",
+   "strength": "never",
+   "rule": "Never present generic imagery in a way that implies it depicts a specific property, person or event it does not show."
+  },
+  {
+   "scope": "global",
+   "strength": "prefer",
+   "rule": "Transitions smooth and intentional; the speaker reframes with an eased move when a panel enters or leaves, never a snap."
+  },
+  {
+   "scope": "global",
+   "strength": "must",
+   "rule": "Sound effects only on visible events, synchronized, never overwhelming; some cuts stay silent."
+  },
+  {
+   "scope": "global",
+   "strength": "must",
+   "rule": "A revision changes only what was asked; music, captions, headline and unrelated decisions stay intact unless explicitly requested."
+  }
+ ],
+ "profile": {
+  "contract": "editing-profile/1",
+  "id": "higgsfield-20vc-campaign-examples",
+  "sources": [
+   "campaigns/higgsfield-20vc/examples/01-google-and-openai.mp4",
+   "02-30000-on-ai.mp4",
+   "03-europe-beyond-ai-models.mp4",
+   "04-my-parents-sacrificed-everything.mp4"
+  ],
+  "provenance": "Official campaign example edits supplied by the Higgsfield x 20VC campaign (Content Rewards). Used to learn editing grammar only; no footage, graphics or branding copied.",
+  "method": {
+   "measured": "creative/refscan.py: histogram-based cut detection on the full frame and on each half separately, Haar faces per shot, ORB similarity transform per shot (zoom/pan), faster-whisper word timing, EBU R128 loudness, spectral-flux onsets, gap-vs-speech energy",
+   "observed": "Claude (Opus 5.5) inspected the shot contact sheets (one frame per detected shot, 54 frames in total), the timeline strips and spectrograms. Nobody listened to the audio."
+  },
+  "measured": {
+   "duration_s": [
+    47.6,
+    33.4,
+    74.3,
+    43.5
+   ],
+   "cuts_per_10s": [
+    3.15,
+    2.99,
+    2.69,
+    1.15
+   ],
+   "median_shot_s": [
+    2.1,
+    3.0,
+    3.38,
+    5.9
+   ],
+   "words_per_min": [
+    167.6,
+    174.2,
+    162.4,
+    189.1
+   ],
+   "integrated_lufs": [
+    -14.3,
+    -16.0,
+    -16.0,
+    -15.8
+   ],
+   "true_peak_dbfs": [
+    -0.9,
+    -6.5,
+    -6.6,
+    -6.9
+   ],
+   "stacked_lane_independence": [
+    0.235,
+    1.0,
+    0.75,
+    0.429
+   ],
+   "non_speech_onsets": "0-1 per clip (SFX are rare or absent)",
+   "music_bed": "no sustained tonal energy in word gaps on the spectrograms (INFERRED: dialogue-only or near-inaudible bed)"
+  },
+  "observed_grammar": {
+   "hook": "Red rounded pill headline, 3-6 words, sentence case, white bold, lower-middle of frame, visible ~0-5 s (refs 02, 03, 04). Ref 01 opens on a name lower-third instead.",
+   "captions": "1-2 words at a time, heavy bold (ref 01 upper-case, refs 02-04 italic sentence case), white with yellow for names, numbers and products; centred at 45-55% of frame height; soft shadow, no box.",
+   "camera": "Speaker always framed close; jump cuts alternate tighter/looser framings on sentence boundaries; reaction shots of the host inserted 0.3-1.7 s.",
+   "b_roll": {
+    "full_frame_cutaways": "ref 01: Times Square billboards, laptop with card, servers, code on screen; 0.3-5.6 s each, ~32% of runtime without a face",
+    "stacked_split": "ref 02: speaker top half, stock B-roll bottom half cut on its own rhythm (~3-6 s), captions on the seam",
+    "lower_half_cards": "refs 03/04: rounded cards over the speaker's torso: photo cards with a small upper-case label (ENERGY), logo cards (white), list cards (navy, yellow kicker, tiles added one by one as names are spoken), icon + stat cards (TOP 3; clock + 'Time is priceless')"
+   },
+   "motion": "Cards pop in with scale/slide; no flashy transitions between shots (hard cuts); slow zoom inside some shots (4 of 21 in ref 03).",
+   "density": "A visual change (cut, card, card update) every ~2-4 s; cards are on screen roughly 40-60% of the time in refs 03/04.",
+   "what_it_is_not": "No music-driven montage, no sound-effect bed, no transitions-as-decoration, no AI imagery."
+  },
+  "rules_for_the_director": [
+   "Every card must name or show something the speaker says within +-0.3 s.",
+   "Keep the face unobstructed; cards live below the chin.",
+   "Change something visible every 2-4 s; never more than ~5 s of unchanged frame.",
+   "Numbers and proper nouns get yellow in captions and, if they carry the story, a card.",
+   "Open with a stake headline unless the first spoken line is itself the hook."
+  ],
+  "limits": "Four examples from one campaign/channel; the grammar may be channel-specific. Retention effect of any element is unknown."
+ },
+ "techniques": {
+  "punch_in": {
+   "use": "Jump-cut reframing between medium and close framings on sentence boundaries; hides dead-air cuts; adds pace without graphics. Learned from references 01/03 (alternating tight/medium framings).",
+   "params": {
+    "zoom": "1.0 medium, 1.2-1.25 close, 1.4 extreme close for a reaction beat"
+   },
+   "constraints": [
+    "source must hold >= 1080 px width after crop (4K: zoom <= 1.8)",
+    "change only at a cut or sentence boundary"
+   ]
+  },
+  "hook_pill": {
+   "use": "Red rounded headline in the opening seconds stating the clip's stake in under 8 words. Seen in references 02/03/04 (0-5 s).",
+   "params": {
+    "y": "px top"
+   },
+   "constraints": [
+    "<= 8 words",
+    "grounded: every claim must be spoken in the clip",
+    "never over the face"
+   ]
+  },
+  "captions": {
+   "use": "Word-timed captions, 1-2 words per group, names and numbers in yellow (references 01-04).",
+   "params": {
+    "y": "centre px",
+    "size": "px",
+    "italic": "bool",
+    "upper": "bool",
+    "keywords": "list"
+   },
+   "constraints": [
+    "inside safe area 60-1020 px",
+    "never over the face box"
+   ]
+  },
+  "photo_card": {
+   "use": "Rounded photo card in the lower half with Ken Burns motion and a label; illustrates a concrete noun the speaker names (references 03/04).",
+   "params": {
+    "y": "px",
+    "h": "px",
+    "label": "<= 3 words",
+    "kb": "Ken Burns s0/s1/x0/x1/y0/y1"
+   },
+   "constraints": [
+    "one card at a time",
+    "label grounded in the words",
+    "owner 2026-12-17: small boxed photos that pop on read as disconnected; allowed only with params.deliberate_reason"
+   ]
+  },
+  "stamps": {
+   "use": "Kinetic stamp slammed on each repetition of a spoken word (visual metaphor for repetition); pairs with an impact SFX.",
+   "params": {
+    "items": "[{text, at, x, y, rot}]"
+   },
+   "constraints": [
+    "metaphor must match the words (e.g. 'selling' -> SOLD)",
+    "not over the face"
+   ]
+  },
+  "route_map": {
+   "use": "Two labelled pins and an animated arc between places the speaker names in sequence.",
+   "params": {
+    "a/b": "{label, x, y, at}"
+   },
+   "constraints": [
+    "only when the speaker actually connects the two places"
+   ]
+  },
+  "name_title": {
+   "use": "Who is speaking, for cold viewers (reference 01: name + role).",
+   "params": {
+    "y": "px"
+   },
+   "constraints": [
+    "role must be owner-verified before publication"
+   ]
+  },
+  "flash": {
+   "use": "Short white flash marking a time jump (cold open -> start).",
+   "params": {
+    "dur": "s",
+    "peak": "0-1"
+   },
+   "constraints": [
+    "<= 2 per clip"
+   ]
+  },
+  "sfx_accent": {
+   "use": "CC0 whoosh/pop/impact/tick aligned to a visual event; never on its own.",
+   "params": {
+    "gain_db": "relative to unity"
+   },
+   "constraints": [
+    "<= 1 per 3 s on average",
+    "never over a key word"
+   ]
+  },
+  "music_bed_ducked": {
+   "use": "Licensed bed under dialogue, sidechain-ducked, swelling in pauses.",
+   "params": {
+    "gain_db": "",
+    "duck_threshold": "",
+    "duck_ratio": ""
+   },
+   "constraints": [
+    "track licence must cover the destination platform",
+    "music never louder than speech"
+   ]
+  },
+  "split_panel": {
+   "use": "Animated top/bottom split: a full-width photo panel slides up into the bottom half while the speaker reframes smoothly into the top half (owner liked C's split composition; used when a concrete subject deserves sustained attention while he keeps talking). A technique, not a template.",
+   "params": {
+    "layered": "bool: blurred fill + sharp full photo for landscape images",
+    "doc": "{kicker,title} documentary caption grounded in metadata",
+    "enter/exit": "slide_up (default) | crossfade | wipe"
+   },
+   "constraints": [
+    "speaker reframe ramps 0.5 s starting ~0.28 s before the panel",
+    "captions move to the seam",
+    "no more than ~40% of the clip in split"
+   ]
+  },
+  "band": {
+   "use": "Full-width band with feathered edges across the lower frame: integrated stat (counter), list (tiles on spoken nouns), short text, or a wide photo strip. Replaces floating cards.",
+   "params": {
+    "value/from/prefix/suffix/sub": "stat",
+    "items": "[{text,at,accent}] list",
+    "text": "short line",
+    "photo": "optional background photo",
+    "kicker": "header",
+    "enter": "wipe|crossfade|slide_up"
+   },
+   "constraints": [
+    "numbers must equal the spoken figure",
+    "never a third restatement of the caption"
+   ]
+  },
+  "insert": {
+   "use": "Full-screen documentary insert of the exact subject/place/event, smooth transition (zoom/crossfade/slide/whip for a real topic change), optional layered composition and documentary caption; optional picture-in-picture of the speaker.",
+   "params": {
+    "layered": "bool",
+    "doc": "{kicker,title}",
+    "enter": "zoom|crossfade|slide_left|whip",
+    "exit": "crossfade|zoom|whip",
+    "pip": "{corner: top_left|top_right} speaker inset"
+   },
+   "constraints": [
+    "<= 30% of clip in total",
+    "speaker never absent > 3.5 s unless PiP",
+    "never during the payoff line"
+   ]
+  },
+  "kinetic": {
+   "use": "Kinetic text: words land one by one for an opening hook or one key line (grounded words only).",
+   "params": {
+    "text": "<= 8 words",
+    "accent": "indices of yellow words",
+    "y": "px",
+    "size": "px"
+   },
+   "constraints": [
+    "grounded",
+    "not over the face"
+   ]
+  }
+ },
+ "music_library": [
+  {
+   "track_id": "slow-it-down",
+   "file": "assets-poc/music/slow-it-down-instrumental.m4a",
+   "title": "Slow It Down (Instrumental)",
+   "artist": "Deuxhyun",
+   "licence": "Meta Sound Collection (Meta products only)",
+   "platform_scope": [
+    "Instagram",
+    "Facebook"
+   ],
+   "duration_s": 137.1,
+   "mood": "warm, laid-back, confident modern beat",
+   "sections": [
+    {
+     "t0": 0,
+     "t1": 22,
+     "energy": "quiet intro (~-32 dBFS)"
+    },
+    {
+     "t0": 22,
+     "t1": 137,
+     "energy": "full groove (~-15 dBFS)"
+    }
+   ],
+   "source": "owner-imported (app asset ast_dad2a44ae4)",
+   "allowed_here": true,
+   "why": "campaign silent on music; owner preference allows a labelled preview",
+   "publication_warning": "music not cleared for submission: the campaign brief does not state a music rule"
+  }
+ ],
+ "sfx_palette": [
+  {
+   "use": "soft whoosh: panel or insert moving in",
+   "file": "assets-poc/sfx-cc0/whoosh/fs-127197-fast-simple-chop-5-aif.ogg"
+  },
+  {
+   "use": "air whoosh (longer): full-screen insert / real spatial move",
+   "file": "assets-poc/sfx-cc0/kit/whoosh.ogg"
+  },
+  {
+   "use": "quick swipe: split panel slide",
+   "file": "assets-poc/sfx-cc0/transition/fs-702773-swipe-wav.ogg"
+  },
+  {
+   "use": "tick: list item or counter step",
+   "file": "assets-poc/sfx-cc0/tick/fs528561.ogg"
+  },
+  {
+   "use": "dry click: small UI-like landing",
+   "file": "assets-poc/sfx-cc0/click/kenney-interface-click-001.ogg"
+  },
+  {
+   "use": "warm confirmation tone: counter lands / check",
+   "file": "assets-poc/sfx-cc0/ding/fs-571513-soft-notifications-bell-ding-d.ogg"
+  },
+  {
+   "use": "soft low impact: turning point / reveal",
+   "file": "assets-poc/sfx-cc0/impact/kenney-impact-impactsoft-heavy-000.ogg"
+  },
+  {
+   "use": "stamp hit: stamps",
+   "file": "assets-poc/sfx-cc0/impact/kenney-impact-impactpunch-heavy-000.ogg"
+  },
+  {
+   "use": "short riser (2.5 s): build into a payoff, sparingly",
+   "file": "assets-poc/sfx-cc0/riser/fs-685256-riser-sound-effect-short-wav.ogg"
+  },
+  {
+   "use": "pop: hook pill entrance",
+   "file": "assets-poc/sfx-cc0/pop/fs-824189-pop-in-sfx.ogg"
+  }
+ ],
+ "layout": {
+  "canvas": [
+   1080,
+   1920
+  ],
+  "captions_default": {
+   "y": 945,
+   "size": 80
+  },
+  "split_seam_y": 960,
+  "lower_frame": [
+   1150,
+   1700
+  ],
+  "hook_y": [
+   1140,
+   1180
+  ],
+  "safe_x": [
+   60,
+   1020
+  ],
+  "platform_ui_bottom_from": 1700
+ },
+ "output": "response_read.json: {story:{promise,type,register,beats:[{from,to,beat}],payoff_line}, approach:{summary,why,split_use,music:{use,why}}, hook:{frame1,text,why}, needs:[{need_id,words,subject,level_target,queries,must_show,must_not_imply,fallback}]}"
+}

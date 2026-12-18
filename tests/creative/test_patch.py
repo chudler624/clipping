@@ -17,7 +17,7 @@ def test_replace_one_image_keeps_music_captions_headline_and_other_decisions():
     assert new["decisions"][1]["params"]["photo"] == "p2.jpg"
     assert new["audio"] == PLAN["audio"] and new["style"] == PLAN["style"]
     assert new["decisions"][0] == PLAN["decisions"][0] and new["decisions"][2] == PLAN["decisions"][2]
-    assert diff["changed_decisions"] == ["D2"] and diff["music_kept"] and diff["unchanged_decisions"] == ["D1", "D3"]
+    assert diff["changed_decisions"] == ["D2"] and diff["music_unchanged"] and diff["unchanged_decisions"] == ["D1", "D3"]
 
 
 def test_lower_music_touches_only_audio():
@@ -40,3 +40,14 @@ def test_original_plan_is_never_mutated():
     before = repr(PLAN)
     P.apply(PLAN, [{"op": "remove_music"}, {"op": "set_style", "key": "captions.y", "value": 900}])
     assert repr(PLAN) == before
+
+
+def test_learning_proposes_but_never_activates_and_ignores_single_clip_corrections():
+    from creative import prefs as PF
+    store = {"settings": {"learn_promotion_min_clips": 3}, "items": []}
+    one_clip = [{"type": "revision", "clip": "A", "kinds": ["remove_decision"], "request": "remove the graphic"}] * 5
+    assert PF.learn(store, one_clip) == []                       # many corrections on ONE clip never generalize
+    three = [{"type": "revision", "clip": c, "kinds": ["remove_decision"], "request": f"remove graphic ({c})"} for c in "ABC"]
+    new = PF.learn(store, three)
+    assert len(new) == 1 and new[0]["status"] == "proposed" and new[0]["scope"] == "global"
+    assert PF.resolve(store) == []                                # proposed is not active until the owner confirms

@@ -1,0 +1,28 @@
+{
+ "interpreter": "rules",
+ "ops": [
+  {
+   "op": "set_music",
+   "key": "target_margin_lu",
+   "value": 15.0
+  }
+ ],
+ "diff": {
+  "changed_decisions": [],
+  "removed_decisions": [],
+  "added_decisions": [],
+  "changed_parts": [
+   "audio"
+  ],
+  "unchanged_decisions": [
+   "D1",
+   "D2",
+   "D3",
+   "D4",
+   "D5"
+  ],
+  "music_kept": false,
+  "plan_sha256": "ad8fa9af1ee96675d5646170c196646a783da9800f5da5b5276ab83e1f09b885"
+ },
+ "new_version": "v4"
+}

@@ -1,0 +1,16 @@
+{
+ "contract": "critic/1",
+ "scores": {"hook": 3, "relevance": 4, "presentation": 4, "pacing": 4, "captions": 4, "audio": 4},
+ "problems": [
+  {"t": 0.0, "decision": "D1", "severity": "low", "what": "Frame 1 carries no hook text or caption; the red 'My best advice to anyone' pill only appears by ~0.25 s.", "evidence": "Strip D1 0.00s shows only the speaker, mic and the small '#ad - paid promotion' tag; the pill is present at 0.25s."},
+  {"t": 0.3, "decision": "D1", "severity": "low", "what": "The disclosure tag '#ad - paid promotion' is very small relative to the hook pill and captions; legible at full size but easy to miss.", "evidence": "Overview 0.30s / 2.79s: tiny dark tag under the watermark, far smaller than the caption line."},
+  {"t": 9.44, "decision": "D2", "severity": "low", "what": "The MSK panel is still fading out as D3 begins, so the two visuals briefly overlap in the handover.", "evidence": "Strip D3 9.44s still shows the Memorial Sloan Kettering sign panel in the lower half while 'You're in' is captioned."},
+  {"t": 18.06, "decision": "D4", "severity": "low", "what": "The D4 band sits empty (kicker 'FOR THREE YEARS' only) for ~0.5 s before the first tile lands on 'brokerage'.", "evidence": "Strip D4 18.06s: dark band with kicker and no tiles; 'Brokerage' appears by 20.18s."},
+  {"t": 24.6, "decision": null, "severity": "low", "what": "Under the 1.26 close framing the caption sits on his chin, just below the mouth, for a moment.", "evidence": "Strip D5 24.60s: 'tried.' rendered over the chin directly under the lips."},
+  {"t": 37.63, "decision": null, "severity": "low", "what": "The clip ends on the host (another person) while Ryan says the final word 'build.'; appears to be a brief source camera cut in the last ~0.3-0.5 s.", "evidence": "Overview 37.63s shows a different, dark-haired man in a grey sweater with the caption 'build.'."},
+  {"t": 26.75, "decision": null, "severity": "low", "what": "No overlays after D5 (26.75-37.93 s); only framing changes (zoom 1.12 at 26.65, 1.3 at 31.2) carry the payoff. Acceptable as the key line breathing, but it is the longest stretch without an overlay.", "evidence": "Overview 27.68-35.14s: speaker only with captions; face scale changes between 30.17s and 32.66s."}
+ ],
+ "patch": [],
+ "verdict": "ship_to_review",
+ "notes": "Solid, on-message cut. The hook pill promises specific advice and is paid off verbatim by the D5 kinetic line at 25-26.5 s; the MSK split panel shows the actual institution he names (signage clearly legible) with the speaker kept in the top half; the two text bands build tile-by-tile on the spoken words and mirror each other to make the residency-to-real-estate analogy readable. Captions are legible, keyword-highlighted, and almost always below the face; QA checks all pass, loudness -14.3 LUFS / -1.4 dBTP. The music bed sits 14.1 LU under dialogue, slightly quieter than the 11-13 LU target but fully intelligible, so left unchanged. SFX are on visible events only and D5 stays silent. Remaining issues are all low severity (empty frame 1 before the pill, small disclosure tag, a brief panel/band overlap at 9.4 s, an empty band for 0.5 s at 18 s, and a final-frame cut to the host that no allowed patch op can fix); the reviewer should check the last half-second for the host shot."
+}

@@ -1,0 +1,23 @@
+{
+ "contract": "critic/1",
+ "scores": {"hook": 4, "relevance": 4, "presentation": 3, "pacing": 4, "captions": 4, "audio": 4},
+ "problems": [
+  {"t": 38.78, "decision": null, "severity": "medium", "what": "After the cut to the second speaker, the 1.3 zoom set for 'Use your 20s.' crops his face badly: it sits at the far left edge with cheek and nose cut off by the frame.", "evidence": "Strip D5 37.57/38.53/39.53 and overview 38.78: the second man's face is jammed against the left border, only about half the face is in frame, and the right of the frame is mostly sweater."},
+  {"t": 41.74, "decision": null, "severity": "medium", "what": "The 1.2 framing on 'It's the knowledge' keeps the second speaker's face clipped at the left edge for the payoff line.", "evidence": "Overview 41.74 and 44.70: his left cheek and ear are cut by the left border while empty background and shoulder fill the right side."},
+  {"t": 4.74, "decision": "D1", "severity": "medium", "what": "The hook pill is still on screen while the D2 split panel slides up, so two overlays stack and the pill ghosts over the photo.", "evidence": "Strip D1 4.74 and D2 4.89: the red 'My best advice to anyone' pill sits on top of the rising MSK photo, then shows semi-transparent over the sign text."},
+  {"t": 20.0, "decision": null, "severity": "medium", "what": "The music bed is too quiet compared with the owner's target: dialogue minus background is 15.1 LU against a target of about 11-13 LU.", "evidence": "QA audio stems: dialogue -15.83 LUFS, background -30.92 LUFS, margin 15.1 LU."},
+  {"t": 37.57, "decision": "D5", "severity": "low", "what": "The kinetic 'Use your 20s.' repeats exactly what the caption shows directly above it, so the same words appear twice at once.", "evidence": "Strip D5 37.57/38.53: caption 'Use your' / '20s.' sits just above the large kinetic 'Use your 20s.'."},
+  {"t": 17.21, "decision": "D4", "severity": "low", "what": "The band opens empty with only the tiny kicker for about 1.5 s before the first tile lands on 'brokerage'.", "evidence": "Strip D4 17.21: dark full-width band with only 'FOR THREE YEARS' in small caps; the first tile appears at 19.75."},
+  {"t": 19.75, "decision": "D4", "severity": "low", "what": "The 'Development' tile text runs edge to edge with no padding, and the band kickers are very small.", "evidence": "Strip D4 19.75/22.35: 'Development' touches both sides of its white tile; 'HIS RESIDENCY PROGRAM' / 'FOR THREE YEARS' are tiny caps."},
+  {"t": 8.94, "decision": "D2", "severity": "low", "what": "The D2 crossfade exit leaves a ghosted MSK photo over the speaker and mic as the D3 band begins.", "evidence": "Strip D3 8.94: a semi-transparent MSK sign and title show over his jacket and microphone."},
+  {"t": 0.0, "decision": "D1", "severity": "low", "what": "Frame 1 shows only the speaker and the tiny '#ad - paid promotion' tag. The hook pill and first caption arrive a few frames later, and the disclosure tag is very small.", "evidence": "Strip D1 0.00: no pill and no caption, just a small '#ad' label under the watermark; the pill is visible at 0.33."}
+ ],
+ "patch": [
+  {"op": "set_framing", "at": "Use your 20s.", "zoom": 1.1},
+  {"op": "set_framing", "at": "It's the knowledge", "zoom": 1.05},
+  {"op": "retime", "id": "D1", "lag": -0.3},
+  {"op": "set_music", "key": "gain_db", "value": -5.5}
+ ],
+ "verdict": "revise",
+ "notes": "The clip is solid editorially. The hook pill promises the 'best advice' that pays off at 25 s. The MSK split panel shows exactly the institution he names. The rotation and real-estate bands land on the spoken words. Captions stay clear of faces, and loudness and true peak pass. The main fixes are framing: the tight 1.3 and 1.2 zooms after the cut to the second speaker crop his face against the left edge, so I lower both. I also end the hook pill before the split panel rises so the two overlays no longer stack. Finally, I raise the music bed by about 2.5 dB to bring the voice-to-music margin from 15.1 LU toward the 11-13 LU preference. The 22.5-37.3 s stretch carries no graphics but changes framing every 4-5 s and lets the key 'I'd rather regret...' line breathe, which is acceptable. The remaining issues are low severity and left as they are."
+}

@@ -1,0 +1,143 @@
+[
+ {
+  "need_id": "N1",
+  "subject": "Ryan Serhant filming a property tour of a Los Angeles home",
+  "level_target": 2,
+  "sheet": null,
+  "candidates": [],
+  "source_errors": []
+ },
+ {
+  "need_id": "N2",
+  "subject": "Bravo TV network (logo or Million Dollar Listing New York on Bravo)",
+  "level_target": 2,
+  "sheet": "runs-poc/auto/D/candidates/n2.sheet.jpg",
+  "candidates": [
+   {
+    "cand_id": "n21",
+    "path": "runs-poc/auto/D/candidates/n2/n2-bc9f091fdb.jpg",
+    "title": "File:Bravo 45 Years Logo (2025).png",
+    "description": "The logo of Bravo – American television channel",
+    "categories": "Text logos; With trademark; PD textlogo; 5 letter logos; Anniversary logos of the United States; SVG logos of NBCUniversal; 1980 logos; Bravo (U.S. TV network) logos",
+    "tags": "",
+    "date": "2024-08-30",
+    "licence": "Public domain",
+    "source": "Wikimedia Commons",
+    "query": "Bravo network logo",
+    "metrics": {
+     "w": 1920,
+     "h": 1080,
+     "aspect": 1.78,
+     "orientation": "landscape",
+     "sharpness": 1598.8,
+     "brightness": 235.4,
+     "phash": 3473514680699597787
+    },
+    "recently_used_similar": []
+   },
+   {
+    "cand_id": "n22",
+    "path": "runs-poc/auto/D/candidates/n2/n2-9c58864ae7.jpg",
+    "title": "File:Johnny Bravo first logo.png",
+    "description": "First logo of the animated series Johnny Bravo.",
+    "categories": "Text logos; Pop art; With trademark; PD textlogo; Logo images that should use vector graphics; PNG that should use vector graphics; Orange text logos; Logos with \"TM\" (trade mark); Johnny Bravo logos; Outlined letters",
+    "tags": "",
+    "date": "2020-09-25",
+    "licence": "Public domain",
+    "source": "Wikimedia Commons",
+    "query": "Bravo network logo",
+    "metrics": {
+     "w": 1920,
+     "h": 1382,
+     "aspect": 1.39,
+     "orientation": "landscape",
+     "sharpness": 1338.2,
+     "brightness": 67.7,
+     "phash": 5872889813719080581
+    },
+    "recently_used_similar": []
+   }
+  ],
+  "source_errors": []
+ },
+ {
+  "need_id": "N3",
+  "subject": "New York City during the 2020 COVID-19 lockdown (empty Manhattan streets)",
+  "level_target": 3,
+  "sheet": "runs-poc/auto/D/candidates/n3.sheet.jpg",
+  "candidates": [
+   {
+    "cand_id": "n31",
+    "path": "runs-poc/auto/D/candidates/n3/n3-4e3d0e1b58.jpg",
+    "title": "File:Flooding from Heavy Rains in Western Pakistan (MODIS 2022-07-11).jpg",
+    "description": "Pakistan sits at the crossroads of Asia and the Middle East, nestled between India (east), Iran and Afghanistan (west), and China to the north. One of the longest rivers in the world, the Indus River, rises from glaciers in the Himalaya and Karakoram mountain ranges, flows southward through Pakistan",
+    "categories": "PD NASA; 2022 Pakistan floods; Photographs taken on 2022-07-08; Satellite pictures of 2022 wildfires; 2022 MODIS images; Files from NASA with known IDs; Photos of lakes by the Aqua (satellite) MODIS; Photos of floods by the Aqua (satellite) MODIS; MODIS files uploaded by OptimusPrimeBot",
+    "tags": "",
+    "date": "Taken on 8 July 2022",
+    "licence": "Public domain",
+    "source": "Wikimedia Commons",
+    "query": "Times Square empty March 2020",
+    "metrics": {
+     "w": 1619,
+     "h": 1303,
+     "aspect": 1.24,
+     "orientation": "landscape",
+     "sharpness": 2949.5,
+     "brightness": 156.9,
+     "phash": 3706117254704113813
+    },
+    "recently_used_similar": []
+   }
+  ],
+  "source_errors": [
+   "openverse: HTTP Error 429: Too Many Requests"
+  ]
+ },
+ {
+  "need_id": "N4",
+  "subject": "SERHANT. brokerage (company office, signage or branding in New York)",
+  "level_target": 2,
+  "sheet": null,
+  "candidates": [],
+  "source_errors": [
+   "openverse: HTTP Error 429: Too Many Requests",
+   "openverse: HTTP Error 429: Too Many Requests",
+   "openverse: HTTP Error 429: Too Many Requests"
+  ]
+ },
+ {
+  "need_id": "N5",
+  "subject": "Manhattan residential skyline",
+  "level_target": 2,
+  "sheet": "runs-poc/auto/D/candidates/n5.sheet.jpg",
+  "candidates": [
+   {
+    "cand_id": "n51",
+    "path": "runs-poc/auto/D/candidates/n5/n5-e29b10e734.jpg",
+    "title": "File:8 Spruce Street (5064977842).jpg",
+    "description": "Frank Gehry's first residential tower in New York. Manhattan Bridge travellers best be advised to wear sunglasses going forward.",
+    "categories": "Taken with iPhone (original); Barclay Tower; 8 Spruce Street; Images with annotations; Flickr images reviewed by File Upload Bot (Magnus Manske); Lower Manhattan skylines; Photographs by Edward Russell; Views from 7 World Trade Center; Woolworth Building (New York City)",
+    "tags": "",
+    "date": "2010-10-09 09:51",
+    "licence": "CC BY 2.0",
+    "source": "Wikimedia Commons",
+    "query": "Manhattan skyline residential towers",
+    "metrics": {
+     "w": 1493,
+     "h": 2000,
+     "aspect": 0.75,
+     "orientation": "portrait",
+     "sharpness": 2556.1,
+     "brightness": 104.5,
+     "phash": 6459877480466243328
+    },
+    "recently_used_similar": []
+   }
+  ],
+  "source_errors": [
+   "openverse: HTTP Error 429: Too Many Requests",
+   "openverse: HTTP Error 429: Too Many Requests",
+   "openverse: HTTP Error 429: Too Many Requests"
+  ]
+ }
+]

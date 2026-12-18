@@ -1,0 +1,60 @@
+{
+ "shots": [
+  {
+   "shot": 1,
+   "src_t0": 560.43,
+   "src_t1": 568.83,
+   "dur_s": 8.4
+  },
+  {
+   "shot": 2,
+   "src_t0": 568.83,
+   "src_t1": 577.83,
+   "dur_s": 9.0
+  },
+  {
+   "shot": 3,
+   "src_t0": 577.83,
+   "src_t1": 597.23,
+   "dur_s": 19.4
+  },
+  {
+   "shot": 4,
+   "src_t0": 597.23,
+   "src_t1": 605.03,
+   "dur_s": 7.8
+  },
+  {
+   "shot": 5,
+   "src_t0": 605.03,
+   "src_t1": 615.83,
+   "dur_s": 10.8
+  },
+  {
+   "shot": 6,
+   "src_t0": 615.83,
+   "src_t1": 629.03,
+   "dur_s": 13.2
+  },
+  {
+   "shot": 7,
+   "src_t0": 629.03,
+   "src_t1": 640.32,
+   "dur_s": 11.29
+  }
+ ],
+ "sheet": "runs-poc/auto/G2/source_shots.jpg",
+ "speaker_turns": [
+  {
+   "src_t0": 553.8,
+   "src_t1": 578.4,
+   "speaker": "S2"
+  },
+  {
+   "src_t0": 578.7,
+   "src_t1": 673.9,
+   "speaker": "S1"
+  }
+ ],
+ "note": "Thumbnails show what the source camera shows. The plate follows the face IN SHOT: if the camera is on the other person while the speaker talks, the clip shows that person. Cover such stretches with a visual, end/start the clip elsewhere, or keep it deliberately (a reaction). Speaker labels come from automatic diarization (may be wrong)."
+}

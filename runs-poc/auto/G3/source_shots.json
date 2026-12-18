@@ -1,0 +1,77 @@
+{
+ "shots": [
+  {
+   "shot": 1,
+   "src_t0": 989.29,
+   "src_t1": 990.09,
+   "dur_s": 0.8
+  },
+  {
+   "shot": 2,
+   "src_t0": 990.09,
+   "src_t1": 1001.49,
+   "dur_s": 11.4
+  },
+  {
+   "shot": 3,
+   "src_t0": 1001.49,
+   "src_t1": 1022.09,
+   "dur_s": 20.6
+  },
+  {
+   "shot": 4,
+   "src_t0": 1022.09,
+   "src_t1": 1033.29,
+   "dur_s": 11.2
+  },
+  {
+   "shot": 5,
+   "src_t0": 1033.29,
+   "src_t1": 1039.69,
+   "dur_s": 6.4
+  },
+  {
+   "shot": 6,
+   "src_t0": 1039.69,
+   "src_t1": 1044.49,
+   "dur_s": 4.8
+  },
+  {
+   "shot": 7,
+   "src_t0": 1044.49,
+   "src_t1": 1046.09,
+   "dur_s": 1.6
+  },
+  {
+   "shot": 8,
+   "src_t0": 1046.09,
+   "src_t1": 1065.09,
+   "dur_s": 19.0
+  },
+  {
+   "shot": 9,
+   "src_t0": 1065.09,
+   "src_t1": 1073.73,
+   "dur_s": 8.64
+  }
+ ],
+ "sheet": "runs-poc/auto/G3/source_shots.jpg",
+ "speaker_turns": [
+  {
+   "src_t0": 973.68,
+   "src_t1": 1032.94,
+   "speaker": "S1"
+  },
+  {
+   "src_t0": 1033.36,
+   "src_t1": 1038.98,
+   "speaker": "S2"
+  },
+  {
+   "src_t0": 1039.78,
+   "src_t1": 1094.45,
+   "speaker": "S1"
+  }
+ ],
+ "note": "Thumbnails show what the source camera shows. The plate follows the face IN SHOT: if the camera is on the other person while the speaker talks, the clip shows that person. Cover such stretches with a visual, end/start the clip elsewhere, or keep it deliberately (a reaction). Speaker labels come from automatic diarization (may be wrong)."
+}

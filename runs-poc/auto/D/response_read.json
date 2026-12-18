@@ -1,0 +1,78 @@
+{
+ "story": {
+  "promise": "How one LA property tour watched by 20 million people and the COVID shift to video made Serhant's new company the go-to in New York.",
+  "type": "business insight",
+  "register": "energetic, confident, quietly triumphant (right place, right time)",
+  "beats": [
+   {"from": "You know, we did", "to": "watched it.", "beat": "setup: a single LA property tour reaches 20 million people"},
+   {"from": "And it's like,", "to": "a network.", "beat": "context: that audience rivals a TV network like Bravo"},
+   {"from": "So the network", "to": "be video.", "beat": "tension: the network shifts, COVID hits while he is starting the company, every seller and developer demands video"},
+   {"from": "Every agent starts", "to": "thank you.", "beat": "turn: agents scramble while he already has a production company"},
+   {"from": "And we just became", "to": "sight unseen.", "beat": "payoff: go-to in New York, everything already on video, selling sight unseen"}
+  ],
+  "payoff_line": "everything we had was already a video and it was just selling and selling and selling."
+ },
+ "approach": {
+  "summary": "Numbers-led business insight: open on the 20 million figure as a counter band, keep the speaker close and confident, one documentary insert for the COVID turn, a split panel for New York while he explains why they won, and SOLD stamps on the triple 'selling' as the payoff metaphor.",
+  "why": "The clip's hook is a concrete number and its payoff is a repetition ('selling and selling and selling'), so the number becomes the image at the start and the repetition becomes the image at the end; the middle is a cause-and-effect explanation (network shift, COVID, everything must be video) best carried by the speaker with punch-ins on sentence boundaries and only exact visuals (Bravo, COVID-era New York, Manhattan).",
+  "split_use": "One split panel (about 4-5 s) on 'the go-to across the board in New York' with an exact Manhattan image while he explains the speed advantage; total split well under 40%.",
+  "music": {"use": true, "why": "Campaign is silent on music and the track is licensed for Instagram; a subtle warm bed (about -7 dB, ducked) fits the confident register. Preview only: publication warning stands until the music rule is cleared."}
+ },
+ "hook": {
+  "frame1": "Speaker close (zoom 1.1) mid-sentence 'You know, we did a property tour in LA' with the red hook pill already on screen; the counter band lands on 20 million at 'million people watched it'.",
+  "text": "20 million people watched a property tour",
+  "why": "A specific, surprising number tied to a real estate video makes a cold viewer ask how and what came next; the clip pays it off with how video made his company the go-to in New York."
+ },
+ "needs": [
+  {
+   "need_id": "N1",
+   "words": "we did a property tour in LA and 20 million people watched it.",
+   "subject": "Ryan Serhant filming a property tour of a Los Angeles home",
+   "level_target": 2,
+   "queries": ["Ryan Serhant Los Angeles house tour", "Ryan Serhant YouTube property tour", "Ryan Serhant filming listing"],
+   "must_show": "Ryan Serhant on a property tour or filming a listing video (verifiably him per metadata)",
+   "must_not_imply": "that the image is the specific LA tour watched by 20 million unless the metadata names it; no generic mansion presented as that property",
+   "fallback": "graphic"
+  },
+  {
+   "need_id": "N2",
+   "words": "don't watch Bravo as a network.",
+   "subject": "Bravo TV network (logo or Million Dollar Listing New York on Bravo)",
+   "level_target": 2,
+   "queries": ["Bravo network logo", "Million Dollar Listing New York Bravo", "Bravo TV"],
+   "must_show": "the Bravo network brand or the Bravo show Serhant appeared on",
+   "must_not_imply": "any viewership figure for Bravo or the show; no comparison number beyond what he says",
+   "fallback": "speaker"
+  },
+  {
+   "need_id": "N3",
+   "words": "and then COVID hits",
+   "subject": "New York City during the 2020 COVID-19 lockdown (empty Manhattan streets)",
+   "level_target": 3,
+   "queries": ["Manhattan COVID-19 lockdown 2020", "Times Square empty March 2020", "New York City pandemic 2020 street"],
+   "must_show": "New York in the 2020 COVID-19 pandemic, date-confirmed by metadata",
+   "must_not_imply": "a specific real estate deal, building or person connected to Serhant",
+   "fallback": "speaker"
+  },
+  {
+   "need_id": "N4",
+   "words": "we're starting the company",
+   "subject": "SERHANT. brokerage (company office, signage or branding in New York)",
+   "level_target": 2,
+   "queries": ["SERHANT brokerage New York", "SERHANT office Manhattan", "SERHANT Studios"],
+   "must_show": "the SERHANT. company name or premises, confirmed by metadata",
+   "must_not_imply": "founding dates, sizes or results he does not say",
+   "fallback": "speaker"
+  },
+  {
+   "need_id": "N5",
+   "words": "across the board in New York",
+   "subject": "Manhattan residential skyline",
+   "level_target": 2,
+   "queries": ["Manhattan skyline residential towers", "Billionaires' Row Manhattan", "Midtown Manhattan aerial"],
+   "must_show": "an identifiable Manhattan / New York City view",
+   "must_not_imply": "that any building shown was listed or sold by Serhant",
+   "fallback": "speaker"
+  }
+ ]
+}

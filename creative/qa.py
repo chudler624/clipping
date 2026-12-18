@@ -58,7 +58,7 @@ def qa(run: Path, plan: dict | None = None) -> dict:
     dur = float(j["format"]["duration"])
     r["probe"] = {"duration_s": round(dur, 3), "video": f"{v['codec_name']} {v.get('profile')} {v['width']}x{v['height']} {v['r_frame_rate']} {v['pix_fmt']}",
                   "audio": None if not a else f"{a['codec_name']} {a['sample_rate']} Hz {a['channels']} ch", "bit_rate": j["format"].get("bit_rate")}
-    exp = b["validation"]["duration_s"]
+    exp = b["edl"][-1]["out_out"] if b.get("edl") else b["validation"]["duration_s"]     # after any camera-cut tail trim
     checks = {}
     checks["format_1080x1920_30fps"] = v["width"] == 1080 and v["height"] == 1920 and v["r_frame_rate"] == "30/1"
     checks["square_pixels"] = v.get("sample_aspect_ratio", "1:1") in ("1:1", "0:1")

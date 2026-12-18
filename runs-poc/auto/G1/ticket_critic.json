@@ -1,0 +1,6 @@
+{
+ "job": "runs-poc\\auto\\G1",
+ "stage": "critic",
+ "model": "opus",
+ "instructions": "Read your instructions in C:\\dev\\clipping-biz-creative\\creative\\director\\critic.md. Then read the request runs-poc\\auto\\G1\\request_critic.json and every image it lists (contact sheets / frame sheets: look at them). Write your answer to runs-poc\\auto\\G1\\response_critic.json and validate it with: C:\\dev\\clipsmith\\.venv\\Scripts\\python.exe -m creative.auto check runs-poc\\auto\\G1 critic  (working directory C:\\dev\\clipping-biz-creative). Fix only reported errors, at most 3 attempts. Do not modify any other file."
+}

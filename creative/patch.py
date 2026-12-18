@@ -140,6 +140,7 @@ def apply(plan: dict, ops: list[dict]) -> tuple[dict, dict]:
             "added_decisions": sorted(i for i in new_by if i not in old_by),
             "changed_parts": sorted(touched_top),
             "unchanged_decisions": sorted(i for i in old_by if i not in touched_ids),
-            "music_kept": _canon((plan.get("audio") or {}).get("music")) == _canon((new.get("audio") or {}).get("music")),
+            "music_unchanged": _canon((plan.get("audio") or {}).get("music")) == _canon((new.get("audio") or {}).get("music")),
+            "music_present": bool((new.get("audio") or {}).get("music")),
             "plan_sha256": hashlib.sha256(_canon(new).encode()).hexdigest()}
     return new, diff

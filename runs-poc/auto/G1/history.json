@@ -1,0 +1,62 @@
+[
+ {
+  "version": "v1",
+  "parent": null,
+  "why": {
+   "by": "director"
+  },
+  "final": {
+   "path": "runs-poc\\auto\\G1\\versions\\v1\\G1-P05-v1.mp4",
+   "sha256": "09043ce29c149f2efa8c6e1e5cfd9497eda63e57924c294a8526c0cfe91ea854"
+  },
+  "qa_passed": true,
+  "failed_checks": [],
+  "timings": {
+   "plate_s": 22.6,
+   "overlay_s": 46.8,
+   "audio_s": 7.4,
+   "compose_s": 8.2,
+   "total_s": 85.1
+  },
+  "wall_s": 213.2,
+  "plan_sha256": "18470906b5f96234955f0fb650377614ffed3336d5eb23c4b71f7d11c9b216fc"
+ },
+ {
+  "version": "v2",
+  "parent": "v1",
+  "why": {
+   "by": "engine_update",
+   "note": "engine fixes after critics: wide-angle fit, counter landing, music calibration, chin-aware captions, stamp clamp, camera-cut tails",
+   "diff": {
+    "changed_decisions": [],
+    "removed_decisions": [],
+    "added_decisions": [],
+    "changed_parts": [],
+    "unchanged_decisions": [
+     "D1",
+     "D2",
+     "D3",
+     "D4",
+     "D5"
+    ],
+    "music_kept": true,
+    "plan_sha256": "18470906b5f96234955f0fb650377614ffed3336d5eb23c4b71f7d11c9b216fc"
+   }
+  },
+  "final": {
+   "path": "runs-poc\\auto\\G1\\versions\\v2\\G1-P05-v2.mp4",
+   "sha256": "220ca403dad9b2323a81e13dcc7d57b03c2be6f650514fac9190c22065f928a7"
+  },
+  "qa_passed": true,
+  "failed_checks": [],
+  "timings": {
+   "plate_s": 16.4,
+   "overlay_s": 46.4,
+   "audio_s": 13.9,
+   "compose_s": 8.1,
+   "total_s": 92.1
+  },
+  "wall_s": 218.3,
+  "plan_sha256": "6f133e7b55dd4a01f5cacaae5913b2908ca123f8c0a5f53825070710daa8d51b"
+ }
+]
