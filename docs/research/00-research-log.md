@@ -312,3 +312,13 @@ architecture were done by Opus in the main session.
 - VERIFIED (source inspection `C:\dev\clipsmith\scripts\clipper\captions.py:103` + render check): headline box = 2 lines of 22 characters; longer text is cut with an ellipsis.
 - VERIFIED (official docs, checked 2026-12-15): Consumer Terms s3(7) bars automated access "except ... via an Anthropic API Key or where we otherwise explicitly permit it"; Claude Code docs describe a one-year subscription token for scripts; Agent SDK note forbids third-party claude.ai login. Decision: attended session only; headless deferred (D-1). URLs in the plan file.
 - VERIFIED (live :8765 browser, real network): Promising Campaigns refresh read 58 listings, 16 confirmed open; none matching business/tech/AI except Samsung (technology).
+
+---
+
+## 2026-12-17: Creative editing engine, Phase 1 + PoC (Opus 5.5)
+
+- *Source inspection* (gh api / shallow clones, nothing executed): heygen-com/hyperframes, cob-g/Claude-Hyperframes, Barty-Bart/motion-graphics, remotion-dev/claude-code-plugin + skills + LICENSE, askitar/claude-skills, salomonMuriel/media-production-skills. Findings in docs/creative-engine/REPORT.md §3.
+- *Execution tests*: reference scanner on 4 Higgsfield example edits; P03 versions B and C built from the 4K Serhant source; QA on the files; review page opened in Chrome (all 3 videos decode at 1080x1920).
+- *Environment*: Playwright 1.65.2 global + chromium-1255, Chrome installed; FFmpeg has scdet/zoompan/xfade/sidechaincompress; clipsmith venv has OpenCV + faster-whisper (CUDA DLL path needed).
+- Blocked: Unsplash connector (account email unconfirmed); Wikimedia Commons returned HTTP 429 once (respected; paced fetcher).
+- Pricing used for estimates: claude-api skill model table (cached 2026-11-03), not fetched live.
