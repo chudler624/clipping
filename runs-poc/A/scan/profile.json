@@ -1,0 +1,716 @@
+{
+ "contract": "reference-profile/1",
+ "source": "../clipping-biz/runs/v35/prod/render/P03/final/P03_01_20m-watched-our-la-property-tour.mp4",
+ "meta": {
+  "duration_s": 36.333333,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "has_audio": true
+ },
+ "measured": {
+  "shots": 1,
+  "cuts_per_10s": 0.0,
+  "shot_s": {
+   "median": 36.33,
+   "p10": 36.33,
+   "p90": 36.33,
+   "max": 36.33
+  },
+  "first_cut_s": null,
+  "layout": {
+   "seam": {
+    "y": 0.692,
+    "persistence": 1.0
+   },
+   "top_half_cuts": 0,
+   "bottom_half_cuts": 0,
+   "region_cut_independence": 0.0,
+   "top_cuts_s": [],
+   "bottom_cuts_s": [],
+   "note": "independence near 1 = top and bottom halves cut at different times (stacked split-screen lanes)"
+  },
+  "shot_types": {
+   "face_close": 0,
+   "face_wide": 0,
+   "multi_face": 1,
+   "no_face": 0
+  },
+  "no_face_share_of_time": 0.0,
+  "shots_with_zoom_gt_3pct": 0,
+  "zoom_values": [
+   0.0
+  ],
+  "flash_frames_s": [],
+  "words": 119,
+  "words_per_min": 196.5,
+  "audio": {
+   "integrated_lufs": -14.4,
+   "lra_lu": 4.6,
+   "true_peak_dbfs": -1.5,
+   "speech_median_db": -16.536575317382812,
+   "gap_median_db": -74.95750427246094,
+   "gap_minus_speech_db": -58.4,
+   "gap_flatness_median": 0.6319870948791504,
+   "onsets_outside_speech": [],
+   "onsets_near_cuts": [],
+   "n_onsets": 30,
+   "risers_heuristic_s": [
+    1.2,
+    10.4,
+    15.6,
+    21.2,
+    26.0,
+    28.0
+   ]
+  }
+ },
+ "shots": [
+  {
+   "i": 0,
+   "start_s": 0.0,
+   "end_s": 36.333,
+   "dur_s": 36.333,
+   "mid_s": 18.167,
+   "faces": [
+    {
+     "x": 0.643,
+     "y": 0.264,
+     "w": 0.159,
+     "h": 0.09
+    },
+    {
+     "x": 0.272,
+     "y": 0.367,
+     "w": 0.472,
+     "h": 0.266
+    }
+   ],
+   "type": "multi_face",
+   "text_bands_heuristic": [
+    {
+     "y0": 0.645,
+     "y1": 0.666
+    },
+    {
+     "y0": 0.715,
+     "y1": 0.728
+    }
+   ],
+   "motion": {
+    "scale_change": 0.0,
+    "dx": 0.0,
+    "dy": 0.0,
+    "inliers": 400
+   },
+   "mean_saturation": 109.3
+  }
+ ],
+ "words": [
+  {
+   "start": 0.0,
+   "end": 0.28,
+   "word": "you"
+  },
+  {
+   "start": 0.28,
+   "end": 0.34,
+   "word": "know,"
+  },
+  {
+   "start": 0.46,
+   "end": 0.46,
+   "word": "we"
+  },
+  {
+   "start": 0.46,
+   "end": 0.62,
+   "word": "did"
+  },
+  {
+   "start": 0.62,
+   "end": 0.78,
+   "word": "a"
+  },
+  {
+   "start": 0.78,
+   "end": 1.9,
+   "word": "property"
+  },
+  {
+   "start": 1.9,
+   "end": 2.18,
+   "word": "tour"
+  },
+  {
+   "start": 2.18,
+   "end": 2.56,
+   "word": "in"
+  },
+  {
+   "start": 2.56,
+   "end": 3.02,
+   "word": "LA"
+  },
+  {
+   "start": 3.02,
+   "end": 3.22,
+   "word": "and"
+  },
+  {
+   "start": 3.22,
+   "end": 3.58,
+   "word": "20"
+  },
+  {
+   "start": 3.58,
+   "end": 3.82,
+   "word": "million"
+  },
+  {
+   "start": 3.82,
+   "end": 4.08,
+   "word": "people"
+  },
+  {
+   "start": 4.08,
+   "end": 4.38,
+   "word": "watched"
+  },
+  {
+   "start": 4.38,
+   "end": 4.58,
+   "word": "it."
+  },
+  {
+   "start": 4.72,
+   "end": 5.18,
+   "word": "And"
+  },
+  {
+   "start": 5.18,
+   "end": 5.26,
+   "word": "it's"
+  },
+  {
+   "start": 5.26,
+   "end": 5.4,
+   "word": "like,"
+  },
+  {
+   "start": 6.14,
+   "end": 6.66,
+   "word": "not"
+  },
+  {
+   "start": 6.66,
+   "end": 7.18,
+   "word": "that"
+  },
+  {
+   "start": 7.18,
+   "end": 7.32,
+   "word": "many"
+  },
+  {
+   "start": 7.32,
+   "end": 7.58,
+   "word": "people"
+  },
+  {
+   "start": 7.58,
+   "end": 7.82,
+   "word": "don't"
+  },
+  {
+   "start": 7.82,
+   "end": 8.02,
+   "word": "watch"
+  },
+  {
+   "start": 8.02,
+   "end": 8.46,
+   "word": "Bravo"
+  },
+  {
+   "start": 8.46,
+   "end": 9.64,
+   "word": "as"
+  },
+  {
+   "start": 9.64,
+   "end": 9.78,
+   "word": "a"
+  },
+  {
+   "start": 9.78,
+   "end": 10.24,
+   "word": "network."
+  },
+  {
+   "start": 10.84,
+   "end": 11.36,
+   "word": "So"
+  },
+  {
+   "start": 11.36,
+   "end": 11.82,
+   "word": "the"
+  },
+  {
+   "start": 11.82,
+   "end": 12.12,
+   "word": "network"
+  },
+  {
+   "start": 12.12,
+   "end": 12.34,
+   "word": "has"
+  },
+  {
+   "start": 12.34,
+   "end": 12.74,
+   "word": "shifted"
+  },
+  {
+   "start": 12.74,
+   "end": 13.26,
+   "word": "and"
+  },
+  {
+   "start": 13.26,
+   "end": 13.42,
+   "word": "then"
+  },
+  {
+   "start": 13.42,
+   "end": 13.76,
+   "word": "COVID"
+  },
+  {
+   "start": 13.76,
+   "end": 14.06,
+   "word": "hits"
+  },
+  {
+   "start": 14.06,
+   "end": 14.2,
+   "word": "and"
+  },
+  {
+   "start": 14.2,
+   "end": 14.32,
+   "word": "we're"
+  },
+  {
+   "start": 14.32,
+   "end": 14.6,
+   "word": "starting"
+  },
+  {
+   "start": 14.6,
+   "end": 14.74,
+   "word": "the"
+  },
+  {
+   "start": 14.74,
+   "end": 15.08,
+   "word": "company."
+  },
+  {
+   "start": 15.26,
+   "end": 15.76,
+   "word": "And"
+  },
+  {
+   "start": 15.76,
+   "end": 16.2,
+   "word": "every"
+  },
+  {
+   "start": 16.2,
+   "end": 16.56,
+   "word": "seller"
+  },
+  {
+   "start": 16.56,
+   "end": 16.78,
+   "word": "we"
+  },
+  {
+   "start": 16.78,
+   "end": 17.14,
+   "word": "had"
+  },
+  {
+   "start": 17.14,
+   "end": 17.32,
+   "word": "and"
+  },
+  {
+   "start": 17.32,
+   "end": 17.46,
+   "word": "every"
+  },
+  {
+   "start": 17.46,
+   "end": 17.82,
+   "word": "developer"
+  },
+  {
+   "start": 17.82,
+   "end": 18.0,
+   "word": "we"
+  },
+  {
+   "start": 18.0,
+   "end": 18.26,
+   "word": "had"
+  },
+  {
+   "start": 18.26,
+   "end": 18.52,
+   "word": "said,"
+  },
+  {
+   "start": 18.6,
+   "end": 18.86,
+   "word": "everything's"
+  },
+  {
+   "start": 18.86,
+   "end": 18.94,
+   "word": "got"
+  },
+  {
+   "start": 18.94,
+   "end": 19.0,
+   "word": "to"
+  },
+  {
+   "start": 19.0,
+   "end": 19.08,
+   "word": "be"
+  },
+  {
+   "start": 19.08,
+   "end": 19.42,
+   "word": "video."
+  },
+  {
+   "start": 19.62,
+   "end": 20.1,
+   "word": "Every"
+  },
+  {
+   "start": 20.1,
+   "end": 20.42,
+   "word": "agent"
+  },
+  {
+   "start": 20.42,
+   "end": 20.7,
+   "word": "starts"
+  },
+  {
+   "start": 20.7,
+   "end": 21.16,
+   "word": "scrambling."
+  },
+  {
+   "start": 21.38,
+   "end": 21.68,
+   "word": "And"
+  },
+  {
+   "start": 21.68,
+   "end": 21.86,
+   "word": "I'm"
+  },
+  {
+   "start": 21.86,
+   "end": 22.1,
+   "word": "sitting"
+  },
+  {
+   "start": 22.1,
+   "end": 22.32,
+   "word": "there"
+  },
+  {
+   "start": 22.32,
+   "end": 22.5,
+   "word": "with"
+  },
+  {
+   "start": 22.5,
+   "end": 22.6,
+   "word": "a"
+  },
+  {
+   "start": 22.6,
+   "end": 22.92,
+   "word": "production"
+  },
+  {
+   "start": 22.92,
+   "end": 23.32,
+   "word": "company"
+  },
+  {
+   "start": 23.32,
+   "end": 23.7,
+   "word": "saying,"
+  },
+  {
+   "start": 23.9,
+   "end": 24.6,
+   "word": "thank"
+  },
+  {
+   "start": 24.6,
+   "end": 24.8,
+   "word": "you."
+  },
+  {
+   "start": 25.44,
+   "end": 25.96,
+   "word": "And"
+  },
+  {
+   "start": 25.96,
+   "end": 26.34,
+   "word": "we"
+  },
+  {
+   "start": 26.34,
+   "end": 26.6,
+   "word": "just"
+  },
+  {
+   "start": 26.6,
+   "end": 26.98,
+   "word": "became"
+  },
+  {
+   "start": 26.98,
+   "end": 27.24,
+   "word": "the"
+  },
+  {
+   "start": 27.24,
+   "end": 27.64,
+   "word": "go"
+  },
+  {
+   "start": 27.64,
+   "end": 27.92,
+   "word": "-to"
+  },
+  {
+   "start": 27.92,
+   "end": 28.6,
+   "word": "across"
+  },
+  {
+   "start": 28.6,
+   "end": 28.88,
+   "word": "the"
+  },
+  {
+   "start": 28.88,
+   "end": 29.18,
+   "word": "board"
+  },
+  {
+   "start": 29.18,
+   "end": 29.42,
+   "word": "in"
+  },
+  {
+   "start": 29.42,
+   "end": 29.54,
+   "word": "New"
+  },
+  {
+   "start": 29.54,
+   "end": 29.78,
+   "word": "York."
+  },
+  {
+   "start": 30.0,
+   "end": 30.34,
+   "word": "Because"
+  },
+  {
+   "start": 30.34,
+   "end": 30.52,
+   "word": "we"
+  },
+  {
+   "start": 30.52,
+   "end": 30.64,
+   "word": "could"
+  },
+  {
+   "start": 30.64,
+   "end": 30.78,
+   "word": "just"
+  },
+  {
+   "start": 30.78,
+   "end": 30.98,
+   "word": "move"
+  },
+  {
+   "start": 30.98,
+   "end": 31.1,
+   "word": "the"
+  },
+  {
+   "start": 31.1,
+   "end": 31.5,
+   "word": "absolute"
+  },
+  {
+   "start": 31.5,
+   "end": 31.88,
+   "word": "fastest"
+  },
+  {
+   "start": 31.88,
+   "end": 32.22,
+   "word": "and"
+  },
+  {
+   "start": 32.22,
+   "end": 32.52,
+   "word": "everything"
+  },
+  {
+   "start": 32.52,
+   "end": 32.68,
+   "word": "we"
+  },
+  {
+   "start": 32.68,
+   "end": 32.84,
+   "word": "had"
+  },
+  {
+   "start": 32.84,
+   "end": 33.0,
+   "word": "was"
+  },
+  {
+   "start": 33.0,
+   "end": 33.18,
+   "word": "already"
+  },
+  {
+   "start": 33.18,
+   "end": 33.28,
+   "word": "in"
+  },
+  {
+   "start": 33.28,
+   "end": 33.46,
+   "word": "video."
+  },
+  {
+   "start": 33.6,
+   "end": 33.64,
+   "word": "And"
+  },
+  {
+   "start": 33.64,
+   "end": 33.72,
+   "word": "it"
+  },
+  {
+   "start": 33.72,
+   "end": 33.84,
+   "word": "was"
+  },
+  {
+   "start": 33.84,
+   "end": 33.94,
+   "word": "just"
+  },
+  {
+   "start": 33.94,
+   "end": 34.22,
+   "word": "selling"
+  },
+  {
+   "start": 34.22,
+   "end": 34.34,
+   "word": "and"
+  },
+  {
+   "start": 34.34,
+   "end": 34.54,
+   "word": "selling"
+  },
+  {
+   "start": 34.54,
+   "end": 34.66,
+   "word": "and"
+  },
+  {
+   "start": 34.66,
+   "end": 34.86,
+   "word": "selling"
+  },
+  {
+   "start": 34.86,
+   "end": 35.0,
+   "word": "because"
+  },
+  {
+   "start": 35.0,
+   "end": 35.2,
+   "word": "people"
+  },
+  {
+   "start": 35.2,
+   "end": 35.32,
+   "word": "had"
+  },
+  {
+   "start": 35.32,
+   "end": 35.38,
+   "word": "to"
+  },
+  {
+   "start": 35.38,
+   "end": 35.52,
+   "word": "buy"
+  },
+  {
+   "start": 35.52,
+   "end": 35.7,
+   "word": "things"
+  },
+  {
+   "start": 35.7,
+   "end": 35.9,
+   "word": "sight"
+  },
+  {
+   "start": 35.9,
+   "end": 36.06,
+   "word": "unseen."
+  }
+ ],
+ "evidence": {
+  "contact_sheet": "contact_sheet.png",
+  "timeline": "timeline.png",
+  "spectrogram": "spectrogram.png"
+ },
+ "notes": [
+  "face/shot types use OpenCV Haar cascades (misses profiles, stylised faces)",
+  "text bands are a pixel heuristic for white/yellow overlay text, not OCR",
+  "audio classes are spectral heuristics; nobody listened. Qualitative fields must come from a reviewer who inspected the evidence images and frames"
+ ]
+}

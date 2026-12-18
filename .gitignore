@@ -269,3 +269,13 @@ app/e2e/shots-watermark-ui/
 
 # per-instance data directories (databases, media, session tokens) are never committed
 app/data-*/
+
+# --- Creative engine PoC: media and downloaded assets stay out of git --------
+assets-poc/
+runs-poc/**/work/
+runs-poc/**/*.mp4
+runs-poc/**/*.mov
+runs-poc/**/*.wav
+runs-poc/**/*.png
+runs-poc/**/*.jpg
+runs-poc/check_review.cjs

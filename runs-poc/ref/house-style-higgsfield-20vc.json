@@ -1,0 +1,42 @@
+{
+ "contract": "editing-profile/1",
+ "id": "higgsfield-20vc-campaign-examples",
+ "sources": ["campaigns/higgsfield-20vc/examples/01-google-and-openai.mp4", "02-30000-on-ai.mp4", "03-europe-beyond-ai-models.mp4", "04-my-parents-sacrificed-everything.mp4"],
+ "provenance": "Official campaign example edits supplied by the Higgsfield x 20VC campaign (Content Rewards). Used to learn editing grammar only; no footage, graphics or branding copied.",
+ "method": {
+  "measured": "creative/refscan.py: histogram-based cut detection on the full frame and on each half separately, Haar faces per shot, ORB similarity transform per shot (zoom/pan), faster-whisper word timing, EBU R128 loudness, spectral-flux onsets, gap-vs-speech energy",
+  "observed": "Claude (Opus 5.5) inspected the shot contact sheets (one frame per detected shot, 54 frames in total), the timeline strips and spectrograms. Nobody listened to the audio."
+ },
+ "measured": {
+  "duration_s": [47.6, 33.4, 74.3, 43.5],
+  "cuts_per_10s": [3.15, 2.99, 2.69, 1.15],
+  "median_shot_s": [2.1, 3.0, 3.38, 5.9],
+  "words_per_min": [167.6, 174.2, 162.4, 189.1],
+  "integrated_lufs": [-14.3, -16.0, -16.0, -15.8],
+  "true_peak_dbfs": [-0.9, -6.5, -6.6, -6.9],
+  "stacked_lane_independence": [0.235, 1.0, 0.75, 0.429],
+  "non_speech_onsets": "0-1 per clip (SFX are rare or absent)",
+  "music_bed": "no sustained tonal energy in word gaps on the spectrograms (INFERRED: dialogue-only or near-inaudible bed)"
+ },
+ "observed_grammar": {
+  "hook": "Red rounded pill headline, 3-6 words, sentence case, white bold, lower-middle of frame, visible ~0-5 s (refs 02, 03, 04). Ref 01 opens on a name lower-third instead.",
+  "captions": "1-2 words at a time, heavy bold (ref 01 upper-case, refs 02-04 italic sentence case), white with yellow for names, numbers and products; centred at 45-55% of frame height; soft shadow, no box.",
+  "camera": "Speaker always framed close; jump cuts alternate tighter/looser framings on sentence boundaries; reaction shots of the host inserted 0.3-1.7 s.",
+  "b_roll": {
+   "full_frame_cutaways": "ref 01: Times Square billboards, laptop with card, servers, code on screen; 0.3-5.6 s each, ~32% of runtime without a face",
+   "stacked_split": "ref 02: speaker top half, stock B-roll bottom half cut on its own rhythm (~3-6 s), captions on the seam",
+   "lower_half_cards": "refs 03/04: rounded cards over the speaker's torso: photo cards with a small upper-case label (ENERGY), logo cards (white), list cards (navy, yellow kicker, tiles added one by one as names are spoken), icon + stat cards (TOP 3; clock + 'Time is priceless')"
+  },
+  "motion": "Cards pop in with scale/slide; no flashy transitions between shots (hard cuts); slow zoom inside some shots (4 of 21 in ref 03).",
+  "density": "A visual change (cut, card, card update) every ~2-4 s; cards are on screen roughly 40-60% of the time in refs 03/04.",
+  "what_it_is_not": "No music-driven montage, no sound-effect bed, no transitions-as-decoration, no AI imagery."
+ },
+ "rules_for_the_director": [
+  "Every card must name or show something the speaker says within +-0.3 s.",
+  "Keep the face unobstructed; cards live below the chin.",
+  "Change something visible every 2-4 s; never more than ~5 s of unchanged frame.",
+  "Numbers and proper nouns get yellow in captions and, if they carry the story, a card.",
+  "Open with a stake headline unless the first spoken line is itself the hook."
+ ],
+ "limits": "Four examples from one campaign/channel; the grammar may be channel-specific. Retention effect of any element is unknown."
+}

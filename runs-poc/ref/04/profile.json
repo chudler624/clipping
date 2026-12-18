@@ -1,0 +1,975 @@
+{
+ "contract": "reference-profile/1",
+ "source": "../clipping-biz/campaigns/higgsfield-20vc/examples/04-my-parents-sacrificed-everything.mp4",
+ "meta": {
+  "duration_s": 43.458333,
+  "width": 1080,
+  "height": 1920,
+  "fps": 24.0,
+  "has_audio": true
+ },
+ "measured": {
+  "shots": 6,
+  "cuts_per_10s": 1.15,
+  "shot_s": {
+   "median": 5.9,
+   "p10": 1.88,
+   "p90": 13.96,
+   "max": 14.67
+  },
+  "first_cut_s": 4.29,
+  "layout": {
+   "seam": {
+    "y": 0.546,
+    "persistence": 0.81
+   },
+   "top_half_cuts": 4,
+   "bottom_half_cuts": 7,
+   "region_cut_independence": 0.429,
+   "top_cuts_s": [
+    5.79,
+    8.04,
+    15.54,
+    30.21
+   ],
+   "bottom_cuts_s": [
+    4.25,
+    5.79,
+    8.04,
+    9.96,
+    14.12,
+    15.54,
+    30.21
+   ],
+   "note": "independence near 1 = top and bottom halves cut at different times (stacked split-screen lanes)"
+  },
+  "shot_types": {
+   "face_close": 4,
+   "face_wide": 0,
+   "multi_face": 1,
+   "no_face": 1
+  },
+  "no_face_share_of_time": 0.052,
+  "shots_with_zoom_gt_3pct": 2,
+  "zoom_values": [
+   -0.0003,
+   -0.0039,
+   0.0072,
+   0.0927,
+   -0.1233,
+   0.0022
+  ],
+  "flash_frames_s": [],
+  "words": 137,
+  "words_per_min": 189.1,
+  "audio": {
+   "integrated_lufs": -15.8,
+   "lra_lu": 1.8,
+   "true_peak_dbfs": -6.9,
+   "speech_median_db": -15.756155014038086,
+   "gap_median_db": null,
+   "gap_minus_speech_db": null,
+   "gap_flatness_median": null,
+   "onsets_outside_speech": [],
+   "onsets_near_cuts": [
+    {
+     "t": 8.12,
+     "z": 3.9,
+     "in_speech": true,
+     "kind_heuristic": "transient",
+     "near_cut_s": 0.078
+    }
+   ],
+   "n_onsets": 13,
+   "risers_heuristic_s": [
+    0.0,
+    3.6,
+    8.8,
+    26.8,
+    28.8,
+    34.8,
+    40.4
+   ]
+  }
+ },
+ "shots": [
+  {
+   "i": 0,
+   "start_s": 0.0,
+   "end_s": 4.292,
+   "dur_s": 4.292,
+   "mid_s": 2.146,
+   "faces": [
+    {
+     "x": 0.343,
+     "y": 0.173,
+     "w": 0.62,
+     "h": 0.349
+    }
+   ],
+   "type": "face_close",
+   "text_bands_heuristic": [
+    {
+     "y0": 0.548,
+     "y1": 0.568
+    },
+    {
+     "y0": 0.672,
+     "y1": 0.692
+    }
+   ],
+   "motion": {
+    "scale_change": -0.0003,
+    "dx": 0.0002,
+    "dy": -0.0063,
+    "inliers": 389
+   },
+   "mean_saturation": 116.6
+  },
+  {
+   "i": 1,
+   "start_s": 4.292,
+   "end_s": 5.792,
+   "dur_s": 1.5,
+   "mid_s": 5.042,
+   "faces": [
+    {
+     "x": 0.319,
+     "y": 0.227,
+     "w": 0.641,
+     "h": 0.36
+    }
+   ],
+   "type": "face_close",
+   "text_bands_heuristic": [
+    {
+     "y0": 0.546,
+     "y1": 0.565
+    }
+   ],
+   "motion": {
+    "scale_change": -0.0039,
+    "dx": 0.005,
+    "dy": 0.0019,
+    "inliers": 371
+   },
+   "mean_saturation": 117.0
+  },
+  {
+   "i": 2,
+   "start_s": 5.792,
+   "end_s": 8.042,
+   "dur_s": 2.25,
+   "mid_s": 6.917,
+   "faces": [],
+   "type": "no_face",
+   "text_bands_heuristic": [
+    {
+     "y0": 0.546,
+     "y1": 0.565
+    }
+   ],
+   "motion": {
+    "scale_change": 0.0072,
+    "dx": -0.0345,
+    "dy": 0.0003,
+    "inliers": 377
+   },
+   "mean_saturation": 54.9
+  },
+  {
+   "i": 3,
+   "start_s": 8.042,
+   "end_s": 15.542,
+   "dur_s": 7.5,
+   "mid_s": 11.792,
+   "faces": [
+    {
+     "x": 0.307,
+     "y": 0.158,
+     "w": 0.561,
+     "h": 0.316
+    }
+   ],
+   "type": "face_close",
+   "text_bands_heuristic": [
+    {
+     "y0": 0.548,
+     "y1": 0.568
+    }
+   ],
+   "motion": {
+    "scale_change": 0.0927,
+    "dx": -0.2235,
+    "dy": -0.0064,
+    "inliers": 24
+   },
+   "mean_saturation": 114.0
+  },
+  {
+   "i": 4,
+   "start_s": 15.542,
+   "end_s": 30.208,
+   "dur_s": 14.667,
+   "mid_s": 22.875,
+   "faces": [
+    {
+     "x": 0.209,
+     "y": 0.177,
+     "w": 0.404,
+     "h": 0.227
+    }
+   ],
+   "type": "face_close",
+   "text_bands_heuristic": [
+    {
+     "y0": 0.545,
+     "y1": 0.565
+    }
+   ],
+   "motion": {
+    "scale_change": -0.1233,
+    "dx": 0.2931,
+    "dy": 0.033,
+    "inliers": 29
+   },
+   "mean_saturation": 92.8
+  },
+  {
+   "i": 5,
+   "start_s": 30.208,
+   "end_s": 43.458,
+   "dur_s": 13.25,
+   "mid_s": 36.833,
+   "faces": [
+    {
+     "x": 0.367,
+     "y": 0.672,
+     "w": 0.285,
+     "h": 0.16
+    },
+    {
+     "x": 0.08,
+     "y": 0.198,
+     "w": 0.633,
+     "h": 0.356
+    }
+   ],
+   "type": "multi_face",
+   "text_bands_heuristic": [
+    {
+     "y0": 0.544,
+     "y1": 0.564
+    },
+    {
+     "y0": 0.842,
+     "y1": 0.859
+    }
+   ],
+   "motion": {
+    "scale_change": 0.0022,
+    "dx": -0.0662,
+    "dy": 0.0057,
+    "inliers": 23
+   },
+   "mean_saturation": 107.2
+  }
+ ],
+ "words": [
+  {
+   "start": 0.0,
+   "end": 0.34,
+   "word": "look"
+  },
+  {
+   "start": 0.34,
+   "end": 0.62,
+   "word": "this"
+  },
+  {
+   "start": 0.62,
+   "end": 0.9,
+   "word": "is"
+  },
+  {
+   "start": 0.9,
+   "end": 1.22,
+   "word": "goals"
+  },
+  {
+   "start": 1.22,
+   "end": 1.48,
+   "word": "even"
+  },
+  {
+   "start": 1.48,
+   "end": 1.82,
+   "word": "beyond"
+  },
+  {
+   "start": 1.82,
+   "end": 2.08,
+   "word": "that"
+  },
+  {
+   "start": 2.08,
+   "end": 2.48,
+   "word": "because"
+  },
+  {
+   "start": 2.48,
+   "end": 2.92,
+   "word": "my"
+  },
+  {
+   "start": 2.92,
+   "end": 3.4,
+   "word": "um"
+  },
+  {
+   "start": 3.4,
+   "end": 4.02,
+   "word": "from"
+  },
+  {
+   "start": 4.02,
+   "end": 4.18,
+   "word": "the"
+  },
+  {
+   "start": 4.18,
+   "end": 4.38,
+   "word": "age"
+  },
+  {
+   "start": 4.38,
+   "end": 4.5,
+   "word": "of"
+  },
+  {
+   "start": 4.5,
+   "end": 4.9,
+   "word": "seven"
+  },
+  {
+   "start": 4.9,
+   "end": 5.08,
+   "word": "to"
+  },
+  {
+   "start": 5.08,
+   "end": 5.4,
+   "word": "12"
+  },
+  {
+   "start": 5.4,
+   "end": 6.0,
+   "word": "my"
+  },
+  {
+   "start": 6.0,
+   "end": 6.28,
+   "word": "mother"
+  },
+  {
+   "start": 6.28,
+   "end": 6.52,
+   "word": "had"
+  },
+  {
+   "start": 6.52,
+   "end": 6.68,
+   "word": "to"
+  },
+  {
+   "start": 6.68,
+   "end": 7.14,
+   "word": "work"
+  },
+  {
+   "start": 7.14,
+   "end": 7.58,
+   "word": "um"
+  },
+  {
+   "start": 7.58,
+   "end": 8.24,
+   "word": "three"
+  },
+  {
+   "start": 8.24,
+   "end": 8.62,
+   "word": "jobs"
+  },
+  {
+   "start": 8.62,
+   "end": 9.1,
+   "word": "so"
+  },
+  {
+   "start": 9.1,
+   "end": 9.24,
+   "word": "i"
+  },
+  {
+   "start": 9.24,
+   "end": 9.42,
+   "word": "didn't"
+  },
+  {
+   "start": 9.42,
+   "end": 9.6,
+   "word": "see"
+  },
+  {
+   "start": 9.6,
+   "end": 9.84,
+   "word": "her"
+  },
+  {
+   "start": 9.84,
+   "end": 10.18,
+   "word": "my"
+  },
+  {
+   "start": 10.18,
+   "end": 10.56,
+   "word": "father"
+  },
+  {
+   "start": 10.56,
+   "end": 10.82,
+   "word": "was"
+  },
+  {
+   "start": 10.82,
+   "end": 11.12,
+   "word": "spending"
+  },
+  {
+   "start": 11.12,
+   "end": 11.52,
+   "word": "all"
+  },
+  {
+   "start": 11.52,
+   "end": 11.66,
+   "word": "the"
+  },
+  {
+   "start": 11.66,
+   "end": 11.88,
+   "word": "time"
+  },
+  {
+   "start": 11.88,
+   "end": 12.08,
+   "word": "with"
+  },
+  {
+   "start": 12.08,
+   "end": 12.34,
+   "word": "me"
+  },
+  {
+   "start": 12.34,
+   "end": 12.76,
+   "word": "going"
+  },
+  {
+   "start": 12.76,
+   "end": 12.98,
+   "word": "to"
+  },
+  {
+   "start": 12.98,
+   "end": 13.16,
+   "word": "all"
+  },
+  {
+   "start": 13.16,
+   "end": 13.4,
+   "word": "and"
+  },
+  {
+   "start": 13.4,
+   "end": 13.5,
+   "word": "it"
+  },
+  {
+   "start": 13.5,
+   "end": 13.7,
+   "word": "was"
+  },
+  {
+   "start": 13.7,
+   "end": 13.84,
+   "word": "i"
+  },
+  {
+   "start": 13.84,
+   "end": 14.04,
+   "word": "was"
+  },
+  {
+   "start": 14.04,
+   "end": 14.78,
+   "word": "basically"
+  },
+  {
+   "start": 14.78,
+   "end": 15.16,
+   "word": "minor"
+  },
+  {
+   "start": 15.16,
+   "end": 15.5,
+   "word": "so"
+  },
+  {
+   "start": 15.5,
+   "end": 15.78,
+   "word": "he"
+  },
+  {
+   "start": 15.78,
+   "end": 15.94,
+   "word": "had"
+  },
+  {
+   "start": 15.94,
+   "end": 16.04,
+   "word": "to"
+  },
+  {
+   "start": 16.04,
+   "end": 16.18,
+   "word": "go"
+  },
+  {
+   "start": 16.18,
+   "end": 16.36,
+   "word": "to"
+  },
+  {
+   "start": 16.36,
+   "end": 16.48,
+   "word": "all"
+  },
+  {
+   "start": 16.48,
+   "end": 16.68,
+   "word": "these"
+  },
+  {
+   "start": 16.68,
+   "end": 17.0,
+   "word": "camps"
+  },
+  {
+   "start": 17.0,
+   "end": 17.24,
+   "word": "with"
+  },
+  {
+   "start": 17.24,
+   "end": 17.56,
+   "word": "me"
+  },
+  {
+   "start": 17.56,
+   "end": 18.26,
+   "word": "um"
+  },
+  {
+   "start": 18.26,
+   "end": 18.66,
+   "word": "i"
+  },
+  {
+   "start": 18.66,
+   "end": 18.94,
+   "word": "also"
+  },
+  {
+   "start": 18.94,
+   "end": 19.18,
+   "word": "played"
+  },
+  {
+   "start": 19.18,
+   "end": 19.6,
+   "word": "checkers"
+  },
+  {
+   "start": 19.6,
+   "end": 19.72,
+   "word": "i"
+  },
+  {
+   "start": 19.72,
+   "end": 19.86,
+   "word": "was"
+  },
+  {
+   "start": 19.86,
+   "end": 20.04,
+   "word": "top"
+  },
+  {
+   "start": 20.04,
+   "end": 20.16,
+   "word": "three"
+  },
+  {
+   "start": 20.16,
+   "end": 20.28,
+   "word": "in"
+  },
+  {
+   "start": 20.28,
+   "end": 20.34,
+   "word": "the"
+  },
+  {
+   "start": 20.34,
+   "end": 20.54,
+   "word": "world"
+  },
+  {
+   "start": 20.54,
+   "end": 20.74,
+   "word": "so"
+  },
+  {
+   "start": 20.74,
+   "end": 20.92,
+   "word": "we"
+  },
+  {
+   "start": 20.92,
+   "end": 21.12,
+   "word": "went"
+  },
+  {
+   "start": 21.12,
+   "end": 21.36,
+   "word": "we"
+  },
+  {
+   "start": 21.36,
+   "end": 21.7,
+   "word": "traveled"
+  },
+  {
+   "start": 21.7,
+   "end": 21.92,
+   "word": "throughout"
+  },
+  {
+   "start": 21.92,
+   "end": 22.08,
+   "word": "the"
+  },
+  {
+   "start": 22.08,
+   "end": 22.4,
+   "word": "world"
+  },
+  {
+   "start": 22.4,
+   "end": 22.94,
+   "word": "and"
+  },
+  {
+   "start": 22.94,
+   "end": 23.5,
+   "word": "um"
+  },
+  {
+   "start": 23.5,
+   "end": 24.1,
+   "word": "then"
+  },
+  {
+   "start": 24.1,
+   "end": 24.26,
+   "word": "i"
+  },
+  {
+   "start": 24.26,
+   "end": 24.42,
+   "word": "did"
+  },
+  {
+   "start": 24.42,
+   "end": 24.88,
+   "word": "programming"
+  },
+  {
+   "start": 24.88,
+   "end": 25.4,
+   "word": "he"
+  },
+  {
+   "start": 25.4,
+   "end": 25.64,
+   "word": "spent"
+  },
+  {
+   "start": 25.64,
+   "end": 25.88,
+   "word": "all"
+  },
+  {
+   "start": 25.88,
+   "end": 26.06,
+   "word": "the"
+  },
+  {
+   "start": 26.06,
+   "end": 26.24,
+   "word": "time"
+  },
+  {
+   "start": 26.24,
+   "end": 26.44,
+   "word": "with"
+  },
+  {
+   "start": 26.44,
+   "end": 26.7,
+   "word": "me"
+  },
+  {
+   "start": 26.7,
+   "end": 27.1,
+   "word": "like"
+  },
+  {
+   "start": 27.1,
+   "end": 27.34,
+   "word": "really"
+  },
+  {
+   "start": 27.34,
+   "end": 27.8,
+   "word": "dedicated"
+  },
+  {
+   "start": 27.8,
+   "end": 28.12,
+   "word": "his"
+  },
+  {
+   "start": 28.12,
+   "end": 28.38,
+   "word": "life"
+  },
+  {
+   "start": 28.38,
+   "end": 28.56,
+   "word": "to"
+  },
+  {
+   "start": 28.56,
+   "end": 28.82,
+   "word": "me"
+  },
+  {
+   "start": 28.82,
+   "end": 29.18,
+   "word": "like"
+  },
+  {
+   "start": 29.18,
+   "end": 29.32,
+   "word": "he"
+  },
+  {
+   "start": 29.32,
+   "end": 29.46,
+   "word": "did"
+  },
+  {
+   "start": 29.46,
+   "end": 29.88,
+   "word": "sacrifice"
+  },
+  {
+   "start": 29.88,
+   "end": 30.6,
+   "word": "and"
+  },
+  {
+   "start": 30.6,
+   "end": 30.84,
+   "word": "uh"
+  },
+  {
+   "start": 30.84,
+   "end": 31.14,
+   "word": "since"
+  },
+  {
+   "start": 31.14,
+   "end": 31.94,
+   "word": "21st"
+  },
+  {
+   "start": 31.94,
+   "end": 32.18,
+   "word": "he"
+  },
+  {
+   "start": 32.18,
+   "end": 32.46,
+   "word": "has"
+  },
+  {
+   "start": 32.46,
+   "end": 32.84,
+   "word": "parkinson"
+  },
+  {
+   "start": 32.84,
+   "end": 33.18,
+   "word": "disease"
+  },
+  {
+   "start": 33.18,
+   "end": 34.1,
+   "word": "so"
+  },
+  {
+   "start": 34.1,
+   "end": 34.6,
+   "word": "um"
+  },
+  {
+   "start": 34.6,
+   "end": 35.22,
+   "word": "even"
+  },
+  {
+   "start": 35.22,
+   "end": 35.4,
+   "word": "like"
+  },
+  {
+   "start": 35.4,
+   "end": 35.74,
+   "word": "having"
+  },
+  {
+   "start": 35.74,
+   "end": 36.0,
+   "word": "some"
+  },
+  {
+   "start": 36.0,
+   "end": 36.38,
+   "word": "ability"
+  },
+  {
+   "start": 36.38,
+   "end": 36.64,
+   "word": "to"
+  },
+  {
+   "start": 36.64,
+   "end": 37.02,
+   "word": "capital"
+  },
+  {
+   "start": 37.02,
+   "end": 37.4,
+   "word": "and"
+  },
+  {
+   "start": 37.4,
+   "end": 37.82,
+   "word": "exits"
+  },
+  {
+   "start": 37.82,
+   "end": 38.4,
+   "word": "cannot"
+  },
+  {
+   "start": 38.4,
+   "end": 38.94,
+   "word": "fully"
+  },
+  {
+   "start": 38.94,
+   "end": 39.26,
+   "word": "change"
+  },
+  {
+   "start": 39.26,
+   "end": 39.58,
+   "word": "things"
+  },
+  {
+   "start": 39.58,
+   "end": 39.86,
+   "word": "and"
+  },
+  {
+   "start": 39.86,
+   "end": 40.24,
+   "word": "um"
+  },
+  {
+   "start": 40.24,
+   "end": 40.88,
+   "word": "this"
+  },
+  {
+   "start": 40.88,
+   "end": 41.0,
+   "word": "is"
+  },
+  {
+   "start": 41.0,
+   "end": 41.34,
+   "word": "something"
+  },
+  {
+   "start": 41.34,
+   "end": 41.72,
+   "word": "which"
+  },
+  {
+   "start": 41.72,
+   "end": 42.04,
+   "word": "is"
+  },
+  {
+   "start": 42.04,
+   "end": 42.4,
+   "word": "deeply"
+  },
+  {
+   "start": 42.4,
+   "end": 42.82,
+   "word": "personal"
+  },
+  {
+   "start": 42.82,
+   "end": 43.12,
+   "word": "obviously"
+  }
+ ],
+ "evidence": {
+  "contact_sheet": "contact_sheet.png",
+  "timeline": "timeline.png",
+  "spectrogram": "spectrogram.png"
+ },
+ "notes": [
+  "face/shot types use OpenCV Haar cascades (misses profiles, stylised faces)",
+  "text bands are a pixel heuristic for white/yellow overlay text, not OCR",
+  "audio classes are spectral heuristics; nobody listened. Qualitative fields must come from a reviewer who inspected the evidence images and frames"
+ ]
+}

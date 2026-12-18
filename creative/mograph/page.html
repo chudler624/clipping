@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>overlay</title>
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Segoe UI", Arial, sans-serif; }
+  .abs { position: absolute; }
+  .hidden { display: none; }
+  /* captions */
+  .cap { position: absolute; left: 60px; right: 60px; text-align: center; font-weight: 900; line-height: 1.04;
+         -webkit-text-stroke: 10px rgba(0,0,0,.88); paint-order: stroke fill; color: #fff;
+         text-shadow: 0 6px 18px rgba(0,0,0,.55); white-space: nowrap; transform-origin: 50% 50%; }
+  .cap .w { display: inline-block; margin: 0 .12em; }
+  /* cards */
+  .card { position: absolute; left: 80px; width: 920px; border-radius: 34px; overflow: hidden;
+          box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 0 0 3px rgba(255,255,255,.10) inset; background: #0b1220; }
+  .card img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+  .label { position: absolute; left: 50%; transform: translateX(-50%); bottom: 26px; padding: 10px 26px; border-radius: 999px;
+           background: rgba(8,12,22,.78); color: #fff; font: 800 30px "Segoe UI", Arial; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+  .kicker { color: #FFD21F; font: 800 30px "Segoe UI", Arial; letter-spacing: .16em; text-transform: uppercase; }
+  .pill { position: absolute; left: 50%; padding: 18px 34px; border-radius: 22px; background: #E3242B; color: #fff;
+          font: 900 66px/1.08 "Segoe UI Black", "Segoe UI", Arial; text-align: center; max-width: 900px; box-shadow: 0 14px 40px rgba(0,0,0,.45); }
+  .stamp { position: absolute; padding: 6px 30px; border: 12px solid #E3242B; border-radius: 20px; color: #E3242B;
+           font: 900 118px/1 "Segoe UI Black", Impact, Arial; letter-spacing: .05em; background: rgba(255,255,255,.08);
+           text-shadow: 0 0 1px #E3242B; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+  .tile { position: absolute; border-radius: 22px; background: #fff; color: #0b1220; font: 900 46px "Segoe UI Black", "Segoe UI", Arial;
+          display: flex; align-items: center; justify-content: center; letter-spacing: .02em; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="runtime.js" charset="utf-8"></script>
+<script src="spec.js" charset="utf-8"></script>
+<script>window.__ready = MG.init(window.SPEC);</script>
+</body>
+</html>

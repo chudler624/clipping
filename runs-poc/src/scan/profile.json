@@ -1,0 +1,321 @@
+{
+ "contract": "reference-profile/1",
+ "source": "runs-poc/src/p03_proxy.mp4",
+ "meta": {
+  "duration_s": 44.0,
+  "width": 1920,
+  "height": 1080,
+  "fps": 24.0,
+  "has_audio": true
+ },
+ "measured": {
+  "shots": 1,
+  "cuts_per_10s": 0.0,
+  "shot_s": {
+   "median": 44.0,
+   "p10": 44.0,
+   "p90": 44.0,
+   "max": 44.0
+  },
+  "first_cut_s": null,
+  "layout": {
+   "seam": {
+    "y": 0.733,
+    "persistence": 0.998
+   },
+   "top_half_cuts": 0,
+   "bottom_half_cuts": 0,
+   "region_cut_independence": 0.0,
+   "top_cuts_s": [],
+   "bottom_cuts_s": [],
+   "note": "independence near 1 = top and bottom halves cut at different times (stacked split-screen lanes)"
+  },
+  "shot_types": {
+   "face_close": 0,
+   "face_wide": 1,
+   "multi_face": 0,
+   "no_face": 0
+  },
+  "no_face_share_of_time": 0.0,
+  "shots_with_zoom_gt_3pct": 0,
+  "zoom_values": [
+   0.0002
+  ],
+  "flash_frames_s": [],
+  "words": 0,
+  "words_per_min": null,
+  "audio": {
+   "integrated_lufs": -16.3,
+   "lra_lu": 5.7,
+   "true_peak_dbfs": -2.3,
+   "speech_median_db": null,
+   "gap_median_db": -20.2735538482666,
+   "gap_minus_speech_db": null,
+   "gap_flatness_median": 0.3092699348926544,
+   "onsets_outside_speech": [
+    {
+     "t": 3.78,
+     "z": 3.7,
+     "in_speech": false,
+     "kind_heuristic": "transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 4.82,
+     "z": 4.1,
+     "in_speech": false,
+     "kind_heuristic": "transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 5.36,
+     "z": 6.3,
+     "in_speech": false,
+     "kind_heuristic": "bright_transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 6.02,
+     "z": 3.9,
+     "in_speech": false,
+     "kind_heuristic": "transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 7.28,
+     "z": 4.2,
+     "in_speech": false,
+     "kind_heuristic": "transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 9.22,
+     "z": 5.8,
+     "in_speech": false,
+     "kind_heuristic": "transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 9.78,
+     "z": 6.5,
+     "in_speech": false,
+     "kind_heuristic": "transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 10.08,
+     "z": 4.1,
+     "in_speech": false,
+     "kind_heuristic": "bright_transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 11.62,
+     "z": 4.1,
+     "in_speech": false,
+     "kind_heuristic": "transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 13.52,
+     "z": 4.0,
+     "in_speech": false,
+     "kind_heuristic": "bright_transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 14.24,
+     "z": 3.9,
+     "in_speech": false,
+     "kind_heuristic": "transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 14.68,
+     "z": 4.8,
+     "in_speech": false,
+     "kind_heuristic": "transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 15.9,
+     "z": 4.5,
+     "in_speech": false,
+     "kind_heuristic": "transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 18.02,
+     "z": 4.2,
+     "in_speech": false,
+     "kind_heuristic": "transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 18.28,
+     "z": 3.5,
+     "in_speech": false,
+     "kind_heuristic": "transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 19.88,
+     "z": 4.5,
+     "in_speech": false,
+     "kind_heuristic": "bright_transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 22.3,
+     "z": 4.2,
+     "in_speech": false,
+     "kind_heuristic": "transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 22.68,
+     "z": 5.2,
+     "in_speech": false,
+     "kind_heuristic": "bright_transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 22.82,
+     "z": 4.3,
+     "in_speech": false,
+     "kind_heuristic": "bright_transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 30.42,
+     "z": 4.3,
+     "in_speech": false,
+     "kind_heuristic": "bright_transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 30.78,
+     "z": 5.8,
+     "in_speech": false,
+     "kind_heuristic": "transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 31.46,
+     "z": 7.1,
+     "in_speech": false,
+     "kind_heuristic": "transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 31.74,
+     "z": 6.3,
+     "in_speech": false,
+     "kind_heuristic": "bright_transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 34.68,
+     "z": 4.4,
+     "in_speech": false,
+     "kind_heuristic": "bright_transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 36.06,
+     "z": 3.7,
+     "in_speech": false,
+     "kind_heuristic": "transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 36.5,
+     "z": 4.1,
+     "in_speech": false,
+     "kind_heuristic": "transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 37.8,
+     "z": 4.4,
+     "in_speech": false,
+     "kind_heuristic": "bright_transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 38.32,
+     "z": 5.7,
+     "in_speech": false,
+     "kind_heuristic": "bright_transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 38.64,
+     "z": 3.8,
+     "in_speech": false,
+     "kind_heuristic": "bright_transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 39.7,
+     "z": 4.3,
+     "in_speech": false,
+     "kind_heuristic": "bright_transient",
+     "near_cut_s": 99
+    },
+    {
+     "t": 40.58,
+     "z": 4.2,
+     "in_speech": false,
+     "kind_heuristic": "bright_transient",
+     "near_cut_s": 99
+    }
+   ],
+   "onsets_near_cuts": [],
+   "n_onsets": 31,
+   "risers_heuristic_s": [
+    12.8,
+    23.6,
+    30.0,
+    32.0
+   ]
+  }
+ },
+ "shots": [
+  {
+   "i": 0,
+   "start_s": 0.0,
+   "end_s": 44.0,
+   "dur_s": 44.0,
+   "mid_s": 22.0,
+   "faces": [
+    {
+     "x": 0.393,
+     "y": 0.181,
+     "w": 0.196,
+     "h": 0.349
+    }
+   ],
+   "type": "face_wide",
+   "text_bands_heuristic": [],
+   "motion": {
+    "scale_change": 0.0002,
+    "dx": -0.0002,
+    "dy": 0.0001,
+    "inliers": 392
+   },
+   "mean_saturation": 105.4
+  }
+ ],
+ "words": [],
+ "evidence": {
+  "contact_sheet": "contact_sheet.png",
+  "timeline": "timeline.png",
+  "spectrogram": "spectrogram.png"
+ },
+ "notes": [
+  "face/shot types use OpenCV Haar cascades (misses profiles, stylised faces)",
+  "text bands are a pixel heuristic for white/yellow overlay text, not OCR",
+  "audio classes are spectral heuristics; nobody listened. Qualitative fields must come from a reviewer who inspected the evidence images and frames"
+ ]
+}

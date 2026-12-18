@@ -1,0 +1,176 @@
+{
+ "plan": "P03-B",
+ "validation": {
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "fallbacks": [],
+  "duration_s": 35.133,
+  "fullscreen_share": 0.085,
+  "decisions": 12
+ },
+ "edl": [
+  {
+   "tag": "main",
+   "src_in": 1832.16,
+   "src_out": 1837.5933333333335,
+   "frames": 163,
+   "out_in": 0.0,
+   "out_out": 5.433333333333334
+  },
+  {
+   "tag": "main",
+   "src_in": 1837.76,
+   "src_out": 1842.4266666666667,
+   "frames": 140,
+   "out_in": 5.433333333333334,
+   "out_out": 10.1
+  },
+  {
+   "tag": "main",
+   "src_in": 1843.2,
+   "src_out": 1856.4333333333334,
+   "frames": 397,
+   "out_in": 10.1,
+   "out_out": 23.333333333333332
+  },
+  {
+   "tag": "main",
+   "src_in": 1857.73,
+   "src_out": 1858.63,
+   "frames": 27,
+   "out_in": 23.333333333333332,
+   "out_out": 24.233333333333334
+  },
+  {
+   "tag": "main",
+   "src_in": 1859.44,
+   "src_out": 1870.3400000000001,
+   "frames": 327,
+   "out_in": 24.233333333333334,
+   "out_out": 35.13333333333333
+  }
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "technique": "hook_pill",
+   "_t0": 0.0,
+   "_t1": 3.06,
+   "_spoken": "You know, we did a property tour in LA",
+   "purpose": "Cold viewers learn the stake in the first second, before he finishes the sentence (muted autoplay).",
+   "confidence": 0.8,
+   "_fallback": null
+  },
+  {
+   "id": "D2",
+   "technique": "stat_counter",
+   "_t0": 3.08,
+   "_t1": 5.56,
+   "_spoken": "20 million people watched it. And it's like,",
+   "purpose": "Turn the spoken number into a visual peak exactly as he says it.",
+   "confidence": 0.85,
+   "_fallback": null
+  },
+  {
+   "id": "D3",
+   "technique": "photo_card",
+   "_t0": 7.483,
+   "_t1": 10.283,
+   "_spoken": "watch Bravo as a network.",
+   "purpose": "Ground the comparison (one tour vs a whole TV network) with a TV image; no network logo used.",
+   "confidence": 0.55,
+   "_fallback": null
+  },
+  {
+   "id": "D4",
+   "technique": "name_title",
+   "_t0": 10.13,
+   "_t1": 12.52,
+   "_spoken": "So the network has shifted",
+   "purpose": "Tell cold viewers who is talking once the hook has landed.",
+   "confidence": 0.6,
+   "_fallback": null
+  },
+  {
+   "id": "D5",
+   "technique": "fullscreen_photo",
+   "_t0": 12.62,
+   "_t1": 14.06,
+   "_spoken": "COVID hits",
+   "purpose": "Pattern interrupt at the story's turning point: an emptied Times Square makes 'COVID hits' physical.",
+   "confidence": 0.75,
+   "_fallback": null
+  },
+  {
+   "id": "D6",
+   "technique": "list_build",
+   "_t0": 14.89,
+   "_t1": 18.83,
+   "_spoken": "every seller we had and every developer we had said, everything's got to be video.",
+   "purpose": "Build the list as he speaks it; the accent tile lands the conclusion 'everything's got to be video'.",
+   "confidence": 0.8,
+   "_fallback": null
+  },
+  {
+   "id": "D7",
+   "technique": "photo_card",
+   "_t0": 18.84,
+   "_t1": 20.91,
+   "_spoken": "Every agent starts scrambling",
+   "purpose": "Contrast: the competition panics while he is ready.",
+   "confidence": 0.4,
+   "_fallback": null
+  },
+  {
+   "id": "D8",
+   "technique": "photo_card",
+   "_t0": 21.68,
+   "_t1": 23.18,
+   "_spoken": "a production company saying,",
+   "purpose": "Show the advantage he names, then get out of the way for the punchline.",
+   "confidence": 0.65,
+   "_fallback": null
+  },
+  {
+   "id": "D9",
+   "technique": "punch_in",
+   "_t0": 23.583,
+   "_t1": 24.843,
+   "_spoken": "thank you.",
+   "purpose": "Silence is the effect: no graphic, no SFX; the kept pause and an extreme close-up let 'thank you' land.",
+   "confidence": 0.7,
+   "_fallback": null
+  },
+  {
+   "id": "D10",
+   "technique": "fullscreen_photo",
+   "_t0": 27.873,
+   "_t1": 29.413,
+   "_spoken": "in New York",
+   "purpose": "Payoff of the business story: place the win.",
+   "confidence": 0.7,
+   "_fallback": null
+  },
+  {
+   "id": "D11",
+   "technique": "photo_card",
+   "_t0": 30.953,
+   "_t1": 32.523,
+   "_spoken": "everything we had was already a video",
+   "purpose": "Callback to the list: his inventory was already filmed.",
+   "confidence": 0.5,
+   "_fallback": null
+  },
+  {
+   "id": "D12",
+   "technique": "stamps",
+   "_t0": 32.723,
+   "_t1": 35.133,
+   "_spoken": "selling and selling and selling. because people had to buy things sight unseen.",
+   "purpose": "Visual metaphor for the repetition 'selling and selling and selling'; each stamp lands on its word.",
+   "confidence": 0.75,
+   "_fallback": null
+  }
+ ]
+}

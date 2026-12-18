@@ -1,0 +1,1101 @@
+{
+ "contract": "reference-profile/1",
+ "source": "runs-poc/C/P03-C.mp4",
+ "meta": {
+  "duration_s": 37.733,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "has_audio": true
+ },
+ "measured": {
+  "shots": 10,
+  "cuts_per_10s": 2.39,
+  "shot_s": {
+   "median": 2.62,
+   "p10": 1.64,
+   "p90": 6.43,
+   "max": 11.77
+  },
+  "first_cut_s": 2.7,
+  "layout": {
+   "seam": {
+    "y": 0.498,
+    "persistence": 0.927
+   },
+   "top_half_cuts": 2,
+   "bottom_half_cuts": 17,
+   "region_cut_independence": 1.0,
+   "top_cuts_s": [
+    2.7,
+    2.93
+   ],
+   "bottom_cuts_s": [
+    1.37,
+    2.83,
+    5.97,
+    8.13,
+    10.33,
+    12.87,
+    15.47,
+    16.17,
+    19.5,
+    20.6,
+    21.6,
+    24.47,
+    26.87,
+    32.5,
+    34.37,
+    35.33,
+    36.3
+   ],
+   "note": "independence near 1 = top and bottom halves cut at different times (stacked split-screen lanes)"
+  },
+  "shot_types": {
+   "face_close": 10,
+   "face_wide": 0,
+   "multi_face": 0,
+   "no_face": 0
+  },
+  "no_face_share_of_time": 0.0,
+  "shots_with_zoom_gt_3pct": 0,
+  "zoom_values": [
+   -0.0036,
+   -0.0007,
+   -0.0,
+   0.0012,
+   0.0002,
+   -0.0,
+   0.0011,
+   0.0,
+   0.0048,
+   -0.0139
+  ],
+  "flash_frames_s": [
+   2.73,
+   2.77,
+   2.8
+  ],
+  "words": 135,
+  "words_per_min": 214.7,
+  "audio": {
+   "integrated_lufs": -14.2,
+   "lra_lu": 3.2,
+   "true_peak_dbfs": -1.5,
+   "speech_median_db": -15.483911514282227,
+   "gap_median_db": -25.63521957397461,
+   "gap_minus_speech_db": -10.2,
+   "gap_flatness_median": 0.2498406171798706,
+   "onsets_outside_speech": [],
+   "onsets_near_cuts": [
+    {
+     "t": 5.94,
+     "z": 5.4,
+     "in_speech": true,
+     "kind_heuristic": "bright_transient",
+     "near_cut_s": 0.027
+    },
+    {
+     "t": 10.2,
+     "z": 4.8,
+     "in_speech": true,
+     "kind_heuristic": "transient",
+     "near_cut_s": 0.133
+    },
+    {
+     "t": 10.48,
+     "z": 4.1,
+     "in_speech": true,
+     "kind_heuristic": "bright_transient",
+     "near_cut_s": 0.147
+    }
+   ],
+   "n_onsets": 30,
+   "risers_heuristic_s": [
+    9.2
+   ]
+  }
+ },
+ "shots": [
+  {
+   "i": 0,
+   "start_s": 0.0,
+   "end_s": 2.7,
+   "dur_s": 2.7,
+   "mid_s": 1.35,
+   "faces": [
+    {
+     "x": 0.241,
+     "y": 0.089,
+     "w": 0.57,
+     "h": 0.321
+    }
+   ],
+   "type": "face_close",
+   "text_bands_heuristic": [
+    {
+     "y0": 0.486,
+     "y1": 0.514
+    }
+   ],
+   "motion": {
+    "scale_change": -0.0036,
+    "dx": 0.0015,
+    "dy": 0.002,
+    "inliers": 160
+   },
+   "mean_saturation": 82.2
+  },
+  {
+   "i": 1,
+   "start_s": 2.7,
+   "end_s": 5.967,
+   "dur_s": 3.267,
+   "mid_s": 4.333,
+   "faces": [
+    {
+     "x": 0.306,
+     "y": 0.103,
+     "w": 0.446,
+     "h": 0.251
+    }
+   ],
+   "type": "face_close",
+   "text_bands_heuristic": [
+    {
+     "y0": 0.486,
+     "y1": 0.514
+    },
+    {
+     "y0": 0.764,
+     "y1": 0.819
+    },
+    {
+     "y0": 0.839,
+     "y1": 0.856
+    }
+   ],
+   "motion": {
+    "scale_change": -0.0007,
+    "dx": 0.0013,
+    "dy": 0.0,
+    "inliers": 83
+   },
+   "mean_saturation": 106.0
+  },
+  {
+   "i": 2,
+   "start_s": 5.967,
+   "end_s": 10.333,
+   "dur_s": 4.367,
+   "mid_s": 8.15,
+   "faces": [
+    {
+     "x": 0.276,
+     "y": 0.104,
+     "w": 0.439,
+     "h": 0.247
+    }
+   ],
+   "type": "face_close",
+   "text_bands_heuristic": [],
+   "motion": {
+    "scale_change": -0.0,
+    "dx": -0.0026,
+    "dy": 0.0011,
+    "inliers": 146
+   },
+   "mean_saturation": 100.2
+  },
+  {
+   "i": 3,
+   "start_s": 10.333,
+   "end_s": 12.867,
+   "dur_s": 2.533,
+   "mid_s": 11.6,
+   "faces": [
+    {
+     "x": 0.267,
+     "y": 0.089,
+     "w": 0.496,
+     "h": 0.279
+    }
+   ],
+   "type": "face_close",
+   "text_bands_heuristic": [
+    {
+     "y0": 0.486,
+     "y1": 0.514
+    }
+   ],
+   "motion": {
+    "scale_change": 0.0012,
+    "dx": 0.0006,
+    "dy": -0.0011,
+    "inliers": 370
+   },
+   "mean_saturation": 70.7
+  },
+  {
+   "i": 4,
+   "start_s": 12.867,
+   "end_s": 24.633,
+   "dur_s": 11.767,
+   "mid_s": 18.75,
+   "faces": [
+    {
+     "x": 0.267,
+     "y": 0.093,
+     "w": 0.481,
+     "h": 0.271
+    }
+   ],
+   "type": "face_close",
+   "text_bands_heuristic": [
+    {
+     "y0": 0.486,
+     "y1": 0.514
+    }
+   ],
+   "motion": {
+    "scale_change": 0.0002,
+    "dx": 0.0005,
+    "dy": -0.0004,
+    "inliers": 264
+   },
+   "mean_saturation": 95.6
+  },
+  {
+   "i": 5,
+   "start_s": 24.633,
+   "end_s": 26.867,
+   "dur_s": 2.233,
+   "mid_s": 25.75,
+   "faces": [
+    {
+     "x": 0.252,
+     "y": 0.091,
+     "w": 0.563,
+     "h": 0.317
+    }
+   ],
+   "type": "face_close",
+   "text_bands_heuristic": [
+    {
+     "y0": 0.486,
+     "y1": 0.514
+    }
+   ],
+   "motion": {
+    "scale_change": -0.0,
+    "dx": -0.0002,
+    "dy": -0.0001,
+    "inliers": 136
+   },
+   "mean_saturation": 90.4
+  },
+  {
+   "i": 6,
+   "start_s": 26.867,
+   "end_s": 32.7,
+   "dur_s": 5.833,
+   "mid_s": 29.783,
+   "faces": [
+    {
+     "x": 0.261,
+     "y": 0.083,
+     "w": 0.498,
+     "h": 0.28
+    }
+   ],
+   "type": "face_close",
+   "text_bands_heuristic": [
+    {
+     "y0": 0.486,
+     "y1": 0.514
+    }
+   ],
+   "motion": {
+    "scale_change": 0.0011,
+    "dx": -0.0002,
+    "dy": -0.0005,
+    "inliers": 120
+   },
+   "mean_saturation": 80.8
+  },
+  {
+   "i": 7,
+   "start_s": 32.7,
+   "end_s": 34.367,
+   "dur_s": 1.667,
+   "mid_s": 33.533,
+   "faces": [
+    {
+     "x": 0.215,
+     "y": 0.109,
+     "w": 0.469,
+     "h": 0.264
+    }
+   ],
+   "type": "face_close",
+   "text_bands_heuristic": [
+    {
+     "y0": 0.486,
+     "y1": 0.514
+    }
+   ],
+   "motion": {
+    "scale_change": 0.0,
+    "dx": 0.0,
+    "dy": -0.0001,
+    "inliers": 151
+   },
+   "mean_saturation": 55.1
+  },
+  {
+   "i": 8,
+   "start_s": 34.367,
+   "end_s": 36.3,
+   "dur_s": 1.933,
+   "mid_s": 35.333,
+   "faces": [
+    {
+     "x": 0.263,
+     "y": 0.1,
+     "w": 0.465,
+     "h": 0.261
+    }
+   ],
+   "type": "face_close",
+   "text_bands_heuristic": [
+    {
+     "y0": 0.486,
+     "y1": 0.514
+    }
+   ],
+   "motion": {
+    "scale_change": 0.0048,
+    "dx": -0.0008,
+    "dy": -0.0028,
+    "inliers": 68
+   },
+   "mean_saturation": 96.7
+  },
+  {
+   "i": 9,
+   "start_s": 36.3,
+   "end_s": 37.7,
+   "dur_s": 1.4,
+   "mid_s": 37.0,
+   "faces": [
+    {
+     "x": 0.181,
+     "y": 0.047,
+     "w": 0.598,
+     "h": 0.336
+    }
+   ],
+   "type": "face_close",
+   "text_bands_heuristic": [
+    {
+     "y0": 0.486,
+     "y1": 0.514
+    }
+   ],
+   "motion": {
+    "scale_change": -0.0139,
+    "dx": 0.0069,
+    "dy": 0.0063,
+    "inliers": 118
+   },
+   "mean_saturation": 74.9
+  }
+ ],
+ "words": [
+  {
+   "start": 0.0,
+   "end": 0.1,
+   "word": "And"
+  },
+  {
+   "start": 0.1,
+   "end": 0.18,
+   "word": "it"
+  },
+  {
+   "start": 0.18,
+   "end": 0.28,
+   "word": "was"
+  },
+  {
+   "start": 0.28,
+   "end": 0.38,
+   "word": "just"
+  },
+  {
+   "start": 0.38,
+   "end": 0.66,
+   "word": "selling"
+  },
+  {
+   "start": 0.66,
+   "end": 0.78,
+   "word": "and"
+  },
+  {
+   "start": 0.78,
+   "end": 0.98,
+   "word": "selling"
+  },
+  {
+   "start": 0.98,
+   "end": 1.1,
+   "word": "and"
+  },
+  {
+   "start": 1.1,
+   "end": 1.3,
+   "word": "selling"
+  },
+  {
+   "start": 1.3,
+   "end": 1.46,
+   "word": "because"
+  },
+  {
+   "start": 1.46,
+   "end": 1.64,
+   "word": "people"
+  },
+  {
+   "start": 1.64,
+   "end": 1.76,
+   "word": "had"
+  },
+  {
+   "start": 1.76,
+   "end": 1.82,
+   "word": "to"
+  },
+  {
+   "start": 1.82,
+   "end": 1.96,
+   "word": "buy"
+  },
+  {
+   "start": 1.96,
+   "end": 2.14,
+   "word": "things"
+  },
+  {
+   "start": 2.14,
+   "end": 2.34,
+   "word": "sight"
+  },
+  {
+   "start": 2.34,
+   "end": 2.54,
+   "word": "unseen."
+  },
+  {
+   "start": 2.88,
+   "end": 2.98,
+   "word": "You"
+  },
+  {
+   "start": 2.98,
+   "end": 3.04,
+   "word": "know,"
+  },
+  {
+   "start": 3.14,
+   "end": 3.16,
+   "word": "we"
+  },
+  {
+   "start": 3.16,
+   "end": 3.32,
+   "word": "did"
+  },
+  {
+   "start": 3.32,
+   "end": 3.48,
+   "word": "a"
+  },
+  {
+   "start": 3.48,
+   "end": 4.58,
+   "word": "property"
+  },
+  {
+   "start": 4.58,
+   "end": 4.86,
+   "word": "tour"
+  },
+  {
+   "start": 4.86,
+   "end": 5.26,
+   "word": "in"
+  },
+  {
+   "start": 5.26,
+   "end": 5.72,
+   "word": "LA"
+  },
+  {
+   "start": 5.72,
+   "end": 5.92,
+   "word": "and"
+  },
+  {
+   "start": 5.92,
+   "end": 6.28,
+   "word": "20"
+  },
+  {
+   "start": 6.28,
+   "end": 6.52,
+   "word": "million"
+  },
+  {
+   "start": 6.52,
+   "end": 6.78,
+   "word": "people"
+  },
+  {
+   "start": 6.78,
+   "end": 7.08,
+   "word": "watched"
+  },
+  {
+   "start": 7.08,
+   "end": 7.28,
+   "word": "it."
+  },
+  {
+   "start": 7.48,
+   "end": 7.88,
+   "word": "And"
+  },
+  {
+   "start": 7.88,
+   "end": 7.96,
+   "word": "it's"
+  },
+  {
+   "start": 7.96,
+   "end": 8.1,
+   "word": "like,"
+  },
+  {
+   "start": 8.66,
+   "end": 9.14,
+   "word": "not"
+  },
+  {
+   "start": 9.14,
+   "end": 9.7,
+   "word": "that"
+  },
+  {
+   "start": 9.7,
+   "end": 9.86,
+   "word": "many"
+  },
+  {
+   "start": 9.86,
+   "end": 10.1,
+   "word": "people"
+  },
+  {
+   "start": 10.1,
+   "end": 10.36,
+   "word": "don't"
+  },
+  {
+   "start": 10.36,
+   "end": 10.56,
+   "word": "watch"
+  },
+  {
+   "start": 10.56,
+   "end": 10.98,
+   "word": "Bravo"
+  },
+  {
+   "start": 11.72,
+   "end": 12.16,
+   "word": "as"
+  },
+  {
+   "start": 12.16,
+   "end": 12.3,
+   "word": "a"
+  },
+  {
+   "start": 12.3,
+   "end": 12.74,
+   "word": "network."
+  },
+  {
+   "start": 12.98,
+   "end": 13.42,
+   "word": "So"
+  },
+  {
+   "start": 13.42,
+   "end": 13.84,
+   "word": "the"
+  },
+  {
+   "start": 13.84,
+   "end": 14.14,
+   "word": "network"
+  },
+  {
+   "start": 14.14,
+   "end": 14.36,
+   "word": "has"
+  },
+  {
+   "start": 14.36,
+   "end": 14.74,
+   "word": "shifted"
+  },
+  {
+   "start": 14.74,
+   "end": 15.3,
+   "word": "and"
+  },
+  {
+   "start": 15.3,
+   "end": 15.44,
+   "word": "then"
+  },
+  {
+   "start": 15.44,
+   "end": 15.78,
+   "word": "COVID"
+  },
+  {
+   "start": 15.78,
+   "end": 16.1,
+   "word": "hits"
+  },
+  {
+   "start": 16.1,
+   "end": 16.22,
+   "word": "and"
+  },
+  {
+   "start": 16.22,
+   "end": 16.34,
+   "word": "we're"
+  },
+  {
+   "start": 16.34,
+   "end": 16.62,
+   "word": "starting"
+  },
+  {
+   "start": 16.62,
+   "end": 16.76,
+   "word": "the"
+  },
+  {
+   "start": 16.76,
+   "end": 17.1,
+   "word": "company."
+  },
+  {
+   "start": 17.34,
+   "end": 17.78,
+   "word": "And"
+  },
+  {
+   "start": 17.78,
+   "end": 18.22,
+   "word": "every"
+  },
+  {
+   "start": 18.22,
+   "end": 18.58,
+   "word": "seller"
+  },
+  {
+   "start": 18.58,
+   "end": 18.82,
+   "word": "we"
+  },
+  {
+   "start": 18.82,
+   "end": 19.16,
+   "word": "had"
+  },
+  {
+   "start": 19.16,
+   "end": 19.36,
+   "word": "and"
+  },
+  {
+   "start": 19.36,
+   "end": 19.48,
+   "word": "every"
+  },
+  {
+   "start": 19.48,
+   "end": 19.84,
+   "word": "developer"
+  },
+  {
+   "start": 19.84,
+   "end": 20.02,
+   "word": "we"
+  },
+  {
+   "start": 20.02,
+   "end": 20.28,
+   "word": "had"
+  },
+  {
+   "start": 20.28,
+   "end": 20.54,
+   "word": "said,"
+  },
+  {
+   "start": 20.62,
+   "end": 20.88,
+   "word": "everything's"
+  },
+  {
+   "start": 20.88,
+   "end": 20.98,
+   "word": "gotta"
+  },
+  {
+   "start": 20.98,
+   "end": 21.1,
+   "word": "be"
+  },
+  {
+   "start": 21.1,
+   "end": 21.42,
+   "word": "video."
+  },
+  {
+   "start": 21.7,
+   "end": 22.14,
+   "word": "Every"
+  },
+  {
+   "start": 22.14,
+   "end": 22.44,
+   "word": "agent"
+  },
+  {
+   "start": 22.44,
+   "end": 22.72,
+   "word": "starts"
+  },
+  {
+   "start": 22.72,
+   "end": 23.18,
+   "word": "scrambling."
+  },
+  {
+   "start": 23.4,
+   "end": 23.72,
+   "word": "And"
+  },
+  {
+   "start": 23.72,
+   "end": 23.9,
+   "word": "I'm"
+  },
+  {
+   "start": 23.9,
+   "end": 24.14,
+   "word": "sitting"
+  },
+  {
+   "start": 24.14,
+   "end": 24.36,
+   "word": "there"
+  },
+  {
+   "start": 24.36,
+   "end": 24.52,
+   "word": "with"
+  },
+  {
+   "start": 24.52,
+   "end": 24.62,
+   "word": "a"
+  },
+  {
+   "start": 24.62,
+   "end": 24.94,
+   "word": "production"
+  },
+  {
+   "start": 24.94,
+   "end": 25.34,
+   "word": "company"
+  },
+  {
+   "start": 25.34,
+   "end": 25.72,
+   "word": "saying,"
+  },
+  {
+   "start": 25.94,
+   "end": 26.54,
+   "word": "thank"
+  },
+  {
+   "start": 26.54,
+   "end": 26.74,
+   "word": "you."
+  },
+  {
+   "start": 26.74,
+   "end": 27.38,
+   "word": "And"
+  },
+  {
+   "start": 27.38,
+   "end": 27.76,
+   "word": "we"
+  },
+  {
+   "start": 27.76,
+   "end": 28.0,
+   "word": "just"
+  },
+  {
+   "start": 28.0,
+   "end": 28.38,
+   "word": "became"
+  },
+  {
+   "start": 28.38,
+   "end": 28.66,
+   "word": "the"
+  },
+  {
+   "start": 28.66,
+   "end": 29.06,
+   "word": "go"
+  },
+  {
+   "start": 29.06,
+   "end": 29.34,
+   "word": "-to"
+  },
+  {
+   "start": 29.34,
+   "end": 30.0,
+   "word": "across"
+  },
+  {
+   "start": 30.0,
+   "end": 30.3,
+   "word": "the"
+  },
+  {
+   "start": 30.3,
+   "end": 30.6,
+   "word": "board"
+  },
+  {
+   "start": 30.6,
+   "end": 30.84,
+   "word": "in"
+  },
+  {
+   "start": 30.84,
+   "end": 30.98,
+   "word": "New"
+  },
+  {
+   "start": 30.98,
+   "end": 31.22,
+   "word": "York"
+  },
+  {
+   "start": 31.22,
+   "end": 31.74,
+   "word": "because"
+  },
+  {
+   "start": 31.74,
+   "end": 31.96,
+   "word": "we"
+  },
+  {
+   "start": 31.96,
+   "end": 32.08,
+   "word": "could"
+  },
+  {
+   "start": 32.08,
+   "end": 32.2,
+   "word": "just"
+  },
+  {
+   "start": 32.2,
+   "end": 32.4,
+   "word": "move"
+  },
+  {
+   "start": 32.4,
+   "end": 32.52,
+   "word": "the"
+  },
+  {
+   "start": 32.52,
+   "end": 32.92,
+   "word": "absolute"
+  },
+  {
+   "start": 32.92,
+   "end": 33.3,
+   "word": "fastest"
+  },
+  {
+   "start": 33.3,
+   "end": 33.64,
+   "word": "and"
+  },
+  {
+   "start": 33.64,
+   "end": 33.94,
+   "word": "everything"
+  },
+  {
+   "start": 33.94,
+   "end": 34.12,
+   "word": "we"
+  },
+  {
+   "start": 34.12,
+   "end": 34.26,
+   "word": "had"
+  },
+  {
+   "start": 34.26,
+   "end": 34.42,
+   "word": "was"
+  },
+  {
+   "start": 34.42,
+   "end": 34.6,
+   "word": "already"
+  },
+  {
+   "start": 34.6,
+   "end": 34.68,
+   "word": "a"
+  },
+  {
+   "start": 34.68,
+   "end": 34.88,
+   "word": "video"
+  },
+  {
+   "start": 34.88,
+   "end": 35.06,
+   "word": "and"
+  },
+  {
+   "start": 35.06,
+   "end": 35.14,
+   "word": "it"
+  },
+  {
+   "start": 35.14,
+   "end": 35.26,
+   "word": "was"
+  },
+  {
+   "start": 35.26,
+   "end": 35.36,
+   "word": "just"
+  },
+  {
+   "start": 35.36,
+   "end": 35.64,
+   "word": "selling"
+  },
+  {
+   "start": 35.64,
+   "end": 35.78,
+   "word": "and"
+  },
+  {
+   "start": 35.78,
+   "end": 35.96,
+   "word": "selling"
+  },
+  {
+   "start": 35.96,
+   "end": 36.08,
+   "word": "and"
+  },
+  {
+   "start": 36.08,
+   "end": 36.28,
+   "word": "selling"
+  },
+  {
+   "start": 36.28,
+   "end": 36.44,
+   "word": "because"
+  },
+  {
+   "start": 36.44,
+   "end": 36.62,
+   "word": "people"
+  },
+  {
+   "start": 36.62,
+   "end": 36.74,
+   "word": "had"
+  },
+  {
+   "start": 36.74,
+   "end": 36.8,
+   "word": "to"
+  },
+  {
+   "start": 36.8,
+   "end": 36.94,
+   "word": "buy"
+  },
+  {
+   "start": 36.94,
+   "end": 37.12,
+   "word": "things"
+  },
+  {
+   "start": 37.12,
+   "end": 37.32,
+   "word": "sight"
+  },
+  {
+   "start": 37.32,
+   "end": 37.48,
+   "word": "unseen."
+  }
+ ],
+ "evidence": {
+  "contact_sheet": "contact_sheet.png",
+  "timeline": "timeline.png",
+  "spectrogram": "spectrogram.png"
+ },
+ "notes": [
+  "face/shot types use OpenCV Haar cascades (misses profiles, stylised faces)",
+  "text bands are a pixel heuristic for white/yellow overlay text, not OCR",
+  "audio classes are spectral heuristics; nobody listened. Qualitative fields must come from a reviewer who inspected the evidence images and frames"
+ ]
+}
