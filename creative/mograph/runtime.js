@@ -73,6 +73,9 @@
       for (let i = 0; i < L.groups.length; i++) { const g = L.groups[i]; if (t >= g.t0 && t < g.t1) { gi = i; break; } }
       if (gi < 0) { show(box, false); cur = -1; return; }
       show(box, true);
+      const z = (L.zones || []).find(z => t >= z.t0 && t < z.t1);
+      const y = z ? z.y : L.y, size = (z && z.size) || L.size;
+      box.style.top = (y - size * 0.6) + "px"; box.style.fontSize = size + "px";
       const g = L.groups[gi];
       if (gi !== cur) {
         box.innerHTML = ""; spans = g.words.map(w => { const s = el("span", "w", box, esc(w.w)); return s; }); cur = gi;
@@ -259,6 +262,135 @@
         else { imgs[i].style.opacity = 1; imgs[i].style.zIndex = 1; }
       });
       if (L.flash_on_cut) { /* handled by separate flash layers */ }
+    };
+  };
+
+  // ---------------------------------------------------------------- v2 presentation techniques (owner feedback 2026-12-17:
+  // no small squares popping in; visuals must feel part of the composition: full-width, split, layered, smooth transitions)
+
+  // photo element with optional layered treatment: blurred enlarged copy fills the frame, the sharp photo sits full-width on top
+  function photoLayer(parent, src, layered) {
+    const box = el("div", null, parent); Object.assign(box.style, { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", overflow: "hidden" });
+    let bg = null;
+    if (layered) {
+      bg = el("img", null, box); bg.src = src;
+      Object.assign(bg.style, { position: "absolute", left: "-10%", top: "-10%", width: "120%", height: "120%", objectFit: "cover", filter: "blur(38px) brightness(.55) saturate(1.2)" });
+    }
+    const img = el("img", null, box); img.src = src;
+    Object.assign(img.style, { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", objectFit: layered ? "contain" : "cover", transformOrigin: "50% 50%" });
+    if (layered) img.style.filter = "drop-shadow(0 20px 40px rgba(0,0,0,.55))";
+    return { box, img, bg };
+  }
+
+  function docCaption(parent, L, bottomPx) {
+    if (!L.doc) return null;
+    const d = el("div", null, parent); Object.assign(d.style, { position: "absolute", left: "56px", bottom: bottomPx + "px", zIndex: 6 });
+    if (L.doc.kicker) { const k = el("div", "kicker", d, esc(L.doc.kicker)); k.style.textShadow = "0 2px 12px rgba(0,0,0,.9)"; k.style.fontSize = "28px"; }
+    if (L.doc.title) { const t = el("div", null, d, esc(L.doc.title)); Object.assign(t.style, { color: "#fff", font: "800 44px/1.1 'Segoe UI', Arial", textShadow: "0 3px 16px rgba(0,0,0,.9)", maxWidth: "900px" }); }
+    return d;
+  }
+
+  // transition envelope shared by panels and full-screen inserts: returns {op, tx, ty, sc, blur} for the current time
+  function trans(t, L, kind, out) {
+    const ein = L.ein || 0.38, eout = L.eout || 0.32;
+    const pin = clamp((t - L.t0) / ein), pout = clamp((L.t1 - t) / eout);
+    const r = { op: 1, tx: 0, ty: 0, sc: 1, blur: 0 };
+    const apply = (k, p, dir) => {             // p: 0 = off, 1 = settled
+      const q = E.outCubic(p);
+      if (k === "crossfade") r.op *= q;
+      else if (k === "zoom") { r.op *= q; r.sc *= lerp(1.18, 1, q); r.blur += lerp(10, 0, q); }
+      else if (k === "slide_up") { r.ty += lerp(1, 0, q) * (L.slide_px || 960) * dir; }
+      else if (k === "slide_left") { r.tx += lerp(1, 0, q) * W * dir; r.blur += lerp(8, 0, q); }
+      else if (k === "whip") { r.tx += lerp(1, 0, q) * W * dir; r.blur += lerp(16, 0, q); }
+      else if (k === "wipe") { r.clip = lerp(100, 0, q); }
+    };
+    apply(kind || "crossfade", pin, 1);
+    apply(out || kind || "crossfade", pout, kind === "slide_up" ? 1 : -1);
+    return r;
+  }
+
+  // full-width bottom half panel: the top/bottom split as an animated technique (not a template)
+  C.split_panel = L => {
+    const y = L.y || 960, h = H - y;
+    const wrap = el("div", "abs"); Object.assign(wrap.style, { left: 0, top: y + "px", width: W + "px", height: h + "px", overflow: "hidden", background: "#05070b", zIndex: 0, isolation: "isolate" });
+    const ph = photoLayer(wrap, L.src, L.layered);
+    const seam = el("div", null, wrap); Object.assign(seam.style, { position: "absolute", left: "50%", top: 0, height: "6px", background: L.seam_color || "#FFD21F", transform: "translateX(-50%)", zIndex: 4 });
+    const shade = el("div", null, wrap); Object.assign(shade.style, { position: "absolute", left: 0, right: 0, bottom: 0, height: "45%", background: "linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,.55))", zIndex: 3 });
+    const doc = docCaption(wrap, L, 200);
+    return t => {
+      if (t < L.t0 || t > L.t1) return show(wrap, false); show(wrap, true);
+      const r = trans(t, { ...L, slide_px: h }, L.enter || "slide_up", L.exit || "slide_up");
+      wrap.style.transform = `translate(${r.tx}px, ${r.ty}px)`; wrap.style.opacity = r.op;
+      seam.style.width = (100 * E.outCubic(clamp((t - L.t0 - 0.15) / 0.35))) + "%";
+      kb(ph.img, L, t); if (ph.bg) kb(ph.bg, { ...L, kb: { s0: 1.0, s1: 1.06 } }, t);
+      if (doc) { const p = clamp((t - L.t0 - 0.35) / 0.3); doc.style.opacity = p; doc.style.transform = `translateY(${lerp(18, 0, E.outCubic(p))}px)`; }
+    };
+  };
+
+  // full-width band integrated into the lower part of the frame (feathered top/bottom edges): photo, stat or list content
+  C.band = L => {
+    const y = L.y || 1120, h = L.h || 560;
+    const wrap = el("div", "abs"); Object.assign(wrap.style, { left: 0, top: y + "px", width: W + "px", height: h + "px", overflow: "hidden", zIndex: 0, isolation: "isolate",
+      WebkitMaskImage: "linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%)",
+      maskImage: "linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%)",
+      background: L.src ? "#000" : "linear-gradient(180deg, rgba(6,10,20,.0), rgba(6,10,20,.92) 18%, rgba(6,10,20,.92) 82%, rgba(6,10,20,0))" });
+    let ph = null; if (L.src) ph = photoLayer(wrap, L.src, L.layered);
+    let num = null, kick = null, sub = null, tiles = [];
+    if (L.kicker) { kick = el("div", "kicker abs", wrap, esc(L.kicker)); Object.assign(kick.style, { left: 0, right: 0, top: (L.src ? h - 150 : 86) + "px", textAlign: "center", zIndex: 5, textShadow: "0 2px 12px rgba(0,0,0,.9)" }); }
+    if (L.value != null) {
+      num = el("div", "abs", wrap); Object.assign(num.style, { left: 0, right: 0, top: "150px", textAlign: "center", color: "#fff", font: "900 176px/1 'Segoe UI Black', Arial", fontVariantNumeric: "tabular-nums", zIndex: 5, textShadow: "0 8px 30px rgba(0,0,0,.6)" });
+      sub = el("div", "abs", wrap, esc(L.sub || "")); Object.assign(sub.style, { left: 0, right: 0, top: "350px", textAlign: "center", color: "rgba(255,255,255,.88)", font: "700 42px 'Segoe UI', Arial", zIndex: 5 });
+    }
+    if (L.items) {
+      const n = L.items.length, cols = L.cols || Math.min(n, 3), tw = (W - 120 - (cols - 1) * 22) / cols, th = L.tile_h || 112;
+      tiles = L.items.map((it, i) => { const d = el("div", "tile", wrap, esc(it.text)); Object.assign(d.style, { left: 60 + (i % cols) * (tw + 22) + "px", top: 150 + Math.floor(i / cols) * (th + 20) + "px", width: tw + "px", height: th + "px", zIndex: 5, fontSize: (L.tile_font || 44) + "px" }); if (it.accent) d.style.background = "#FFD21F"; return d; });
+    }
+    if (L.text) { sub = el("div", "abs", wrap, esc(L.text)); Object.assign(sub.style, { left: "60px", right: "60px", top: "170px", textAlign: "center", color: "#fff", font: "900 84px/1.05 'Segoe UI Black', Arial", zIndex: 5 }); }
+    const doc = docCaption(wrap, L, 90);
+    const fmt = v => Math.round(v).toLocaleString("en-US");
+    return t => {
+      if (t < L.t0 || t > L.t1) return show(wrap, false); show(wrap, true);
+      const r = trans(t, L, L.enter || "wipe", L.exit || "crossfade");
+      wrap.style.opacity = r.op; wrap.style.transform = `translate(${r.tx}px, ${r.ty}px) scale(${r.sc})`;
+      wrap.style.clipPath = r.clip ? `inset(0 ${r.clip / 2}% 0 ${r.clip / 2}%)` : "none";
+      if (ph) kb(ph.img, L, t);
+      if (num) {
+        const cp = E.outExpo(clamp((t - L.t0 - (L.count_delay || 0.25)) / (L.count_dur || 1.4)));
+        num.textContent = (L.prefix || "") + fmt(lerp(L.from || 0, L.value, cp)) + (L.suffix || "");
+        num.style.fontSize = ""; const nf = Math.min(1, 960 / Math.max(1, num.scrollWidth)); if (nf < 1) num.style.fontSize = Math.floor(176 * nf) + "px";
+        const done = clamp((t - L.t0 - (L.count_delay || 0.25) - (L.count_dur || 1.4)) / 0.25);
+        num.style.color = done > 0 ? `rgb(255,${Math.round(lerp(255, 210, done))},${Math.round(lerp(255, 31, done))})` : "#fff";
+      }
+      (L.items || []).forEach((it, i) => { const p = clamp((t - it.t) / 0.25); tiles[i].style.opacity = p; tiles[i].style.transform = `translateY(${lerp(30, 0, E.outCubic(p))}px)`; });
+      if (doc) { const p = clamp((t - L.t0 - 0.3) / 0.3); doc.style.opacity = p; }
+    };
+  };
+
+  // full-screen insert v2: smooth transitions, optional layered composition and documentary caption
+  C.insert = L => {
+    const wrap = el("div", "abs"); Object.assign(wrap.style, { left: 0, top: 0, width: W + "px", height: H + "px", overflow: "hidden", background: "#000", zIndex: 0, isolation: "isolate" });
+    const ph = photoLayer(wrap, L.src, L.layered);
+    const shade = el("div", null, wrap); Object.assign(shade.style, { position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 3,
+      background: "linear-gradient(to bottom, rgba(0,0,0,.30), rgba(0,0,0,0) 25%, rgba(0,0,0,0) 55%, rgba(0,0,0,.65))" });
+    const doc = docCaption(wrap, L, 470);
+    return t => {
+      if (t < L.t0 || t > L.t1) return show(wrap, false); show(wrap, true);
+      const r = trans(t, L, L.enter || "zoom", L.exit || "crossfade");
+      wrap.style.opacity = r.op; wrap.style.transform = `translate(${r.tx}px, ${r.ty}px) scale(${r.sc})`; wrap.style.filter = r.blur > 0.2 ? `blur(${r.blur}px)` : "none";
+      kb(ph.img, L, t); if (ph.bg) kb(ph.bg, { ...L, kb: { s0: 1.0, s1: 1.08 } }, t);
+      if (doc) { const p = clamp((t - L.t0 - 0.3) / 0.35); doc.style.opacity = p; doc.style.transform = `translateY(${lerp(24, 0, E.outCubic(p))}px)`; }
+    };
+  };
+
+  // kinetic headline: words land one by one (opening hook or a key line), centred in the lower frame
+  C.kinetic = L => {
+    const box = el("div", "abs"); Object.assign(box.style, { left: "60px", right: "60px", top: L.y + "px", textAlign: "center", zIndex: 6 });
+    const words = L.text.split(" ").map((w, i) => { const s = el("span", null, box, esc(w)); Object.assign(s.style, { display: "inline-block", marginRight: "0.26em", color: (L.accent || []).includes(i) ? "#FFD21F" : "#fff",
+      font: `900 ${L.size || 96}px/1.02 'Segoe UI Black', Arial`, textShadow: "0 8px 30px rgba(0,0,0,.75)", WebkitTextStroke: "6px rgba(0,0,0,.85)", paintOrder: "stroke fill" }); return s; });
+    return t => {
+      if (t < L.t0 || t > L.t1) return show(box, false); show(box, true);
+      const pout = clamp((L.t1 - t) / 0.25);
+      words.forEach((s, i) => { const p = clamp((t - L.t0 - i * (L.stagger || 0.09)) / 0.2); s.style.opacity = p * pout; s.style.transform = `translateY(${lerp(40, 0, E.outBack(p))}px) scale(${lerp(1.3, 1, E.outCubic(p))})`; });
     };
   };
 

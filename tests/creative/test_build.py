@@ -81,43 +81,100 @@ def test_validate_rejects_ungrounded_anchor_and_unknown_technique():
     assert any("X2" in e and "unknown technique" in e for e in v["errors"])
 
 
-def test_validate_rejects_two_cards_at_once_and_missing_asset_without_fallback(tmp_path):
-    w = W("we did a property tour in LA and twenty million people watched it")
+def _img(tmp_path, name, licence="CC0", title="", seed=0, **meta):
+    import cv2
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    im = (rng.random((120, 160, 3)) * 255).astype("uint8")
+    p = tmp_path / name
+    cv2.imwrite(str(p), im)
+    import hashlib
+    rec = {"licence": licence, "title": title, "sha256": hashlib.sha256(p.read_bytes()).hexdigest(), **meta}
+    (tmp_path / (name + ".rights.json")).write_text(json.dumps(rec))
+    return str(p)
+
+
+WORDS = "we did a property tour in LA and twenty million people watched it then COVID hits in Times Square"
+
+
+def _v(tmp_path, decisions, **plan_extra):
+    w = W(WORDS)
     edl = B.build_edl(w, {"source": {"start": 0, "end": 30}, "edl": {}})
-    v = B.validate(_plan([
-        {"id": "S1", "technique": "stat_counter", "from": "twenty million", "to": "watched it", "purpose": "p", "confidence": 0.8, "params": {"value": 20000000}},
-        {"id": "P1", "technique": "photo_card", "from": "people", "to": "it", "purpose": "p", "confidence": 0.5,
-         "params": {"photo": str(tmp_path / "nope.jpg")}},
-    ]), w, edl)
-    assert any("overlap in the card lane" in e for e in v["errors"])
+    plan = {**_plan(decisions), "campaign": {"platform": "Instagram"}, **plan_extra}
+    return B.validate(plan, w, edl)
+
+
+def PH(id_, frm, to, photo, tech="split_panel", **kw):
+    return {"id": id_, "technique": tech, "from": frm, "to": to, "purpose": "p", "confidence": 0.7, "asset_level": 3,
+            "relevance": "shows it", "params": {"photo": photo, **kw}}
+
+
+def test_two_lower_frame_elements_at_once_and_missing_asset_without_fallback(tmp_path):
+    v = _v(tmp_path, [
+        {"id": "S1", "technique": "band", "from": "twenty million", "to": "watched it", "purpose": "p", "confidence": 0.8, "params": {"value": 20000000}},
+        PH("P1", "people", "it", str(tmp_path / "nope.jpg")),
+    ])
+    assert any("overlap in time" in e for e in v["errors"])
     assert any("P1" in e and "no fallback" in e for e in v["errors"])
 
 
-def test_validate_uses_declared_fallback_and_logs_it(tmp_path):
-    w = W("we did a property tour in LA and twenty million people watched it")
-    edl = B.build_edl(w, {"source": {"start": 0, "end": 30}, "edl": {}})
-    v = B.validate(_plan([
-        {"id": "P1", "technique": "photo_card", "from": "property", "to": "LA", "purpose": "p", "confidence": 0.5,
-         "params": {"photo": str(tmp_path / "nope.jpg")}, "fallback": {"technique": "skip", "why": "caption only"}},
-    ]), w, edl)
-    assert v["ok"]
+def test_declared_fallback_is_used_and_logged(tmp_path):
+    d = PH("P1", "property", "LA", str(tmp_path / "nope.jpg"))
+    d["fallback"] = {"technique": "skip", "why": "stay on speaker"}
+    v = _v(tmp_path, [d])
+    assert v["ok"], v["errors"]
     assert v["fallbacks"] and v["fallbacks"][0]["decision"] == "P1"
 
 
-def test_validate_refuses_share_alike_licence(tmp_path):
-    img = tmp_path / "x.jpg"
-    img.write_bytes(b"jpg")
-    (tmp_path / "x.jpg.rights.json").write_text(json.dumps({"licence": "CC BY-SA 4.0"}))
-    w = W("we did a property tour in LA and twenty million people watched it")
-    edl = B.build_edl(w, {"source": {"start": 0, "end": 30}, "edl": {}})
-    v = B.validate(_plan([{"id": "P1", "technique": "photo_card", "from": "property", "to": "LA", "purpose": "p", "confidence": 0.5,
-                           "params": {"photo": str(img)}}]), w, edl)
+def test_share_alike_licence_refused(tmp_path):
+    v = _v(tmp_path, [PH("P1", "property", "LA", _img(tmp_path, "x.jpg", licence="CC BY-SA 4.0"))])
     assert any("not allowed" in e for e in v["errors"])
 
 
-def test_fullscreen_share_limit():
-    w = W("we did a property tour in LA and twenty million people watched it")
+def test_small_photo_card_needs_a_deliberate_reason(tmp_path):
+    v = _v(tmp_path, [PH("P1", "property", "LA", _img(tmp_path, "x.jpg"), tech="photo_card")])
+    assert any("restricted by owner preference" in e for e in v["errors"])
+
+
+def test_label_may_only_name_what_the_image_metadata_confirms(tmp_path):
+    generic = _img(tmp_path, "tv.jpg", title="TV set in living room", description="an old television")
+    v = _v(tmp_path, [PH("P1", "property", "LA", generic, label="Bravo as a network")])
+    assert any("Bravo" in e and "does not confirm" in e for e in v["errors"])
+    real = _img(tmp_path, "ts.jpg", title="Times Square Pandemic Lockdown Dec. 31, 2020", seed=3)
+    v2 = _v(tmp_path, [PH("P2", "COVID hits", "Square", real, doc={"kicker": "2020", "title": "Times Square"})])
+    assert v2["ok"], v2["errors"]
+
+
+def test_same_or_near_duplicate_image_twice_is_refused(tmp_path):
+    a = _img(tmp_path, "a.jpg", seed=1)
+    v = _v(tmp_path, [PH("P1", "property", "tour", a), PH("P2", "COVID", "hits", a)])
+    assert any("already used" in e or "near-duplicate" in e for e in v["errors"])
+
+
+def test_photo_decisions_need_relevance_level(tmp_path):
+    d = PH("P1", "property", "LA", _img(tmp_path, "x.jpg"))
+    d.pop("asset_level")
+    v = _v(tmp_path, [d])
+    assert any("asset_level" in e for e in v["errors"])
+
+
+def test_fullscreen_share_limit_and_speaker_absence():
+    w = W(WORDS)
     edl = B.build_edl(w, {"source": {"start": 0, "end": 30}, "edl": {}})
-    v = B.validate(_plan([{"id": "F1", "technique": "fullscreen_photo", "from": "we", "to": "it", "purpose": "p", "confidence": 0.5,
-                           "params": {}}]), w, edl)
-    assert any("full-screen cutaways cover" in e for e in v["errors"])
+    v = B.validate({**_plan([{"id": "F1", "technique": "insert", "from": "we", "to": "it", "purpose": "p", "confidence": 0.5, "params": {}}]),
+                    "campaign": {"platform": "Instagram"}}, w, edl)
+    assert any("full-screen inserts cover" in e for e in v["errors"])
+    assert any("speaker absent" in e for e in v["errors"])
+
+
+def test_music_gate_platform_scope_and_campaign_rule(tmp_path):
+    m = tmp_path / "m.m4a"
+    m.write_bytes(b"x")
+    (tmp_path / "m.m4a.rights.json").write_text(json.dumps({"platform_scope": ["Instagram", "Facebook"]}))
+    plan = lambda platform, rule: {"campaign": {"platform": platform, "music_rule": rule}, "audio": {"music": {"file": str(m)}}}
+    assert B.music_gate(plan("YouTube", "allowed"))[0] is False          # Instagram-only track never cleared for YouTube
+    assert B.music_gate(plan("Instagram", "prohibited"))[0] is False
+    ok, why, warn = B.music_gate(plan("Instagram", "not_stated"))
+    assert ok and warn                                                   # allowed as a labelled preview only
+    assert B.music_gate(plan("Instagram", "not_stated"), {"music_when_campaign_silent": "never"})[0] is False
+    assert B.music_gate(plan("Instagram", "allowed")) == (True, "campaign allows music and the licence covers the platform", None)

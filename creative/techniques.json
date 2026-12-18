@@ -1,61 +1,460 @@
 {
  "contract": "technique-library/1",
- "version": "0.1.0",
+ "version": "0.2.0",
  "note": "Each technique: what it is for, inputs, parameters, where it is rendered, assets, measured or estimated render cost, constraints and the QA check that proves it worked. 'renderer' names the implementation: plate (FFmpeg crop on the speaker plate), mograph (creative/mograph/runtime.js component, rendered by headless Chromium to RGBA), audio (creative/build.py mix).",
  "techniques": {
-  "punch_in": {"renderer": "plate", "lane": "camera", "min_s": 0.8, "max_s": 20,
-    "use": "Jump-cut reframing between medium and close framings on sentence boundaries; hides dead-air cuts; adds pace without graphics. Learned from references 01/03 (alternating tight/medium framings).",
-    "inputs": ["anchor phrase", "zoom 1.0-1.45"], "params": {"zoom": "1.0 medium, 1.2-1.25 close, 1.4 extreme close for a reaction beat"},
-    "assets": "none", "cost": "~1-2 s encode per segment from 4K", "constraints": ["source must hold >= 1080 px width after crop (4K: zoom <= 1.8)", "change only at a cut or sentence boundary"],
-    "qa": ["face inside frame on every sampled frame", "no text layer over the face box"]},
-  "hook_pill": {"renderer": "mograph", "lane": "hook", "min_s": 1.5, "max_s": 5,
-    "use": "Red rounded headline in the opening seconds stating the clip's stake in under 8 words. Seen in references 02/03/04 (0-5 s).",
-    "inputs": ["text grounded in the spoken words"], "params": {"y": "px top"}, "assets": "none", "cost": "overlay frames only",
-    "constraints": ["<= 8 words", "grounded: every claim must be spoken in the clip", "never over the face"], "qa": ["fully visible (no overflow)", "readable 0.3 s after entry"]},
-  "captions": {"renderer": "mograph", "lane": "captions", "min_s": 0, "max_s": 999,
-    "use": "Word-timed captions, 1-2 words per group, names and numbers in yellow (references 01-04).", "inputs": ["word timestamps"],
-    "params": {"y": "centre px", "size": "px", "italic": "bool", "upper": "bool", "keywords": "list"}, "assets": "none", "cost": "overlay frames",
-    "constraints": ["inside safe area 60-1020 px", "never over the face box"], "qa": ["group width <= 960 px", "caption box vs face box overlap = 0"]},
-  "photo_card": {"renderer": "mograph", "lane": "card", "min_s": 1.0, "max_s": 6,
-    "use": "Rounded photo card in the lower half with Ken Burns motion and a label; illustrates a concrete noun the speaker names (references 03/04).",
-    "inputs": ["anchor phrase", "photo with rights record"], "params": {"y": "px", "h": "px", "label": "<= 3 words", "kb": "Ken Burns s0/s1/x0/x1/y0/y1"},
-    "assets": "licensed photo (PD/CC0/CC BY with attribution)", "cost": "overlay frames", "constraints": ["one card at a time", "label grounded in the words"],
-    "qa": ["photo loaded", "card fully inside frame", "no overlap with face"]},
-  "fullscreen_photo": {"renderer": "mograph", "lane": "full", "min_s": 0.8, "max_s": 3.5,
-    "use": "Full-frame cutaway to a place or event the speaker names, with whip-in and Ken Burns; a pattern interrupt (reference 01: Times Square billboards).",
-    "inputs": ["anchor phrase", "photo"], "params": {"enter": "whip|zoom|cut", "exit": "whip|fade", "title": "optional kinetic title", "kicker": "optional"},
-    "assets": "licensed photo, ideally portrait", "cost": "overlay frames", "constraints": ["<= 35% of clip duration in total", "never during the payoff line"],
-    "qa": ["no black frames at entry/exit", "speaker returns within 3.5 s"]},
-  "stat_counter": {"renderer": "mograph", "lane": "card", "min_s": 1.5, "max_s": 6,
-    "use": "A spoken number counts up on a card while the speaker says it; makes the claim concrete (reference 04 'TOP 3').",
-    "inputs": ["anchor phrase containing the number"], "params": {"value": "number spoken", "kicker": "what was counted", "sub": "unit", "count_dur": "s"},
-    "assets": "none", "cost": "overlay frames", "constraints": ["value must equal the spoken number", "never invent comparisons"], "qa": ["final number equals the spoken figure"]},
-  "list_build": {"renderer": "mograph", "lane": "card", "min_s": 1.5, "max_s": 7,
-    "use": "Tiles appear one by one as each item is spoken (reference 03 NEOCLOUDS/APPLICATIONS cards).",
-    "inputs": ["anchor per item"], "params": {"kicker": "header", "items": "[{text, at, accent}]", "cols": "1-3"}, "assets": "none", "cost": "overlay frames",
-    "constraints": ["each tile appears within 0.1 s of its spoken word", "<= 6 tiles"], "qa": ["tile times match word times"]},
-  "stamps": {"renderer": "mograph", "lane": "stamp", "min_s": 0.8, "max_s": 4,
-    "use": "Kinetic stamp slammed on each repetition of a spoken word (visual metaphor for repetition); pairs with an impact SFX.",
-    "inputs": ["anchor per repetition"], "params": {"items": "[{text, at, x, y, rot}]"}, "assets": "none", "cost": "overlay frames",
-    "constraints": ["metaphor must match the words (e.g. 'selling' -> SOLD)", "not over the face"], "qa": ["stamp fully visible", "impact aligned within 1 frame"]},
-  "route_map": {"renderer": "mograph", "lane": "card", "min_s": 1.5, "max_s": 6,
-    "use": "Two labelled pins and an animated arc between places the speaker names in sequence.", "inputs": ["two anchors"],
-    "params": {"a/b": "{label, x, y, at}"}, "assets": "none (abstract, no map tiles)", "cost": "overlay frames",
-    "constraints": ["only when the speaker actually connects the two places"], "qa": ["both labels visible"]},
-  "name_title": {"renderer": "mograph", "lane": "lower_third", "min_s": 1.5, "max_s": 5,
-    "use": "Who is speaking, for cold viewers (reference 01: name + role).", "inputs": ["name", "role"],
-    "params": {"y": "px"}, "assets": "none", "cost": "overlay frames", "constraints": ["role must be owner-verified before publication"], "qa": ["not over the face"]},
-  "lane": {"renderer": "mograph", "lane": "full", "min_s": 3, "max_s": 999,
-    "use": "Stacked split-screen: speaker in the top half, a continuously cut B-roll lane in the bottom half (reference 02).",
-    "inputs": ["anchored photo sequence"], "params": {"y": 960, "h": 960, "items": "[{photo, at, label, kb}]"}, "assets": "several licensed photos",
-    "cost": "overlay frames", "constraints": ["requires stacked plate layout", "cut every 2-5 s"], "qa": ["lane never empty", "seam not covering the mouth"]},
-  "flash": {"renderer": "mograph", "lane": "fx", "min_s": 0, "max_s": 1, "use": "Short white flash marking a time jump (cold open -> start).",
-    "inputs": ["anchor"], "params": {"dur": "s", "peak": "0-1"}, "assets": "none", "cost": "overlay frames", "constraints": ["<= 2 per clip"], "qa": ["no full-white frame"]},
-  "sfx_accent": {"renderer": "audio", "lane": "audio", "use": "CC0 whoosh/pop/impact/tick aligned to a visual event; never on its own.",
-    "inputs": ["event time", "file with licence"], "params": {"gain_db": "relative to unity"}, "assets": "assets-poc/sfx-cc0 (CC0, LICENSES.md)", "cost": "negligible",
-    "constraints": ["<= 1 per 3 s on average", "never over a key word"], "qa": ["non-dialogue stem below dialogue", "true peak <= -1 dBTP"]},
-  "music_bed_ducked": {"renderer": "audio", "lane": "audio", "use": "Licensed bed under dialogue, sidechain-ducked, swelling in pauses.",
-    "inputs": ["track with platform scope"], "params": {"gain_db": "", "duck_threshold": "", "duck_ratio": ""}, "assets": "owner-cleared track",
-    "cost": "negligible", "constraints": ["track licence must cover the destination platform", "music never louder than speech"], "qa": ["integrated loudness target", "speech-to-music margin"]}
+  "punch_in": {
+   "renderer": "plate",
+   "lane": "camera",
+   "min_s": 0.8,
+   "max_s": 20,
+   "use": "Jump-cut reframing between medium and close framings on sentence boundaries; hides dead-air cuts; adds pace without graphics. Learned from references 01/03 (alternating tight/medium framings).",
+   "inputs": [
+    "anchor phrase",
+    "zoom 1.0-1.45"
+   ],
+   "params": {
+    "zoom": "1.0 medium, 1.2-1.25 close, 1.4 extreme close for a reaction beat"
+   },
+   "assets": "none",
+   "cost": "~1-2 s encode per segment from 4K",
+   "constraints": [
+    "source must hold >= 1080 px width after crop (4K: zoom <= 1.8)",
+    "change only at a cut or sentence boundary"
+   ],
+   "qa": [
+    "face inside frame on every sampled frame",
+    "no text layer over the face box"
+   ]
+  },
+  "hook_pill": {
+   "renderer": "mograph",
+   "lane": "hook",
+   "min_s": 1.5,
+   "max_s": 5,
+   "use": "Red rounded headline in the opening seconds stating the clip's stake in under 8 words. Seen in references 02/03/04 (0-5 s).",
+   "inputs": [
+    "text grounded in the spoken words"
+   ],
+   "params": {
+    "y": "px top"
+   },
+   "assets": "none",
+   "cost": "overlay frames only",
+   "constraints": [
+    "<= 8 words",
+    "grounded: every claim must be spoken in the clip",
+    "never over the face"
+   ],
+   "qa": [
+    "fully visible (no overflow)",
+    "readable 0.3 s after entry"
+   ]
+  },
+  "captions": {
+   "renderer": "mograph",
+   "lane": "captions",
+   "min_s": 0,
+   "max_s": 999,
+   "use": "Word-timed captions, 1-2 words per group, names and numbers in yellow (references 01-04).",
+   "inputs": [
+    "word timestamps"
+   ],
+   "params": {
+    "y": "centre px",
+    "size": "px",
+    "italic": "bool",
+    "upper": "bool",
+    "keywords": "list"
+   },
+   "assets": "none",
+   "cost": "overlay frames",
+   "constraints": [
+    "inside safe area 60-1020 px",
+    "never over the face box"
+   ],
+   "qa": [
+    "group width <= 960 px",
+    "caption box vs face box overlap = 0"
+   ]
+  },
+  "photo_card": {
+   "renderer": "mograph",
+   "lane": "card",
+   "min_s": 1.0,
+   "max_s": 6,
+   "use": "Rounded photo card in the lower half with Ken Burns motion and a label; illustrates a concrete noun the speaker names (references 03/04).",
+   "inputs": [
+    "anchor phrase",
+    "photo with rights record"
+   ],
+   "params": {
+    "y": "px",
+    "h": "px",
+    "label": "<= 3 words",
+    "kb": "Ken Burns s0/s1/x0/x1/y0/y1"
+   },
+   "assets": "licensed photo (PD/CC0/CC BY with attribution)",
+   "cost": "overlay frames",
+   "constraints": [
+    "one card at a time",
+    "label grounded in the words",
+    "owner 2026-12-17: small boxed photos that pop on read as disconnected; allowed only with params.deliberate_reason"
+   ],
+   "qa": [
+    "photo loaded",
+    "card fully inside frame",
+    "no overlap with face"
+   ],
+   "status": "restricted"
+  },
+  "fullscreen_photo": {
+   "renderer": "mograph",
+   "lane": "full",
+   "min_s": 0.8,
+   "max_s": 3.5,
+   "use": "Full-frame cutaway to a place or event the speaker names, with whip-in and Ken Burns; a pattern interrupt (reference 01: Times Square billboards).",
+   "inputs": [
+    "anchor phrase",
+    "photo"
+   ],
+   "params": {
+    "enter": "whip|zoom|cut",
+    "exit": "whip|fade",
+    "title": "optional kinetic title",
+    "kicker": "optional"
+   },
+   "assets": "licensed photo, ideally portrait",
+   "cost": "overlay frames",
+   "constraints": [
+    "<= 35% of clip duration in total",
+    "never during the payoff line"
+   ],
+   "qa": [
+    "no black frames at entry/exit",
+    "speaker returns within 3.5 s"
+   ],
+   "status": "superseded by insert"
+  },
+  "stat_counter": {
+   "renderer": "mograph",
+   "lane": "card",
+   "min_s": 1.5,
+   "max_s": 6,
+   "use": "A spoken number counts up on a card while the speaker says it; makes the claim concrete (reference 04 'TOP 3').",
+   "inputs": [
+    "anchor phrase containing the number"
+   ],
+   "params": {
+    "value": "number spoken",
+    "kicker": "what was counted",
+    "sub": "unit",
+    "count_dur": "s"
+   },
+   "assets": "none",
+   "cost": "overlay frames",
+   "constraints": [
+    "value must equal the spoken number",
+    "never invent comparisons"
+   ],
+   "qa": [
+    "final number equals the spoken figure"
+   ],
+   "status": "superseded by band(value=...)"
+  },
+  "list_build": {
+   "renderer": "mograph",
+   "lane": "card",
+   "min_s": 1.5,
+   "max_s": 7,
+   "use": "Tiles appear one by one as each item is spoken (reference 03 NEOCLOUDS/APPLICATIONS cards).",
+   "inputs": [
+    "anchor per item"
+   ],
+   "params": {
+    "kicker": "header",
+    "items": "[{text, at, accent}]",
+    "cols": "1-3"
+   },
+   "assets": "none",
+   "cost": "overlay frames",
+   "constraints": [
+    "each tile appears within 0.1 s of its spoken word",
+    "<= 6 tiles"
+   ],
+   "qa": [
+    "tile times match word times"
+   ],
+   "status": "superseded by band(items=...)"
+  },
+  "stamps": {
+   "renderer": "mograph",
+   "lane": "stamp",
+   "min_s": 0.8,
+   "max_s": 4,
+   "use": "Kinetic stamp slammed on each repetition of a spoken word (visual metaphor for repetition); pairs with an impact SFX.",
+   "inputs": [
+    "anchor per repetition"
+   ],
+   "params": {
+    "items": "[{text, at, x, y, rot}]"
+   },
+   "assets": "none",
+   "cost": "overlay frames",
+   "constraints": [
+    "metaphor must match the words (e.g. 'selling' -> SOLD)",
+    "not over the face"
+   ],
+   "qa": [
+    "stamp fully visible",
+    "impact aligned within 1 frame"
+   ]
+  },
+  "route_map": {
+   "renderer": "mograph",
+   "lane": "card",
+   "min_s": 1.5,
+   "max_s": 6,
+   "use": "Two labelled pins and an animated arc between places the speaker names in sequence.",
+   "inputs": [
+    "two anchors"
+   ],
+   "params": {
+    "a/b": "{label, x, y, at}"
+   },
+   "assets": "none (abstract, no map tiles)",
+   "cost": "overlay frames",
+   "constraints": [
+    "only when the speaker actually connects the two places"
+   ],
+   "qa": [
+    "both labels visible"
+   ]
+  },
+  "name_title": {
+   "renderer": "mograph",
+   "lane": "lower_third",
+   "min_s": 1.5,
+   "max_s": 5,
+   "use": "Who is speaking, for cold viewers (reference 01: name + role).",
+   "inputs": [
+    "name",
+    "role"
+   ],
+   "params": {
+    "y": "px"
+   },
+   "assets": "none",
+   "cost": "overlay frames",
+   "constraints": [
+    "role must be owner-verified before publication"
+   ],
+   "qa": [
+    "not over the face"
+   ]
+  },
+  "lane": {
+   "renderer": "mograph",
+   "lane": "full",
+   "min_s": 3,
+   "max_s": 999,
+   "use": "Stacked split-screen: speaker in the top half, a continuously cut B-roll lane in the bottom half (reference 02).",
+   "inputs": [
+    "anchored photo sequence"
+   ],
+   "params": {
+    "y": 960,
+    "h": 960,
+    "items": "[{photo, at, label, kb}]"
+   },
+   "assets": "several licensed photos",
+   "cost": "overlay frames",
+   "constraints": [
+    "requires stacked plate layout",
+    "cut every 2-5 s"
+   ],
+   "qa": [
+    "lane never empty",
+    "seam not covering the mouth"
+   ],
+   "status": "superseded by split_panel (per moment, not whole clip)"
+  },
+  "flash": {
+   "renderer": "mograph",
+   "lane": "fx",
+   "min_s": 0,
+   "max_s": 1,
+   "use": "Short white flash marking a time jump (cold open -> start).",
+   "inputs": [
+    "anchor"
+   ],
+   "params": {
+    "dur": "s",
+    "peak": "0-1"
+   },
+   "assets": "none",
+   "cost": "overlay frames",
+   "constraints": [
+    "<= 2 per clip"
+   ],
+   "qa": [
+    "no full-white frame"
+   ]
+  },
+  "sfx_accent": {
+   "renderer": "audio",
+   "lane": "audio",
+   "use": "CC0 whoosh/pop/impact/tick aligned to a visual event; never on its own.",
+   "inputs": [
+    "event time",
+    "file with licence"
+   ],
+   "params": {
+    "gain_db": "relative to unity"
+   },
+   "assets": "assets-poc/sfx-cc0 (CC0, LICENSES.md)",
+   "cost": "negligible",
+   "constraints": [
+    "<= 1 per 3 s on average",
+    "never over a key word"
+   ],
+   "qa": [
+    "non-dialogue stem below dialogue",
+    "true peak <= -1 dBTP"
+   ]
+  },
+  "music_bed_ducked": {
+   "renderer": "audio",
+   "lane": "audio",
+   "use": "Licensed bed under dialogue, sidechain-ducked, swelling in pauses.",
+   "inputs": [
+    "track with platform scope"
+   ],
+   "params": {
+    "gain_db": "",
+    "duck_threshold": "",
+    "duck_ratio": ""
+   },
+   "assets": "owner-cleared track",
+   "cost": "negligible",
+   "constraints": [
+    "track licence must cover the destination platform",
+    "music never louder than speech"
+   ],
+   "qa": [
+    "integrated loudness target",
+    "speech-to-music margin"
+   ]
+  },
+  "split_panel": {
+   "renderer": "mograph+plate",
+   "lane": "lower",
+   "min_s": 1.5,
+   "max_s": 8,
+   "use": "Animated top/bottom split: a full-width photo panel slides up into the bottom half while the speaker reframes smoothly into the top half (owner liked C's split composition; used when a concrete subject deserves sustained attention while he keeps talking). A technique, not a template.",
+   "inputs": [
+    "anchor phrase",
+    "photo (level 1-4) with rights record"
+   ],
+   "params": {
+    "layered": "bool: blurred fill + sharp full photo for landscape images",
+    "doc": "{kicker,title} documentary caption grounded in metadata",
+    "enter/exit": "slide_up (default) | crossfade | wipe"
+   },
+   "assets": "licensed photo",
+   "cost": "overlay frames + one plate ramp",
+   "constraints": [
+    "speaker reframe ramps 0.5 s starting ~0.28 s before the panel",
+    "captions move to the seam",
+    "no more than ~40% of the clip in split"
+   ],
+   "qa": [
+    "face fully inside top half",
+    "captions on seam",
+    "no snap: framing ramp present"
+   ]
+  },
+  "band": {
+   "renderer": "mograph",
+   "lane": "lower",
+   "min_s": 1.5,
+   "max_s": 7,
+   "use": "Full-width band with feathered edges across the lower frame: integrated stat (counter), list (tiles on spoken nouns), short text, or a wide photo strip. Replaces floating cards.",
+   "inputs": [
+    "anchor phrase"
+   ],
+   "params": {
+    "value/from/prefix/suffix/sub": "stat",
+    "items": "[{text,at,accent}] list",
+    "text": "short line",
+    "photo": "optional background photo",
+    "kicker": "header",
+    "enter": "wipe|crossfade|slide_up"
+   },
+   "assets": "none or licensed photo",
+   "cost": "overlay frames",
+   "constraints": [
+    "numbers must equal the spoken figure",
+    "never a third restatement of the caption"
+   ],
+   "qa": [
+    "number final value",
+    "tiles timed to words"
+   ]
+  },
+  "insert": {
+   "renderer": "mograph",
+   "lane": "full",
+   "min_s": 0.8,
+   "max_s": 3.5,
+   "use": "Full-screen documentary insert of the exact subject/place/event, smooth transition (zoom/crossfade/slide/whip for a real topic change), optional layered composition and documentary caption; optional picture-in-picture of the speaker.",
+   "inputs": [
+    "anchor phrase",
+    "photo level 1-3 (or 4 with strong relevance)"
+   ],
+   "params": {
+    "layered": "bool",
+    "doc": "{kicker,title}",
+    "enter": "zoom|crossfade|slide_left|whip",
+    "exit": "crossfade|zoom|whip",
+    "pip": "{corner: top_left|top_right} speaker inset"
+   },
+   "assets": "licensed photo",
+   "cost": "overlay frames (+ compose pass for PiP)",
+   "constraints": [
+    "<= 30% of clip in total",
+    "speaker never absent > 3.5 s unless PiP",
+    "never during the payoff line"
+   ],
+   "qa": [
+    "no black frames",
+    "speaker returns or PiP visible"
+   ]
+  },
+  "kinetic": {
+   "renderer": "mograph",
+   "lane": "hook",
+   "min_s": 0.8,
+   "max_s": 4,
+   "use": "Kinetic text: words land one by one for an opening hook or one key line (grounded words only).",
+   "inputs": [
+    "text grounded in the clip"
+   ],
+   "params": {
+    "text": "<= 8 words",
+    "accent": "indices of yellow words",
+    "y": "px",
+    "size": "px"
+   },
+   "assets": "none",
+   "cost": "overlay frames",
+   "constraints": [
+    "grounded",
+    "not over the face"
+   ],
+   "qa": [
+    "fully visible"
+   ]
+  }
  }
 }

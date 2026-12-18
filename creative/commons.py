@@ -78,7 +78,9 @@ def search(query: str, n: int = 8, min_w: int = 1600) -> list[dict]:
                     "author": _clean(md.get("Artist", {}).get("value"))[:160],
                     "credit": _clean(md.get("Credit", {}).get("value"))[:160],
                     "description": _clean(md.get("ImageDescription", {}).get("value"))[:300],
-                    "attribution_required": _clean(md.get("AttributionRequired", {}).get("value")) or "unknown"})
+                    "attribution_required": _clean(md.get("AttributionRequired", {}).get("value")) or "unknown",
+                    "categories": _clean(md.get("Categories", {}).get("value")).replace("|", "; ")[:400],
+                    "date": _clean(md.get("DateTimeOriginal", {}).get("value"))[:40]})
         if len(out) >= n:
             break
     return out
@@ -94,7 +96,7 @@ def download(item: dict, outdir: Path, query: str, tag: str) -> Path:
     rec = {**item, "query": query, "file": path.name, "sha256": sha, "source": "Wikimedia Commons",
            "attribution": f"{item['title'].removeprefix('File:')} by {item['author'] or 'unknown'} ({item['licence']}), via Wikimedia Commons",
            "use_scope": "local_preview_only", "note": "licence read from Commons extmetadata; not independently verified per file"}
-    path.with_suffix(path.suffix + ".rights.json").write_text(json.dumps(rec, indent=1))
+    path.with_suffix(path.suffix + ".rights.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
     return path
 
 

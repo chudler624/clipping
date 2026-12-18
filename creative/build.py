@@ -128,10 +128,72 @@ def resolve_asset(ref: str | None) -> tuple[Path | None, dict | None]:
     return p, rec
 
 
-def validate(plan: dict, words: list[dict], edl: list[dict]) -> dict:
+PHOTO_TECHS = {"photo_card", "fullscreen_photo", "insert", "split_panel", "band", "lane"}
+ZONE = {"split_panel": "lower", "band": "lower", "photo_card": "lower", "stat_counter": "lower", "list_build": "lower", "route_map": "lower",
+        "lane": "lower", "insert": "full", "fullscreen_photo": "full"}
+STOP = {"the", "a", "an", "every", "our", "his", "her", "in", "on", "at", "of", "and", "for", "to", "with", "one", "this", "that", "it", "its", "is",
+        "was", "what", "why", "how", "from", "by", "as", "all", "new", "first", "after", "before", "then", "now", "inside", "into", "not", "no"}
+
+
+def phash(path: Path) -> int:
+    import cv2
+    im = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
+    im = cv2.resize(im, (32, 32), interpolation=cv2.INTER_AREA).astype(np.float32)
+    d = cv2.dct(im)[:8, :8].flatten()
+    bits = d[1:] > np.median(d[1:])
+    return int("".join("1" if x else "0" for x in bits), 2)
+
+
+def hamming(a: int, b: int) -> int:
+    return bin(a ^ b).count("1")
+
+
+def claim_terms(text: str) -> list[str]:
+    """Proper nouns and numbers a visible label asserts (case-sensitive capitalised words, all-caps words, digits)."""
+    out = []
+    for tok in re.findall(r"[A-Za-z0-9][A-Za-z0-9'&.-]*", text or ""):
+        t = tok.strip(".'-")
+        if not t or t.lower() in STOP:
+            continue
+        if re.search(r"\d", t) or (t[0].isupper() and not t.isupper()) or (t.isupper() and len(t) > 1):
+            out.append(t)
+    return out
+
+
+def metadata_text(rec: dict) -> str:
+    return " ".join(str(rec.get(k, "")) for k in ("title", "description", "categories", "date", "tags", "depicts", "place")).lower()
+
+
+def music_gate(plan: dict, prefs: dict | None = None) -> tuple[bool, str, str | None]:
+    """(allowed, reason, publication_warning). Platform scope of the track must include the destination; campaign rule decides the rest."""
+    a = plan.get("audio", {}).get("music")
+    if not a:
+        return True, "no music", None
+    p, rec = resolve_asset(a["file"])
+    if p is None or rec is None:
+        return False, f"music file or rights record missing: {a['file']}", None
+    dest = plan["campaign"].get("platform", "").lower()
+    scope = [x.lower() for x in rec.get("platform_scope", [])]
+    if scope and dest not in scope:
+        return False, f"track licence covers {', '.join(rec['platform_scope'])}, not {plan['campaign'].get('platform')}", None
+    rule = plan["campaign"].get("music_rule", "not_stated")
+    if rule == "prohibited":
+        return False, "campaign prohibits music", None
+    if rule in ("not_stated", "unknown"):
+        pref = (prefs or {}).get("music_when_campaign_silent", "preview_with_label")
+        if pref == "never":
+            return False, "campaign does not state a music rule and the preference is 'never'", None
+        return True, "campaign silent on music; owner preference allows a labelled preview", "music not cleared for submission: the campaign brief does not state a music rule"
+    return True, "campaign allows music and the licence covers the platform", None
+
+
+def validate(plan: dict, words: list[dict], edl: list[dict], prefs: dict | None = None) -> dict:
     errors, warnings, log = [], [], []
     dur = edl[-1]["out_out"]
-    full_t = 0.0
+    full_t, split_t = 0.0, 0.0
+    used = {}            # sha256 -> decision id
+    hashes = []          # (phash, decision id, ref)
+    spoken = " ".join(w["w"] for w in words).lower()
     for d in plan["decisions"]:
         tech = d["technique"]
         if tech not in TECHNIQUES:
@@ -152,13 +214,22 @@ def validate(plan: dict, words: list[dict], edl: list[dict]) -> dict:
             errors.append(f"{d['id']}: {tech} lasts {d['_t1'] - d['_t0']:.2f}s, below {TECHNIQUES[tech].get('min_s')}s")
         if d["_t1"] - d["_t0"] > TECHNIQUES[tech].get("max_s", 99):
             warnings.append(f"{d['id']}: {tech} lasts {d['_t1'] - d['_t0']:.2f}s, above {TECHNIQUES[tech]['max_s']}s")
-        # assets: photo / photos; missing or unlicensed -> declared fallback or error
+        prm = d.get("params", {})
+        if tech == "photo_card" and not prm.get("deliberate_reason"):
+            errors.append(f"{d['id']}: photo_card (small boxed photo) is restricted by owner preference; use split_panel/band/insert or give params.deliberate_reason")
         refs = []
-        if d.get("params", {}).get("photo"):
-            refs.append(("photo", d["params"]["photo"]))
-        for k, it in enumerate(d.get("params", {}).get("items", [])):
+        if prm.get("photo"):
+            refs.append(("photo", prm["photo"]))
+        for k, it in enumerate(prm.get("items", [])):
             if isinstance(it, dict) and it.get("photo"):
                 refs.append((f"items[{k}].photo", it["photo"]))
+        if refs and tech in PHOTO_TECHS:
+            lvl = d.get("asset_level")
+            if lvl not in (1, 2, 3, 4):
+                errors.append(f"{d['id']}: photo decisions need asset_level 1-4 (1 exact subject, 2 exact person/company/product/property/place, "
+                              f"3 exact event/context, 4 strongly relevant context); 5 = graphic, 6 = stay on speaker")
+            if not d.get("relevance"):
+                errors.append(f"{d['id']}: photo decisions need 'relevance': why this image shows what he is saying")
         for key, ref in refs:
             p, rec = resolve_asset(ref)
             if p is None or rec is None:
@@ -168,26 +239,73 @@ def validate(plan: dict, words: list[dict], edl: list[dict]) -> dict:
                     d["_fallback"] = fb
                 else:
                     errors.append(f"{d['id']}: asset {ref} missing or without rights record, and no fallback declared")
-            elif rec.get("licence") and re.search(r"\b(sa|nc|nd)\b", rec["licence"].lower().replace("-", " ")):
+                continue
+            if rec.get("licence") and re.search(r"\b(sa|nc|nd)\b", rec["licence"].lower().replace("-", " ")):
                 errors.append(f"{d['id']}: asset {ref} licence {rec['licence']} not allowed")
-        if tech in ("fullscreen_photo",) and not d.get("_fallback"):
-            full_t += d["_t1"] - d["_t0"]
+            sha = rec.get("sha256")
+            if sha in used:
+                errors.append(f"{d['id']}: the same image is already used by {used[sha]} (each image once per clip)")
+            used[sha] = d["id"]
+            ph = phash(p)
+            for oh, od, oref in hashes:
+                if hamming(ph, oh) <= 10:
+                    errors.append(f"{d['id']}: {ref} is a near-duplicate of {oref} used by {od} (perceptual distance {hamming(ph, oh)}); pick a visually different image")
+            hashes.append((ph, d["id"], ref))
+            # visible text may only name what the image's own metadata confirms (no implying a specific property/person/event)
+            meta = metadata_text(rec)
+            texts = [prm.get("label"), prm.get("title"), prm.get("kicker")] + ([prm["doc"].get("kicker"), prm["doc"].get("title")] if prm.get("doc") else [])
+            if key.startswith("items["):
+                it = prm["items"][int(key[6:key.index("]")])]
+                texts = [it.get("label")] + ([it["doc"].get("kicker"), it["doc"].get("title")] if it.get("doc") else [])
+            for tx in filter(None, texts):
+                bad = [c for c in claim_terms(tx) if c.lower() not in meta]
+                if bad:
+                    errors.append(f"{d['id']}: on-screen text '{tx}' names {bad}, which the image's metadata does not confirm; "
+                                  f"use generic wording, a graphic, or an image that really shows it")
         for k in ("purpose", "confidence"):
             if k not in d:
                 errors.append(f"{d['id']}: missing {k}")
-    # no two cards in the lower-half lane at once
-    cards = sorted([d for d in plan["decisions"] if "_t0" in d and TECHNIQUES.get(d["technique"], {}).get("lane") == "card"
-                    and not d.get("_fallback")], key=lambda d: d["_t0"])
-    for a, b in zip(cards, cards[1:]):
-        if b["_t0"] < a["_t1"] - 0.05:
-            errors.append(f"{a['id']} and {b['id']} overlap in the card lane ({a['_t1']:.2f} > {b['_t0']:.2f})")
+        # graphic text must be grounded in the words (numbers especially)
+        if tech in ("band", "kinetic", "hook_pill", "stat_counter"):
+            for tx in filter(None, [prm.get("text"), prm.get("sub")]):
+                for num in re.findall(r"\d[\d,.]*", tx):
+                    if num.replace(",", "") not in spoken.replace(",", "") and not any(w in spoken for w in ("million", "billion", "thousand")):
+                        warnings.append(f"{d['id']}: number {num} in '{tx}' is not literally spoken; check grounding")
+        zone = ZONE.get(tech)
+        if not d.get("_fallback"):
+            if zone == "full":
+                full_t += d["_t1"] - d["_t0"]
+            if tech == "split_panel":
+                split_t += d["_t1"] - d["_t0"]
+    # zone conflicts: one lower-frame element at a time; nothing else while a full-screen insert is up
+    zs = sorted([d for d in plan["decisions"] if "_t0" in d and ZONE.get(d["technique"]) and not d.get("_fallback")], key=lambda d: d["_t0"])
+    for i, a_ in enumerate(zs):
+        for b_ in zs[i + 1:]:
+            if b_["_t0"] >= a_["_t1"] - 0.05:
+                break
+            za, zb = ZONE[a_["technique"]], ZONE[b_["technique"]]
+            if za == zb == "lower" or "full" in (za, zb):
+                errors.append(f"{a_['id']} and {b_['id']} overlap in time ({a_['_t1']:.2f} > {b_['_t0']:.2f}) in the {za}/{zb} zones")
+    # the speaker must not disappear for long without picture-in-picture (Herk playbook: never absent > ~3.5 s)
+    for d in plan["decisions"]:
+        if ZONE.get(d["technique"]) == "full" and "_t0" in d and not d.get("params", {}).get("pip") and d["_t1"] - d["_t0"] > 3.6:
+            errors.append(f"{d['id']}: speaker absent {d['_t1'] - d['_t0']:.1f}s; keep inserts <= 3.5 s or add pip")
     share = full_t / dur if dur else 0
-    if share > plan.get("limits", {}).get("max_fullscreen_share", 0.35):
-        errors.append(f"full-screen cutaways cover {share:.0%} of the clip (limit {plan['limits'].get('max_fullscreen_share', 0.35):.0%}); the speaker must carry the clip")
+    lim = plan.get("limits", {}).get("max_fullscreen_share", 0.35)
+    if share > lim:
+        errors.append(f"full-screen inserts cover {share:.0%} of the clip (limit {lim:.0%}); the speaker must carry the clip")
+    if dur and split_t / dur > plan.get("limits", {}).get("max_split_share", 0.45):
+        errors.append(f"split-screen covers {split_t / dur:.0%} of the clip (limit {plan['limits'].get('max_split_share', 0.45):.0%}); split is a technique, not a template")
     if dur > plan.get("limits", {}).get("max_duration_s", 90):
         errors.append(f"duration {dur:.2f}s above limit")
+    ok_m, why_m, warn_m = music_gate(plan, prefs)
+    if not ok_m:
+        errors.append(f"music: {why_m}")
+    if warn_m:
+        warnings.append(warn_m)
     return {"ok": not errors, "errors": errors, "warnings": warnings, "fallbacks": log, "duration_s": round(dur, 3),
-            "fullscreen_share": round(share, 3), "decisions": len(plan["decisions"])}
+            "fullscreen_share": round(share, 3), "split_share": round(split_t / dur, 3) if dur else 0, "decisions": len(plan["decisions"]),
+            "music": {"allowed": ok_m, "why": why_m, "publication_warning": warn_m}}
 
 
 # ------------------------------------------------------------------ plate
@@ -199,49 +317,69 @@ def run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
 
 
 def face_track(src: Path, t0: float, t1: float, fps: float = 5.0) -> dict:
-    """Face centre/size over the window, sampled at `fps` from one low-res decode; gaps interpolated, Gaussian-smoothed
-    (sigma 0.6 s) so the virtual camera follows the speaker without jitter."""
+    """Face centre/size over the window, sampled at `fps` from one low-res decode. Source camera cuts are detected first and each
+    shot is tracked and smoothed on its own (no camera sweep across a cut, no following the wrong person into the next shot);
+    within a shot: largest face first, then the face closest to the previous one; gaps interpolated; Gaussian smoothing (0.6 s)."""
     import cv2
     cas = [cv2.CascadeClassifier(cv2.data.haarcascades + n) for n in ("haarcascade_frontalface_default.xml", "haarcascade_frontalface_alt2.xml")]
     W, H = 960, 540
     raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t0:.3f}", "-t", f"{t1 - t0:.3f}", "-i", str(src), "-vf", f"fps={fps},scale={W}:{H}",
                           "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout
     n = len(raw) // (W * H)
-    ts, xs, ys, hs = [], [], [], []
-    prev = None
-    for i in range(n):
-        g = cv2.equalizeHist(np.frombuffer(raw[i * W * H:(i + 1) * W * H], np.uint8).reshape(H, W))
-        ts.append(t0 + i / fps)
-        found = []
-        for c in cas:
-            found = c.detectMultiScale(g, 1.1, 5, minSize=(60, 60))
+    frames = [np.frombuffer(raw[i * W * H:(i + 1) * W * H], np.uint8).reshape(H, W) for i in range(n)]
+    small = [cv2.resize(f, (64, 36), interpolation=cv2.INTER_AREA).astype(np.float32) for f in frames]
+    cuts = [0] + [i for i in range(1, n) if float(np.abs(small[i] - small[i - 1]).mean()) > 22] + [n]
+    ts = np.array([t0 + i / fps for i in range(n)])
+    xs, ys, hs = np.full(n, np.nan), np.full(n, np.nan), np.full(n, np.nan)
+    for a_, b_ in zip(cuts, cuts[1:]):
+        prev = None
+        for i in range(a_, b_):
+            g = cv2.equalizeHist(frames[i])
+            found = []
+            for c in cas:
+                found = c.detectMultiScale(g, 1.1, 5, minSize=(60, 60))
+                if len(found):
+                    break
             if len(found):
-                break
-        if len(found):
-            # keep the face closest to the previous one (one speaker), else the largest
-            if prev is not None:
-                x, y, w, h = min(found, key=lambda b: abs((b[0] + b[2] / 2) / W - prev[0]) + abs((b[1] + b[3] / 2) / H - prev[1]))
-            else:
-                x, y, w, h = max(found, key=lambda b: b[2] * b[3])
-            prev = ((x + w / 2) / W, (y + h / 2) / H)
-            xs.append(prev[0]); ys.append(prev[1]); hs.append(h / H)
-        else:
-            xs.append(np.nan); ys.append(np.nan); hs.append(np.nan)
-    ts, xs, ys, hs = map(np.array, (ts, xs, ys, hs))
-    ok = ~np.isnan(xs)
-    if ok.sum() < 3:
+                if prev is not None:
+                    x, y, w, h = min(found, key=lambda bb: abs((bb[0] + bb[2] / 2) / W - prev[0]) + abs((bb[1] + bb[3] / 2) / H - prev[1]))
+                else:
+                    x, y, w, h = max(found, key=lambda bb: bb[2] * bb[3])
+                prev = ((x + w / 2) / W, (y + h / 2) / H)
+                xs[i], ys[i], hs[i] = prev[0], prev[1], h / H
+    if (~np.isnan(xs)).sum() < 3:
         raise RuntimeError("no face found in the segment; plate needs a manual framing")
-    def fill_smooth(v):
-        v = np.interp(ts, ts[ok], v[ok])
-        k = np.exp(-0.5 * (np.arange(-6, 7) / (0.6 * fps)) ** 2); k /= k.sum()
-        return np.convolve(np.pad(v, 6, mode="edge"), k, mode="valid")
-    return {"t": ts.tolist(), "cx": fill_smooth(xs).tolist(), "cy": fill_smooth(ys).tolist(), "h": float(np.nanmedian(hs)),
-            "detected_share": round(float(ok.mean()), 3), "samples": int(n)}
+    gx, gy = float(np.nanmedian(xs)), float(np.nanmedian(ys))
+    def fill_smooth(v, default):
+        out = np.empty(n)
+        for a_, b_ in zip(cuts, cuts[1:]):
+            seg, tt = v[a_:b_], ts[a_:b_]
+            ok = ~np.isnan(seg)
+            if ok.sum() == 0:
+                out[a_:b_] = default                      # a shot with no detectable face (B-roll, back of head): centre on the episode median
+                continue
+            seg = np.interp(tt, tt[ok], seg[ok])
+            k = np.exp(-0.5 * (np.arange(-6, 7) / (0.6 * fps)) ** 2); k /= k.sum()
+            out[a_:b_] = np.convolve(np.pad(seg, 6, mode="edge"), k, mode="valid")
+        return out
+    return {"t": ts.tolist(), "cx": fill_smooth(xs, gx).tolist(), "cy": fill_smooth(ys, gy).tolist(), "h": float(np.nanmedian(hs)),
+            "cuts_s": [round(float(ts[c]), 3) for c in cuts[1:-1]], "detected_share": round(float((~np.isnan(xs)).mean()), 3), "samples": int(n)}
 
 
-def crop_box(cxn: float, cyn: float, zoom: float, layout: str, sw: int = 3840, sh: int = 2160) -> tuple[int, int, int, int]:
+def face_at(face: dict, t: float) -> tuple[float, float]:
+    """Face position at source time t, interpolating only inside the shot that contains t."""
+    ft = np.array(face["t"])
+    cuts = [ft[0]] + list(face.get("cuts_s", [])) + [ft[-1] + 1e9]
+    for a_, b_ in zip(cuts, cuts[1:]):
+        if a_ <= t < b_:
+            m = (ft >= a_) & (ft < b_)
+            return float(np.interp(t, ft[m], np.array(face["cx"])[m])), float(np.interp(t, ft[m], np.array(face["cy"])[m]))
+    return float(face["cx"][-1]), float(face["cy"][-1])
+
+
+def crop_box(cxn: float, cyn: float, zoom: float, layout: str, sw: int = 3840, sh: int = 2160, target_y: float | None = None) -> tuple[int, int, int, int]:
     aspect = 9 / 16 if layout == "full" else 9 / 8
-    target_y = 0.30 if layout == "full" else 0.45
+    target_y = target_y if target_y is not None else (0.30 if layout == "full" else 0.45)
     ch = int(sh / zoom) // 2 * 2
     cw = int(ch * aspect) // 2 * 2
     if cw > sw:
@@ -275,33 +413,54 @@ def plate(plan: dict, edl: list[dict], framing: list[dict], face: dict, out: Pat
             n = round(b * FPS) - fa
             if n <= 0:
                 continue
-            z = [f for f in framing if f["_t"] <= a + 1e-6][-1]["zoom"] if framing else 1.0
+            fr = [f for f in framing if f["_t"] <= a + 1e-6][-1] if framing else {"zoom": 1.0}
+            z, ty = fr["zoom"], fr.get("target_y")
             if p["tag"] == "cold_open":
                 z = plan.get("edl", {}).get("cold_open", {}).get("zoom", z)
             ss = p["src_in"] + (a - p["out_in"])
             seg_d = n / FPS
-            ft = np.array(face["t"])
-            knots_t = np.arange(0, seg_d + 0.4, 0.4)
-            xs = np.interp(ss + knots_t, ft, face["cx"])
-            ys = np.interp(ss + knots_t, ft, face["cy"])
-            boxes = [crop_box(x, y, z, layout) for x, y in zip(xs, ys)]
+            knots = set(np.round(np.arange(0, seg_d + 0.4, 0.4), 3).tolist())
+            for c in face.get("cuts_s", []):          # hard switch at a source camera cut: knots just before and at the cut
+                if 0 < c - ss < seg_d:
+                    knots |= {round(c - ss - 0.01, 3), round(c - ss, 3)}
+            knots_t = np.array(sorted(knots))
+            pos = [face_at(face, ss + float(t)) for t in knots_t]
+            # a framing change marked 'ramp' is rendered as a smooth reframe: the crop keeps the previous framing and zoompan
+            # interpolates zoom and face height to the new framing (owner: no snapping; Herk playbook: 0.45-0.55 s, eased)
+            ramp = fr.get("ramp_s") if fr.get("_t") is not None and abs(fr["_t"] - a) < 1e-3 else None
+            prev = ([f for f in framing if f["_t"] < a - 1e-6] or [None])[-1] if ramp else None
+            if ramp and prev:
+                z_crop, ty_crop = prev["zoom"], prev.get("target_y")
+            else:
+                z_crop, ty_crop, ramp = z, ty, None
+            boxes = [crop_box(x, y, z_crop, layout, target_y=ty_crop) for x, y in pos]
             cw, ch = boxes[0][0], boxes[0][1]
             xe = crop_expr([(float(t), b[2]) for t, b in zip(knots_t, boxes)])
             ye = crop_expr([(float(t), b[3]) for t, b in zip(knots_t, boxes)])
             cx, cy = boxes[0][2], boxes[0][3]
             f = work / f"plate_{k:03d}.mp4"
-            vf = f"crop={cw}:{ch}:'{xe}':'{ye}',scale={vw}:{vh}:flags=lanczos,setsar=1,fps={FPS}"
+            if ramp:
+                r_ = z / z_crop
+                ty0 = ty_crop if ty_crop is not None else (0.30 if layout == "full" else 0.45)
+                ty1 = ty if ty is not None else (0.30 if layout == "full" else 0.45)
+                sm = f"(3*pow(min(1,on/{FPS}/{ramp}),2)-2*pow(min(1,on/{FPS}/{ramp}),3))"
+                zexp = f"1+({r_ - 1:.4f})*{sm}"
+                tyexp = f"({ty0:.4f}+({ty1 - ty0:.4f})*{sm})"
+                vf = (f"crop={cw}:{ch}:'{xe}':'{ye}',fps={FPS},zoompan=z='{zexp}':x='iw/2-iw/zoom/2':"
+                      f"y='max(0,min(ih-ih/zoom,{ty0:.4f}*ih-{tyexp}*ih/zoom))':d=1:s={vw}x{vh}:fps={FPS},setsar=1")
+            else:
+                vf = f"crop={cw}:{ch}:'{xe}':'{ye}',scale={vw}:{vh}:flags=lanczos,setsar=1,fps={FPS}"
             if layout != "full":
                 vf += f",pad=1080:1920:0:0:black"
             run(["ffmpeg", "-v", "error", "-y", "-ss", f"{ss:.4f}", "-i", str(src), "-vf", vf, "-frames:v", str(n), "-an",
                  "-c:v", "libx264", "-preset", "fast", "-crf", "12", "-pix_fmt", "yuv420p", str(f)])
             parts.append(f)
-            segs.append({"out_t0": round(a, 3), "out_t1": round(b, 3), "src_t0": round(ss, 3), "zoom": z, "crop": [cw, ch, cx, cy], "frames": n})
+            segs.append({"out_t0": round(a, 3), "out_t1": round(b, 3), "src_t0": round(ss, 3), "zoom": z, "target_y": ty, "crop": [cw, ch, cx, cy], "frames": n})
             k += 1
     lst = work / "plate.txt"
     lst.write_text("".join(f"file '{p.resolve().as_posix()}'\n" for p in parts))
     run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(out)])
-    return {"segments": segs, "face": {k: face[k] for k in ("h", "detected_share", "samples")}, "layout": layout}
+    return {"segments": segs, "face": {k: face[k] for k in ("h", "detected_share", "samples", "cuts_s")}, "layout": layout}
 
 
 # ------------------------------------------------------------------ audio
@@ -403,11 +562,16 @@ def file_url(p: Path) -> str:
 def captions(plan: dict, words: list[dict], edl: list[dict]) -> list[dict]:
     st = plan["style"]["captions"]
     kws = {norm(k) for k in st.get("keywords", [])}
+    fixes = {norm(k): v for k, v in (st.get("fixes") or {}).items() if " " not in k}
+
+    def shown(w: str) -> str:                       # campaign glossary: show the correct spelling of names ASR gets wrong
+        core = re.sub(r"^[^A-Za-z0-9]+|[^A-Za-z0-9]+$", "", w)
+        return w.replace(core, fixes[norm(core)]) if core and norm(core) in fixes else w
     seq = []
     for p in edl:
         for w in words:
             if p["src_in"] - 0.02 <= w["s"] < p["src_out"]:
-                seq.append({"w": w["w"], "t0": p["out_in"] + w["s"] - p["src_in"], "t1": p["out_in"] + min(w["e"], p["src_out"]) - p["src_in"],
+                seq.append({"w": shown(w["w"]), "t0": p["out_in"] + w["s"] - p["src_in"], "t1": p["out_in"] + min(w["e"], p["src_out"]) - p["src_in"],
                             "kw": norm(w["w"]) in kws or bool(re.search(r"\d", w["w"]))})
     groups, cur = [], []
     maxw, maxc = st.get("max_words", 2), st.get("max_chars", 16)
@@ -433,8 +597,8 @@ def overlay_spec(plan: dict, words: list[dict], edl: list[dict], dur: float) -> 
     camp = plan["campaign"]
     st = plan["style"]
     layers, sfx = [], []
-    order = {"gradient": 0, "lane": 1, "fullscreen_photo": 2, "photo_card": 3, "stat_counter": 3, "list_build": 3, "route_map": 3,
-             "stamps": 4, "name_title": 5, "hook_pill": 6, "captions": 7, "flash": 8, "disclosure": 9, "watermark": 10}
+    order = {"gradient": 0, "lane": 1, "split_panel": 1, "fullscreen_photo": 2, "insert": 2, "photo_card": 3, "stat_counter": 3, "list_build": 3,
+             "route_map": 3, "band": 3, "stamps": 4, "name_title": 5, "hook_pill": 6, "kinetic": 6, "captions": 7, "flash": 8, "disclosure": 9, "watermark": 10}
     if st.get("gradient"):
         layers.append({"type": "gradient", "t0": 0, "t1": dur, **st["gradient"]})
     for d in plan["decisions"]:
@@ -464,6 +628,10 @@ def overlay_spec(plan: dict, words: list[dict], edl: list[dict], dur: float) -> 
             items.sort(key=lambda x: x["t0"])
             items[0]["t0"] = d["_t0"]
             prm["items"] = items
+        if tech == "band" and prm.get("items"):
+            for it in prm["items"]:
+                i0, _ = find(words, it.pop("at"))
+                it["t"] = round(to_out(edl, words[i0]["s"], d.get("segment", "main")) - 0.08, 3)
         if tech in ("list_build",):
             for it in prm["items"]:
                 i0, _ = find(words, it.pop("at"))
@@ -492,7 +660,11 @@ def overlay_spec(plan: dict, words: list[dict], edl: list[dict], dur: float) -> 
                 t = to_out(edl, words[i0]["s"], d.get("segment", "main"))
             sfx.append({"t": t + s.get("offset", 0), "file": s["file"], "gain_db": s["gain_db"], "why": s.get("why", d["id"])})
     cap = st["captions"]
-    layers.append({"type": "captions", "t0": 0, "t1": dur, "groups": captions(plan, words, edl), "y": cap["y"], "size": cap["size"],
+    zones = [{"t0": d["_t0"], "t1": d["_t1"], "y": cap.get("split_y", 962), "size": cap.get("split_size", min(cap["size"], 74))}
+             for d in plan["decisions"] if d["technique"] == "split_panel" and "_t0" in d and not d.get("_fallback")]
+    zones += [{"t0": d["_t0"], "t1": d["_t1"], "y": cap.get("band_y", cap["y"]), "size": cap["size"]}
+              for d in plan["decisions"] if d["technique"] == "band" and "_t0" in d and cap.get("band_y")]
+    layers.append({"type": "captions", "t0": 0, "t1": dur, "groups": captions(plan, words, edl), "y": cap["y"], "size": cap["size"], "zones": zones,
                    "italic": cap.get("italic", False), "upper": cap.get("upper", False), "kw_color": cap.get("kw_color", "#FFD21F"),
                    "reveal_all": cap.get("reveal_all", True), "font": cap.get("font")})
     for f in plan.get("flashes", []):
@@ -506,6 +678,33 @@ def overlay_spec(plan: dict, words: list[dict], edl: list[dict], dur: float) -> 
     layers.append({"type": "watermark", "t0": 0, "t1": dur, "src": file_url(wm), "w": w, "h": round(w * im.shape[0] / im.shape[1]), "y": camp["watermark"]["y"]})
     layers.sort(key=lambda L: order.get(L["type"], 5))
     return {"layers": layers}, sfx
+
+
+def pip_graph(plan: dict, work: Path) -> tuple[str, list[str]]:
+    """Compose graph: plate + overlay, then a rounded picture-in-picture of the speaker over any insert that asks for one."""
+    pips = [d for d in plan["decisions"] if d["technique"] in ("insert", "fullscreen_photo") and d.get("params", {}).get("pip") and "_t0" in d and not d.get("_fallback")]
+    if not pips:
+        return "[0:v][1:v]overlay=0:0:format=auto:shortest=1,setsar=1,format=yuv420p[v]", []
+    import cv2
+    pw, ph_ = 360, 640
+    mask = np.zeros((ph_, pw), np.uint8)
+    cv2.rectangle(mask, (28, 0), (pw - 29, ph_ - 1), 255, -1); cv2.rectangle(mask, (0, 28), (pw - 1, ph_ - 29), 255, -1)
+    for cx_, cy_ in ((28, 28), (pw - 29, 28), (28, ph_ - 29), (pw - 29, ph_ - 29)):
+        cv2.circle(mask, (cx_, cy_), 28, 255, -1)
+    cv2.imwrite(str(work / "pip_mask.png"), mask)
+    parts = [f"[0:v]split={len(pips) + 1}[base]" + "".join(f"[p{i}]" for i in range(len(pips))),
+             "[base][1:v]overlay=0:0:format=auto:shortest=1[o0]"]
+    for i, d in enumerate(pips):
+        corner = d["params"]["pip"].get("corner", "top_left")
+        x = 54 if corner.endswith("left") else 1080 - pw - 54
+        y = 210
+        a, b = d["_t0"] + 0.15, d["_t1"] - 0.05
+        parts.append(f"[3:v]format=gray,scale={pw}:{ph_},loop=-1:1:0[m{i}]")
+        parts.append(f"[p{i}]crop=iw*0.62:ih*0.62:iw*0.19:ih*0.06,scale={pw}:{ph_},format=rgba[pc{i}];[pc{i}][m{i}]alphamerge,"
+                     f"fade=t=in:st={a:.3f}:d=0.2:alpha=1,fade=t=out:st={max(a, b - 0.2):.3f}:d=0.2:alpha=1[pa{i}]")
+        parts.append(f"[o{i}][pa{i}]overlay={x}:{y}:enable='between(t,{a:.3f},{b:.3f})':shortest=1[o{i + 1}]")
+    parts.append(f"[o{len(pips)}]setsar=1,format=yuv420p[v]")
+    return ";".join(parts), ["-loop", "1", "-i", str(work / "pip_mask.png")]
 
 
 def render_overlay(spec: dict, dur: float, work: Path, out: Path, stills: list[float] | None = None) -> dict:
@@ -532,18 +731,37 @@ def build(plan_path: Path, outdir: Path, validate_only: bool = False, stills: li
     words = load_words(ROOT / src["transcript"], src["start"], src["end"])
     edl = build_edl(words, plan)
     dur = edl[-1]["out_out"]
-    val = validate(plan, words, edl)
+    prefs = plan.get("_prefs") or {}
+    val = validate(plan, words, edl, prefs)
     for f in plan.get("framing", []):
         if f["at"] == "start":
             f["_t"] = 0.0
         else:
             i0, _ = find(words, f["at"])
             f["_t"] = round(round(to_out(edl, words[i0]["s"], f.get("segment", "main")) * FPS - 2) / FPS, 4)
+    # split panels reframe the speaker into the top half with an eased ramp that starts ~0.28 s before the panel, and back after it
+    if val["ok"]:
+        base = sorted([f for f in plan.get("framing", []) if "_t" in f], key=lambda f: f["_t"]) or [{"_t": 0.0, "zoom": 1.1}]
+        auto = []
+        for d in plan["decisions"]:
+            if d["technique"] == "split_panel" and not d.get("_fallback"):
+                t_in = max(0.0, round((d["_t0"] - 0.28) * FPS) / FPS)
+                t_out = round((d["_t1"] - 0.05) * FPS) / FPS
+                before = [f for f in base if f["_t"] <= t_in + 1e-6][-1]
+                after = [f for f in base if f["_t"] <= t_out + 1e-6][-1]
+                sz = plan.get("style", {}).get("split_framing", {"zoom": 1.32, "target_y": 0.24})
+                auto.append({"_t": t_in, "zoom": sz["zoom"], "target_y": sz["target_y"], "ramp_s": 0.5, "why": f"auto: split {d['id']}"})
+                auto.append({"_t": t_out, "zoom": after["zoom"], "target_y": after.get("target_y"), "ramp_s": 0.5, "why": f"auto: end split {d['id']}"})
+                # plan framing changes inside the split window would fight the panel: drop them for the window
+                base = [f for f in base if not (t_in < f["_t"] < t_out)]
+        if auto:
+            plan["framing"] = sorted(base + auto, key=lambda f: f["_t"])
     for f in plan.get("flashes", []):
         i0, _ = find(words, f["at"])
         f["_t"] = to_out(edl, words[i0]["s"], f.get("segment", "main")) + f.get("offset", 0)
-    report = {"plan": plan["id"], "validation": val, "edl": edl,
-              "decisions": [{k: d.get(k) for k in ("id", "technique", "_t0", "_t1", "_spoken", "purpose", "confidence", "_fallback")} for d in plan["decisions"]]}
+    report = {"plan": plan["id"], "validation": val, "edl": edl, "framing": plan.get("framing", []),
+              "decisions": [{k: d.get(k) for k in ("id", "technique", "_t0", "_t1", "_spoken", "purpose", "confidence", "_fallback", "asset_level", "relevance")}
+                            | {"asset": d.get("params", {}).get("photo")} for d in plan["decisions"]]}
     (outdir / "validation.json").write_text(json.dumps(report, indent=1))
     if not val["ok"] or validate_only:
         return report
@@ -573,8 +791,9 @@ def build(plan_path: Path, outdir: Path, validate_only: bool = False, stills: li
     timings["audio_s"] = round(time.time() - t, 1)
     t = time.time()
     final = outdir / f"{plan['id']}.mp4"
-    run(["ffmpeg", "-v", "error", "-y", "-i", str(work / "plate.mp4"), "-i", str(work / "overlay.mov"), "-i", str(work / "mix.wav"),
-         "-filter_complex", "[0:v][1:v]overlay=0:0:format=auto:shortest=1,setsar=1,format=yuv420p[v]", "-map", "[v]", "-map", "2:a",
+    fc, extra = pip_graph(plan, work)
+    run(["ffmpeg", "-v", "error", "-y", "-i", str(work / "plate.mp4"), "-i", str(work / "overlay.mov"), "-i", str(work / "mix.wav"), *extra,
+         "-filter_complex", fc, "-map", "[v]", "-map", "2:a",
          "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-profile:v", "high", "-r", str(FPS),
          "-c:a", "aac", "-b:a", "192k", "-ar", str(SR), "-movflags", "+faststart", "-shortest", str(final)])
     timings["compose_s"] = round(time.time() - t, 1)

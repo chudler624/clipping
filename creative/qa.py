@@ -114,6 +114,11 @@ def qa(run: Path, plan: dict | None = None) -> dict:
             solid = (al > 200).copy()
             if lane_rows:
                 solid[lane_rows[0]:lane_rows[1]] = False
+            for L in layers:                                    # full-width bands and split panels are edge-to-edge by design
+                if L["type"] in ("band", "split_panel") and L["t0"] <= t <= L["t1"]:
+                    y0 = int(L.get("y", 960 if L["type"] == "split_panel" else 1120))
+                    y1 = 1920 if L["type"] == "split_panel" else y0 + int(L.get("h", 560))
+                    solid[y0:y1] = False
             if solid[:, :24].any() or solid[:, -24:].any():
                 overflow.append(t)
             fs = faces(p)
