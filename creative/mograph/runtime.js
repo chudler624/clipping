@@ -41,7 +41,7 @@
   C.disclosure = L => {
     const d = el("div", "abs", null, esc(L.text));
     Object.assign(d.style, { left: "50%", transform: "translateX(-50%)", top: L.y + "px", padding: "8px 18px", borderRadius: "10px",
-      background: "rgba(0,0,0,.62)", color: "#fff", font: "700 30px 'Segoe UI', Arial", whiteSpace: "nowrap" });
+      background: "rgba(0,0,0,.66)", color: "#fff", font: "700 34px 'Segoe UI', Arial", whiteSpace: "nowrap" });
     return t => show(d, t >= L.t0 && t <= L.t1);
   };
 
@@ -73,7 +73,8 @@
       for (let i = 0; i < L.groups.length; i++) { const g = L.groups[i]; if (t >= g.t0 && t < g.t1) { gi = i; break; } }
       if (gi < 0) { show(box, false); cur = -1; return; }
       show(box, true);
-      const z = (L.zones || []).find(z => t >= z.t0 && t < z.t1);
+      if ((L.zones || []).some(z => z.hide && t >= z.t0 && t < z.t1)) { show(box, false); return; }
+      const z = (L.zones || []).find(z => !z.hide && t >= z.t0 && t < z.t1);
       const y = z ? z.y : L.y, size = (z && z.size) || L.size;
       box.style.top = (y - size * 0.6) + "px"; box.style.fontSize = size + "px";
       const g = L.groups[gi];
@@ -177,13 +178,18 @@
 
   C.stamps = L => {
     const ds = L.items.map(it => { const d = el("div", "stamp", null, esc(it.text)); d.style.left = it.x + "px"; d.style.top = it.y + "px"; return d; });
+    let clamped = false;
     return t => {
+      if (!clamped) {                               // keep every stamp (incl. its slam-in scale) inside the safe width 60..1020
+        ds.forEach((d, i) => { const w = d.offsetWidth * 1.3, x = Math.max(60 + w * 0.15, Math.min(L.items[i].x, 1020 - w * 1.0)); d.style.left = x + "px"; });
+        clamped = true;
+      }
       L.items.forEach((it, i) => {
         const d = ds[i]; if (t < it.t || t > L.t1) return show(d, false); show(d, true);
         const p = clamp((t - it.t) / 0.16), q = clamp((L.t1 - t) / 0.2);
         const shake = p < 1 ? 0 : Math.exp(-14 * (t - it.t - 0.16)) * Math.sin(70 * (t - it.t)) * 6;
         d.style.opacity = Math.min(1, p * 3) * q;
-        d.style.transform = `translate(${shake}px, 0) rotate(${it.rot}deg) scale(${lerp(1.7, 1, E.inCubic(p))})`;
+        d.style.transform = `translate(${shake}px, 0) rotate(${it.rot}deg) scale(${lerp(1.3, 1, E.inCubic(p))})`;
       });
     };
   };
@@ -348,8 +354,18 @@
     if (L.text) { sub = el("div", "abs", wrap, esc(L.text)); Object.assign(sub.style, { left: "60px", right: "60px", top: "170px", textAlign: "center", color: "#fff", font: "900 84px/1.05 'Segoe UI Black', Arial", zIndex: 5 }); }
     const doc = docCaption(wrap, L, 90);
     const fmt = v => Math.round(v).toLocaleString("en-US");
+    let fitted = false;
+    const fitTiles = () => {                       // long tile text shrinks (and may wrap to two lines) instead of being cut off
+      tiles.forEach(d => {
+        d.style.lineHeight = "1.05"; d.style.textAlign = "center"; d.style.padding = "0 10px";
+        let fs = L.tile_font || 44;
+        while (fs > 22 && (d.scrollWidth > d.clientWidth + 1 || d.scrollHeight > d.clientHeight + 1)) { fs -= 2; d.style.fontSize = fs + "px"; }
+      });
+      fitted = true;
+    };
     return t => {
       if (t < L.t0 || t > L.t1) return show(wrap, false); show(wrap, true);
+      if (!fitted) fitTiles();
       const r = trans(t, L, L.enter || "wipe", L.exit || "crossfade");
       wrap.style.opacity = r.op; wrap.style.transform = `translate(${r.tx}px, ${r.ty}px) scale(${r.sc})`;
       wrap.style.clipPath = r.clip ? `inset(0 ${r.clip / 2}% 0 ${r.clip / 2}%)` : "none";

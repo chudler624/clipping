@@ -109,7 +109,9 @@ def qa(run: Path, plan: dict | None = None) -> dict:
         if (wbox > 200).mean() < 0.35:
             wm_missing.append(t)
         if any(a <= t <= b for a, b in flashes):
-            continue                                            # a deliberate transition flash, checked by its own rule (<= 2 per clip)
+            continue
+        if any(L["type"] in ("insert", "fullscreen_photo") and L["t0"] - 0.05 <= t <= L["t1"] + 0.05 for L in layers):
+            continue                                            # a full-screen insert covers the speaker by design (incl. its transitions)                                            # a deliberate transition flash, checked by its own rule (<= 2 per clip)
         if coverage < 0.85:
             solid = (al > 200).copy()
             if lane_rows:

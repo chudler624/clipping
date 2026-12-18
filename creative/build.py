@@ -52,15 +52,42 @@ def load_words(transcript: Path, t0: float, t1: float) -> list[dict]:
     return out
 
 
+def words_for(plan: dict) -> list[dict]:
+    """The clip's words: the source window, narrowed to the director's chosen first/last words when edl.range is set."""
+    src = plan["source"]
+    words = load_words(ROOT / src["transcript"], src["start"], src["end"])
+    rg = (plan.get("edl") or {}).get("range")
+    if rg:
+        i0, _ = find(words, rg["from"])
+        _, i1 = find(words, rg["to"])
+        if i1 <= i0:
+            raise ValueError(f"edl.range: 'to' ({rg['to']!r}) comes before 'from' ({rg['from']!r})")
+        words = words[i0:i1 + 1]
+    return words
+
+
 def find(words: list[dict], anchor: str) -> tuple[int, int]:
-    """'phrase' or 'phrase#n' (n-th occurrence) -> (first word index, last word index). Raises if not spoken."""
+    """'phrase' or 'phrase#n' (n-th occurrence) -> (first word index, last word index). Raises if not spoken.
+    Matching is on the normalized character stream, so ASR word splits ("go -to", "brother -in -law") do not break anchors;
+    a match must start at a word start and end at a word end."""
     m = re.match(r"^(.*?)(?:#(\d+))?$", anchor.strip())
     phrase, nth = m.group(1), int(m.group(2) or 1)
-    toks = [norm(x) for x in phrase.split() if norm(x)]
-    hits = []
-    for i in range(len(words) - len(toks) + 1):
-        if all(words[i + j]["n"] == toks[j] for j in range(len(toks))):
-            hits.append((i, i + len(toks) - 1))
+    target = norm(phrase)
+    if not target:
+        raise ValueError(f"empty anchor {anchor!r}")
+    starts, owner, stream = [], [], ""
+    for i, w in enumerate(words):
+        starts.append(len(stream))
+        stream += w["n"]
+        owner += [i] * len(w["n"])
+    ends = {starts[i] + len(w["n"]) for i, w in enumerate(words)}
+    start_set = set(starts)
+    hits, pos = [], stream.find(target)
+    while pos != -1:
+        end = pos + len(target)
+        if pos in start_set and end in ends:
+            hits.append((owner[pos], owner[end - 1]))
+        pos = stream.find(target, pos + 1)
     if len(hits) < nth:
         raise ValueError(f"anchor not spoken in clip: {anchor!r} (found {len(hits)})")
     return hits[nth - 1]
@@ -76,7 +103,7 @@ def build_edl(words: list[dict], plan: dict) -> list[dict]:
         i, j = find(words, k["after"])
         keep[j] = k["max"]
     ranges = []
-    cur_s = max(src["start"], words[0]["s"] - pad)
+    cur_s = max(src["start"], words[0]["s"] - pad) if not e.get("range") else words[0]["s"] - pad
     for i in range(len(words) - 1):
         gap = words[i + 1]["s"] - words[i]["e"]
         allowed = keep.get(i, max_gap)
@@ -84,7 +111,7 @@ def build_edl(words: list[dict], plan: dict) -> list[dict]:
             end = words[i]["e"] + (allowed / 2 if i in keep else pad)
             ranges.append((cur_s, end))
             cur_s = words[i + 1]["s"] - (allowed / 2 if i in keep else pad)
-    ranges.append((cur_s, min(src["end"], words[-1]["e"] + e.get("tail", 0.35))))
+    ranges.append((cur_s, min(src["end"], words[-1]["e"] + e.get("tail", 0.35)) if not e.get("range") else words[-1]["e"] + e.get("tail", 0.35)))
     pieces = [{"tag": "main", "src_in": a, "src_out": b} for a, b in ranges if b - a > 0.05]
     if e.get("cold_open"):
         co = e["cold_open"]
@@ -322,7 +349,8 @@ def face_track(src: Path, t0: float, t1: float, fps: float = 5.0) -> dict:
     within a shot: largest face first, then the face closest to the previous one; gaps interpolated; Gaussian smoothing (0.6 s)."""
     import cv2
     cas = [cv2.CascadeClassifier(cv2.data.haarcascades + n) for n in ("haarcascade_frontalface_default.xml", "haarcascade_frontalface_alt2.xml")]
-    W, H = 960, 540
+    prof = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_profileface.xml")
+    W, H = 1280, 720
     raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t0:.3f}", "-t", f"{t1 - t0:.3f}", "-i", str(src), "-vf", f"fps={fps},scale={W}:{H}",
                           "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout
     n = len(raw) // (W * H)
@@ -337,9 +365,14 @@ def face_track(src: Path, t0: float, t1: float, fps: float = 5.0) -> dict:
             g = cv2.equalizeHist(frames[i])
             found = []
             for c in cas:
-                found = c.detectMultiScale(g, 1.1, 5, minSize=(60, 60))
+                found = c.detectMultiScale(g, 1.1, 5, minSize=(40, 40))
                 if len(found):
                     break
+            if not len(found):                       # people in profile (two-shots, side angles)
+                found = prof.detectMultiScale(g, 1.1, 5, minSize=(40, 40))
+                if not len(found):
+                    fl = prof.detectMultiScale(cv2.flip(g, 1), 1.1, 5, minSize=(40, 40))
+                    found = [(W - x - w, y, w, h) for (x, y, w, h) in fl]
             if len(found):
                 if prev is not None:
                     x, y, w, h = min(found, key=lambda bb: abs((bb[0] + bb[2] / 2) / W - prev[0]) + abs((bb[1] + bb[3] / 2) / H - prev[1]))
@@ -363,6 +396,7 @@ def face_track(src: Path, t0: float, t1: float, fps: float = 5.0) -> dict:
             out[a_:b_] = np.convolve(np.pad(seg, 6, mode="edge"), k, mode="valid")
         return out
     return {"t": ts.tolist(), "cx": fill_smooth(xs, gx).tolist(), "cy": fill_smooth(ys, gy).tolist(), "h": float(np.nanmedian(hs)),
+            "hs": fill_smooth(hs, float(np.nanmedian(hs))).tolist(), "det": (~np.isnan(xs)).tolist(),
             "cuts_s": [round(float(ts[c]), 3) for c in cuts[1:-1]], "detected_share": round(float((~np.isnan(xs)).mean()), 3), "samples": int(n)}
 
 
@@ -407,7 +441,8 @@ def plate(plan: dict, edl: list[dict], framing: list[dict], face: dict, out: Pat
     parts, segs = [], []
     k = 0
     for p in edl:
-        cuts = sorted({p["out_in"], p["out_out"], *[f["_t"] for f in framing if p["out_in"] < f["_t"] < p["out_out"]]})
+        cam = [round((p["out_in"] + c - p["src_in"]) * FPS) / FPS for c in face.get("cuts_s", []) if p["src_in"] + 0.1 < c < p["src_out"] - 0.1]
+        cuts = sorted({p["out_in"], p["out_out"], *[f["_t"] for f in framing if p["out_in"] < f["_t"] < p["out_out"]], *cam})
         for a, b in zip(cuts, cuts[1:]):
             fa = round(a * FPS)
             n = round(b * FPS) - fa
@@ -419,6 +454,18 @@ def plate(plan: dict, edl: list[dict], framing: list[dict], face: dict, out: Pat
                 z = plan.get("edl", {}).get("cold_open", {}).get("zoom", z)
             ss = p["src_in"] + (a - p["out_in"])
             seg_d = n / FPS
+            # wide camera shot (small face): zoom in so the face reads and sits above captions/bands (multi-camera podcasts)
+            mode = "crop"
+            if face.get("hs"):
+                ft_, hs_ = np.array(face["t"]), np.array(face["hs"])
+                det_ = np.array(face.get("det", [True] * len(ft_)))
+                msk = (ft_ >= ss) & (ft_ <= ss + seg_d)
+                fh = float(np.median(hs_[msk])) if msk.any() else face["h"]
+                share = float(det_[msk].mean()) if msk.any() else 1.0
+                if share < 0.5 or fh < 0.065:
+                    mode = "fit"                     # wide angle / no reliable face: show the whole frame over a blurred fill
+                elif fh < 0.10:
+                    z = max(z, min(1.7, z * 0.13 / fh))
             knots = set(np.round(np.arange(0, seg_d + 0.4, 0.4), 3).tolist())
             for c in face.get("cuts_s", []):          # hard switch at a source camera cut: knots just before and at the cut
                 if 0 < c - ss < seg_d:
@@ -439,7 +486,12 @@ def plate(plan: dict, edl: list[dict], framing: list[dict], face: dict, out: Pat
             ye = crop_expr([(float(t), b[3]) for t, b in zip(knots_t, boxes)])
             cx, cy = boxes[0][2], boxes[0][3]
             f = work / f"plate_{k:03d}.mp4"
-            if ramp:
+            if mode == "fit" and layout == "full":
+                yc = 1920 * 0.36
+                fgh = int(1080 * 9 / 16) // 2 * 2
+                vf = (f"fps={FPS},split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=40:3,eq=brightness=-0.12[bg];"
+                      f"[b]scale=1080:{fgh}:flags=lanczos[fg];[bg][fg]overlay=0:{int(yc - fgh / 2)},setsar=1")
+            elif ramp:
                 r_ = z / z_crop
                 ty0 = ty_crop if ty_crop is not None else (0.30 if layout == "full" else 0.45)
                 ty1 = ty if ty is not None else (0.30 if layout == "full" else 0.45)
@@ -455,7 +507,7 @@ def plate(plan: dict, edl: list[dict], framing: list[dict], face: dict, out: Pat
             run(["ffmpeg", "-v", "error", "-y", "-ss", f"{ss:.4f}", "-i", str(src), "-vf", vf, "-frames:v", str(n), "-an",
                  "-c:v", "libx264", "-preset", "fast", "-crf", "12", "-pix_fmt", "yuv420p", str(f)])
             parts.append(f)
-            segs.append({"out_t0": round(a, 3), "out_t1": round(b, 3), "src_t0": round(ss, 3), "zoom": z, "target_y": ty, "crop": [cw, ch, cx, cy], "frames": n})
+            segs.append({"out_t0": round(a, 3), "out_t1": round(b, 3), "src_t0": round(ss, 3), "zoom": round(z, 3), "mode": mode, "target_y": ty, "crop": [cw, ch, cx, cy], "frames": n})
             k += 1
     lst = work / "plate.txt"
     lst.write_text("".join(f"file '{p.resolve().as_posix()}'\n" for p in parts))
@@ -542,6 +594,17 @@ def mix(plan: dict, dlg: Path, sfx: list[dict], dur: float, out: Path, work: Pat
     fc_bg.insert(1, "[dlg0]volume=0[dlg]")
     bg = work / "stem_background.wav"
     run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(fc_bg), "-map", "[pre]", "-ar", str(SR), str(bg)])
+    if music and music.get("_cal", 0) < 3:
+        # calibrate the bed to the intended dialogue margin (owner preference ~11-13 LU); 'quieter/louder' revisions move the target
+        tgt = music.get("target_margin_lu", 12.0)
+        for _ in range(2):
+            dl, bl = loudness(dlg)["input_i"], loudness(bg)["input_i"]
+            delta = (dl - bl) - tgt
+            if abs(delta) <= 0.7:
+                break
+            music = {**music, "gain_db": round(music.get("gain_db", -20) + delta, 2), "_cal": music.get("_cal", 0) + 1}
+            a = {**a, "music": music}
+            return mix({**plan, "audio": a}, dlg, sfx, dur, out, work)
     target = a.get("lufs", -14.0)
     m = loudness(pre)
     run(["ffmpeg", "-v", "error", "-y", "-i", str(pre), "-af",
@@ -551,7 +614,8 @@ def mix(plan: dict, dlg: Path, sfx: list[dict], dur: float, out: Path, work: Pat
     stems = {"dialogue_lufs": loudness(dlg)["input_i"], "background_lufs": loudness(bg)["input_i"] if sfx or music else None}
     if stems["background_lufs"] is not None:
         stems["dialogue_minus_background_lu"] = round(stems["dialogue_lufs"] - stems["background_lufs"], 1)
-    return {"pre_mix": m, "target_lufs": target, "music": bool(music), "sfx_events": len(sfx), "stems": stems}
+    return {"pre_mix": m, "target_lufs": target, "music": bool(music), "sfx_events": len(sfx), "stems": stems,
+            "music_gain_db_used": music.get("gain_db") if music else None, "music_target_margin_lu": music.get("target_margin_lu", 12.0) if music else None}
 
 
 # ------------------------------------------------------------------ overlay spec
@@ -593,7 +657,37 @@ def captions(plan: dict, words: list[dict], edl: list[dict]) -> list[dict]:
     return out
 
 
-def overlay_spec(plan: dict, words: list[dict], edl: list[dict], dur: float) -> tuple[dict, list[dict]]:
+def caption_zones_from_face(plan: dict, edl: list[dict], face: dict | None, cap: dict, ymax: float = 1095) -> list[dict]:
+    """Lower the captions only where the speaker's chin would reach them (face track mapped through the planned crop)."""
+    if not face or plan.get("layout", "full") != "full":
+        return []
+    fr = sorted([f for f in plan.get("framing", []) if "_t" in f], key=lambda f: f["_t"]) or [{"_t": 0.0, "zoom": 1.1}]
+    top = cap["y"] - cap["size"] * 0.6
+    zones, cur = [], None
+    t = 0.0
+    while t < edl[-1]["out_out"]:
+        p = next((q for q in edl if q["out_in"] <= t < q["out_out"]), None)
+        if p:
+            ts = p["src_in"] + t - p["out_in"]
+            f = [x for x in fr if x["_t"] <= t + 1e-6][-1]
+            fx, fy = face_at(face, ts)
+            fh = float(np.interp(ts, face["t"], face.get("hs", [face["h"]] * len(face["t"]))))
+            cw, ch, cx, cy = crop_box(fx, fy, f["zoom"], "full", target_y=f.get("target_y"))
+            y_out = (fy * 2160 - cy) / ch * 1920
+            chin = y_out + 0.62 * fh * 2160 / ch * 1920
+            need = chin + 40 > top
+            if need:
+                y_new = min(ymax, chin + 40 + cap["size"] * 0.6)
+                if cur and abs(cur["t1"] - t) < 0.3:
+                    cur["t1"], cur["y"] = round(t + 0.25, 3), max(cur["y"], round(y_new))
+                else:
+                    cur = {"t0": round(max(0, t - 0.15), 3), "t1": round(t + 0.25, 3), "y": round(y_new), "size": cap["size"], "why": "chin clearance"}
+                    zones.append(cur)
+        t += 0.25
+    return zones
+
+
+def overlay_spec(plan: dict, words: list[dict], edl: list[dict], dur: float, face: dict | None = None) -> tuple[dict, list[dict]]:
     camp = plan["campaign"]
     st = plan["style"]
     layers, sfx = [], []
@@ -632,6 +726,20 @@ def overlay_spec(plan: dict, words: list[dict], edl: list[dict], dur: float) -> 
             for it in prm["items"]:
                 i0, _ = find(words, it.pop("at"))
                 it["t"] = round(to_out(edl, words[i0]["s"], d.get("segment", "main")) - 0.08, 3)
+            first = min(it["t"] for it in prm["items"])
+            if first - L["t0"] > 0.8:                     # no empty band waiting for its first tile
+                L["_layout_note"] = f"entry moved from {L['t0']} to {round(first - 0.35, 3)} (just before the first tile)"
+                L["t0"] = round(first - 0.35, 3)
+        if tech == "band" and prm.get("value") is not None and "count_dur" not in prm:
+            # the counter LANDS on the spoken number (Herk: numbers get weight exactly when said)
+            fa, fb = find(words, d["from"])[0], find(words, d["to"])[1]
+            NUMW = {"million", "billion", "thousand", "hundred", "percent"}
+            land = next((i for i in range(fa, fb + 1) if re.search(r"\d", words[i]["w"]) or words[i]["n"] in NUMW), fa)
+            if prm.get("land_at"):
+                land = find(words, prm["land_at"])[1]
+            t_land = to_out(edl, words[land]["e"], d.get("segment", "main"))
+            prm["count_delay"] = 0.05
+            prm["count_dur"] = round(min(1.4, max(0.45, t_land - L["t0"] - 0.05)), 3)
         if tech in ("list_build",):
             for it in prm["items"]:
                 i0, _ = find(words, it.pop("at"))
@@ -645,6 +753,10 @@ def overlay_spec(plan: dict, words: list[dict], edl: list[dict], dur: float) -> 
                 i0, _ = find(words, prm[key].pop("at"))
                 prm[key]["t"] = round(to_out(edl, words[i0]["s"]), 3)
         L.update(prm)
+        disc = camp.get("disclosure")
+        if tech in ("hook_pill", "kinetic") and disc and L["t0"] < disc.get("seconds", 3.0) and L.get("y", 0) < disc["y"] + 62:
+            L["_layout_note"] = f"moved from y {L.get('y')} to {disc['y'] + 62} (below the disclosure)"
+            L["y"] = disc["y"] + 62
         layers.append(L)
         for s in d.get("sfx", []):
             if s.get("at") == "start":
@@ -662,8 +774,14 @@ def overlay_spec(plan: dict, words: list[dict], edl: list[dict], dur: float) -> 
     cap = st["captions"]
     zones = [{"t0": d["_t0"], "t1": d["_t1"], "y": cap.get("split_y", 962), "size": cap.get("split_size", min(cap["size"], 74))}
              for d in plan["decisions"] if d["technique"] == "split_panel" and "_t0" in d and not d.get("_fallback")]
+    zones += [{"t0": d["_t0"], "t1": d["_t1"], "hide": True}
+              for d in plan["decisions"] if d["technique"] == "kinetic" and "_t0" in d and not d.get("_fallback")]
     zones += [{"t0": d["_t0"], "t1": d["_t1"], "y": cap.get("band_y", cap["y"]), "size": cap["size"]}
               for d in plan["decisions"] if d["technique"] == "band" and "_t0" in d and cap.get("band_y")]
+    import cv2
+    _wm = cv2.imread(str(ROOT / camp["watermark"]["file"]), cv2.IMREAD_UNCHANGED)
+    wm_top = camp["watermark"]["y"] - camp["watermark"]["w"] * _wm.shape[0] / _wm.shape[1] / 2
+    zones += caption_zones_from_face(plan, edl, face, cap, ymax=wm_top - 10 - cap["size"] * 0.6)
     layers.append({"type": "captions", "t0": 0, "t1": dur, "groups": captions(plan, words, edl), "y": cap["y"], "size": cap["size"], "zones": zones,
                    "italic": cap.get("italic", False), "upper": cap.get("upper", False), "kw_color": cap.get("kw_color", "#FFD21F"),
                    "reveal_all": cap.get("reveal_all", True), "font": cap.get("font")})
@@ -728,7 +846,7 @@ def build(plan_path: Path, outdir: Path, validate_only: bool = False, stills: li
     work = outdir / "work"
     work.mkdir(exist_ok=True)
     src = plan["source"]
-    words = load_words(ROOT / src["transcript"], src["start"], src["end"])
+    words = words_for(plan)
     edl = build_edl(words, plan)
     dur = edl[-1]["out_out"]
     prefs = plan.get("_prefs") or {}
@@ -765,13 +883,33 @@ def build(plan_path: Path, outdir: Path, validate_only: bool = False, stills: li
     (outdir / "validation.json").write_text(json.dumps(report, indent=1))
     if not val["ok"] or validate_only:
         return report
-    spec, sfx_events = overlay_spec(plan, words, edl, dur)
+    face = None
+    if not stills:
+        face = face_track(ROOT / src["path"], src["start"], src["end"])
+        # the head/tail pads must not cross a source camera cut (otherwise the first/last frames show another shot or person)
+        cuts = face.get("cuts_s", [])
+        first_w, last_w = words[0]["s"], words[-1]["e"]
+        p0, p1 = edl[0], edl[-1]
+        for c in cuts:
+            if p1["src_in"] < c < p1["src_out"] and c > last_w:
+                n = max(1, int((c - p1["src_in"]) * FPS) - 1)
+                p1["src_out"], p1["frames"], p1["out_out"] = p1["src_in"] + n / FPS, n, p1["out_in"] + n / FPS
+                report["trimmed_tail_at_camera_cut"] = round(c, 3)
+            if p0["src_in"] < c < first_w and c < p0["src_out"]:
+                shift = (int((c - p0["src_in"]) * FPS) + 1) / FPS
+                p0["src_in"] += shift
+                p0["frames"] -= int(round(shift * FPS))
+                for q in edl:
+                    q["out_in"] = round(q["out_in"] - (shift if q is not p0 else 0), 6)
+                    q["out_out"] = round(q["out_out"] - shift, 6)
+                report["trimmed_head_at_camera_cut"] = round(c, 3)
+        dur = edl[-1]["out_out"]
+    spec, sfx_events = overlay_spec(plan, words, edl, dur, face)
     if stills:
         report["stills"] = render_overlay(spec, dur, work, work / "unused.mov", stills)
         return report
     timings = {}
     t = time.time()
-    face = face_track(ROOT / src["path"], src["start"], src["end"])
     framing = sorted(plan.get("framing", []), key=lambda f: f["_t"])
     report["plate"] = plate(plan, edl, framing, face, work / "plate.mp4", work)
     timings["plate_s"] = round(time.time() - t, 1)

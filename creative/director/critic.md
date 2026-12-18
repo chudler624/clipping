@@ -14,8 +14,10 @@ Judge, citing timestamps and what you SEE in the frames (never the plan's intent
 3. Presentation: does any visual look pasted-on, badly cropped, low quality, cluttered, duplicated, or fight the captions/face?
 4. Pacing: dead stretches (> ~6 s with nothing changing without reason) or overcrowding (too many effects, effects stacked).
 5. Captions and text: legible, never over the face/mouth, inside safe areas, nothing truncated.
-6. Audio (from QA metrics): loudness, dialogue vs music margin (target ~11-13 LU), SFX count and placement.
+6. Audio (from QA metrics): loudness, SFX count and placement. The music level is auto-calibrated to `target_margin_lu`; change that target, not gain_db.
 7. Owner preferences: any violation.
+8. Who is on screen: if the picture shows someone other than the person speaking for more than a moment, that is a problem
+   unless it is clearly a deliberate reaction.
 
 Write `response_critic.json`:
 ```json

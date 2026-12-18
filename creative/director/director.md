@@ -45,6 +45,18 @@ fallback. A wrong or generic image is worse than none.
 **On-screen text about an image** (labels, documentary captions) may only name what that image's own metadata confirms (place,
 event, year). The validator rejects anything else. Never imply a generic image shows a specific property, person or event.
 
+### What the source camera shows
+`source_camera` lists the source's camera shots in the window with a thumbnail sheet (LOOK at it) and diarized speaker turns.
+The speaker plate follows the face in shot, so if the camera is on the other person while your speaker talks, the clip shows that
+person. Decide deliberately: cover the stretch with a visual (insert, split panel, band), move a clip boundary, or keep it as a
+reaction when that helps the story. Never leave a long stretch of the wrong person unexplained.
+
+### Clip boundaries
+The segment you get is a slightly wider window. Choose the clip's exact first and last words with `edl.range` (`{"from": "<first
+words>", "to": "<last words>"}`): start on a strong, self-contained sentence a cold viewer understands (not "And", not a reply
+to an unheard question), end right after the payoff on a complete sentence, inside the campaign's duration limits
+(`campaign.duration_s` if given; otherwise 25-60 s). The removed pauses shorten the clip by ~5-10%.
+
 ### Presentation (choose per asset, narrative and screen space)
 - `insert`: full-screen documentary insert of an exact place/event/object (<= 3.5 s; never during the payoff line). Landscape
   photos: `"layered": true`. Enter `zoom` or `crossfade`; `whip` only for a real topic change. Optional `doc` caption
@@ -85,7 +97,7 @@ event, year). The validator rejects anything else. Never imply a generic image s
 ### Plan schema (response_plan.json)
 ```json
 {"contract": "director-plan/1", "story": {"promise": "...", "type": "...", "approach": "...", "payoff_line": "..."},
- "edl": {"max_gap": 0.3, "pad": 0.08, "keep_pauses": [{"after": "<word>", "max": 0.6}], "cold_open": null},
+ "edl": {"range": {"from": "<first words>", "to": "<last words>"}, "max_gap": 0.3, "pad": 0.08, "keep_pauses": [{"after": "<word>", "max": 0.6}], "cold_open": null},
  "style": {"captions": {"y": 945, "size": 80, "italic": true, "upper": false, "keywords": ["..."]}},
  "framing": [{"at": "start", "zoom": 1.1, "why": "..."}, {"at": "<anchor>", "zoom": 1.22, "why": "..."}],
  "decisions": [
@@ -102,7 +114,7 @@ event, year). The validator rejects anything else. Never imply a generic image s
  "self_check": ["first 3 s: ...", "every visual tied to words: ...", "no generic imagery: ...", "speaker presence: ..."]}
 ```
 Lower-frame elements (band, split_panel) must not overlap each other in time; inserts must not overlap anything.
-Default positions: hook pill / kinetic y 1140-1180; bands y 1150-1700; captions y 945 (they move to the seam during splits).
+Default positions: hook pill / kinetic y 1205-1220 (below the disclosure; the renderer enforces it); bands y 1150-1700; captions y 945 (they move to the seam during splits).
 
 After writing the plan, run the check command you are given. If it reports errors, fix ONLY what it reports and re-run
 (at most 3 attempts). Report the final check result in one line. Do not create or modify any other file.

@@ -36,7 +36,7 @@ PROFILE = ROOT / "runs-poc" / "ref" / "house-style-higgsfield-20vc.json"
 
 
 def rd(p: Path):
-    return json.loads(p.read_text(encoding="utf-8"))
+    return json.loads(p.read_text(encoding="utf-8-sig"))
 
 
 def wr(p: Path, x) -> None:
@@ -70,7 +70,7 @@ def init(job: Path, campaign: str, start: float, end: float, clip: str) -> None:
     req = {"stage": "read", "prompt_version": "creative-director/1.0.0",
            "segment": {"clip": clip, "speaker": c.get("speaker"), "sentences": sents, "words": [f"{w['w']}@{w['s']:.2f}" for w in words],
                        "duration_s_before_tightening": round(end - start, 2)},
-           "campaign": {"key": campaign, "name": c["name"], "platform": c["platform"], "rules": c["rules"], "music_rule": c["music_rule"],
+           "campaign": {"key": campaign, "name": c["name"], "platform": c["platform"], "rules": c["rules"], "music_rule": c["music_rule"], "duration_s": c.get("duration_s"),
                         "music_allowed": any(m["allowed_here"] for m in music_ok), "glossary": c.get("glossary", {})},
            "preferences": [{k: p[k] for k in ("scope", "strength", "rule")} for p in prefs],
            "profile": rd(PROFILE) if PROFILE.exists() else None, "techniques": techs,
@@ -79,6 +79,39 @@ def init(job: Path, campaign: str, start: float, end: float, clip: str) -> None:
                      "hook:{frame1,text,why}, needs:[{need_id,words,subject,level_target,queries,must_show,must_not_imply,fallback}]}"}
     wr(job / "request_read.json", req)
     wr(job / "state.json", {"stage": "read", "created": time.strftime("%Y-%m-%d %H:%M:%S"), "versions": []})
+
+
+# ------------------------------------------------------------------ what the source camera shows (the director must know)
+def source_shots(job: Path) -> dict:
+    """Camera shots of the source inside the window: times, a thumbnail sheet, face presence, and the diarized speaker turns,
+    so the plan can cover a cutaway to the other person, move a boundary, or keep it deliberately."""
+    seg = rd(job / "segment.json")
+    face = B.face_track(Path(seg["source"]), seg["start"], seg["end"])
+    cuts = [seg["start"]] + face["cuts_s"] + [seg["end"]]
+    shots, tiles = [], []
+    for i, (a, b) in enumerate(zip(cuts, cuts[1:])):
+        mid = (a + b) / 2
+        im = cv2.resize(frame_at(seg["source"], mid, 480), (320, 180))
+        cv2.rectangle(im, (0, 0), (320, 22), (0, 0, 0), -1)
+        cv2.putText(im, f"shot {i + 1}: {a:.1f}-{b:.1f}s", (4, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 255), 1)
+        tiles.append(im)
+        shots.append({"shot": i + 1, "src_t0": round(a, 2), "src_t1": round(b, 2), "dur_s": round(b - a, 2)})
+    while len(tiles) % 4:
+        tiles.append(np.zeros_like(tiles[0]))
+    sheet_p = job / "source_shots.jpg"
+    cv2.imwrite(str(sheet_p), np.vstack([np.hstack(tiles[i:i + 4]) for i in range(0, len(tiles), 4)]))
+    spk = []
+    sp = Path(seg["transcript"]).parent / "speakers.json"
+    if sp.exists():
+        for t in rd(sp).get("turns", []):
+            if t["end"] > seg["start"] and t["start"] < seg["end"]:
+                spk.append({"src_t0": round(t["start"], 2), "src_t1": round(t["end"], 2), "speaker": t["speaker"]})
+    info = {"shots": shots, "sheet": str(sheet_p.resolve().relative_to(ROOT)).replace("\\", "/"), "speaker_turns": spk,
+            "note": "Thumbnails show what the source camera shows. The plate follows the face IN SHOT: if the camera is on the other "
+                    "person while the speaker talks, the clip shows that person. Cover such stretches with a visual, end/start the clip "
+                    "elsewhere, or keep it deliberately (a reaction). Speaker labels come from automatic diarization (may be wrong)."}
+    wr(job / "source_shots.json", info)
+    return info
 
 
 # ------------------------------------------------------------------ checks
@@ -119,14 +152,15 @@ def assemble(job: Path, dp: dict, vid: str) -> dict:
         tr = next((t for t in LIB["music_library"] if t["track_id"] == m.get("track_id")), None)
         if tr:
             music = {"file": tr["file"], "gain_db": m.get("gain_db", -7), "offset_s": m.get("offset_s", 0), "fade_in": m.get("fade_in", 0.4),
-                     "fade_out": m.get("fade_out", 1.2), "duck_threshold": 0.03, "duck_ratio": 3, "duck_release_ms": 350, "track_id": tr["track_id"]}
+                     "fade_out": m.get("fade_out", 1.2), "duck_threshold": 0.03, "duck_ratio": 3, "duck_release_ms": 350, "track_id": tr["track_id"],
+                     "target_margin_lu": m.get("target_margin_lu", 12.0)}
         else:
             music = {"file": f"<unknown track {m.get('track_id')}>"}
     return {"contract": "creative-plan/2", "id": f"{seg['clip']}-{vid}", "title": dp.get("story", {}).get("promise", ""),
             "author": {"by": "claude", "runner": PV.config().get("provider"), "prompt_version": "creative-director/1.0.0"},
             "source": {"path": seg["source"], "transcript": seg["transcript"], "start": seg["start"], "end": seg["end"]},
             "campaign": {"key": seg["campaign"], "platform": c["platform"], "music_rule": c["music_rule"], "watermark": c["watermark"], "disclosure": c["disclosure"]},
-            "layout": "full", "limits": {"max_fullscreen_share": 0.30, "max_split_share": 0.45, "max_duration_s": 90},
+            "layout": "full", "limits": {"max_fullscreen_share": 0.30, "max_split_share": 0.45, "max_duration_s": c.get("max_duration_s", 90)},
             "edl": {k: v for k, v in (dp.get("edl") or {}).items() if v is not None},
             "style": {"captions": caps, "gradient": {"y0": 760, "y1": 1920, "alpha": 0.4}},
             "framing": dp.get("framing") or [{"at": "start", "zoom": 1.1}],
@@ -147,8 +181,8 @@ def check_plan_obj(job: Path, plan: dict) -> list[str]:
         for ph in filter(None, photos):
             if ph not in pool:
                 errs.append(f"{d.get('id')}: photo {ph} is not one of the fetched candidates")
-    words = B.load_words(Path(plan["source"]["transcript"]), plan["source"]["start"], plan["source"]["end"])
     try:
+        words = B.words_for(plan)
         edl = B.build_edl(words, plan)
     except ValueError as e:
         return errs + [f"edl: {e}"]
@@ -186,7 +220,7 @@ def check(job: Path, stage: str) -> list[str]:
 
 # ------------------------------------------------------------------ render a version
 def out_words(plan: dict, edl: list[dict]) -> list[str]:
-    words = B.load_words(Path(plan["source"]["transcript"]), plan["source"]["start"], plan["source"]["end"])
+    words = B.words_for(plan)
     out = []
     for p in edl:
         for w in words:
@@ -223,7 +257,11 @@ def critic_frames(final: Path, decisions: list[dict], out_dir: Path) -> list[str
 def render_version(job: Path, plan: dict, vid: str, parent: str | None, why: dict) -> dict:
     vdir = job / "versions" / vid
     vdir.mkdir(parents=True, exist_ok=True)
-    plan = {**plan, "id": f"{rd(job / 'segment.json')['clip']}-{vid}"}
+    seg = rd(job / "segment.json")
+    c = LIB["campaigns"][seg["campaign"]]
+    # campaign layout (watermark, disclosure) is engine-owned: always the library's current values, never a plan's copy
+    plan = {**plan, "id": f"{seg['clip']}-{vid}",
+            "campaign": {**plan["campaign"], "watermark": c["watermark"], "disclosure": c["disclosure"]}}
     wr(vdir / "plan.json", plan)
     t = time.time()
     rep = B.build(vdir / "plan.json", vdir)
@@ -269,8 +307,9 @@ def step(job: Path) -> str:
         needs = rd(job / "response_read.json")["needs"]
         cands = A.fetch_needs(needs, job / "candidates", seg["clip"])
         wr(job / "candidates.json", cands)
-        req = rd(job / "request_read.json") | {"stage": "plan", "director_read": rd(job / "response_read.json"),
-                                              "candidates": cands, "contact_sheets": [c["sheet"] for c in cands if c["sheet"]],
+        shots = source_shots(job) if not (job / "source_shots.json").exists() else rd(job / "source_shots.json")
+        req = rd(job / "request_read.json") | {"stage": "plan", "director_read": rd(job / "response_read.json"), "source_camera": shots,
+                                              "candidates": cands, "contact_sheets": [c["sheet"] for c in cands if c["sheet"]] + [shots["sheet"]],
                                               "output": "response_plan.json per the plan schema in your instructions"}
         wr(job / "request_plan.json", req)
     if not (job / "response_plan.json").exists():
@@ -330,7 +369,7 @@ def rules_ops(text: str, plan: dict, windows: list[dict], at: float | None) -> l
                     return None
                 if kind == "music_off":
                     return [{"op": "remove_music"}]
-                return [{"op": "set_music", "key": "gain_db", "value": round(m.get("gain_db", -7) + (-amt if kind == "music_down" else amt), 1)}]
+                return [{"op": "set_music", "key": "target_margin_lu", "value": round(m.get("target_margin_lu", 12.0) + (amt if kind == "music_down" else -amt), 1)}]
             if kind == "remove_at":
                 mt = re.search(r"(\d+(?:\.\d+)?)\s*s(ec(ond)?s?)?\b", t)
                 tt = float(mt.group(1)) if mt else at
@@ -396,6 +435,8 @@ def main(argv=None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
+    sh = sub.add_parser("shots"); sh.add_argument("job")
+    rr = sub.add_parser("rerender"); rr.add_argument("job"); rr.add_argument("--why", default="engine update")
     i = sub.add_parser("init"); i.add_argument("job"); i.add_argument("--campaign", required=True); i.add_argument("--start", type=float, required=True)
     i.add_argument("--end", type=float, required=True); i.add_argument("--clip", required=True)
     s = sub.add_parser("step"); s.add_argument("job")
@@ -406,7 +447,24 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     job = Path(a.job)
     try:
-        if a.cmd == "init":
+        if a.cmd == "rerender":
+            st = rd(job / "state.json")
+            cur = st["versions"][-1]
+            plan = rd(job / "versions" / cur / "plan.json")
+            plan["_prefs"] = PF.load()["settings"]
+            nv = f"v{len(st['versions']) + 1}"
+            r = render_version(job, plan, nv, cur, {"by": "engine_update", "note": a.why, "diff": P.apply(plan, [])[1]})
+            print(nv, "qa", r["qa"]["passed"])
+        elif a.cmd == "shots":
+            info = source_shots(job)
+            if (job / "request_plan.json").exists():
+                req = rd(job / "request_plan.json")
+                req["source_camera"] = info
+                if info["sheet"] not in req["contact_sheets"]:
+                    req["contact_sheets"].append(info["sheet"])
+                wr(job / "request_plan.json", req)
+            print(json.dumps({k: info[k] for k in ("shots", "speaker_turns")})[:800])
+        elif a.cmd == "init":
             init(job, a.campaign, a.start, a.end, a.clip); print("initialised", job)
         elif a.cmd == "step":
             print(step(job))

@@ -178,3 +178,12 @@ def test_music_gate_platform_scope_and_campaign_rule(tmp_path):
     assert ok and warn                                                   # allowed as a labelled preview only
     assert B.music_gate(plan("Instagram", "not_stated"), {"music_when_campaign_silent": "never"})[0] is False
     assert B.music_gate(plan("Instagram", "allowed")) == (True, "campaign allows music and the licence covers the platform", None)
+
+
+def test_anchor_survives_asr_word_splits():
+    w = [{"w": x, "n": B.norm(x), "s": i * 0.3, "e": i * 0.3 + 0.2} for i, x in enumerate(["My", "brother", "-in", "-law", "is", "the", "go", "-to", "guy"])]
+    assert B.find(w, "My brother-in-law is") == (0, 4)
+    assert B.find(w, "the go-to") == (5, 7)
+    import pytest
+    with pytest.raises(ValueError):
+        B.find(w, "rother")            # must start at a word start

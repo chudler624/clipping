@@ -49,6 +49,12 @@ def openverse(query: str, n: int = 6, min_w: int = 1200) -> list[dict]:
 
 def download_any(item: dict, outdir: Path, query: str, tag: str, source: str) -> Path | None:
     outdir.mkdir(parents=True, exist_ok=True)
+    for rj in outdir.glob("*.rights.json"):            # cache: never fetch the same remote file twice
+        try:
+            if json.loads(rj.read_text(encoding="utf-8")).get("thumb") == item["thumb"]:
+                return rj.with_name(rj.name.removesuffix(".rights.json"))
+        except (json.JSONDecodeError, OSError):
+            pass
     try:
         data = C._get(item["thumb"])
     except Exception:
@@ -80,6 +86,34 @@ def metrics(path: Path) -> dict:
     g = cv2.cvtColor(cv2.resize(im, (512, int(512 * h / w))), cv2.COLOR_BGR2GRAY)
     return {"w": w, "h": h, "aspect": round(w / h, 2), "orientation": "portrait" if h > w * 1.05 else ("landscape" if w > h * 1.05 else "square"),
             "sharpness": round(float(cv2.Laplacian(g, cv2.CV_64F).var()), 1), "brightness": round(float(g.mean()), 1), "phash": phash(path)}
+
+
+LIBRARY_DIRS = [ROOT / "assets-poc" / "photos"]
+_STOPQ = {"the", "a", "an", "of", "in", "on", "at", "and", "or", "for", "to", "with", "new", "city", "photo", "image", "logo"}
+
+
+def library_search(queries: list[str], n: int = 4, exclude: set | None = None) -> list[tuple[Path, dict, float]]:
+    """Search the local, rights-recorded asset library (previously acquired files) by token overlap with each record's title,
+    description, categories, tags and date. Reuse beats re-downloading; the director still judges every candidate visually."""
+    toks = {t for q in queries for t in re.findall(r"[a-z0-9]+", q.lower()) if t not in _STOPQ and len(t) > 1}
+    if not toks:
+        return []
+    scored = []
+    for d in LIBRARY_DIRS:
+        for rj in d.rglob("*.rights.json"):
+            try:
+                rec = json.loads(rj.read_text(encoding="utf-8"))
+            except (json.JSONDecodeError, OSError):
+                continue
+            hay = " ".join(str(rec.get(k, "")) for k in ("title", "description", "categories", "tags", "date")).lower()
+            words = set(re.findall(r"[a-z0-9]+", hay))
+            hit = toks & words
+            if len(hit) >= max(1, min(2, len(toks) // 2)):
+                p = rj.with_name(rj.name.removesuffix(".rights.json"))
+                if p.exists() and rec.get("sha256") not in (exclude or set()):
+                    scored.append((p, rec, len(hit) / len(toks)))
+    scored.sort(key=lambda x: -x[2])
+    return scored[:n]
 
 
 def ledger() -> list[dict]:
@@ -130,8 +164,25 @@ def fetch_needs(needs: list[dict], outdir: Path, clip: str, per_query: int = 4) 
         nid = re.sub(r"[^a-z0-9_-]+", "-", nd["need_id"].lower())
         ndir = outdir / nid
         cands, seen, log = [], set(), []
-        for q in nd.get("queries", [])[:3]:
-            for src, items in (("Wikimedia Commons", C.search(q, per_query, 1200)), ("Openverse", openverse(q, per_query))):
+        for p, rec, score in library_search(nd.get("queries", [])[:3]):
+            if rec["sha256"] in seen:
+                continue
+            seen.add(rec["sha256"])
+            m = metrics(p)
+            near = [e for e in led if hamming(m["phash"], e["phash"]) <= 12]
+            cands.append({"cand_id": f"{nid[:6]}{len(cands) + 1}", "path": str(p.resolve().relative_to(ROOT)).replace("\\", "/"), "title": rec.get("title", ""),
+                          "description": rec.get("description", ""), "categories": rec.get("categories", ""), "tags": rec.get("tags", ""),
+                          "date": rec.get("date", ""), "licence": rec["licence"], "source": f"local library (originally {rec.get('source', '?')})",
+                          "query": rec.get("query", ""), "metrics": m, "recently_used_similar": [e["clip"] for e in near], "library_match": round(score, 2)})
+        for qi, q in enumerate(nd.get("queries", [])[:3]):
+            sources = []
+            try:
+                sources.append(("Wikimedia Commons", C.search(q, per_query, 1200)))
+            except Exception as e:                       # rate limit or outage: record, skip, never hammer the source
+                log.append(f"commons: {e}")
+            if qi == 0:                                  # Openverse: one query per need (its anonymous quota is small)
+                sources.append(("Openverse", openverse(q, per_query)))
+            for src, items in sources:
                 for it in items:
                     if "error" in it:
                         log.append(it["error"])
@@ -145,7 +196,7 @@ def fetch_needs(needs: list[dict], outdir: Path, clip: str, per_query: int = 4) 
                     seen.add(rec["sha256"])
                     m = metrics(p)
                     near = [e for e in led if hamming(m["phash"], e["phash"]) <= 12]
-                    cands.append({"cand_id": f"{nid[:6]}{len(cands) + 1}", "path": str(p.relative_to(ROOT)).replace("\\", "/"), "title": rec.get("title", ""),
+                    cands.append({"cand_id": f"{nid[:6]}{len(cands) + 1}", "path": str(p.resolve().relative_to(ROOT)).replace("\\", "/"), "title": rec.get("title", ""),
                                   "description": rec.get("description", ""), "categories": rec.get("categories", ""), "tags": rec.get("tags", ""),
                                   "date": rec.get("date", ""), "licence": rec["licence"], "source": src, "query": q, "metrics": m,
                                   "recently_used_similar": [e["clip"] for e in near]})
@@ -158,7 +209,7 @@ def fetch_needs(needs: list[dict], outdir: Path, clip: str, per_query: int = 4) 
         if kept:
             sheet(kept, outdir / f"{nid}.sheet.jpg")
         out.append({"need_id": nd["need_id"], "subject": nd.get("subject"), "level_target": nd.get("level_target"),
-                    "sheet": str((outdir / f"{nid}.sheet.jpg").relative_to(ROOT)).replace("\\", "/") if kept else None,
+                    "sheet": str((outdir / f"{nid}.sheet.jpg").resolve().relative_to(ROOT)).replace("\\", "/") if kept else None,
                     "candidates": kept, "source_errors": log})
     return out
 

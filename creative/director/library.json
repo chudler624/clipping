@@ -4,11 +4,22 @@
   "serhant-insidedeal": {
    "name": "The Inside Deal (Ryan Serhant) / Content Rewards",
    "platform": "Instagram",
-   "rules": ["Use real campaign footage. AI-generated footage is prohibited.", "Watermark visible for the whole clip, not in a corner",
-             "Music/SFX neither permitted nor prohibited by the brief"],
+   "rules": [
+    "Use real campaign footage. AI-generated footage is prohibited.",
+    "Watermark visible for the whole clip, not in a corner",
+    "Music/SFX neither permitted nor prohibited by the brief"
+   ],
    "music_rule": "not_stated",
-   "watermark": {"file": "C:/dev/clipping-biz/campaigns/serhant-insidedeal/watermarks/converted/f3350f37-6cfc-4d0b-b14e-b3e2e33452d1.png", "w": 430, "y": 1066},
-   "disclosure": {"text": "#ad · paid promotion", "y": 1108, "seconds": 3.0},
+   "watermark": {
+    "file": "C:/dev/clipping-biz/campaigns/serhant-insidedeal/watermarks/converted/f3350f37-6cfc-4d0b-b14e-b3e2e33452d1.png",
+    "w": 430,
+    "y": 1100
+   },
+   "disclosure": {
+    "text": "#ad · paid promotion",
+    "y": 1142,
+    "seconds": 3.0
+   },
    "source": "C:/dev/clipping-biz/campaigns/serhant-insidedeal/source/idp-serhant-release-4k.mp4",
    "transcript": "C:/dev/clipping-biz/runs/v33/serhant/serhant/prepared/transcript.json",
    "speaker": "Ryan Serhant (guest); host Sam Schneider"
@@ -16,35 +27,139 @@
   "higgsfield-20vc": {
    "name": "Higgsfield x 20VC (Clip Farm) / Content Rewards",
    "platform": "Instagram",
-   "rules": ["Original, short, accurate captions; no clickbait; no claim that the speaker endorses a product",
-             "Watermark required (official Higgsfield AI / 20VC Podcast mark)", "Brief lists no audio rule"],
+   "rules": [
+    "Original, short, accurate captions; no clickbait; no claim that the speaker endorses a product",
+    "Watermark required (official Higgsfield AI / 20VC Podcast mark)",
+    "Brief lists no audio rule"
+   ],
    "music_rule": "not_stated",
-   "watermark": {"file": "C:/dev/clipping-biz/campaigns/higgsfield-20vc/watermarks/original/20vc-podcast-higgsfield-black.png", "w": 300, "y": 1075},
-   "disclosure": {"text": "#ad · paid promotion", "y": 1140, "seconds": 3.0},
+   "watermark": {
+    "file": "C:/dev/clipping-biz/campaigns/higgsfield-20vc/watermarks/original/20vc-podcast-higgsfield-black.png",
+    "w": 300,
+    "y": 1094
+   },
+   "disclosure": {
+    "text": "#ad · paid promotion",
+    "y": 1148,
+    "seconds": 3.0
+   },
    "source": "C:/dev/clipping-biz/campaigns/higgsfield-20vc/source/higgsfield-mashrabov-4k.mp4",
    "transcript": "C:/dev/clipping-biz/runs/bench-creative-v1/armA/ep/transcript.json",
    "speaker": "Alex Mashrabov (Higgsfield co-founder and CEO, guest); host Harry Stebbings (20VC)",
-   "glossary": {"Higgsfield": ["Hicksfield", "Higgs field", "Hixfield", "Higgsfeld"], "20VC": ["20 VC", "Twenty VC"], "OpenAI": ["Open AI"]}
+   "glossary": {
+    "Higgsfield": [
+     "Hicksfield",
+     "Higgs field",
+     "Hixfield",
+     "Higgsfeld"
+    ],
+    "20VC": [
+     "20 VC",
+     "Twenty VC"
+    ],
+    "OpenAI": [
+     "Open AI"
+    ]
+   },
+   "duration_s": [
+    30,
+    60
+   ],
+   "max_duration_s": 60
   }
  },
  "music_library": [
-  {"track_id": "slow-it-down", "file": "assets-poc/music/slow-it-down-instrumental.m4a", "title": "Slow It Down (Instrumental)", "artist": "Deuxhyun",
-   "licence": "Meta Sound Collection (Meta products only)", "platform_scope": ["Instagram", "Facebook"], "duration_s": 137.1,
-   "mood": "warm, laid-back, confident modern beat", "sections": [{"t0": 0, "t1": 22, "energy": "quiet intro (~-32 dBFS)"}, {"t0": 22, "t1": 137, "energy": "full groove (~-15 dBFS)"}],
-   "source": "owner-imported (app asset ast_dad2a44ae4)"}
+  {
+   "track_id": "slow-it-down",
+   "file": "assets-poc/music/slow-it-down-instrumental.m4a",
+   "title": "Slow It Down (Instrumental)",
+   "artist": "Deuxhyun",
+   "licence": "Meta Sound Collection (Meta products only)",
+   "platform_scope": [
+    "Instagram",
+    "Facebook"
+   ],
+   "duration_s": 137.1,
+   "mood": "warm, laid-back, confident modern beat",
+   "sections": [
+    {
+     "t0": 0,
+     "t1": 22,
+     "energy": "quiet intro (~-32 dBFS)"
+    },
+    {
+     "t0": 22,
+     "t1": 137,
+     "energy": "full groove (~-15 dBFS)"
+    }
+   ],
+   "source": "owner-imported (app asset ast_dad2a44ae4)"
+  }
  ],
  "sfx_palette": [
-  {"use": "soft whoosh: panel or insert moving in", "file": "assets-poc/sfx-cc0/whoosh/fs-127197-fast-simple-chop-5-aif.ogg"},
-  {"use": "air whoosh (longer): full-screen insert / real spatial move", "file": "assets-poc/sfx-cc0/kit/whoosh.ogg"},
-  {"use": "quick swipe: split panel slide", "file": "assets-poc/sfx-cc0/transition/fs-702773-swipe-wav.ogg"},
-  {"use": "tick: list item or counter step", "file": "assets-poc/sfx-cc0/tick/fs528561.ogg"},
-  {"use": "dry click: small UI-like landing", "file": "assets-poc/sfx-cc0/click/kenney-interface-click-001.ogg"},
-  {"use": "warm confirmation tone: counter lands / check", "file": "assets-poc/sfx-cc0/ding/fs-571513-soft-notifications-bell-ding-d.ogg"},
-  {"use": "soft low impact: turning point / reveal", "file": "assets-poc/sfx-cc0/impact/kenney-impact-impactsoft-heavy-000.ogg"},
-  {"use": "stamp hit: stamps", "file": "assets-poc/sfx-cc0/impact/kenney-impact-impactpunch-heavy-000.ogg"},
-  {"use": "short riser (2.5 s): build into a payoff, sparingly", "file": "assets-poc/sfx-cc0/riser/fs-685256-riser-sound-effect-short-wav.ogg"},
-  {"use": "pop: hook pill entrance", "file": "assets-poc/sfx-cc0/pop/fs-824189-pop-in-sfx.ogg"}
+  {
+   "use": "soft whoosh: panel or insert moving in",
+   "file": "assets-poc/sfx-cc0/whoosh/fs-127197-fast-simple-chop-5-aif.ogg"
+  },
+  {
+   "use": "air whoosh (longer): full-screen insert / real spatial move",
+   "file": "assets-poc/sfx-cc0/kit/whoosh.ogg"
+  },
+  {
+   "use": "quick swipe: split panel slide",
+   "file": "assets-poc/sfx-cc0/transition/fs-702773-swipe-wav.ogg"
+  },
+  {
+   "use": "tick: list item or counter step",
+   "file": "assets-poc/sfx-cc0/tick/fs528561.ogg"
+  },
+  {
+   "use": "dry click: small UI-like landing",
+   "file": "assets-poc/sfx-cc0/click/kenney-interface-click-001.ogg"
+  },
+  {
+   "use": "warm confirmation tone: counter lands / check",
+   "file": "assets-poc/sfx-cc0/ding/fs-571513-soft-notifications-bell-ding-d.ogg"
+  },
+  {
+   "use": "soft low impact: turning point / reveal",
+   "file": "assets-poc/sfx-cc0/impact/kenney-impact-impactsoft-heavy-000.ogg"
+  },
+  {
+   "use": "stamp hit: stamps",
+   "file": "assets-poc/sfx-cc0/impact/kenney-impact-impactpunch-heavy-000.ogg"
+  },
+  {
+   "use": "short riser (2.5 s): build into a payoff, sparingly",
+   "file": "assets-poc/sfx-cc0/riser/fs-685256-riser-sound-effect-short-wav.ogg"
+  },
+  {
+   "use": "pop: hook pill entrance",
+   "file": "assets-poc/sfx-cc0/pop/fs-824189-pop-in-sfx.ogg"
+  }
  ],
- "layout": {"canvas": [1080, 1920], "captions_default": {"y": 945, "size": 80}, "split_seam_y": 960, "lower_frame": [1150, 1700],
-            "hook_y": [1140, 1180], "safe_x": [60, 1020], "platform_ui_bottom_from": 1700}
+ "layout": {
+  "canvas": [
+   1080,
+   1920
+  ],
+  "captions_default": {
+   "y": 945,
+   "size": 80
+  },
+  "split_seam_y": 960,
+  "lower_frame": [
+   1150,
+   1700
+  ],
+  "hook_y": [
+   1205,
+   1220
+  ],
+  "safe_x": [
+   60,
+   1020
+  ],
+  "platform_ui_bottom_from": 1700
+ }
 }

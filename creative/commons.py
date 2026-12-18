@@ -43,7 +43,7 @@ def _get(url: str, retried: bool = False) -> bytes:
     except urllib.error.HTTPError as e:
         if e.code == 429 and not retried:
             ra = e.headers.get("Retry-After")
-            delay = min(180, int(ra)) if ra and ra.isdigit() else 60
+            delay = min(90, int(ra)) if ra and ra.isdigit() else 30
             print(f"429 from Commons: waiting {delay}s once (Retry-After={ra})", file=sys.stderr)
             time.sleep(delay)
             return _get(url, retried=True)

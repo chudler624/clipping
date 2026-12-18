@@ -22,7 +22,7 @@ Ops: `remove_decision {id}`, `set_param {id, key, value}`, `replace_asset {id, p
 `retime {id, from?, to?, lead?, lag?}`, `set_technique {id, technique}`, `add_decision {decision}`, `set_music {key, value}`,
 `remove_music {}`, `set_style {key, value}`, `set_framing {at, zoom, target_y?}`, `remove_framing {at}`,
 `replace_sfx {id, index, file, gain_db?}`, `remove_sfx {id, index}`, `add_sfx {id, sfx}`, `set_headline {text?, y?, size?}`.
-Quantities: "slightly" = 2-3 dB for audio, ~40 px for position; "much" = 5-6 dB, ~120 px. Music gain changes use `set_music gain_db`.
+Quantities: "slightly" = 2-3 dB for audio, ~40 px for position; "much" = 5-6 dB, ~120 px. Music level changes use `set_music target_margin_lu` (dialogue minus music, LU; default 12; larger = quieter music; "slightly" = 2-3 LU).
 "Keep the speaker on screen during this sentence" = remove or shorten the visual(s) overlapping that sentence.
 "Make the photo fill the bottom half" = `set_technique` to `split_panel` (keep photo) or set `layered` false, as fits.
 If no candidate in the pool fits a replacement request, set `needs_search` to `{"subject": "...", "queries": ["..."]}`
